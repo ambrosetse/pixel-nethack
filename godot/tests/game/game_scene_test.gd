@@ -1,0 +1,225 @@
+## Headless test for the game scene (map, HUD and input).
+##
+##   godot --headless --path godot -s res://tests/game/game_scene_test.gd
+##
+## Starts the game scene with a fixed character, then checks that glyph
+## updates reach the tile map, status updates reach the HUD, a tap on a far
+## square sends NetHack's travel command, an adjacent tap moves, a long press
+## runs farlook, the action buttons and quick-use bar send their commands, and
+## keyboard keys map to vi-keys. Saves and exits 0 on pass.
+extends SceneTree
+
+const TIMEOUT_SEC := 60.0
+const PLAYGROUND := "user://game_scene_test"
+
+var game: Node
+var session: NetHackSession
+var steps: Array[Callable] = []
+var elapsed := 0.0
+var failures: PackedStringArray = []
+var messages: PackedStringArray = []
+var sent: Array = []
+var last_glyph := {}
+var status_seen := {}
+
+
+func _initialize() -> void:
+	_remove_dir(PLAYGROUND)
+	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
+	game.autostart = false
+	game.ready.connect(_begin)
+	root.add_child(game)
+
+
+func _begin() -> void:
+	session = game.session
+	session.map_glyph.connect(func(x, y, _g, tile, _c, _col, _f, _bg, _bt):
+		if tile >= 0:
+			last_glyph = {"cell": Vector2i(x, y), "tile": tile})
+	session.status_changed.connect(func(field, value, _c, _p): status_seen[field] = value)
+	session.message.connect(func(text, _a):
+		messages.append(text)
+		print("  [msg] ", text))
+	game.command_sent.connect(func(kind, keys, cell):
+		sent.append({"kind": kind, "keys": keys, "cell": cell})
+		print("  > %s %s %s" % [kind, keys, cell]))
+	session.input_requested.connect(_on_input)
+	session.game_ended.connect(_on_game_ended)
+	steps = [_check_map_and_status, _tap_far, _tap_adjacent, _long_press, _buttons,
+			_quick_bar, _save]
+	var ok: bool = game.start({
+		"playground": PLAYGROUND,
+		"name": "Scenetest",
+		"role": "Valkyrie",
+		"race": "human",
+		"gender": "female",
+		"alignment": "neutral",
+		"options": ["!legacy", "!tutorial", "!autopickup"],
+	})
+	_check(ok, "game started")
+	_check_keys()
+
+
+func _process(delta: float) -> bool:
+	elapsed += delta
+	if elapsed > TIMEOUT_SEC:
+		_check(false, "finished within %d s" % TIMEOUT_SEC)
+		return _finish()
+	return false
+
+
+func _on_input() -> void:
+	if steps.is_empty():
+		return
+	# Run each step once the game has handled this request too.
+	(func(): steps.pop_front().call()).call_deferred()
+
+
+func _check_map_and_status() -> void:
+	var map: MapView = game.map_view
+	var cells := map.foreground_layer().get_used_cells().size()
+	_check(cells > 50, "glyph updates reached the tile map (%d cells)" % cells)
+	if not last_glyph.is_empty():
+		var at: Vector2i = map.foreground_layer().get_cell_atlas_coords(last_glyph["cell"])
+		_check(at == map.tile_coords(last_glyph["tile"]), "a cell shows the tile its glyph named")
+	_check(map.hero_cell().x > 0, "hero position reached the map")
+	var summary: String = game.hud.status_bar.summary()
+	print("  status: ", summary)
+	_check(summary.contains("HP %s(%s)" % [status_seen.get("hp"), status_seen.get("hp_max")]),
+			"HP reached the HUD")
+	_check(summary.contains(str(status_seen.get("level_desc", "?")).strip_edges()),
+			"dungeon level reached the HUD")
+	_check(summary.contains("T:"), "turn counter reached the HUD")
+	var cam: FollowCamera = game.camera
+	_check(cam.position.distance_to(map.cell_center(map.hero_cell())) < 1.0, "camera follows the hero")
+	var before := cam.zoom_level()
+	cam.zoom_by(1000.0)
+	_check(cam.zoom_level() == FollowCamera.MAX_ZOOM, "zoom is clamped")
+	cam.set_zoom_level(before)
+	# Prove the tap below arrives through the screen-to-cell conversion.
+	game.hud.map_touch.tapped.emit(Vector2(-10000, -10000))
+	_check(sent.is_empty(), "a tap off the map sends nothing")
+	_next_turn()
+
+
+func _tap_far() -> void:
+	var hero: Vector2i = game.map_view.hero_cell()
+	var target := Vector2i(hero.x + (6 if hero.x < 40 else -6), hero.y)
+	messages.clear()
+	game.hud.map_touch.tapped.emit(_screen_pos(target))
+	var last: Dictionary = sent.back() if not sent.is_empty() else {}
+	_check(last.get("kind") == "travel" and last.get("cell") == target,
+			"a tap on a far square sends travel to it")
+
+
+func _tap_adjacent() -> void:
+	_check(_saw("Where do you want to travel to?"), "NetHack ran its travel command")
+	var hero: Vector2i = game.map_view.hero_cell()
+	var target := hero + Vector2i(0, 1)
+	game.hud.map_touch.tapped.emit(_screen_pos(target))
+	var last: Dictionary = sent.back()
+	_check(last.get("kind") == "move" and last.get("keys") == "j", "an adjacent tap moves one step")
+
+
+func _long_press() -> void:
+	var hero: Vector2i = game.map_view.hero_cell()
+	messages.clear()
+	game.hud.map_touch.long_pressed.emit(_screen_pos(hero))
+	var last: Dictionary = sent.back()
+	_check(last.get("kind") == "farlook" and last.get("cell") == hero, "a long press sends farlook")
+
+
+func _buttons() -> void:
+	_check(not messages.is_empty(), "farlook answered in the message log")
+	game.hud.action_pressed.emit("search")
+	_check(sent.back().get("keys") == "s", "the search button sends s")
+
+
+func _quick_bar() -> void:
+	var bar: QuickBar = game.hud.quick_bar
+	var picked := ""
+	for item in bar.inventory:
+		if ItemCommands.command_for(item) != "":
+			picked = str(item["letter"])
+			break
+	_check(picked != "", "the inventory has a usable item")
+	bar.assign(2, picked)
+	var expected := ItemCommands.command_for(bar.item_for_letter(picked)) + picked
+	_check(bar.keys_for_slot(2) == expected, "slot 3 sends %s" % expected)
+	_check(FileAccess.file_exists(bar.save_path), "quick slots saved for this game")
+	_check(ItemCommands.command_for({"object_class": ItemCommands.POTION}) == "q", "potions are quaffed")
+	_check(ItemCommands.command_for({"object_class": ItemCommands.WAND}) == "z", "wands are zapped")
+	_check(ItemCommands.command_for({"object_class": ItemCommands.WEAPON, "text": "8 daggers",
+			"quantity": 8}) == "t", "stacked daggers are thrown")
+	_next_turn()
+
+
+func _save() -> void:
+	session.save_and_exit()
+
+
+func _check_keys() -> void:
+	var cases := [[KEY_LEFT, false, "h"], [KEY_UP, true, "K"], [KEY_KP_3, false, "n"],
+			[KEY_KP_5, false, "."], [KEY_PAGEUP, false, "u"]]
+	for c in cases:
+		var k := InputEventKey.new()
+		k.keycode = c[0]
+		k.shift_pressed = c[1]
+		k.pressed = true
+		_check(game.key_code_for(k) == c[2].unicode_at(0), "key %s -> %s" % [OS.get_keycode_string(c[0]), c[2]])
+	var y := InputEventKey.new()
+	y.keycode = KEY_Y
+	y.unicode = "y".unicode_at(0)
+	y.pressed = true
+	_check(game.key_code_for(y) == "y".unicode_at(0), "vi-keys pass through")
+
+
+func _next_turn() -> void:
+	# A step that sent nothing waits for the next command request.
+	if game.awaiting_command:
+		game.hud.action_pressed.emit("search")
+
+
+func _on_game_ended(_status: int, game_over: bool, saved: bool) -> void:
+	_check(saved and not game_over, "game saved")
+	_check(FileAccess.file_exists(game.hud.quick_bar.save_path), "quick slots kept for the saved game")
+	_finish()
+
+
+func _screen_pos(cell: Vector2i) -> Vector2:
+	var map: MapView = game.map_view
+	return game.get_viewport().get_canvas_transform() * map.to_global(map.cell_center(cell))
+
+
+func _saw(fragment: String) -> bool:
+	for m in messages:
+		if m.contains(fragment):
+			return true
+	return false
+
+
+func _finish() -> bool:
+	if failures.is_empty():
+		print("GAME SCENE TEST PASSED")
+		quit(0)
+	else:
+		print("GAME SCENE TEST FAILED:\n  - " + "\n  - ".join(failures))
+		quit(1)
+	return true
+
+
+func _check(cond: bool, what: String) -> void:
+	print(("  ok   " if cond else "  FAIL ") + what)
+	if not cond:
+		failures.append(what)
+
+
+func _remove_dir(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return
+	for sub in dir.get_directories():
+		_remove_dir(path.path_join(sub))
+	for f in dir.get_files():
+		dir.remove(f)
+	DirAccess.remove_absolute(path)

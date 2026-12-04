@@ -1,0 +1,9 @@
+.godot/
+build/
+export/
+*.o
+*.a
+*.so
+*.dll
+*.dylib
+.sconsign.dblite

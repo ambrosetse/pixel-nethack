@@ -1,0 +1,117 @@
+# Architecture: the NetHack bridge
+
+The interface (GDScript) talks to one node, `NetHackSession`. Underneath it,
+unmodified NetHack 5.0.0 runs on its own thread and reaches Godot only through
+a window port we supply.
+
+```
+GDScript UI ── methods ──▶ NetHackSession (C++, main thread)
+            ◀── signals ──      │  event queue ▲   ▼ answers / keys
+                                │              │   │
+                        libnethackcore (C, NetHack thread)
+                        NetHack 5.0.0 + engine/src/nh_winport.c
+```
+
+## Pieces
+
+| Path | What it is |
+|---|---|
+| `thirdparty/NetHack` | NetHack at `NetHack-5.0.0_Released`, never edited |
+| `engine/src/nh_winport.c` | The window port: NetHack's `window_procs`, built as its `shim` port |
+| `engine/src/nh_bridge.h` | The C ABI between the port and C++ (`pnb_host` callback table) |
+| `engine/src/nethack_session.*` | The `NetHackSession` node: queue, blocking answers, signals |
+| `engine/src/nh_corelib.*` | Loads the NetHack library for each game |
+| `engine/nethack.SConscript` | Builds NetHack, runs its generators under `build/`, stages data |
+| `godot/bin/` | Built libraries and `pixelnethack.gdextension` |
+| `godot/nethack/` | Built data: `dat/` (NetHack's files), `tiles.png` + `tiles.json` |
+
+## Thread model
+
+- `start_game()` starts a dedicated thread (16 MiB stack) that runs NetHack's
+  own Unix `main` until the game ends. Only one game runs at a time.
+- Window procs that only report (map glyph, message, status) queue an event and
+  return. Procs that need an answer (key, yes/no, direction, text, menu, text
+  window) queue a request event and **block the NetHack thread** until the
+  matching method is called.
+- The node drains the queue every process frame and emits every signal **on the
+  main thread**. The NetHack thread never touches the Godot API; events carry
+  plain C++ data.
+- Keys are queued, so typing ahead works: a queued key also answers a yes/no
+  or direction prompt and dismisses a text window, as on a terminal.
+- NetHack keeps state in statics it never resets, so NetHack and the port are
+  a separate shared library (`libnethackcore.*`), loaded fresh for each game
+  and unloaded after it. If a platform does not really unload it, the next
+  game loads a temporary copy.
+- NetHack ends a game by calling `exit()`; the core is compiled with
+  `exit` redirected to a function that returns to the thread's entry point.
+- NetHack opens its files relative to the working directory, so the game
+  thread `chdir`s into the playground. Godot itself uses absolute paths.
+
+## Data
+
+`scons` generates NetHack's data (`makedefs`), the glyph→tile map
+(`tilemap`) and a tile atlas from NetHack's own tileset, into
+`godot/nethack/`. On `start_game()` the files listed in
+`res://nethack/dat/manifest.txt` are copied into the playground
+(`user://nethack` by default) when its manifest differs. Saves, scores and
+bones stay there. Exports must include `nethack/*` as non-resource files.
+
+The atlas is `tiles.png`: tile *n* is at column `n % columns`, row
+`n / columns` of `tile_size` squares (`tiles.json`). The tile index in
+signals comes from NetHack's tilemap. Background is transparent.
+
+## API
+
+### Methods
+
+| Method | Use |
+|---|---|
+| `start_game(options: Dictionary) -> bool` | Keys (all optional): `name`, `role`, `race`, `gender`, `alignment`, `options` (Array of NetHack option strings, e.g. `"!autopickup"`), `playground`, `data_dir`. Missing role/race/gender/alignment are asked through `menu_requested`. |
+| `save_and_exit()` | Save now and end the game, from any state (NetHack's hangup save). For app backgrounding and closing. Freeing the node does this too. |
+| `is_running() -> bool` | A game thread is active. |
+| `send_key(key: int)` / `send_keys(text: String)` | Queue keystrokes (NetHack commands). |
+| `send_extended_command(name: String)` | Queue `#name`, e.g. `"pray"`. |
+| `send_click(x, y, button := 1)` | Map click as NetHack mouse button 1 or 2. By default 1 runs `therecmdmenu` (a menu of actions for that square) and 2 runs `clicklook`; NetHack's `BIND` config option rebinds them. |
+| `answer_prompt(key: int)` | Answer `prompt_requested` (or a direction by key). |
+| `choose_direction(dx, dy, dz := 0)` | Answer `direction_requested`; `dz` ±1 is up/down, all 0 is self. |
+| `submit_text(text)` / `cancel_text()` | Answer `text_requested`. |
+| `choose_menu_items(indices: Array, counts := [])` / `cancel_menu()` | Answer `menu_requested` with item `index` values; a count of -1 (default) means all. |
+| `dismiss_text_window()` | Answer `text_window_requested`. |
+
+### Signals
+
+| Signal | Meaning |
+|---|---|
+| `map_glyph(x, y, glyph, tile, ch, color, flags, bg_glyph, bg_tile)` | A map cell changed. `x` 1–79, `y` 0–20. `flags` are NetHack's `MG_*` glyph flags. |
+| `map_cleared()` / `map_flushed()` | Map wiped (level change) / a batch of updates is complete. |
+| `cursor_moved(x, y)` / `player_moved(x, y)` | Map cursor / hero position. |
+| `status_changed(field, value, color, percent)` | `field` is one of `title str dx co in wi ch align score cap gold energy energy_max xp_level ac hit_dice time hunger hp hp_max level_desc exp_points weapon armor terrain version`; `percent` drives HP/Pw bars. |
+| `conditions_changed(conditions)` | Active conditions, e.g. `["Blind", "Conf"]`. |
+| `status_flushed()` | A batch of status updates is complete. |
+| `message(text, attr)` | A message-log line. |
+| `inventory_changed(items)` | Full inventory: `letter, text, glyph, tile, object_class, quantity, worn`. |
+| `input_requested()` | NetHack waits for a command. |
+| `prompt_requested(query, choices, default_key)` | Yes/no-style question; `choices` empty means any key. |
+| `direction_requested(query)` | Pick a direction. |
+| `text_requested(prompt, kind)` | Text entry; `kind` is `getlin`, `name` or `extcmd`. |
+| `menu_requested(window, prompt, how, items)` | `how`: 0 display only, 1 pick one, 2 pick any. Items: `index, text, glyph, tile, accelerator, group_accelerator, attr, color, selectable, preselected`. |
+| `text_window_requested(window, lines)` | A text page to show until dismissed. |
+| `bell()` | NetHack beeped. |
+| `game_ended(status, game_over, saved)` | The thread finished; a new game may start. |
+
+## Building and testing
+
+See the README. The smoke test (`godot/tests/smoke_test.gd`) is the
+executable example of this API.
+
+## Notes for platform builds
+
+- Compiler: GCC or Clang (`CC`/`CXX` to override, `HOST_CC` for the
+  generators when cross-compiling). The zig toolchain builds but the
+  extension crashes at process exit (its static libc++), so it is not
+  supported.
+- A new platform needs its entries in `pixelnethack.gdextension`, under both
+  `[libraries]` and `[dependencies]` (the core library), and a check that
+  `CoreLibrary` can load the core: Android forbids loading code from the
+  app's data directory, so the temporary-copy fallback cannot work there;
+  iOS needs the core embedded as a framework.

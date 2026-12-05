@@ -290,7 +290,9 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_CLOSE_REQUEST:
 			save_and_quit()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
-			if is_dialog_open():
+			if session == null:
+				get_tree().quit()
+			elif is_dialog_open():
 				current.cancel()
 			elif is_instance_valid(_game_menu):
 				_game_menu.cancel()

@@ -1,5 +1,5 @@
 ## NetHack menus: pick none (a list to read), pick one, or pick any. Also the
-## inventory, which NetHack shows as a pick-none menu.
+## inventory, which NetHack 5.0 shows as a pick-one menu.
 ##
 ## Touch: tap a row; a selected row of several things (pick any) shows a
 ## count box. Keyboard: an item's letter picks it, digits before a letter set

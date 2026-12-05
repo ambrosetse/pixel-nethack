@@ -37,6 +37,7 @@ static func save_files(player_name: String) -> PackedStringArray:
 	var dir := DirAccess.open(playground.path_join("save"))
 	if dir == null or player_name == "":
 		return out
+	player_name = save_stem(player_name)
 	for f in dir.get_files():
 		var stem := f
 		for suffix in [".gz", ".Z", ".bz2", ".lz4", ".zst"]:
@@ -46,6 +47,12 @@ static func save_files(player_name: String) -> PackedStringArray:
 				and stem.trim_suffix(player_name).is_valid_int()):
 			out.append(playground.path_join("save").path_join(f))
 	return out
+
+
+## The name as NetHack's Unix `regularize()` writes it into the save file
+## name: '.', '/' and ' ' become '_'.
+static func save_stem(player_name: String) -> String:
+	return player_name.replace(".", "_").replace("/", "_").replace(" ", "_")
 
 
 static func has_save(player_name: String) -> bool:

@@ -19,7 +19,9 @@ extends SceneTree
 
 const TIMEOUT_SEC := 90.0
 const PLAYGROUND := "user://router_test"
-const PLAYER := "Routertest"
+## A space, as in many players' names, which NetHack writes as "_" in
+## the save file name.
+const PLAYER := "Router Test"
 
 var router: Node
 var session: NetHackSession

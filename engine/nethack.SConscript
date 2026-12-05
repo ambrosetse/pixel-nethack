@@ -125,12 +125,36 @@ questpgr read rect region report restore rip rnd role rumors save selvar sfbase
 sfstruct shk shknam sit sounds sp_lev spell stairs steal steed strutil symbols sys
 teleport timeout topten track trap u_init utf8map uhitm vault version vision
 weapon were wield windows wizard wizcmds worm worn write zap date""".split()
-# NetHack's Unix entry point, built as a function (main renamed nhmain) that
-# nh_winport.c calls on the game thread, rather than sys/libnh/libnhmain.c.
-# sys/share/unixtty.c and ioctl.c drive a terminal;
-# engine/src/nh_sys.c stands in for them.
-sys_src = ["sys/unix/unixmain.c", "sys/unix/unixunix.c", "sys/unix/unixres.c",
-           "sys/share/posixregex.c"]
+WINDOWS = env["platform"] == "windows"
+target_defines = []
+target_cpppath = []
+if not WINDOWS:
+    # NetHack's Unix entry point, built as a function (main renamed nhmain)
+    # that nh_winport.c calls on the game thread, rather than
+    # sys/libnh/libnhmain.c. sys/share/unixtty.c and ioctl.c drive a
+    # terminal; engine/src/nh_sys.c stands in for them.
+    sys_src = ["sys/unix/unixmain.c", "sys/unix/unixunix.c", "sys/unix/unixres.c",
+               "sys/share/posixregex.c"]
+    port_src = ["nh_winport", "nh_sys"]
+else:
+    # NetHack's Windows entry point (sys/windows/windmain.c) needs its
+    # console or GUI port and puts every file beside the executable or in
+    # the user profile; engine/src/nh_winmain.c is a library entry point
+    # that keeps the Unix build's layout (everything in the playground).
+    # windsys.c is NetHack's Windows system layer, used as is.
+    sys_src = ["sys/windows/windsys.c"]
+    port_src = ["nh_winport", "nh_winmain"]
+    target_defines = ["WIN32", ("WINVER", "0x0601"), ("_WIN32_WINNT", "0x0601")]
+    # NetHack's Windows sources are written for a case-insensitive file
+    # system (ShlObj.h, sys\stat.h); MinGW's headers are lowercase.
+    shim = Dir("#build/nh/winshim").abspath
+    os.makedirs(shim, exist_ok=True)
+    for name, real in (("ShlObj.h", "shlobj.h"), ("UserEnv.h", "userenv.h"),
+                       ("VersionHelpers.h", "versionhelpers.h"), ("BaseTsd.h", "basetsd.h"),
+                       ("sys\\stat.h", "sys/stat.h")):
+        with open(os.path.join(shim, name), "w") as f:
+            f.write("#include <{}>\n".format(real))
+    target_cpppath = [shim, NH.Dir("sys/windows")]
 lua_src = """lapi lauxlib lbaselib lcode lcorolib lctype ldblib ldebug ldo ldump lfunc
 lgc linit liolib llex lmathlib lmem loadlib lobject lopcodes loslib lparser
 lstate lstring lstrlib ltable ltablib ltm lundump lutf8lib lvm lzio""".split()
@@ -141,7 +165,8 @@ cenv.Replace(CPPDEFINES=[])
 cenv.Append(CFLAGS=["-std=gnu11", "-w"])
 
 nhenv = cenv.Clone()
-nhenv.Append(CPPDEFINES=NH_DEFINES + [("exit", "pnh_exit")], CPPPATH=NH_CPPPATH)
+nhenv.Append(CPPDEFINES=NH_DEFINES + target_defines + [("exit", "pnh_exit")],
+             CPPPATH=NH_CPPPATH + target_cpppath)
 # exit=pnh_exit: NetHack ends the process when a game ends; inside an app the
 # game thread must end instead. pnh_exit (engine/src/nh_winport.c) unwinds to
 # the thread's entry point.
@@ -156,8 +181,13 @@ for path in sys_src:
         e.Append(CPPDEFINES=[("main", "nhmain")])
     objects += e.SharedObject(TARGET_OBJ + "nh/" + os.path.basename(path)[:-2], nh(path))
 objects += nhenv.SharedObject(TARGET_OBJ + "nh/tile", tile_c)
-for name in ("nh_winport", "nh_sys"):
+for name in port_src:
     objects += nhenv.SharedObject(TARGET_OBJ + "nh/" + name, File("#engine/src/" + name + ".c"))
+if WINDOWS:
+    # MinGW has no <regex.h>: NetHack's Windows builds use its C++ wrapper.
+    cxxenv = nhenv.Clone()
+    cxxenv.Replace(CFLAGS=[])
+    objects += cxxenv.SharedObject(TARGET_OBJ + "nh/cppregex", nh("sys/share/cppregex.cpp"))
 nhenv.Depends(objects, nhlua_h)
 
 luaenv = cenv.Clone()

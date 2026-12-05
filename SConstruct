@@ -8,6 +8,12 @@
 #
 #   scons                       # Linux x86_64, template_debug
 #   scons target=template_release
+#   scons platform=windows use_mingw=yes            # cross-compile with MinGW-w64
+#   scons platform=macos arch=universal             # on macOS
+#   scons platform=ios arch=arm64                   # on macOS, with Xcode
+#   scons platform=android arch=arm64               # ANDROID_HOME with the NDK
+#
+# Set SCONS_CACHE to a directory to cache objects between builds.
 #
 # The compiler comes from godot-cpp's platform tools; set CC / CXX / AR /
 # RANLIB in the environment to override it, and HOST_CC for the build-time
@@ -28,16 +34,27 @@ env["SHOBJSUFFIX"] = env["suffix"] + ".o"
 nethack = SConscript("engine/nethack.SConscript", exports={"env": env})
 
 core_name = "libnethackcore{}{}".format(env["suffix"], env["SHLIBSUFFIX"])
+platform = env["platform"]
 core_env = env.Clone()
-if env["platform"] == "linux":
+if platform in ("linux", "android"):
     core_env.Append(LIBS=["m"])
+if platform == "android":
+    # The extension finds the core by this name in the app's library path.
+    core_env.Append(LINKFLAGS=["-Wl,-soname," + core_name])
+if platform == "windows":
+    # What NetHack's Windows system layer (sys/windows/windsys.c) calls.
+    core_env.Append(LIBS=["user32", "gdi32", "advapi32", "shell32", "ole32", "userenv",
+                          "winmm", "bcrypt"])
 core = core_env.SharedLibrary("godot/bin/" + core_name, nethack["objects"])
 
 ext = env.Clone()
 ext.Append(CPPPATH=["engine/src"], CPPDEFINES=[("PN_CORE_LIB_NAME", '\\"{}\\"'.format(core_name))])
-if env["platform"] == "linux":
+if platform in ("linux", "android"):
     ext.Append(LIBS=["dl"])
 lib_name = "godot/bin/libpixelnethack{}{}".format(ext["suffix"], ext["SHLIBSUFFIX"])
 library = ext.SharedLibrary(lib_name, source=Glob("engine/src/*.cpp"))
 
-Default(library, core, nethack["data"])
+# NetHack's licence, shown in the app's About view.
+licence = env.Command("godot/nethack/LICENSE", "LICENSE", Copy("$TARGET", "$SOURCE"))
+
+Default(library, core, nethack["data"], licence)

@@ -7,13 +7,54 @@ compatibility_minimum = "4.7"
 
 linux.debug.x86_64 = "res://bin/libpixelnethack.linux.template_debug.x86_64.so"
 linux.release.x86_64 = "res://bin/libpixelnethack.linux.template_release.x86_64.so"
+windows.debug.x86_64 = "res://bin/libpixelnethack.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://bin/libpixelnethack.windows.template_release.x86_64.dll"
+macos.debug = "res://bin/libpixelnethack.macos.template_debug.universal.dylib"
+macos.release = "res://bin/libpixelnethack.macos.template_release.universal.dylib"
+android.debug.arm64 = "res://bin/libpixelnethack.android.template_debug.arm64.so"
+android.release.arm64 = "res://bin/libpixelnethack.android.template_release.arm64.so"
+android.debug.x86_64 = "res://bin/libpixelnethack.android.template_debug.x86_64.so"
+android.release.x86_64 = "res://bin/libpixelnethack.android.template_release.x86_64.so"
+ios.debug = "res://bin/libpixelnethack.ios.template_debug.arm64.dylib"
+ios.release = "res://bin/libpixelnethack.ios.template_release.arm64.dylib"
 
 [dependencies]
 
-; NetHack itself: loaded by the extension at run time, exported beside it.
+; NetHack itself: loaded by the extension at run time, exported beside it
+; (on iOS, as its own framework).
 linux.debug.x86_64 = {
   "res://bin/libnethackcore.linux.template_debug.x86_64.so": ""
 }
 linux.release.x86_64 = {
   "res://bin/libnethackcore.linux.template_release.x86_64.so": ""
+}
+windows.debug.x86_64 = {
+  "res://bin/libnethackcore.windows.template_debug.x86_64.dll": ""
+}
+windows.release.x86_64 = {
+  "res://bin/libnethackcore.windows.template_release.x86_64.dll": ""
+}
+macos.debug = {
+  "res://bin/libnethackcore.macos.template_debug.universal.dylib": ""
+}
+macos.release = {
+  "res://bin/libnethackcore.macos.template_release.universal.dylib": ""
+}
+android.debug.arm64 = {
+  "res://bin/libnethackcore.android.template_debug.arm64.so": ""
+}
+android.release.arm64 = {
+  "res://bin/libnethackcore.android.template_release.arm64.so": ""
+}
+android.debug.x86_64 = {
+  "res://bin/libnethackcore.android.template_debug.x86_64.so": ""
+}
+android.release.x86_64 = {
+  "res://bin/libnethackcore.android.template_release.x86_64.so": ""
+}
+ios.debug = {
+  "res://bin/libnethackcore.ios.template_debug.arm64.dylib": ""
+}
+ios.release = {
+  "res://bin/libnethackcore.ios.template_release.arm64.dylib": ""
 }

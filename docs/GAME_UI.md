@@ -20,7 +20,7 @@ Game (game.gd)
 | `scripts/game/follow_camera.gd` | Follows the hero with smoothing; zoom clamped to 0.75–8; a drag pans until the hero moves. |
 | `scripts/game/map_touch.gd` | Full-screen control under the HUD: tap, long press (0.5 s, or right click), drag, pinch, wheel and trackpad zoom. A touch that starts on a HUD control is left to that control. |
 | `scripts/hud/status_bar.gd` | HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, hunger, encumbrance and conditions, refreshed on `status_flushed`. |
-| `scripts/hud/message_log.gd` | The newest messages over the map for 4 s; tap them, or Log, for the scrollable log (300 lines). |
+| `scripts/hud/message_log.gd` | The newest messages over the map for 4 s, letting taps through to the map; Log opens the scrollable log (300 lines). |
 | `scripts/hud/quick_bar.gd` | Five slots. **Set**, then a slot, picks an inventory item; a tap uses it. Saved per character in `<playground>/quickbar-<name>.json`, removed when that game ends for good. |
 | `scripts/hud/item_commands.gd` | Item class to command: potion `q`, scroll/spellbook `r`, wand `z`, tool `a`, food `e`, ring/amulet `P`, armour `W`, gem `t`, weapon `w` (a stack of missiles `t`). |
 

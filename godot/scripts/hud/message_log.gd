@@ -18,9 +18,9 @@ var _log_label: Label
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay = VBoxContainer.new()
-	_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	_overlay.gui_input.connect(_on_overlay_input)
-	_overlay.minimum_size_changed.connect(_fit_overlay)
+	# The overlay sits over the map's top rows, so taps go through it to the
+	# map; the Log button opens the full log.
+	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	add_child(_overlay)
 
@@ -67,7 +67,7 @@ func _show_in_overlay(text: String) -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 4)
-	label.mouse_filter = Control.MOUSE_FILTER_PASS
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(label)
 	while _overlay.get_child_count() > OVERLAY_LINES:
 		_drop_overlay_line(_overlay.get_child(0))
@@ -82,12 +82,6 @@ func _drop_overlay_line(label: Node) -> void:
 		return
 	_overlay.remove_child(label)
 	label.queue_free()
-
-
-## A container grows to fit its children but never shrinks back on its own,
-## and the overlay takes taps, so it is cut back to its lines whenever they change.
-func _fit_overlay() -> void:
-	_overlay.set_deferred("size", Vector2(_overlay.size.x, 0))
 
 
 func show_log() -> void:
@@ -117,8 +111,3 @@ func _refresh_log() -> void:
 	await get_tree().process_frame
 	_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
 
-
-func _on_overlay_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		show_log()
-		_overlay.accept_event()

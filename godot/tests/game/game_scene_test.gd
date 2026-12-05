@@ -226,8 +226,16 @@ func _check_touch_on_hud() -> void:
 	var on_button := bar.get_child(0) as Control
 	var hit: bool = touch._over_hud_control(on_button.get_global_rect().get_center())
 	_check(hit, "a touch on a HUD button is the button's")
-	var empty: Vector2 = game.hud.get_global_rect().get_center()
-	_check(not touch._over_hud_control(empty), "a touch on the open map is the map's")
+	# The message area is open map unless the full log is open, and the overlay
+	# lines shown there let taps through, so the point is the map's at any time.
+	var log: MessageLog = game.hud.message_log
+	if log.is_log_open():
+		log.hide_log()
+	log.add_message("A message shown over the map while the touch lands.")
+	var area := log.get_global_rect()
+	var under_overlay := Vector2(area.get_center().x, area.position.y + 8)
+	_check(not touch._over_hud_control(under_overlay) and not touch._over_hud_control(area.get_center()),
+			"a touch on the open map is the map's, even under the message overlay")
 
 
 func _next_turn() -> void:

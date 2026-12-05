@@ -9,3 +9,4 @@ export/
 .sconsign.dblite
 godot/nethack/
 __pycache__/
+.scons-cache/

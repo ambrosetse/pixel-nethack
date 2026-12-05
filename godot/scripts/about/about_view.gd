@@ -1,0 +1,68 @@
+## About and licence: NetHack's licence as shipped with the app, and where to
+## get the source code it requires us to offer. Shown over the title screen;
+## closes itself.
+extends Control
+
+const LICENCE_PATH := "res://nethack/LICENSE"
+const SOURCE_URL := "https://github.com/ambrosetse/pixel-nethack/releases/latest"
+
+
+func _ready() -> void:
+	theme = DialogStyle.theme()
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = DialogStyle.BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	add_child(margin)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	margin.add_child(col)
+
+	var title := Label.new()
+	title.text = "About Pixel Nethack"
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", DialogStyle.HEADER)
+	col.add_child(title)
+	var intro := Label.new()
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.text = ("A touch-first client for NetHack 5.0. NetHack is copyright the "
+			+ "NetHack DevTeam and others, and is distributed under the NetHack "
+			+ "General Public License below. The source code of this app, NetHack "
+			+ "included, is available from:")
+	col.add_child(intro)
+	var link := LinkButton.new()
+	link.text = SOURCE_URL
+	link.uri = SOURCE_URL
+	col.add_child(link)
+
+	var text := RichTextLabel.new()
+	text.name = "LicenceText"
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	text.selection_enabled = true
+	text.add_theme_font_override("normal_font", DialogStyle.mono_font())
+	text.add_theme_font_size_override("normal_font_size", DialogStyle.SMALL_FONT_SIZE)
+	text.text = licence_text()
+	col.add_child(text)
+
+	var close := PromptDialogBase.make_button("Close", true)
+	close.pressed.connect(queue_free)
+	col.add_child(close)
+	close.grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		queue_free()
+
+
+static func licence_text() -> String:
+	var f := FileAccess.open(LICENCE_PATH, FileAccess.READ)
+	if f == null:
+		return "The licence file is missing from this build (%s)." % LICENCE_PATH
+	return f.get_as_text()

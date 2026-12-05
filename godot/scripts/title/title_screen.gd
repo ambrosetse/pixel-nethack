@@ -62,6 +62,9 @@ func _ready() -> void:
 	new_button = PromptDialogBase.make_button("New Game")
 	new_button.pressed.connect(new_game)
 	col.add_child(new_button)
+	var about := PromptDialogBase.make_button("About and licence")
+	about.pressed.connect(func(): add_child(load("res://scenes/about/about.tscn").instantiate()))
+	col.add_child(about)
 	if not OS.has_feature("mobile") and not OS.has_feature("web"):
 		var quit := PromptDialogBase.make_button("Quit")
 		quit.pressed.connect(func(): get_tree().quit())

@@ -1,0 +1,278 @@
+# Builds the native libraries and exports the game for every platform.
+# Runs on pull requests and pushes to main; release.yml calls it too.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      version:
+        description: Version used in the package file names
+        type: string
+        default: dev
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.7.2-stable
+  SCONS_VERSION: 4.11.1
+  ANDROID_NDK_VERSION: 28.1.13356709
+  VERSION: ${{ inputs.version || 'dev' }}
+
+jobs:
+  # Linux, Windows (MinGW cross-compile) and Android build and export on Linux.
+  linux-host:
+    name: ${{ matrix.platform }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            templates: linux_release.x86_64
+          - platform: windows
+            templates: windows_release_x86_64.exe windows_release_x86_64_console.exe
+          - platform: android
+            templates: android_release.apk
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Submodules (godot-cpp, NetHack and its Lua)
+        run: |
+          git submodule update --init --depth 1 thirdparty/godot-cpp thirdparty/NetHack
+          git -C thirdparty/NetHack submodule update --init --depth 1 submodules/lua
+
+      - name: SCons
+        run: pipx install scons==$SCONS_VERSION
+
+      - name: MinGW-w64
+        if: matrix.platform == 'windows'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq g++-mingw-w64-x86-64-posix
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+          sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
+
+      - name: Java 17
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Android NDK
+        if: matrix.platform == 'android'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ANDROID_NDK_VERSION" > /dev/null
+
+      - name: SCons cache
+        uses: actions/cache@v6
+        with:
+          path: .scons-cache
+          key: scons-${{ matrix.platform }}-${{ github.sha }}
+          restore-keys: scons-${{ matrix.platform }}-
+
+      - name: Build
+        env:
+          SCONS_CACHE: ${{ github.workspace }}/.scons-cache
+        run: |
+          case "${{ matrix.platform }}" in
+            linux)
+              scons -j4 target=template_debug
+              scons -j4 target=template_release ;;
+            windows)
+              scons -j4 platform=windows use_mingw=yes target=template_release ;;
+            android)
+              scons -j4 platform=android arch=arm64 target=template_release
+              scons -j4 platform=android arch=x86_64 target=template_release ;;
+          esac
+          ls -l godot/bin
+
+      - name: Godot and export templates cache
+        id: godot-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-${{ matrix.platform }}-${{ hashFiles('tools/godot_templates.py') }}
+
+      - name: Godot and export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -sSLo /tmp/godot.zip "$GODOT_URL/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          python3 -I tools/godot_templates.py --url "$GODOT_URL/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" \
+            --dest ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable version.txt ${{ matrix.templates }}
+
+      - name: Android export settings and a throwaway keystore
+        if: matrix.platform == 'android'
+        run: |
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.7.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+          # A new key for every build: never committed, never reused.
+          PASS=$(openssl rand -hex 16)
+          keytool -genkeypair -noprompt -v -keystore "$RUNNER_TEMP/ci.keystore" -alias ci \
+            -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" \
+            -dname "CN=Pixel Nethack CI" > /dev/null 2>&1
+          {
+            echo "::add-mask::$PASS"
+            for kind in DEBUG RELEASE; do
+              echo "GODOT_ANDROID_KEYSTORE_${kind}_PATH=$RUNNER_TEMP/ci.keystore"
+              echo "GODOT_ANDROID_KEYSTORE_${kind}_USER=ci"
+              echo "GODOT_ANDROID_KEYSTORE_${kind}_PASSWORD=$PASS"
+            done
+          } >> "$GITHUB_ENV"
+
+      - name: Import the project
+        # Godot 4.7.2 crashes while shutting down after an import with a
+        # godot-cpp extension loaded; the import itself completes.
+        run: ~/godot/godot --headless --path godot --import || true
+
+      - name: Smoke test (editor)
+        if: matrix.platform == 'linux'
+        run: timeout 300 ~/godot/godot --headless --path godot -s res://tests/smoke_test.gd
+
+      - name: Export
+        run: |
+          mkdir -p export/${{ matrix.platform }}
+          case "${{ matrix.platform }}" in
+            linux)   preset="Linux";           out=export/linux/PixelNethack.x86_64 ;;
+            windows) preset="Windows Desktop"; out=export/windows/PixelNethack.exe ;;
+            android) preset="Android";         out=export/android/PixelNethack.apk ;;
+          esac
+          ~/godot/godot --headless --path godot --export-release "$preset" "../$out" 2>&1 | tee export.log
+          test -s "$out"
+          ls -l export/${{ matrix.platform }}
+
+      - name: Smoke test (exported build)
+        if: matrix.platform == 'linux'
+        run: timeout 300 export/linux/PixelNethack.x86_64 --headless -s res://tests/smoke_test.gd
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          case "${{ matrix.platform }}" in
+            linux)
+              tar -C export -czf "dist/PixelNethack-$VERSION-linux-x86_64.tar.gz" --transform "s,^linux,PixelNethack-$VERSION-linux-x86_64," linux ;;
+            windows)
+              (cd export && mv windows "PixelNethack-$VERSION-windows-x86_64" && zip -qr "../dist/PixelNethack-$VERSION-windows-x86_64.zip" "PixelNethack-$VERSION-windows-x86_64") ;;
+            android)
+              cp export/android/PixelNethack.apk "dist/PixelNethack-$VERSION-android.apk" ;;
+          esac
+          ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pkg-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+
+  # macOS and iOS share one macOS runner.
+  apple:
+    name: macos + ios
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Submodules (godot-cpp, NetHack and its Lua)
+        run: |
+          git submodule update --init --depth 1 thirdparty/godot-cpp thirdparty/NetHack
+          git -C thirdparty/NetHack submodule update --init --depth 1 submodules/lua
+
+      - name: SCons
+        run: pipx install scons==$SCONS_VERSION
+
+      - name: SCons cache
+        uses: actions/cache@v6
+        with:
+          path: .scons-cache
+          key: scons-apple-${{ github.sha }}
+          restore-keys: scons-apple-
+
+      - name: Build
+        env:
+          SCONS_CACHE: ${{ github.workspace }}/.scons-cache
+        run: |
+          scons -j4 platform=macos arch=universal target=template_release
+          scons -j4 platform=ios arch=arm64 target=template_release
+          ls -l godot/bin
+
+      - name: Godot and export templates cache
+        id: godot-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-apple-${{ hashFiles('tools/godot_templates.py') }}
+
+      - name: Godot and export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -sSLo /tmp/godot.zip "$GODOT_URL/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          python3 -I tools/godot_templates.py --url "$GODOT_URL/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" \
+            --dest "$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable" \
+            version.txt macos.zip ios.zip
+
+      - name: Import the project
+        run: ~/godot/Godot.app/Contents/MacOS/Godot --headless --path godot --import || true
+
+      - name: Export macOS
+        run: |
+          mkdir -p export/macos
+          ~/godot/Godot.app/Contents/MacOS/Godot --headless --path godot --export-release "macOS" ../export/macos/PixelNethack.zip
+          test -s export/macos/PixelNethack.zip
+
+      - name: Export iOS (Xcode project)
+        # Godot will not write the project without a team id. A placeholder
+        # goes into the runner's copy only; the build below is unsigned.
+        run: |
+          mkdir -p export/ios
+          sed -i '' 's/^application\/app_store_team_id=""/application\/app_store_team_id="UNSIGNED00"/' godot/export_presets.cfg
+          ~/godot/Godot.app/Contents/MacOS/Godot --headless --path godot --export-release "iOS" ../export/ios/PixelNethack.ipa
+          git checkout -- godot/export_presets.cfg
+          ls export/ios
+
+      - name: Build the unsigned .ipa
+        run: |
+          cd export/ios
+          xcodebuild -project PixelNethack.xcodeproj -scheme PixelNethack -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            build -quiet
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/PixelNethack.app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry PixelNethack.ipa Payload)
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp export/macos/PixelNethack.zip "dist/PixelNethack-$VERSION-macos-universal.zip"
+          cp "$RUNNER_TEMP/ipa/PixelNethack.ipa" "dist/PixelNethack-$VERSION-ios-unsigned.ipa"
+          (cd export && mv ios "PixelNethack-$VERSION-ios-xcode" && zip -qry "../dist/PixelNethack-$VERSION-ios-xcode-project.zip" "PixelNethack-$VERSION-ios-xcode")
+          ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pkg-apple
+          path: dist/*
+          if-no-files-found: error

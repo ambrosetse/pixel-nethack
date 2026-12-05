@@ -6,9 +6,25 @@ a GDExtension window port.
 
 ## Download
 
-Builds for every platform are on the [Releases page](../../releases/latest).
+Get the latest build for your platform from the
+[latest release](https://github.com/ambrosetse/pixel-nethack/releases/latest).
+None of the builds are signed, so each system asks you to confirm once:
 
-## Building (Linux x86_64)
+- **Windows** (`…-windows-x86_64.zip`): unzip and run `PixelNethack.exe`. If SmartScreen
+  warns you, choose **More info › Run anyway**.
+- **Linux** (`…-linux-x86_64.tar.gz`): extract and run `PixelNethack.x86_64`.
+- **macOS** (`…-macos-universal.zip`): unzip, then right-click `PixelNethack.app` and choose
+  **Open**, then **Open** again; or run `xattr -dr com.apple.quarantine PixelNethack.app`.
+- **Android** (`…-android.apk`): open the file on the device and allow your browser or file
+  manager to **install unknown apps** when asked. Each release is signed with a new key, so
+  uninstall the old version before installing a newer one (this deletes your saves).
+- **iOS** (`…-ios-unsigned.ipa`): sideload it with a tool that signs it with your own Apple ID,
+  such as AltStore or Sideloadly; or open `…-ios-xcode-project.zip` in Xcode, set your team
+  under Signing & Capabilities, and run it on your device.
+
+Each release also includes the full source (`…-source.tar.gz`, NetHack included).
+
+## Building
 
 Needs Python 3, [SCons](https://scons.org) 4.x, GCC or Clang, and
 [Godot 4.7.2](https://godotengine.org/download).
@@ -20,6 +36,27 @@ scons            # add target=template_release for a release build
 
 This builds the extension and NetHack into `godot/bin/` and NetHack's data
 into `godot/nethack/`. Set `CC`/`CXX` to choose the compiler.
+
+Other platforms (CI builds them all; see `.github/workflows/build.yml`):
+
+```sh
+scons platform=windows use_mingw=yes target=template_release   # on Linux, MinGW-w64 (posix threads)
+scons platform=android arch=arm64 target=template_release      # ANDROID_HOME with NDK 28.1.13356709
+scons platform=macos arch=universal target=template_release    # on macOS
+scons platform=ios arch=arm64 target=template_release          # on macOS with Xcode
+```
+
+Then export with a preset from `godot/export_presets.cfg`, for example
+`godot --headless --path godot --export-release "Linux" ../export/linux/PixelNethack.x86_64`.
+`tools/godot_templates.py` installs just the export templates you need.
+The Android export needs a keystore in the `GODOT_ANDROID_KEYSTORE_*` environment variables, and the
+iOS export a team id; never commit either.
+
+## Releasing
+
+Push a tag `vX.Y.Z` on `main`: the Release workflow builds every platform and publishes a
+GitHub Release with one package per platform and the source archive. Running the workflow
+by hand is a dry run that uploads the same files as an artifact instead.
 
 ## Testing
 

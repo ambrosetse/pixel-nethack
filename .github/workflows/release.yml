@@ -1,0 +1,101 @@
+# Builds every platform and publishes a GitHub Release for a v* tag.
+# Run by hand (workflow_dispatch) it is a dry run: the same packages,
+# uploaded as the "release-preview" artifact, and no Release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=dryrun-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: version
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  # NetHack's licence requires the source to be offered with the binaries:
+  # the whole tree, NetHack and godot-cpp included.
+  source:
+    needs: version
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Submodules
+        run: |
+          git submodule update --init thirdparty/godot-cpp thirdparty/NetHack
+          git -C thirdparty/NetHack submodule update --init submodules/lua
+      - name: Source archive
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist"
+          tar --exclude-vcs --exclude=./.github -czf "$RUNNER_TEMP/dist/PixelNethack-$VERSION-source.tar.gz" \
+            --transform "s,^\.,PixelNethack-$VERSION-source," .
+          ls -l "$RUNNER_TEMP/dist"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pkg-source
+          path: ${{ runner.temp }}/dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: [version, build, source]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: pkg-*
+          path: dist
+          merge-multiple: true
+
+      - name: Check one package per platform
+        run: |
+          ls -l dist
+          for f in windows-x86_64.zip linux-x86_64.tar.gz macos-universal.zip android.apk \
+                   ios-unsigned.ipa ios-xcode-project.zip source.tar.gz; do
+            test -s "dist/PixelNethack-$VERSION-$f" || { echo "missing: $f"; exit 1; }
+          done
+
+      - name: Dry run - upload what would be released
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-preview
+          path: dist/*
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<EOF
+          Pixel Nethack $VERSION: NetHack 5.0.0 with a touch-first Godot interface.
+
+          The builds are unsigned; see the README's Download section for how to install them.
+          NetHack is distributed under the NetHack General Public License; the source of this
+          release, NetHack included, is \`PixelNethack-$VERSION-source.tar.gz\`.
+          EOF
+          gh release create "$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Pixel Nethack $VERSION" --notes-file notes.md

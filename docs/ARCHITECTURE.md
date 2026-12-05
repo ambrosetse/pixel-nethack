@@ -119,6 +119,42 @@ Each answer method returns `false`, with a warning, when the request it names
 See the README. The smoke test (`godot/tests/smoke_test.gd`) is the
 executable example of this API.
 
+## Platforms
+
+| Platform | Build | Core library | A second game in one process |
+|---|---|---|---|
+| Linux x86_64 | GCC/Clang | `.so` beside the extension | reloaded; copy fallback |
+| Windows x86_64 | MinGW-w64, cross from Linux | `.dll` beside the extension | reloaded; copy fallback |
+| macOS universal | Apple Clang | `.dylib` in `Contents/Frameworks` | reloaded; copy fallback |
+| Android arm64, x86_64 | NDK Clang | `.so` in the APK, opened by name | reloaded if Android unloads it |
+| iOS arm64 | Xcode Clang | its own framework, embedded by Godot | reloaded if iOS unloads it |
+
+- **Reloading.** Each game loads the core and closes it afterwards. Where the
+  system keeps a closed library mapped, desktop builds load a copy from a
+  private temporary directory. Android and iOS only run code from the app's
+  own package, so there is no copy: `start_game()` returns `false` with the
+  error "close and reopen the app to play again".
+- **iOS** wraps every `.dylib` the export lists in a framework
+  (`Frameworks/<name>.framework/<name>`), so `CoreLibrary` looks for the core
+  in `../<core>.framework/` beside the extension's own framework.
+- **Windows** does not use NetHack's `sys/windows/windmain.c`: that starts its
+  console or GUI port and keeps files beside the executable and in the user
+  profile. `engine/src/nh_winmain.c` follows the Unix entry point instead, so
+  every file stays in the playground, with saves in `save/`. Windows NetHack
+  names a save `<name>.NetHack-saved-game`, with the name `fname_encode`d
+  (characters other than letters, digits, `_`, `-` and `.` become `%XX`)
+  rather than regularized. NetHack's Windows sources expect a
+  case-insensitive file system, so the build writes lowercase-forwarding
+  headers under `build/nh/winshim/`.
+- **Data.** Exports include `nethack/*` (the data, tiles and `LICENSE`) as
+  plain files inside the `.pck`, APK or app bundle; `start_game()` copies
+  `nethack/dat` from `res://` to the playground under `user://`, so the same
+  code works from inside an APK or an iOS bundle.
+- **Signing.** None. The Android build is signed with a key CI generates for
+  each run; the iOS project is built with signing off (Godot needs a team id
+  to write it, so CI passes a placeholder); macOS gets Godot's ad-hoc
+  signature.
+
 ## Notes for platform builds
 
 - Compiler: GCC or Clang (`CC`/`CXX` to override, `HOST_CC` for the
@@ -127,6 +163,4 @@ executable example of this API.
   supported.
 - A new platform needs its entries in `pixelnethack.gdextension`, under both
   `[libraries]` and `[dependencies]` (the core library), and a check that
-  `CoreLibrary` can load the core: Android forbids loading code from the
-  app's data directory, so the private-copy fallback cannot work there;
-  iOS needs the core embedded as a framework.
+  `CoreLibrary` can find and load the core there.

@@ -13,8 +13,8 @@ None of the builds are signed, so each system asks you to confirm once:
 - **Windows** (`…-windows-x86_64.zip`): unzip and run `PixelNethack.exe`. If SmartScreen
   warns you, choose **More info › Run anyway**.
 - **Linux** (`…-linux-x86_64.tar.gz`): extract and run `PixelNethack.x86_64`.
-- **macOS** (`…-macos-universal.zip`): unzip, then right-click `PixelNethack.app` and choose
-  **Open**, then **Open** again; or run `xattr -dr com.apple.quarantine PixelNethack.app`.
+- **macOS** (`…-macos-universal.zip`): unzip, then right-click `Pixel Nethack.app` and choose
+  **Open**, then **Open** again; or run `xattr -dr com.apple.quarantine "Pixel Nethack.app"`.
 - **Android** (`…-android.apk`): open the file on the device and allow your browser or file
   manager to **install unknown apps** when asked. Each release is signed with a new key, so
   uninstall the old version before installing a newer one (this deletes your saves).

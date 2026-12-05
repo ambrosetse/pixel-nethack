@@ -251,13 +251,6 @@ file_newer(const char *a_path, const char *b_path)
     return difftime(a_sb.st_mtime, b_sb.st_mtime) > 0;
 }
 
-/* Not a portable (USB-drive) install. */
-const char *
-get_portable_device(void)
-{
-    return "";
-}
-
 #ifdef PORT_HELP
 void
 port_help(void)

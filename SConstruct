@@ -44,7 +44,7 @@ if platform == "android":
 if platform == "windows":
     # What NetHack's Windows system layer (sys/windows/windsys.c) calls.
     core_env.Append(LIBS=["user32", "gdi32", "advapi32", "shell32", "ole32", "userenv",
-                          "winmm", "bcrypt"])
+                          "winmm", "bcrypt", "rpcrt4", "uuid"])
 core = core_env.SharedLibrary("godot/bin/" + core_name, nethack["objects"])
 
 ext = env.Clone()

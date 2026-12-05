@@ -40,12 +40,13 @@ struct InventoryItem {
 enum class EventType {
     Message, MapGlyph, MapClear, MapFlush, Cursor, Player, Status, Conditions,
     StatusFlush, Inventory, Bell, InputRequest, PromptRequest,
-    DirectionRequest, TextRequest, MenuRequest, TextWindowRequest, GameEnded,
+    DirectionRequest, TextRequest, MenuRequest, TextWindowRequest, RequestClosed, GameEnded,
 };
 
 struct Event {
     EventType type;
     int i[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+    int request_id = 0;
     std::string s1, s2;
     std::vector<std::string> lines;
     std::vector<MenuItem> items;
@@ -73,13 +74,17 @@ public:
     void send_keys(const godot::String &keys);
     void send_extended_command(const godot::String &command);
     void send_click(int x, int y, int button);
-    void answer_prompt(int key);
-    void choose_direction(int dx, int dy, int dz);
-    void submit_text(const godot::String &text);
-    void cancel_text();
-    void choose_menu_items(const godot::Array &indices, const godot::Array &counts);
-    void cancel_menu();
-    void dismiss_text_window();
+    // Answers. request_id is the id the *_requested signal carried; -1
+    // answers whichever request of that kind is open. Each returns false,
+    // with a warning, when that request is no longer open.
+    bool answer_prompt(int key, int request_id);
+    bool choose_direction(int dx, int dy, int dz, int request_id);
+    bool submit_text(const godot::String &text, int request_id);
+    bool cancel_text(int request_id);
+    bool choose_menu_items(const godot::Array &indices, const godot::Array &counts,
+                           int request_id);
+    bool cancel_menu(int request_id);
+    bool dismiss_text_window(int request_id);
 
     // Called from the NetHack thread through the C bridge.
     void push_event(Event &&ev);
@@ -115,9 +120,16 @@ private:
     void emit_event(const Event &ev);
     void stop_thread();
     // Caller holds mutex_. Opens a request and waits until it is answered,
-    // a queued key may answer it (when keys_answer is true), or hangup.
+    // a queued key may answer it (when keys_answer is true), or hangup; then
+    // queues request_closed for it.
     bool wait_answer(std::unique_lock<std::mutex> &lock, Pending kind, Event &&request,
                      bool keys_answer);
+    // Caller holds mutex_. True when an answer from the UI may be taken for
+    // the open request; warns and returns false otherwise.
+    bool accepts_answer(Pending kind, int request_id, const char *method) const;
+    // Caller holds mutex_. Drops queued map clicks, which cannot answer a
+    // prompt or dismiss a text window, and says whether a key is left.
+    bool key_waiting();
 
     mutable std::mutex mutex_;
     std::condition_variable cv_;
@@ -125,6 +137,8 @@ private:
     std::deque<pnb_input> keys_;
     std::deque<std::string> ext_commands_;
     Pending pending_ = Pending::None;
+    int pending_id_ = 0;
+    int next_request_id_ = 0;
     Answer answer_;
     bool hangup_ = false;
     std::atomic<bool> running_{false};

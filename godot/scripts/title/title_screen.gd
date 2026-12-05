@@ -1,0 +1,153 @@
+## The title screen: Continue (when the player has a saved game), New Game,
+## and Quit on desktop. A new game takes a name and either a random character
+## or NetHack's own role, race, gender and alignment menus.
+extends Control
+
+var name_edit: LineEdit
+var random_check: CheckButton
+var continue_button: Button
+var new_button: Button
+var status_label: Label
+var _profile := {}
+var _confirm: Control
+
+
+func _ready() -> void:
+	theme = DialogStyle.theme()
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = DialogStyle.BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = minf(440.0, get_viewport_rect().size.x - 32.0)
+	col.add_theme_constant_override("separation", 14)
+	center.add_child(col)
+
+	var title := Label.new()
+	title.text = "Pixel Nethack"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 52)
+	title.add_theme_color_override("font_color", DialogStyle.HEADER)
+	col.add_child(title)
+	var sub := Label.new()
+	sub.text = "NetHack 5.0, by touch"
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_color_override("font_color", DialogStyle.MUTED)
+	col.add_child(sub)
+	col.add_child(HSeparator.new())
+
+	_profile = SaveGames.load_profile()
+	var player := str(_profile.get("name", ""))
+
+	continue_button = PromptDialogBase.make_button("Continue", true)
+	continue_button.pressed.connect(continue_game)
+	col.add_child(continue_button)
+
+	name_edit = LineEdit.new()
+	name_edit.placeholder_text = "Your name"
+	name_edit.text = player if player != "" else SaveGames.DEFAULT_NAME
+	name_edit.max_length = 30
+	name_edit.custom_minimum_size.y = DialogStyle.BUTTON_HEIGHT
+	name_edit.virtual_keyboard_enabled = true
+	name_edit.text_submitted.connect(func(_t): new_game())
+	col.add_child(name_edit)
+	random_check = CheckButton.new()
+	random_check.text = "Random character"
+	random_check.button_pressed = bool(_profile.get("random", false))
+	col.add_child(random_check)
+	new_button = PromptDialogBase.make_button("New Game")
+	new_button.pressed.connect(new_game)
+	col.add_child(new_button)
+	if not OS.has_feature("mobile") and not OS.has_feature("web"):
+		var quit := PromptDialogBase.make_button("Quit")
+		quit.pressed.connect(func(): get_tree().quit())
+		col.add_child(quit)
+	status_label = Label.new()
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_label.add_theme_color_override("font_color", DialogStyle.MUTED)
+	status_label.add_theme_font_size_override("font_size", DialogStyle.SMALL_FONT_SIZE)
+	col.add_child(status_label)
+
+	_refresh()
+
+
+func _refresh() -> void:
+	var player := str(_profile.get("name", ""))
+	var can_continue := player != "" and SaveGames.has_save(player)
+	continue_button.visible = can_continue
+	continue_button.text = "Continue as %s" % player if can_continue else "Continue"
+	if can_continue:
+		continue_button.grab_focus()
+	else:
+		new_button.grab_focus()
+
+
+func continue_game() -> void:
+	var player := str(_profile.get("name", ""))
+	if player == "" or not SaveGames.has_save(player):
+		_refresh()
+		return
+	PromptRouter.launch({"name": player, "playground": SaveGames.playground})
+
+
+func new_game() -> void:
+	var player := name_edit.text.strip_edges()
+	if player == "":
+		player = SaveGames.DEFAULT_NAME
+	if SaveGames.has_save(player):
+		_ask_replace(player)
+		return
+	_start_new(player)
+
+
+func _start_new(player: String) -> void:
+	_profile["name"] = player
+	_profile["random"] = random_check.button_pressed
+	SaveGames.save_profile(_profile)
+	var options := {"name": player, "playground": SaveGames.playground}
+	if random_check.button_pressed:
+		for k in PromptRouter.CHARACTER_KEYS:
+			options[k] = "random"
+	PromptRouter.launch(options)
+
+
+## A new game under a name with a save would restore it; ask before deleting.
+func _ask_replace(player: String) -> void:
+	if is_instance_valid(_confirm):
+		return
+	_confirm = ConfirmReplace.new().setup(player, func(yes: bool):
+		_confirm = null
+		if yes:
+			SaveGames.delete_save(player)
+			_start_new(player))
+	add_child(_confirm)
+
+
+## A yes/no layer for the title screen itself (not a NetHack prompt).
+class ConfirmReplace extends PromptDialogBase:
+	var _cb: Callable
+
+	func setup(player: String, cb: Callable) -> ConfirmReplace:
+		_cb = cb
+		title_label.text = "%s already has a saved game. Delete it and start over?" % player
+		add_footer_button("Keep it", cancel)
+		add_footer_button("Delete and start", confirm)
+		return self
+
+	func _focus_first() -> void:
+		footer.get_child(0).grab_focus()
+
+	func confirm() -> void:
+		if not _done:
+			finish()
+			_cb.call(true)
+
+	func cancel() -> void:
+		if not _done:
+			finish()
+			_cb.call(false)

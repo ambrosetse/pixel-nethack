@@ -36,16 +36,27 @@ GDScript UI ── methods ──▶ NetHackSession (C++, main thread)
 - The node drains the queue every process frame and emits every signal **on the
   main thread**. The NetHack thread never touches the Godot API; events carry
   plain C++ data.
+- Every request signal carries a `request_id`, unique for the life of the
+  node. Answer with that id: an answer whose request is no longer open is
+  refused (the method returns `false`), so a late tap can never land on the
+  next prompt. Passing `-1` answers whichever request of that kind is open.
+- Every request ends with `request_closed(request_id)`, however it ended: the
+  UI's answer, a queued key, NetHack re-asking, or `save_and_exit()`. Close
+  the matching dialog on it, not on your own answer.
 - Keys are queued, so typing ahead works: a queued key also answers a yes/no
-  or direction prompt and dismisses a text window, as on a terminal.
+  or direction prompt and dismisses a text window, as on a terminal. Map
+  clicks queued while one of those is open are dropped; they never answer it.
 - NetHack keeps state in statics it never resets, so NetHack and the port are
   a separate shared library (`libnethackcore.*`), loaded fresh for each game
   and unloaded after it. If a platform does not really unload it, the next
-  game loads a temporary copy.
+  game loads a copy placed in a new private temporary directory.
 - NetHack ends a game by calling `exit()`; the core is compiled with
   `exit` redirected to a function that returns to the thread's entry point.
 - NetHack opens its files relative to the working directory, so the game
   thread `chdir`s into the playground. Godot itself uses absolute paths.
+- NetHack's Unix `main` sets a restrictive process-wide umask. The port puts
+  the host's umask back as soon as its window procs start, so directories
+  Godot creates mid-game stay usable.
 
 ## Data
 
@@ -72,11 +83,14 @@ signals comes from NetHack's tilemap. Background is transparent.
 | `send_key(key: int)` / `send_keys(text: String)` | Queue keystrokes (NetHack commands). |
 | `send_extended_command(name: String)` | Queue `#name`, e.g. `"pray"`. |
 | `send_click(x, y, button := 1)` | Map click as NetHack mouse button 1 or 2. By default 1 runs `therecmdmenu` (a menu of actions for that square) and 2 runs `clicklook`; NetHack's `BIND` config option rebinds them. |
-| `answer_prompt(key: int)` | Answer `prompt_requested` (or a direction by key). |
-| `choose_direction(dx, dy, dz := 0)` | Answer `direction_requested`; `dz` ±1 is up/down, all 0 is self. |
-| `submit_text(text)` / `cancel_text()` | Answer `text_requested`. |
-| `choose_menu_items(indices: Array, counts := [])` / `cancel_menu()` | Answer `menu_requested` with item `index` values; a count of -1 (default) means all. |
-| `dismiss_text_window()` | Answer `text_window_requested`. |
+| `answer_prompt(key: int, request_id := -1) -> bool` | Answer `prompt_requested` (or a direction by key). |
+| `choose_direction(dx, dy, dz := 0, request_id := -1) -> bool` | Answer `direction_requested`; `dz` ±1 is up/down, all 0 is self. |
+| `submit_text(text, request_id := -1) -> bool` / `cancel_text(request_id := -1) -> bool` | Answer `text_requested`. |
+| `choose_menu_items(indices: Array, counts := [], request_id := -1) -> bool` / `cancel_menu(request_id := -1) -> bool` | Answer `menu_requested` with item `index` values; a count of -1 (default) means all. |
+| `dismiss_text_window(request_id := -1) -> bool` | Answer `text_window_requested`. |
+
+Each answer method returns `false`, with a warning, when the request it names
+(or, with `-1`, any request of its kind) is no longer open.
 
 ### Signals
 
@@ -85,17 +99,18 @@ signals comes from NetHack's tilemap. Background is transparent.
 | `map_glyph(x, y, glyph, tile, ch, color, flags, bg_glyph, bg_tile)` | A map cell changed. `x` 1–79, `y` 0–20. `flags` are NetHack's `MG_*` glyph flags. |
 | `map_cleared()` / `map_flushed()` | Map wiped (level change) / a batch of updates is complete. |
 | `cursor_moved(x, y)` / `player_moved(x, y)` | Map cursor / hero position. |
-| `status_changed(field, value, color, percent)` | `field` is one of `title str dx co in wi ch align score cap gold energy energy_max xp_level ac hit_dice time hunger hp hp_max level_desc exp_points weapon armor terrain version`; `percent` drives HP/Pw bars. |
+| `status_changed(field, value, color, percent)` | `field` is one of `title str dx co in wi ch align score cap gold energy energy_max xp_level ac hit_dice time hunger hp hp_max level_desc exp_points weapon armor terrain version`, plus `depth` (the level's depth as a number string, e.g. `"3"`) and `dungeon` (the branch name, e.g. `"The Dungeons of Doom"`, `"The Quest"`), which follow every `level_desc`; `percent` drives HP/Pw bars. |
 | `conditions_changed(conditions)` | Active conditions, e.g. `["Blind", "Conf"]`. |
 | `status_flushed()` | A batch of status updates is complete. |
 | `message(text, attr)` | A message-log line. |
-| `inventory_changed(items)` | Full inventory: `letter, text, glyph, tile, object_class, quantity, worn`. |
+| `inventory_changed(items)` | Full inventory, one Dictionary per item: `letter` (a one-character String), `text`, `glyph`, `tile`, `object_class`, `quantity`, `worn`. |
 | `input_requested()` | NetHack waits for a command. |
-| `prompt_requested(query, choices, default_key)` | Yes/no-style question; `choices` empty means any key. |
-| `direction_requested(query)` | Pick a direction. |
-| `text_requested(prompt, kind)` | Text entry; `kind` is `getlin`, `name` or `extcmd`. |
-| `menu_requested(window, prompt, how, items)` | `how`: 0 display only, 1 pick one, 2 pick any. Items: `index, text, glyph, tile, accelerator, group_accelerator, attr, color, selectable, preselected`. |
-| `text_window_requested(window, lines)` | A text page to show until dismissed. |
+| `prompt_requested(query, choices, default_key, request_id)` | Yes/no-style question; `choices` empty means any key. |
+| `direction_requested(query, request_id)` | Pick a direction. |
+| `text_requested(prompt, kind, request_id)` | Text entry; `kind` is `getlin`, `name` or `extcmd`. |
+| `menu_requested(window, prompt, how, items, request_id)` | `how`: 0 display only, 1 pick one, 2 pick any. Items: `index, text, glyph, tile, accelerator, group_accelerator, attr, color, selectable, preselected`. |
+| `text_window_requested(window, lines, request_id)` | A text page to show until dismissed. |
+| `request_closed(request_id)` | That request is over, answered by the UI or not. |
 | `bell()` | NetHack beeped. |
 | `game_ended(status, game_over, saved)` | The thread finished; a new game may start. |
 
@@ -113,5 +128,5 @@ executable example of this API.
 - A new platform needs its entries in `pixelnethack.gdextension`, under both
   `[libraries]` and `[dependencies]` (the core library), and a check that
   `CoreLibrary` can load the core: Android forbids loading code from the
-  app's data directory, so the temporary-copy fallback cannot work there;
+  app's data directory, so the private-copy fallback cannot work there;
   iOS needs the core embedded as a framework.

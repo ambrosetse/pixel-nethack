@@ -6,7 +6,6 @@ name: Release
 on:
   push:
     tags: ["v*"]
-    branches: [feat/s4-ci-release]  # TEMPORARY: dry run before merge
   workflow_dispatch:
 
 permissions:

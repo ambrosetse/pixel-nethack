@@ -237,9 +237,13 @@ data += manifest
 
 def build_tiles(target, source, env):
     nhtiles.convert(target[0].abspath, target[1].abspath, [s.abspath for s in source])
+    # The UI reads tiles.png as plain bytes. Imported as a texture, the PNG
+    # itself would be left out of exported builds; "keep" ships it as is.
+    with open(target[2].abspath, "w") as f:
+        f.write('[remap]\n\nimporter="keep"\n')
 
 
-data += env.Command([DATA_OUT + "tiles.png", DATA_OUT + "tiles.json"],
+data += env.Command([DATA_OUT + "tiles.png", DATA_OUT + "tiles.json", DATA_OUT + "tiles.png.import"],
                     [nh("win/share/monsters.txt"), nh("win/share/objects.txt"),
                      nh("win/share/other.txt")], build_tiles)
 

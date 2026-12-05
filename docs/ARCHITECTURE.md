@@ -149,7 +149,9 @@ executable example of this API.
 - **Data.** Exports include `nethack/*` (the data, tiles and `LICENSE`) as
   plain files inside the `.pck`, APK or app bundle; `start_game()` copies
   `nethack/dat` from `res://` to the playground under `user://`, so the same
-  code works from inside an APK or an iOS bundle.
+  code works from inside an APK or an iOS bundle. `tiles.png` is read as
+  plain bytes, so the build gives it a `keep` import file: imported as a
+  texture, the PNG itself would be left out of exports.
 - **Signing.** None. The Android build is signed with a key CI generates for
   each run; the iOS project is built with signing off (Godot needs a team id
   to write it, so CI passes a placeholder); macOS gets Godot's ad-hoc

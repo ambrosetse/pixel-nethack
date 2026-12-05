@@ -10,7 +10,7 @@ namespace pixelnethack {
 // game and unloaded after it: NetHack keeps game state in static variables
 // that nothing resets, so a second game in the same process needs a new copy
 // of the library's data. If the platform does not really unload a closed
-// library, the next load uses a uniquely named temporary copy instead.
+// library, the next load uses a copy in a new private temporary directory.
 class CoreLibrary {
 public:
     ~CoreLibrary() { unload(); }
@@ -26,6 +26,7 @@ private:
     void *handle_ = nullptr;
     pnh_run_fn run_ = nullptr;
     std::string temp_copy_;
+    std::string temp_dir_;
 };
 
 } // namespace pixelnethack

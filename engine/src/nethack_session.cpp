@@ -43,7 +43,7 @@ std::string safe(const char *s) {
 
 } // namespace
 
-const pnb_host *host_table();  // the C callbacks, at the bottom of this file
+const pnb_host *host_table();  // the C callbacks the core library calls
 
 NetHackSession *NetHackSession::active() {
     return g_active.load();
@@ -290,14 +290,15 @@ void NetHackSession::emit_event(const Event &ev) {
             emit_signal("input_requested");
             break;
         case EventType::PromptRequest:
-            emit_signal("prompt_requested", godot_str(ev.s1), godot_str(ev.s2), ev.i[0]);
+            emit_signal("prompt_requested", godot_str(ev.s1), godot_str(ev.s2), ev.i[0],
+                        ev.request_id);
             break;
         case EventType::DirectionRequest:
-            emit_signal("direction_requested", godot_str(ev.s1));
+            emit_signal("direction_requested", godot_str(ev.s1), ev.request_id);
             break;
         case EventType::TextRequest: {
             static const char *const kinds[] = {"getlin", "name", "extcmd"};
-            emit_signal("text_requested", godot_str(ev.s1), String(kinds[ev.i[0]]));
+            emit_signal("text_requested", godot_str(ev.s1), String(kinds[ev.i[0]]), ev.request_id);
             break;
         }
         case EventType::MenuRequest: {
@@ -318,7 +319,7 @@ void NetHackSession::emit_event(const Event &ev) {
                 d["preselected"] = it.preselected;
                 items.push_back(d);
             }
-            emit_signal("menu_requested", ev.i[0], godot_str(ev.s1), ev.i[1], items);
+            emit_signal("menu_requested", ev.i[0], godot_str(ev.s1), ev.i[1], items, ev.request_id);
             break;
         }
         case EventType::TextWindowRequest: {
@@ -326,9 +327,12 @@ void NetHackSession::emit_event(const Event &ev) {
             for (const std::string &s : ev.lines) {
                 lines.push_back(godot_str(s));
             }
-            emit_signal("text_window_requested", ev.i[0], lines);
+            emit_signal("text_window_requested", ev.i[0], lines, ev.request_id);
             break;
         }
+        case EventType::RequestClosed:
+            emit_signal("request_closed", ev.request_id);
+            break;
         case EventType::GameEnded:
             thread_.join();
             core_.unload();
@@ -371,54 +375,67 @@ void NetHackSession::send_click(int x, int y, int button) {
     cv_.notify_all();
 }
 
-void NetHackSession::answer_prompt(int key) {
+bool NetHackSession::accepts_answer(Pending kind, int request_id, const char *method) const {
+    if (pending_ != kind || answer_.ready) {
+        UtilityFunctions::push_warning("NetHackSession.", method, ": no such request is open");
+        return false;
+    }
+    if (request_id >= 0 && request_id != pending_id_) {
+        UtilityFunctions::push_warning("NetHackSession.", method, ": request ", request_id,
+                                       " is closed");
+        return false;
+    }
+    return true;
+}
+
+bool NetHackSession::answer_prompt(int key, int request_id) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (pending_ != Pending::Prompt) {
-        UtilityFunctions::push_warning("NetHackSession.answer_prompt: no prompt is open");
-        return;
+    if (!accepts_answer(Pending::Prompt, request_id, "answer_prompt")) {
+        return false;
     }
     answer_.prompt = pnb_prompt_answer{key, 0, 0, 0, 0};
     answer_.ready = true;
     cv_.notify_all();
+    return true;
 }
 
-void NetHackSession::choose_direction(int dx, int dy, int dz) {
+bool NetHackSession::choose_direction(int dx, int dy, int dz, int request_id) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (pending_ != Pending::Prompt) {
-        UtilityFunctions::push_warning("NetHackSession.choose_direction: no prompt is open");
-        return;
+    if (!accepts_answer(Pending::Prompt, request_id, "choose_direction")) {
+        return false;
     }
     answer_.prompt = pnb_prompt_answer{0, 1, dx, dy, dz};
     answer_.ready = true;
     cv_.notify_all();
+    return true;
 }
 
-void NetHackSession::submit_text(const String &text) {
+bool NetHackSession::submit_text(const String &text, int request_id) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (pending_ != Pending::Text) {
-        UtilityFunctions::push_warning("NetHackSession.submit_text: no text prompt is open");
-        return;
+    if (!accepts_answer(Pending::Text, request_id, "submit_text")) {
+        return false;
     }
     answer_.text = utf8(text);
     answer_.ready = true;
     cv_.notify_all();
+    return true;
 }
 
-void NetHackSession::cancel_text() {
+bool NetHackSession::cancel_text(int request_id) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (pending_ != Pending::Text) {
-        return;
+    if (!accepts_answer(Pending::Text, request_id, "cancel_text")) {
+        return false;
     }
     answer_.cancelled = true;
     answer_.ready = true;
     cv_.notify_all();
+    return true;
 }
 
-void NetHackSession::choose_menu_items(const Array &indices, const Array &counts) {
+bool NetHackSession::choose_menu_items(const Array &indices, const Array &counts, int request_id) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (pending_ != Pending::Menu) {
-        UtilityFunctions::push_warning("NetHackSession.choose_menu_items: no menu is open");
-        return;
+    if (!accepts_answer(Pending::Menu, request_id, "choose_menu_items")) {
+        return false;
     }
     answer_.chosen.clear();
     answer_.counts.clear();
@@ -428,25 +445,28 @@ void NetHackSession::choose_menu_items(const Array &indices, const Array &counts
     }
     answer_.ready = true;
     cv_.notify_all();
+    return true;
 }
 
-void NetHackSession::cancel_menu() {
+bool NetHackSession::cancel_menu(int request_id) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (pending_ != Pending::Menu) {
-        return;
+    if (!accepts_answer(Pending::Menu, request_id, "cancel_menu")) {
+        return false;
     }
     answer_.cancelled = true;
     answer_.ready = true;
     cv_.notify_all();
+    return true;
 }
 
-void NetHackSession::dismiss_text_window() {
+bool NetHackSession::dismiss_text_window(int request_id) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (pending_ != Pending::TextWindow) {
-        return;
+    if (!accepts_answer(Pending::TextWindow, request_id, "dismiss_text_window")) {
+        return false;
     }
     answer_.ready = true;
     cv_.notify_all();
+    return true;
 }
 
 // --- NetHack thread ------------------------------------------------------------
@@ -478,11 +498,33 @@ void NetHackSession::inventory_end() {
 bool NetHackSession::wait_answer(std::unique_lock<std::mutex> &lock, Pending kind, Event &&request,
                                  bool keys_answer) {
     pending_ = kind;
+    pending_id_ = ++next_request_id_;
     answer_ = Answer();
+    request.request_id = pending_id_;
     events_.push_back(std::move(request));
-    cv_.wait(lock, [&] { return hangup_ || answer_.ready || (keys_answer && !keys_.empty()); });
+    cv_.wait(lock, [&] {
+        if (hangup_ || answer_.ready) {
+            return true;
+        }
+        if (!keys_answer) {
+            return false;
+        }
+        return kind == Pending::Input ? !keys_.empty() : key_waiting();
+    });
+    if (kind != Pending::Input) {
+        Event closed{EventType::RequestClosed};
+        closed.request_id = pending_id_;
+        events_.push_back(std::move(closed));
+    }
     pending_ = Pending::None;
     return !hangup_;
+}
+
+bool NetHackSession::key_waiting() {
+    while (!keys_.empty() && keys_.front().key == 0) {
+        keys_.pop_front();
+    }
+    return !keys_.empty();
 }
 
 int NetHackSession::wait_input(pnb_input *out) {
@@ -504,7 +546,7 @@ int NetHackSession::wait_prompt(const char *query, const char *choices, int def,
     if (hangup_) {
         return PNB_HANGUP;
     }
-    if (keys_.empty()) {
+    if (!key_waiting()) {
         Event ev{is_direction ? EventType::DirectionRequest : EventType::PromptRequest};
         ev.s1 = safe(query);
         ev.s2 = safe(choices);
@@ -597,7 +639,7 @@ int NetHackSession::wait_text_window(int window, const char *const *lines, int c
     if (hangup_) {
         return PNB_HANGUP;
     }
-    if (!keys_.empty()) {
+    if (key_waiting()) {
         keys_.pop_front();  // a typed-ahead key dismisses it, as on a terminal
         return PNB_OK;
     }
@@ -609,7 +651,7 @@ int NetHackSession::wait_text_window(int window, const char *const *lines, int c
     if (!wait_answer(lock, Pending::TextWindow, std::move(ev), true)) {
         return PNB_HANGUP;
     }
-    if (!answer_.ready && !keys_.empty()) {
+    if (!answer_.ready && key_waiting()) {
         keys_.pop_front();
     }
     return PNB_OK;
@@ -627,15 +669,20 @@ void NetHackSession::_bind_methods() {
                          &NetHackSession::send_extended_command);
     ClassDB::bind_method(D_METHOD("send_click", "x", "y", "button"), &NetHackSession::send_click,
                          DEFVAL(1));
-    ClassDB::bind_method(D_METHOD("answer_prompt", "key"), &NetHackSession::answer_prompt);
-    ClassDB::bind_method(D_METHOD("choose_direction", "dx", "dy", "dz"),
-                         &NetHackSession::choose_direction, DEFVAL(0));
-    ClassDB::bind_method(D_METHOD("submit_text", "text"), &NetHackSession::submit_text);
-    ClassDB::bind_method(D_METHOD("cancel_text"), &NetHackSession::cancel_text);
-    ClassDB::bind_method(D_METHOD("choose_menu_items", "indices", "counts"),
-                         &NetHackSession::choose_menu_items, DEFVAL(Array()));
-    ClassDB::bind_method(D_METHOD("cancel_menu"), &NetHackSession::cancel_menu);
-    ClassDB::bind_method(D_METHOD("dismiss_text_window"), &NetHackSession::dismiss_text_window);
+    ClassDB::bind_method(D_METHOD("answer_prompt", "key", "request_id"),
+                         &NetHackSession::answer_prompt, DEFVAL(-1));
+    ClassDB::bind_method(D_METHOD("choose_direction", "dx", "dy", "dz", "request_id"),
+                         &NetHackSession::choose_direction, DEFVAL(0), DEFVAL(-1));
+    ClassDB::bind_method(D_METHOD("submit_text", "text", "request_id"), &NetHackSession::submit_text,
+                         DEFVAL(-1));
+    ClassDB::bind_method(D_METHOD("cancel_text", "request_id"), &NetHackSession::cancel_text,
+                         DEFVAL(-1));
+    ClassDB::bind_method(D_METHOD("choose_menu_items", "indices", "counts", "request_id"),
+                         &NetHackSession::choose_menu_items, DEFVAL(Array()), DEFVAL(-1));
+    ClassDB::bind_method(D_METHOD("cancel_menu", "request_id"), &NetHackSession::cancel_menu,
+                         DEFVAL(-1));
+    ClassDB::bind_method(D_METHOD("dismiss_text_window", "request_id"),
+                         &NetHackSession::dismiss_text_window, DEFVAL(-1));
 
     ADD_SIGNAL(MethodInfo("message", PropertyInfo(Variant::STRING, "text"),
                           PropertyInfo(Variant::INT, "attr")));
@@ -657,15 +704,19 @@ void NetHackSession::_bind_methods() {
     ADD_SIGNAL(MethodInfo("bell"));
     ADD_SIGNAL(MethodInfo("input_requested"));
     ADD_SIGNAL(MethodInfo("prompt_requested", PropertyInfo(Variant::STRING, "query"),
-                          PropertyInfo(Variant::STRING, "choices"), PropertyInfo(Variant::INT, "default_key")));
-    ADD_SIGNAL(MethodInfo("direction_requested", PropertyInfo(Variant::STRING, "query")));
+                          PropertyInfo(Variant::STRING, "choices"), PropertyInfo(Variant::INT, "default_key"),
+                          PropertyInfo(Variant::INT, "request_id")));
+    ADD_SIGNAL(MethodInfo("direction_requested", PropertyInfo(Variant::STRING, "query"),
+                          PropertyInfo(Variant::INT, "request_id")));
     ADD_SIGNAL(MethodInfo("text_requested", PropertyInfo(Variant::STRING, "prompt"),
-                          PropertyInfo(Variant::STRING, "kind")));
+                          PropertyInfo(Variant::STRING, "kind"), PropertyInfo(Variant::INT, "request_id")));
     ADD_SIGNAL(MethodInfo("menu_requested", PropertyInfo(Variant::INT, "window"),
                           PropertyInfo(Variant::STRING, "prompt"), PropertyInfo(Variant::INT, "how"),
-                          PropertyInfo(Variant::ARRAY, "items")));
+                          PropertyInfo(Variant::ARRAY, "items"), PropertyInfo(Variant::INT, "request_id")));
     ADD_SIGNAL(MethodInfo("text_window_requested", PropertyInfo(Variant::INT, "window"),
-                          PropertyInfo(Variant::PACKED_STRING_ARRAY, "lines")));
+                          PropertyInfo(Variant::PACKED_STRING_ARRAY, "lines"),
+                          PropertyInfo(Variant::INT, "request_id")));
+    ADD_SIGNAL(MethodInfo("request_closed", PropertyInfo(Variant::INT, "request_id")));
     ADD_SIGNAL(MethodInfo("game_ended", PropertyInfo(Variant::INT, "status"),
                           PropertyInfo(Variant::BOOL, "game_over"), PropertyInfo(Variant::BOOL, "saved")));
 }

@@ -19,6 +19,9 @@ extern "C" {
 
 enum pnb_result { PNB_OK = 0, PNB_HANGUP = 1 };
 
+/* Status field ids the port reports beyond NetHack's own (0 .. MAXBLSTATS-1). */
+enum pnb_status_extra { PNB_STATUS_DEPTH = 1000, PNB_STATUS_DUNGEON = 1001 };
+
 enum pnb_text_kind { PNB_TEXT_GETLIN = 0, PNB_TEXT_NAME = 1, PNB_TEXT_EXTCMD = 2 };
 
 typedef struct pnb_menu_item {

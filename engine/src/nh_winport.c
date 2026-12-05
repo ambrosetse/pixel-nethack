@@ -6,7 +6,7 @@
  * window proc into a call on the C ABI in nh_bridge.h. It runs entirely on
  * the NetHack thread.
  *
- * Compiled with -Dexit=pnh_exit: see pnh_run() at the bottom.
+ * Compiled with -Dexit=pnh_exit: see pnh_run().
  */
 
 #include "hack.h"
@@ -15,6 +15,7 @@
 #include "nh_bridge.h"
 
 #include <setjmp.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #define PNW_MAX_WINDOWS 64
@@ -35,6 +36,10 @@ static const pnb_host *pnb;
 static struct pnw_window pnw_windows[PNW_MAX_WINDOWS];
 static int pnw_last_ux = -1, pnw_last_uy = -1;
 static boolean pnw_inventory_sent;
+/* The host process's umask, saved by pnh_run(). NetHack's unixmain sets a
+   restrictive process-wide umask meant for a setgid terminal game; the host
+   gets its own back as soon as the window port starts. */
+static mode_t pnw_host_umask;
 
 /* stable field names, in enum statusfields order (BL_TITLE .. BL_VERS) */
 static const char *const pnw_field_names[MAXBLSTATS] = {
@@ -125,6 +130,7 @@ pnw_init_nhwindows(int *argcp UNUSED, char **argv UNUSED)
     memset(pnw_windows, 0, sizeof pnw_windows);
     pnw_last_ux = pnw_last_uy = -1;
     pnw_inventory_sent = FALSE;
+    (void) umask(pnw_host_umask);
     iflags.window_inited = TRUE;
 }
 
@@ -712,6 +718,14 @@ pnw_status_update(int idx, genericptr_t ptr, int chg UNUSED, int percent,
     /* gold carries an encoded glyph for its symbol */
     decode_mixed(buf, (const char *) ptr);
     pnb->status(idx, pnw_field_names[idx], buf, color & 0x00FF, percent);
+    /* level_desc is display text ("Dlvl:3", "Home 2", "Astral"); the plain
+       depth and the dungeon's name go out with it. */
+    if (idx == BL_LEVELDESC) {
+        Sprintf(buf, "%d", depth(&u.uz));
+        pnb->status(PNB_STATUS_DEPTH, "depth", buf, NO_COLOR, 0);
+        pnb->status(PNB_STATUS_DUNGEON, "dungeon",
+                    svd.dungeons[u.uz.dnum].dname, NO_COLOR, 0);
+    }
 }
 
 /* --- inventory ---------------------------------------------------------- */
@@ -812,8 +826,11 @@ pnh_run(const pnb_host *host, int argc, char **argv, int *game_over,
 {
     pnb = host;
     pnh_exit_status = EXIT_SUCCESS;
+    pnw_host_umask = umask(0);
+    (void) umask(pnw_host_umask);
     if (!setjmp(pnh_exit_jump))
         (void) nhmain(argc, argv);
+    (void) umask(pnw_host_umask);
     *game_over = program_state.gameover != 0;
     *saved = !*game_over && gs.SAVEF[0] && access(gs.SAVEF, F_OK) == 0;
     return pnh_exit_status;

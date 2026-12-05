@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # Builds Pixel Nethack's native side into godot/bin/:
 #   libpixelnethack.<platform>.<target>.<arch>   the GDExtension (NetHackSession)
-#   libnethackcore.<platform>.<target>.<arch>    NetHack 5.0.0 (unmodified, from
+#   libnethackcore.<platform>.<target>.<arch>    NetHack (unmodified, from
 #                                                thirdparty/NetHack) + our window
 #                                                port, loaded fresh for each game
 # and stages NetHack's runtime data under godot/nethack/.

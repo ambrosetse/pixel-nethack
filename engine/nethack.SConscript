@@ -1,4 +1,4 @@
-# NetHack 5.0.0 for the GDExtension: compiles the unmodified sources in
+# NetHack for the GDExtension: compiles the unmodified sources in
 # thirdparty/NetHack, runs NetHack's generators (makedefs, tilemap) in a
 # staging tree under build/ so nothing is written into the submodule, and
 # stages the runtime data under godot/nethack/.
@@ -126,9 +126,8 @@ sfstruct shk shknam sit sounds sp_lev spell stairs steal steed strutil symbols s
 teleport timeout topten track trap u_init utf8map uhitm vault version vision
 weapon were wield windows wizard wizcmds worm worn write zap date""".split()
 # NetHack's Unix entry point, built as a function (main renamed nhmain) that
-# nh_winport.c calls on the game thread. sys/libnh/libnhmain.c would be the
-# library-flavoured alternative, but it lags the core (missing get_nhuuid,
-# whoami). sys/share/unixtty.c and ioctl.c drive a terminal;
+# nh_winport.c calls on the game thread, rather than sys/libnh/libnhmain.c.
+# sys/share/unixtty.c and ioctl.c drive a terminal;
 # engine/src/nh_sys.c stands in for them.
 sys_src = ["sys/unix/unixmain.c", "sys/unix/unixunix.c", "sys/unix/unixres.c",
            "sys/share/posixregex.c"]

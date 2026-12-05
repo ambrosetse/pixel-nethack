@@ -189,8 +189,11 @@ for name in port_src:
     objects += nhenv.SharedObject(TARGET_OBJ + "nh/" + name, File("#engine/src/" + name + ".c"))
 if WINDOWS:
     # MinGW has no <regex.h>: NetHack's Windows builds use its C++ wrapper.
-    cxxenv = nhenv.Clone()
-    cxxenv.Replace(CFLAGS=[])
+    # It uses exceptions, which godot-cpp turns off, and never calls exit().
+    cxxenv = env.Clone()
+    cxxenv.Replace(CPPDEFINES=NH_DEFINES + target_defines)
+    cxxenv.Append(CPPPATH=NH_CPPPATH + target_cpppath, CXXFLAGS=["-fexceptions", "-w"])
+    cxxenv.Depends(TARGET_OBJ + "nh/cppregex" + cxxenv["SHOBJSUFFIX"], nhlua_h)
     objects += cxxenv.SharedObject(TARGET_OBJ + "nh/cppregex", nh("sys/share/cppregex.cpp"))
 nhenv.Depends(objects, nhlua_h)
 

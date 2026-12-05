@@ -131,8 +131,8 @@ jobs:
           keytool -genkeypair -noprompt -v -keystore "$RUNNER_TEMP/ci.keystore" -alias ci \
             -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" \
             -dname "CN=Pixel Nethack CI" > /dev/null 2>&1
+          echo "::add-mask::$PASS"
           {
-            echo "::add-mask::$PASS"
             for kind in DEBUG RELEASE; do
               echo "GODOT_ANDROID_KEYSTORE_${kind}_PATH=$RUNNER_TEMP/ci.keystore"
               echo "GODOT_ANDROID_KEYSTORE_${kind}_USER=ci"

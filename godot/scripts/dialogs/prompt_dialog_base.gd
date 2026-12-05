@@ -10,6 +10,8 @@ extends Control
 signal answered
 
 var session: Object
+## The bridge's id for the request this dialog answers; every answer names it.
+var request_id := -1
 var panel: PanelContainer
 var body: VBoxContainer
 var title_label: Label

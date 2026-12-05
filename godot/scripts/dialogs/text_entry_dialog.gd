@@ -35,7 +35,7 @@ func _focus_first() -> void:
 func confirm() -> void:
 	if _done:
 		return
-	session.submit_text(line_edit.text)
+	session.submit_text(line_edit.text, request_id)
 	_hide_keyboard()
 	finish()
 
@@ -43,7 +43,7 @@ func confirm() -> void:
 func cancel() -> void:
 	if _done:
 		return
-	session.cancel_text()
+	session.cancel_text(request_id)
 	_hide_keyboard()
 	finish()
 

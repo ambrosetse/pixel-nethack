@@ -64,7 +64,7 @@ func _key(k: InputEventKey) -> bool:
 func confirm() -> void:
 	if _done:
 		return
-	session.dismiss_text_window()
+	session.dismiss_text_window(request_id)
 	finish()
 
 

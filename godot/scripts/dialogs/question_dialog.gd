@@ -115,14 +115,14 @@ func _focus_first() -> void:
 func choose(c: String) -> void:
 	if _done:
 		return
-	session.answer_prompt(c.unicode_at(0))
+	session.answer_prompt(c.unicode_at(0), request_id)
 	finish()
 
 
 func cancel() -> void:
 	if _done:
 		return
-	session.answer_prompt(27)
+	session.answer_prompt(27, request_id)
 	finish()
 
 

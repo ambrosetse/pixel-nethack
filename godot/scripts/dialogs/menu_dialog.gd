@@ -241,7 +241,7 @@ func confirm() -> void:
 	if _done:
 		return
 	if how == PICK_NONE:
-		session.cancel_menu()
+		session.cancel_menu(request_id)
 		finish()
 		return
 	if how == PICK_ONE and selected.is_empty():
@@ -257,14 +257,14 @@ func confirm() -> void:
 	for idx in _ordered_selection():
 		indices.append(idx)
 		counts.append(selected[idx])
-	session.choose_menu_items(indices, counts)
+	session.choose_menu_items(indices, counts, request_id)
 	finish()
 
 
 func cancel() -> void:
 	if _done:
 		return
-	session.cancel_menu()
+	session.cancel_menu(request_id)
 	finish()
 
 

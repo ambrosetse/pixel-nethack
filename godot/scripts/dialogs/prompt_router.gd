@@ -6,9 +6,10 @@
 ## one, otherwise under the router's own layer.
 ##
 ## One request, one dialog: NetHack's thread blocks on each request until it
-## is answered, so at most one is open. A new request, `input_requested` or
-## `game_ended` means the bridge has moved on (a queued key can answer a
-## request), so any dialog still open is closed without answering.
+## is answered, so at most one is open. Each dialog answers with its request's
+## id, and closes when the bridge reports that id closed (`request_closed`):
+## a queued key can answer a request before the player does. A new request,
+## `input_requested` or `game_ended` also closes anything still open.
 ##
 ## Lifecycle: `launch()` opens the game scene and starts a game. When a phone
 ## or tablet pauses the app (or it loses focus there), the game is saved with
@@ -97,6 +98,7 @@ func attach(s: NetHackSession, layer: CanvasLayer = null) -> void:
 	s.text_requested.connect(_on_text)
 	s.menu_requested.connect(_on_menu)
 	s.text_window_requested.connect(_on_text_window)
+	s.request_closed.connect(_on_request_closed)
 	s.input_requested.connect(_on_input)
 	s.inventory_changed.connect(_on_inventory)
 	s.game_ended.connect(_on_game_ended)
@@ -107,7 +109,8 @@ func detach() -> void:
 	if session == null:
 		return
 	for sig in ["prompt_requested", "direction_requested", "text_requested", "menu_requested",
-			"text_window_requested", "input_requested", "inventory_changed", "game_ended"]:
+			"text_window_requested", "request_closed", "input_requested", "inventory_changed",
+			"game_ended"]:
 		for c in session.get_signal_connection_list(sig):
 			if c.callable.get_object() == self:
 				session.disconnect(sig, c.callable)
@@ -127,9 +130,10 @@ func is_dialog_open() -> bool:
 
 # --- requests -> dialogs ------------------------------------------------------------
 
-func _open(kind: String, dialog: PromptDialogBase) -> void:
+func _open(kind: String, dialog: PromptDialogBase, request_id: int) -> void:
 	_close_stale()
 	_awaiting_command = false
+	dialog.request_id = request_id
 	current = dialog
 	_host.add_child(dialog)
 	dialog_opened.emit(kind, dialog)
@@ -144,24 +148,32 @@ func _close_stale() -> void:
 	_game_menu = null
 
 
-func _on_prompt(query: String, choices: String, default_key: int) -> void:
-	_open("question", QuestionDialog.new().setup(session, query, choices, default_key, inventory))
+func _on_prompt(query: String, choices: String, default_key: int, request_id: int) -> void:
+	_open("question", QuestionDialog.new().setup(session, query, choices, default_key, inventory),
+			request_id)
 
 
-func _on_direction(query: String) -> void:
-	_open("direction", DirectionDialog.new().setup(session, query))
+func _on_direction(query: String, request_id: int) -> void:
+	_open("direction", DirectionDialog.new().setup(session, query), request_id)
 
 
-func _on_text(prompt: String, kind: String) -> void:
-	_open("text", TextEntryDialog.new().setup(session, prompt, kind))
+func _on_text(prompt: String, kind: String, request_id: int) -> void:
+	_open("text", TextEntryDialog.new().setup(session, prompt, kind), request_id)
 
 
-func _on_menu(window: int, prompt: String, how: int, items: Array) -> void:
-	_open("menu", MenuDialog.new().setup(session, window, prompt, how, items))
+func _on_menu(window: int, prompt: String, how: int, items: Array, request_id: int) -> void:
+	_open("menu", MenuDialog.new().setup(session, window, prompt, how, items), request_id)
 
 
-func _on_text_window(window: int, lines: PackedStringArray) -> void:
-	_open("text_window", TextWindowDialog.new().setup(session, window, lines))
+func _on_text_window(window: int, lines: PackedStringArray, request_id: int) -> void:
+	_open("text_window", TextWindowDialog.new().setup(session, window, lines), request_id)
+
+
+func _on_request_closed(request_id: int) -> void:
+	if is_instance_valid(current) and current.request_id == request_id:
+		if not current.is_finished():
+			current.dismiss()
+		current = null
 
 
 func _on_input() -> void:

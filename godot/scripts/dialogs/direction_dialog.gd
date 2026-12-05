@@ -71,14 +71,14 @@ func _focus_first() -> void:
 func choose(d: Vector3i) -> void:
 	if _done:
 		return
-	session.choose_direction(d.x, d.y, d.z)
+	session.choose_direction(d.x, d.y, d.z, request_id)
 	finish()
 
 
 func cancel() -> void:
 	if _done:
 		return
-	session.answer_prompt(27)
+	session.answer_prompt(27, request_id)
 	finish()
 
 

@@ -89,7 +89,7 @@ jobs:
               scons -j4 target=template_debug
               scons -j4 target=template_release ;;
             windows)
-              scons -j4 platform=windows use_mingw=yes target=template_release ;;
+              scons -k -j4 platform=windows use_mingw=yes target=template_release ;;
             android)
               scons -j4 platform=android arch=arm64 target=template_release
               scons -j4 platform=android arch=x86_64 target=template_release ;;
@@ -163,7 +163,12 @@ jobs:
 
       - name: Smoke test (exported build)
         if: matrix.platform == 'linux'
-        run: timeout 300 export/linux/PixelNethack.x86_64 --headless -s res://tests/smoke_test.gd
+        # Export templates ignore --script: this preset's `smoke_test` feature
+        # makes the smoke test the main loop (project.godot).
+        run: |
+          mkdir -p export/smoke
+          ~/godot/godot --headless --path godot --export-release "Linux smoke test" ../export/smoke/PixelNethackSmoke.x86_64
+          timeout 300 export/smoke/PixelNethackSmoke.x86_64 --headless
 
       - name: Package
         run: |

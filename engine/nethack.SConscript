@@ -155,6 +155,10 @@ else:
         with open(os.path.join(shim, name), "w") as f:
             f.write("#include <{}>\n".format(real))
     target_cpppath = [shim, NH.Dir("sys/windows")]
+if env["platform"] == "android":
+    # Bionic has no backtrace() at the minimum API level, which NetHack's
+    # panic trace and crash report use.
+    target_defines += ["NOPANICTRACE", "NOCRASHREPORT"]
 lua_src = """lapi lauxlib lbaselib lcode lcorolib lctype ldblib ldebug ldo ldump lfunc
 lgc linit liolib llex lmathlib lmem loadlib lobject lopcodes loslib lparser
 lstate lstring lstrlib ltable ltablib ltm lundump lutf8lib lvm lzio""".split()
@@ -193,6 +197,8 @@ nhenv.Depends(objects, nhlua_h)
 luaenv = cenv.Clone()
 if env["platform"] != "windows":
     luaenv.Append(CPPDEFINES=["LUA_USE_POSIX"])  # mkstemp rather than tmpnam
+if env["platform"] == "ios":
+    luaenv.Append(CPPDEFINES=["LUA_USE_IOS"])  # iOS has no system()
 for name in lua_src:
     objects += luaenv.SharedObject(TARGET_OBJ + "lua/" + name, LUA.File(name + ".c"))
 

@@ -13,6 +13,8 @@
  * Compiled with -Dexit=pnh_exit like the rest of the core.
  */
 
+#include "win32api.h" /* must come before hack.h */
+
 #include "hack.h"
 #include "dlb.h"
 
@@ -223,25 +225,18 @@ getlock(void)
 
 /* --- the rest of the port interface windmain.c provides ---------------- */
 
+/* As the playground's sysconf allows on Unix (WIZARDS empty, EXPLORERS
+   everyone): no wizard mode, explore mode for anyone. */
 boolean
 authorize_wizard_mode(void)
 {
-    if (sysopt.wizards && sysopt.wizards[0]) {
-        if (check_user_string(sysopt.wizards))
-            return TRUE;
-    }
-    wiz_error_flag = TRUE; /* not being allowed into wizard mode */
     return FALSE;
 }
 
 boolean
 authorize_explore_mode(void)
 {
-    if (sysopt.explorers && sysopt.explorers[0]) {
-        if (check_user_string(sysopt.explorers))
-            return TRUE;
-    }
-    return FALSE;
+    return TRUE;
 }
 
 boolean

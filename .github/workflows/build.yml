@@ -170,6 +170,20 @@ jobs:
           ~/godot/godot --headless --path godot --export-release "Linux smoke test" ../export/smoke/PixelNethackSmoke.x86_64
           timeout 300 export/smoke/PixelNethackSmoke.x86_64 --headless
 
+      - name: Export the Windows smoke test
+        if: matrix.platform == 'windows'
+        run: |
+          mkdir -p export/smoke-windows
+          ~/godot/godot --headless --path godot --export-release "Windows smoke test" ../export/smoke-windows/PixelNethackSmoke.exe
+
+      - name: Upload the Windows smoke test
+        if: matrix.platform == 'windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-windows
+          path: export/smoke-windows
+          retention-days: 1
+
       - name: Package
         run: |
           mkdir -p dist
@@ -188,6 +202,24 @@ jobs:
           name: pkg-${{ matrix.platform }}
           path: dist/*
           if-no-files-found: error
+
+  # Runs the smoke test on the exported Windows build: the Windows entry
+  # point (engine/src/nh_winmain.c) is only exercised here.
+  windows-smoke:
+    name: windows smoke test
+    needs: linux-host
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: smoke-windows
+          path: smoke
+      - name: Smoke test (exported build)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath smoke/PixelNethackSmoke.console.exe -ArgumentList "--headless" -NoNewWindow -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "smoke test failed: exit $($p.ExitCode)" }
 
   # macOS and iOS share one macOS runner.
   apple:

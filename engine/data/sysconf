@@ -1,0 +1,12 @@
+# NetHack system configuration for Pixel Nethack.
+# Copied with the other data files into the playground directory
+# (user://nethack) on first run. Format: see NetHack's sys/unix/sysconf.
+
+# Single-player app: the player may use explore mode, not wizard mode.
+WIZARDS=
+EXPLORERS=*
+
+# A name in this list makes NetHack ask for a character name instead.
+GENERICUSERS=player
+
+MAXPLAYERS=1

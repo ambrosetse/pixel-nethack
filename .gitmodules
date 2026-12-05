@@ -1,0 +1,6 @@
+[submodule "thirdparty/NetHack"]
+	path = thirdparty/NetHack
+	url = https://github.com/NetHack/NetHack.git
+[submodule "thirdparty/godot-cpp"]
+	path = thirdparty/godot-cpp
+	url = https://github.com/godotengine/godot-cpp.git

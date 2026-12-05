@@ -89,6 +89,9 @@ func _check_map_and_status() -> void:
 			"HP reached the HUD")
 	_check(summary.contains(str(status_seen.get("level_desc", "?")).strip_edges()),
 			"dungeon level reached the HUD")
+	_check(status_seen.get("depth", "") == "1" and summary.contains("Dungeons of Doom"),
+			"depth and branch reached the HUD")
+	_check_quest_location()
 	_check(summary.contains("T:"), "turn counter reached the HUD")
 	var cam: FollowCamera = game.camera
 	_check(cam.position.distance_to(map.cell_center(map.hero_cell())) < 1.0, "camera follows the hero")
@@ -198,6 +201,23 @@ func _key(code: Key, typed: String, ctrl: bool, alt: bool, label: Key = KEY_NONE
 	k.alt_pressed = alt
 	k.pressed = true
 	return k
+
+
+func _check_quest_location() -> void:
+	var bar := StatusBar.new()
+	root.add_child(bar)
+	bar.set_field("level_desc", "Home 1", -1)
+	bar.set_field("dungeon", "The Quest", -1)
+	bar.set_field("depth", "14", -1)
+	bar.refresh()
+	_check(bar.summary().contains("Quest   Home 1   Depth:14"), "the Quest shows branch and depth")
+	bar.set_field("level_desc", "Dlvl:3", -1)
+	bar.set_field("dungeon", "The Gnomish Mines", -1)
+	bar.set_field("depth", "3", -1)
+	bar.refresh()
+	_check(bar.summary().contains("Gnomish Mines   Dlvl:3   AC") or bar.summary().contains("Gnomish Mines   Dlvl:3 |"),
+			"depth is not repeated when Dlvl already gives it")
+	bar.queue_free()
 
 
 func _check_touch_on_hud() -> void:

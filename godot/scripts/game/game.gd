@@ -254,7 +254,7 @@ func _has_dialog_host() -> bool:
 	return dialogs.get_child_count() > 0
 
 
-func _on_prompt(query: String, choices: String, default_key: int) -> void:
+func _on_prompt(query: String, choices: String, default_key: int, request_id: int) -> void:
 	awaiting_command = false
 	if _has_dialog_host():
 		return
@@ -262,26 +262,26 @@ func _on_prompt(query: String, choices: String, default_key: int) -> void:
 	if answer == 0:
 		answer = "n".unicode_at(0) if choices.contains("n") else 27
 	hud.message_log.add_message("%s [%s] -> %s" % [query, choices, char(answer) if answer != 27 else "ESC"])
-	session.answer_prompt(answer)
+	session.answer_prompt(answer, request_id)
 
 
-func _on_direction(query: String) -> void:
+func _on_direction(query: String, request_id: int) -> void:
 	awaiting_command = false
 	if _has_dialog_host():
 		return
 	hud.message_log.add_message(query + " (cancelled: no direction dialog yet)")
-	session.answer_prompt(27)
+	session.answer_prompt(27, request_id)
 
 
-func _on_text(prompt: String, _kind: String) -> void:
+func _on_text(prompt: String, _kind: String, request_id: int) -> void:
 	awaiting_command = false
 	if _has_dialog_host():
 		return
 	hud.message_log.add_message(prompt + " (cancelled: no text dialog yet)")
-	session.cancel_text()
+	session.cancel_text(request_id)
 
 
-func _on_menu(_window: int, prompt: String, how: int, items: Array) -> void:
+func _on_menu(_window: int, prompt: String, how: int, items: Array, request_id: int) -> void:
 	awaiting_command = false
 	if _has_dialog_host():
 		return
@@ -290,16 +290,16 @@ func _on_menu(_window: int, prompt: String, how: int, items: Array) -> void:
 			hud.message_log.add_message(str(item.get("text", "")))
 	else:
 		hud.message_log.add_message(prompt + " (cancelled: no menu dialog yet)")
-	session.cancel_menu()
+	session.cancel_menu(request_id)
 
 
-func _on_text_window(_window: int, lines: PackedStringArray) -> void:
+func _on_text_window(_window: int, lines: PackedStringArray, request_id: int) -> void:
 	awaiting_command = false
 	if _has_dialog_host():
 		return
 	for line in lines:
 		hud.message_log.add_message(line)
-	session.dismiss_text_window()
+	session.dismiss_text_window(request_id)
 
 
 func _on_game_ended(_status: int, game_over: bool, saved: bool) -> void:

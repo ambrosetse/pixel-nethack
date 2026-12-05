@@ -84,7 +84,7 @@ func refresh() -> void:
 	_set_bar(_hp_bar, _hp_label, "HP", "hp", "hp_max")
 	_set_bar(_pw_bar, _pw_label, "Pw", "energy", "energy_max")
 	var parts: PackedStringArray = []
-	_append(parts, "", "level_desc")
+	_append_location(parts)
 	_append(parts, "AC:", "ac")
 	if values.has("xp_level"):
 		var xl: String = "XL:" + str(values["xp_level"])
@@ -101,6 +101,22 @@ func refresh() -> void:
 	flags.append_array(conditions)
 	_conditions.text = " ".join(flags)
 	_conditions.visible = not flags.is_empty()
+
+
+## Branch, NetHack's own level name, and the depth when that name does not
+## already give it (the Quest shows "Home n", the Endgame a plane name).
+func _append_location(parts: PackedStringArray) -> void:
+	var branch := str(values.get("dungeon", ""))
+	if branch.begins_with("The "):
+		branch = branch.substr(4)
+	if branch != "":
+		parts.append(branch)
+	var desc := str(values.get("level_desc", ""))
+	var depth := str(values.get("depth", ""))
+	if desc != "":
+		parts.append(desc)
+	if depth != "" and desc.replace(" ", "") != "Dlvl:" + depth:
+		parts.append("Depth:" + depth)
 
 
 func _append(parts: PackedStringArray, prefix: String, key: String) -> void:

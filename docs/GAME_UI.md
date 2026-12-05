@@ -38,7 +38,9 @@ Game (game.gd)
 Map taps and buttons act only while NetHack waits for a command. The
 position-picking instructions NetHack prints for a tap-travel or long press
 are not logged, since the tap has already picked the square. The game
-starts with NetHack's `time` and `showexp` options on, for the status bar.
+starts with NetHack's `time` and `showexp` options on, for the status bar, and
+`tips` off: the tips describe keyboard controls, and the position-picking tip
+would interrupt a tap-travel or long press.
 
 ## Prompts
 

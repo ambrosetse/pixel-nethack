@@ -1,5 +1,5 @@
 ## NetHack's messages: the newest few shown briefly over the map, and a
-## scrollable log of recent ones opened from the overlay or the Log button.
+## scrollable log of recent ones opened with the Log button.
 class_name MessageLog
 extends Control
 

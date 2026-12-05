@@ -21,8 +21,11 @@ signal game_finished(game_over: bool, saved: bool)
 ## Start a game as soon as the scene is ready.
 @export var autostart := true
 
-## NetHack options the HUD needs, added to every game.
-const HUD_OPTIONS := ["time", "showexp"]
+## NetHack options added to every game: `time` and `showexp` for the status
+## bar, and no tips, because the tips describe keyboard controls, and the
+## getpos tip would open in the middle of a tap-travel or long press and
+## swallow its click.
+const HUD_OPTIONS := ["time", "showexp", "!tips"]
 const DEFAULT_PLAYGROUND := "user://nethack"
 
 const DIRECTION_KEYS := {

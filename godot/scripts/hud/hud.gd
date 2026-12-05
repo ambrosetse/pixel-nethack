@@ -6,6 +6,9 @@ extends Control
 
 signal action_pressed(action: String)
 
+## Kept clear at the top right for the game's Menu button, which the dialog
+## layer draws there.
+const MENU_CORNER := Vector2(96, 56)
 const ACTIONS := [["search", "Search"], ["rest", "Rest"], ["pickup", "Pick up"]]
 
 var map_touch: MapTouch
@@ -31,9 +34,18 @@ func _ready() -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(column)
 
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(top)
 	status_bar = StatusBar.new()
 	status_bar.name = "StatusBar"
-	column.add_child(status_bar)
+	status_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(status_bar)
+	var corner := Control.new()
+	corner.name = "MenuCorner"
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.custom_minimum_size = MENU_CORNER
+	top.add_child(corner)
 	message_log = MessageLog.new()
 	message_log.name = "MessageLog"
 	message_log.size_flags_vertical = Control.SIZE_EXPAND_FILL

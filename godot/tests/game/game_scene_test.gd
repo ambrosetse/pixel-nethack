@@ -33,6 +33,12 @@ func _initialize() -> void:
 
 func _begin() -> void:
 	session = game.session
+	# Under -s the PromptRouter autoload may miss the session entering the tree.
+	var router := root.get_node_or_null("PromptRouter")
+	if router != null:
+		router.return_to_title = false
+		if router.session != session:
+			router.attach(session)
 	session.map_glyph.connect(func(x, y, _g, tile, _c, _col, _f, _bg, _bt):
 		if tile >= 0:
 			last_glyph = {"cell": Vector2i(x, y), "tile": tile})
@@ -221,6 +227,14 @@ func _check_quest_location() -> void:
 
 
 func _check_touch_on_hud() -> void:
+	var menu := _find_button(game.dialogs, "Menu")
+	_check(menu != null, "the dialog layer shows the Menu button")
+	if menu != null:
+		var status_rect: Rect2 = game.hud.status_bar.get_global_rect()
+		var log_rect: Rect2 = game.hud.message_log.get_global_rect()
+		_check(not menu.get_global_rect().intersects(status_rect)
+				and not menu.get_global_rect().intersects(log_rect),
+				"the Menu button covers neither the status bar nor the messages")
 	var touch: MapTouch = game.hud.map_touch
 	var bar: QuickBar = game.hud.quick_bar
 	var on_button := bar.get_child(0) as Control
@@ -287,3 +301,13 @@ func _remove_dir(path: String) -> void:
 	for f in dir.get_files():
 		dir.remove(f)
 	DirAccess.remove_absolute(path)
+
+
+func _find_button(node: Node, text: String) -> Button:
+	for child in node.get_children():
+		if child is Button and (child as Button).text == text:
+			return child
+		var found := _find_button(child, text)
+		if found != null:
+			return found
+	return null

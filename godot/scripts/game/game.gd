@@ -2,10 +2,10 @@
 ## hero with the camera, and turns taps, buttons and keys into NetHack
 ## commands.
 ##
-## Prompts (menus, yes/no, directions, text entry, text windows) are answered
-## by a dialog host that a later layer adds under the `Dialogs` CanvasLayer
-## and connects to `session`'s request signals. Until one is there, a stand-in
-## answers each prompt the cautious way and says so in the message log.
+## While the `Dialogs` CanvasLayer has no children, this script answers
+## prompts (menus, yes/no, directions, text entry, text windows) itself, the
+## cautious way, and says so in the message log. With a child there, it leaves
+## them to whatever that child connected to `session`'s request signals.
 extends Node
 
 ## A command was sent: `kind` is move, travel, look, farlook, search, rest,
@@ -30,6 +30,12 @@ const DIRECTION_KEYS := {
 	Vector2i(-1, -1): "y", Vector2i(1, -1): "u", Vector2i(-1, 1): "b", Vector2i(1, 1): "n",
 }
 const ACTION_KEYS := {"search": "s", "rest": "20.", "pickup": ","}
+## Instruction lines NetHack prints when a map position is picked. A tap or
+## long press answers them with a click, so they are not logged.
+const GETPOS_PREFIXES := [
+	"Where do you want to travel to?", "(For instructions type a ", "Move cursor to ",
+	"Please move the cursor to ", "Pick ",
+]
 const ARROW_KEYS := {
 	KEY_LEFT: "h", KEY_RIGHT: "l", KEY_UP: "k", KEY_DOWN: "j",
 	KEY_HOME: "y", KEY_PAGEUP: "u", KEY_END: "b", KEY_PAGEDOWN: "n",
@@ -48,6 +54,7 @@ var awaiting_command := false
 var _player_name := ""
 var _playground := DEFAULT_PLAYGROUND
 var _snap_camera := true
+var _picking_by_touch := false
 
 
 func _ready() -> void:
@@ -58,9 +65,9 @@ func _ready() -> void:
 	session.status_changed.connect(_on_status_changed)
 	session.conditions_changed.connect(hud.status_bar.set_conditions)
 	session.status_flushed.connect(hud.status_bar.refresh)
-	session.message.connect(func(text, _attr): hud.message_log.add_message(text))
+	session.message.connect(_on_message)
 	session.inventory_changed.connect(hud.quick_bar.set_inventory)
-	session.input_requested.connect(func(): awaiting_command = true)
+	session.input_requested.connect(_on_input_requested)
 	session.prompt_requested.connect(_on_prompt)
 	session.direction_requested.connect(_on_direction)
 	session.text_requested.connect(_on_text)
@@ -97,6 +104,24 @@ func start(options: Dictionary) -> bool:
 func _load_quick_slots() -> void:
 	var safe := _player_name.validate_filename()
 	hud.quick_bar.load_for(_playground.path_join("quickbar-%s.json" % safe))
+
+
+func _on_input_requested() -> void:
+	awaiting_command = true
+	_picking_by_touch = false
+
+
+func _on_message(text: String, _attr: int) -> void:
+	if _picking_by_touch and is_getpos_instruction(text):
+		return
+	hud.message_log.add_message(text)
+
+
+static func is_getpos_instruction(text: String) -> bool:
+	for prefix in GETPOS_PREFIXES:
+		if text.begins_with(prefix):
+			return true
+	return false
 
 
 # --- map and status ------------------------------------------------------------
@@ -146,6 +171,7 @@ func tap_cell(cell: Vector2i) -> void:
 		_send("move", DIRECTION_KEYS[d], cell)
 	else:
 		awaiting_command = false
+		_picking_by_touch = true
 		session.send_key("_".unicode_at(0))
 		session.send_click(cell.x, cell.y, 1)
 		command_sent.emit("travel", "_", cell)
@@ -156,6 +182,7 @@ func farlook_cell(cell: Vector2i) -> void:
 	if cell.x < 0 or not awaiting_command:
 		return
 	awaiting_command = false
+	_picking_by_touch = true
 	session.send_key(";".unicode_at(0))
 	session.send_click(cell.x, cell.y, 1)
 	command_sent.emit("farlook", ";", cell)
@@ -198,17 +225,30 @@ static func key_code_for(k: InputEventKey) -> int:
 			return 8
 		KEY_TAB:
 			return 9
+	var u := k.unicode
+	var printable := u >= 32 and u <= 126
+	# AltGr arrives as Ctrl+Alt, and macOS Option composes characters such as
+	# `[`; either way the typed character is what the player meant.
+	if printable and k.alt_pressed and (k.ctrl_pressed or _is_composed(k)):
+		return u
 	if k.ctrl_pressed and kc >= KEY_A and kc <= KEY_Z:
 		return kc - KEY_A + 1
-	var u := k.unicode
-	if u <= 0 or u > 126:
+	if not printable:
 		return 0
 	if k.alt_pressed:
 		return 0x80 | u
 	return u
 
 
-# --- prompts: stand-in until a dialog host is attached ---------------------------
+## The modifiers produced a character other than the one on the key, ignoring
+## case, as Option does on macOS.
+static func _is_composed(k: InputEventKey) -> bool:
+	if k.key_label <= 0 or k.key_label > 126:
+		return false
+	return char(k.unicode).to_upper() != char(k.key_label).to_upper()
+
+
+# --- prompts: answered here while Dialogs has no children ----------------------
 
 func _has_dialog_host() -> bool:
 	return dialogs.get_child_count() > 0

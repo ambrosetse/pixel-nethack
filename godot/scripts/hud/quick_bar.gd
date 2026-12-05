@@ -1,4 +1,4 @@
-## Up to five quick-use slots, each holding an inventory letter. Tapping a
+## Quick-use slots, each holding an inventory letter. Tapping a
 ## slot uses the item with the command for its class. In assign mode, tapping
 ## a slot picks the item for it from the current inventory.
 ## Slots are saved per game: one file per character in the playground,

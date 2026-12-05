@@ -20,6 +20,7 @@ func _ready() -> void:
 	_overlay = VBoxContainer.new()
 	_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay.gui_input.connect(_on_overlay_input)
+	_overlay.minimum_size_changed.connect(_fit_overlay)
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	add_child(_overlay)
 
@@ -69,13 +70,24 @@ func _show_in_overlay(text: String) -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_overlay.add_child(label)
 	while _overlay.get_child_count() > OVERLAY_LINES:
-		var old := _overlay.get_child(0)
-		_overlay.remove_child(old)
-		old.queue_free()
+		_drop_overlay_line(_overlay.get_child(0))
 	var tween := label.create_tween()
 	tween.tween_interval(OVERLAY_SEC)
 	tween.tween_property(label, "modulate:a", 0.0, 0.6)
-	tween.tween_callback(label.queue_free)
+	tween.tween_callback(_drop_overlay_line.bind(label))
+
+
+func _drop_overlay_line(label: Node) -> void:
+	if label.get_parent() != _overlay:
+		return
+	_overlay.remove_child(label)
+	label.queue_free()
+
+
+## A container grows to fit its children but never shrinks back on its own,
+## and the overlay takes taps, so it is cut back to its lines whenever they change.
+func _fit_overlay() -> void:
+	_overlay.set_deferred("size", Vector2(_overlay.size.x, 0))
 
 
 func show_log() -> void:

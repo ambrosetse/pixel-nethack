@@ -80,6 +80,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
 		if st.pressed:
+			if _over_hud_control(st.position):
+				return
 			_touches[st.index] = st.position
 		else:
 			_touches.erase(st.index)
@@ -103,3 +105,22 @@ func _input(event: InputEvent) -> void:
 func _touch_distance() -> float:
 	var points: Array = _touches.values()
 	return (points[0] as Vector2).distance_to(points[1] as Vector2)
+
+
+## A touch that starts on a HUD control belongs to that control, so it never
+## counts toward a pinch or cancels a map tap.
+func _over_hud_control(pos: Vector2) -> bool:
+	var parent := get_parent()
+	return parent != null and _hit(parent, pos)
+
+
+func _hit(node: Node, pos: Vector2) -> bool:
+	for child in node.get_children():
+		var c := child as Control
+		if c == null or c == self or not c.is_visible_in_tree():
+			continue
+		if c.mouse_filter == Control.MOUSE_FILTER_STOP and c.get_global_rect().has_point(pos):
+			return true
+		if _hit(c, pos):
+			return true
+	return false

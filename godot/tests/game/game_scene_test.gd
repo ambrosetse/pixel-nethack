@@ -114,6 +114,10 @@ func _tap_far() -> void:
 
 func _tap_adjacent() -> void:
 	_check(_saw("Where do you want to travel to?"), "NetHack ran its travel command")
+	var logged := "\n".join(game.hud.message_log.lines)
+	_check(not logged.contains("Where do you want to travel to?")
+			and not logged.contains("(For instructions type"),
+			"tap-travel's position instructions stay out of the message log")
 	var hero: Vector2i = game.map_view.hero_cell()
 	var target := hero + Vector2i(0, 1)
 	game.hud.map_touch.tapped.emit(_screen_pos(target))
@@ -136,6 +140,7 @@ func _buttons() -> void:
 
 
 func _quick_bar() -> void:
+	_check_touch_on_hud()
 	var bar: QuickBar = game.hud.quick_bar
 	var picked := ""
 	for item in bar.inventory:
@@ -172,6 +177,37 @@ func _check_keys() -> void:
 	y.unicode = "y".unicode_at(0)
 	y.pressed = true
 	_check(game.key_code_for(y) == "y".unicode_at(0), "vi-keys pass through")
+	_check(game.key_code_for(_key(KEY_Q, "q", true, false)) == 17, "Ctrl-Q stays a control key")
+	_check(game.key_code_for(_key(KEY_Q, "@", true, true)) == "@".unicode_at(0),
+			"AltGr (Ctrl+Alt) sends the typed character")
+	_check(game.key_code_for(_key(KEY_5, "[", false, true, KEY_5)) == "[".unicode_at(0),
+			"an Option-composed character is sent as typed")
+	_check(game.key_code_for(_key(KEY_F, "f", false, true, KEY_F)) == (0x80 | "f".unicode_at(0)),
+			"Alt+letter stays a meta key")
+	_check(game.is_getpos_instruction("(For instructions type a '?')")
+			and not game.is_getpos_instruction("You see here a dagger."),
+			"only position instructions are filtered")
+
+
+func _key(code: Key, typed: String, ctrl: bool, alt: bool, label: Key = KEY_NONE) -> InputEventKey:
+	var k := InputEventKey.new()
+	k.keycode = code
+	k.key_label = label
+	k.unicode = typed.unicode_at(0)
+	k.ctrl_pressed = ctrl
+	k.alt_pressed = alt
+	k.pressed = true
+	return k
+
+
+func _check_touch_on_hud() -> void:
+	var touch: MapTouch = game.hud.map_touch
+	var bar: QuickBar = game.hud.quick_bar
+	var on_button := bar.get_child(0) as Control
+	var hit: bool = touch._over_hud_control(on_button.get_global_rect().get_center())
+	_check(hit, "a touch on a HUD button is the button's")
+	var empty: Vector2 = game.hud.get_global_rect().get_center()
+	_check(not touch._over_hud_control(empty), "a touch on the open map is the map's")
 
 
 func _next_turn() -> void:

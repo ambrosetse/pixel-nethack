@@ -36,8 +36,9 @@ Both call `PromptRouter.launch(options)`. That opens
 `start_options` and `start()` when the scene has them. NetHack restores a save
 by itself when a game starts under a name that has one.
 
-Names may use ASCII letters, digits, spaces, `_`, `-` and `.`; the name field
-drops anything else as it is typed and says so. `SaveGames` finds the save by
+Names may use ASCII letters, digits, spaces, `_` and `.`; the name field
+drops anything else as it is typed and says so. NetHack cuts a name at its
+first `-`, so a save would not match the name the player typed. `SaveGames` finds the save by
 the name NetHack gives the file: on Windows `save/<enc>.NetHack-saved-game`,
 where `<enc>` keeps A–Z, a–z, 0–9, `_`, `-` and `.` and writes every other
 UTF-8 byte as `%` and two hex digits ("Ann Lee" is `Ann%20Lee`); elsewhere

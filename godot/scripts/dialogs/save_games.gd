@@ -31,9 +31,10 @@ static func save_profile(profile: Dictionary) -> void:
 
 ## Characters a player name may use. NetHack writes bytes of 0x80 and up
 ## into Windows save names as negative numbers, so those names would not
-## match their saves.
-const NAME_CHARS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 _-."
-const NAME_HINT := "Names use letters, digits, spaces, _ - and ."
+## match their saves, and it cuts a name at its first '-' (the rest names a
+## role, race, gender or alignment), so the save takes only the first part.
+const NAME_CHARS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 _."
+const NAME_HINT := "Names use letters, digits, spaces, _ and ."
 ## Characters NetHack's Windows build keeps as they are in a save file name;
 ## every other byte is written as "%" and two hex digits.
 const WINDOWS_SAVE_CHARS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-."
@@ -50,7 +51,8 @@ static func clean_name(player_name: String) -> String:
 
 
 ## NetHack's save files for `player_name`, in the playground's `save` folder.
-## On Windows the file is the encoded name plus WINDOWS_SAVE_EXTENSION. On
+## On Windows the file is the encoded name plus WINDOWS_SAVE_EXTENSION, in
+## any case, as Windows file names ignore case. On
 ## Unix-like systems NetHack puts the user id in front of the name, and may
 ## add a compression suffix.
 static func save_files(player_name: String) -> PackedStringArray:
@@ -60,9 +62,10 @@ static func save_files(player_name: String) -> PackedStringArray:
 		return out
 	var windows := OS.get_name() == "Windows"
 	player_name = save_stem(player_name)
+	var windows_file := (player_name + WINDOWS_SAVE_EXTENSION).to_lower()
 	for f in dir.get_files():
 		if windows:
-			if f == player_name + WINDOWS_SAVE_EXTENSION:
+			if f.to_lower() == windows_file:
 				out.append(playground.path_join("save").path_join(f))
 			continue
 		var stem := f

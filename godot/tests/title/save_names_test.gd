@@ -54,7 +54,8 @@ func _check_clean_name() -> void:
 	print("== name filter")
 	var cases := {
 		"Ann Lee": "Ann Lee",
-		"a_b-c.d9": "a_b-c.d9",
+		"a_b.c9": "a_b.c9",
+		"Ann-Lee": "AnnLee",
 		"Zoë": "Zo",
 		"x/y\\z%!": "xyz",
 		"\tTab": "Tab",
@@ -100,9 +101,9 @@ func _start_failed_game() -> void:
 	await process_frame
 	_expect(title.name_edit.text, "Zo Q", "the name field strips what it may not use")
 	_expect(title.status_label.text, SaveGames.NAME_HINT, "the name field explains why")
-	_type_text("_2")
+	_type_text("-_2")
 	await process_frame
-	_expect(title.name_edit.text, "Zo Q_2", "allowed characters are kept")
+	_expect(title.name_edit.text, "Zo Q_2", "a typed minus is stripped, the rest kept")
 
 	title.new_game()
 	_expect(failed_message, router.START_FAILED_MESSAGE, "start_failed was emitted")

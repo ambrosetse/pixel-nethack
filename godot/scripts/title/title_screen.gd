@@ -49,10 +49,11 @@ func _ready() -> void:
 
 	name_edit = LineEdit.new()
 	name_edit.placeholder_text = "Your name"
-	name_edit.text = player if player != "" else SaveGames.DEFAULT_NAME
+	name_edit.text = SaveGames.clean_name(player) if player != "" else SaveGames.DEFAULT_NAME
 	name_edit.max_length = 30
 	name_edit.custom_minimum_size.y = DialogStyle.BUTTON_HEIGHT
 	name_edit.virtual_keyboard_enabled = true
+	name_edit.text_changed.connect(_on_name_changed)
 	name_edit.text_submitted.connect(func(_t): new_game())
 	col.add_child(name_edit)
 	random_check = CheckButton.new()
@@ -76,7 +77,21 @@ func _ready() -> void:
 	status_label.add_theme_font_size_override("font_size", DialogStyle.SMALL_FONT_SIZE)
 	col.add_child(status_label)
 
+	var start_error: String = PromptRouter.take_start_error()
+	if start_error != "":
+		status_label.text = start_error
 	_refresh()
+
+
+## Strip what a player name may not use as it is typed or pasted, and say why.
+func _on_name_changed(text: String) -> void:
+	var clean := SaveGames.clean_name(text)
+	if clean == text:
+		return
+	var caret := name_edit.caret_column - (text.length() - clean.length())
+	name_edit.text = clean
+	name_edit.caret_column = clampi(caret, 0, clean.length())
+	status_label.text = SaveGames.NAME_HINT
 
 
 func _refresh() -> void:
@@ -99,7 +114,7 @@ func continue_game() -> void:
 
 
 func new_game() -> void:
-	var player := name_edit.text.strip_edges()
+	var player := SaveGames.clean_name(name_edit.text).strip_edges()
 	if player == "":
 		player = SaveGames.DEFAULT_NAME
 	if SaveGames.has_save(player):

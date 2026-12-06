@@ -12,6 +12,18 @@
 #include <fcntl.h>
 #include <unistd.h>
 #endif
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
+
+// Where a closed library may still be mapped, the next game loads a copy of
+// the core from a temporary directory. Android and iOS only run code from
+// the app's own package, so a copy cannot be loaded there.
+#if defined(__ANDROID__) || (defined(__APPLE__) && TARGET_OS_IPHONE)
+#define PN_CORE_COPY_FALLBACK 0
+#else
+#define PN_CORE_COPY_FALLBACK 1
+#endif
 
 #ifndef PN_CORE_LIB_NAME
 #error "PN_CORE_LIB_NAME must name the core library file (set by SConstruct)"
@@ -148,16 +160,47 @@ std::string unique_name() {
 
 #endif
 
+#ifdef __APPLE__
+bool file_exists(const std::string &path) {
+    std::ifstream f(path, std::ios::binary);
+    return static_cast<bool>(f);
+}
+#endif
+
 } // namespace
 
 std::string CoreLibrary::default_path() {
-    return module_dir() + PN_CORE_LIB_NAME;
+#if defined(__ANDROID__)
+    // Android loads the app's libraries from its package, often straight out
+    // of the APK; the bare name finds the core in the app's library path.
+    return PN_CORE_LIB_NAME;
+#else
+    std::string beside = module_dir() + PN_CORE_LIB_NAME;
+#ifdef __APPLE__
+    // An iOS export wraps each library in its own framework,
+    // Frameworks/<name>.framework/<name> with <name> the file name less
+    // ".dylib", so the core's framework sits beside this extension's.
+    if (!file_exists(beside)) {
+        std::string stem(PN_CORE_LIB_NAME);
+        stem = stem.substr(0, stem.rfind('.'));
+        std::string framework = module_dir() + "../" + stem + ".framework/" + stem;
+        if (file_exists(framework)) {
+            return framework;
+        }
+    }
+#endif
+    return beside;
+#endif
 }
 
 bool CoreLibrary::load(std::string &error) {
     unload();
     std::string path = default_path();
     if (is_resident(path)) {
+#if !PN_CORE_COPY_FALLBACK
+        error = "NetHack from the last game is still loaded; close and reopen the app to play again";
+        return false;
+#endif
         // The last game's copy is still mapped (its data not reset): load a
         // distinct file so this game gets fresh statics.
         temp_dir_ = make_private_dir();

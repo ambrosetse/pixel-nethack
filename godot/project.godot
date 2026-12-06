@@ -13,6 +13,9 @@ config_version=5
 config/name="Pixel Nethack"
 run/main_scene="res://scenes/title/title.tscn"
 config/features=PackedStringArray("4.7")
+config/icon="res://icon.png"
+run/main_loop_type.smoke_test="SmokeTestMain"
+run/main_loop_type.save_names_test="SaveNamesTestMain"
 
 [autoload]
 
@@ -27,3 +30,7 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=6
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true

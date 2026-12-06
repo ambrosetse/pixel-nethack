@@ -21,6 +21,8 @@ var messages: PackedStringArray = []
 var sent: Array = []
 var last_glyph := {}
 var status_seen := {}
+## Set by input_requested, consumed by the next step.
+var request_pending := false
 
 
 func _initialize() -> void:
@@ -69,16 +71,21 @@ func _begin() -> void:
 func _process(delta: float) -> bool:
 	elapsed += delta
 	if elapsed > TIMEOUT_SEC:
-		_check(false, "finished within %d s" % TIMEOUT_SEC)
+		var waiting: String = steps[0].get_method() if not steps.is_empty() else "the save"
+		_check(false, "finished within %d s (waiting for %s)" % [TIMEOUT_SEC, waiting])
 		return _finish()
+	# One step per frame, and only while NetHack waits for a command: an
+	# input request can be followed by another in the same frame (when NetHack
+	# reads a key before the click sent after it is queued), and a step run for
+	# the earlier one would find the game busy with the keys the last step sent.
+	if request_pending and game.awaiting_command and not steps.is_empty():
+		request_pending = false
+		steps.pop_front().call()
 	return false
 
 
 func _on_input() -> void:
-	if steps.is_empty():
-		return
-	# Run each step once the game has handled this request too.
-	(func(): steps.pop_front().call()).call_deferred()
+	request_pending = true
 
 
 func _check_map_and_status() -> void:

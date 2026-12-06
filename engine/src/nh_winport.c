@@ -832,6 +832,7 @@ pnh_run(const pnb_host *host, int argc, char **argv, int *game_over,
         (void) nhmain(argc, argv);
     (void) umask(pnw_host_umask);
     *game_over = program_state.gameover != 0;
-    *saved = !*game_over && gs.SAVEF[0] && access(gs.SAVEF, F_OK) == 0;
+    *saved = !*game_over && gs.SAVEF[0]
+             && access(fqname(gs.SAVEF, SAVEPREFIX, 0), F_OK) == 0;
     return pnh_exit_status;
 }

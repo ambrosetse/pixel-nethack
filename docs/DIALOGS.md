@@ -36,6 +36,17 @@ Both call `PromptRouter.launch(options)`. That opens
 `start_options` and `start()` when the scene has them. NetHack restores a save
 by itself when a game starts under a name that has one.
 
+Names may use ASCII letters, digits, spaces, `_`, `-` and `.`; the name field
+drops anything else as it is typed and says so. `SaveGames` finds the save by
+the name NetHack gives the file: on Windows `save/<enc>.NetHack-saved-game`,
+where `<enc>` keeps A–Z, a–z, 0–9, `_`, `-` and `.` and writes every other
+UTF-8 byte as `%` and two hex digits ("Ann Lee" is `Ann%20Lee`); elsewhere
+`save/<uid><name>` with `.`, `/` and space turned into `_`.
+
+If a game cannot start (on a phone, usually a second game in one run of the
+app), the router goes back to the title screen, which says so and suggests
+closing and reopening the app.
+
 | Event | What happens |
 |---|---|
 | `NOTIFICATION_APPLICATION_PAUSED`, or focus lost on mobile | hangup save (`save_and_exit`), and wait until the save file is written |
@@ -57,3 +68,10 @@ the dialogs. It covers a pick-one menu, the inventory, yes/no, direction,
 text entry, a pick-none menu, a "which object?" question, pick-any menus, help
 text, a save through the game menu, Continue from the title screen, and a
 suspend and resume. It exits 0 on a pass.
+
+```sh
+godot --headless --path godot -s res://tests/title/save_names_test.gd
+```
+
+This one checks the Windows save-name encoding, the name filter, and a game
+that fails to start returning to the title screen with its message.

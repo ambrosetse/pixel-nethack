@@ -1,0 +1,53 @@
+## The licences the app ships with: NetHack's, then the notices of the
+## MIT-licensed code built into it (Godot Engine, godot-cpp, Lua) and of the
+## libraries Godot Engine itself is built from.
+class_name Licences
+extends RefCounted
+
+const NETHACK_PATH := "res://nethack/LICENSE"
+const STAGED_NOTICES := [
+	["godot-cpp", "res://nethack/licenses/godot-cpp.txt"],
+	["Lua (built into NetHack)", "res://nethack/licenses/lua.txt"],
+]
+
+
+static func nethack() -> String:
+	return _read(NETHACK_PATH)
+
+
+static func third_party() -> String:
+	var out := PackedStringArray()
+	out.append(_section("Godot Engine", Engine.get_license_text()))
+	for notice in STAGED_NOTICES:
+		out.append(_section(notice[0], _read(notice[1])))
+	out.append(_section("Libraries in Godot Engine", _godot_components()))
+	return "\n".join(out)
+
+
+static func _godot_components() -> String:
+	var lines := PackedStringArray()
+	for component: Dictionary in Engine.get_copyright_info():
+		lines.append(component["name"])
+		for part: Dictionary in component["parts"]:
+			for holder: String in part["copyright"]:
+				lines.append("  Copyright (c) " + holder)
+			lines.append("  License: " + part["license"])
+		lines.append("")
+	var texts := Engine.get_license_info()
+	for licence_name: String in texts:
+		lines.append("-- License: %s --" % licence_name)
+		lines.append("")
+		lines.append(texts[licence_name])
+		lines.append("")
+	return "\n".join(lines)
+
+
+static func _section(heading: String, body: String) -> String:
+	return "==== %s ====\n\n%s\n" % [heading, body.strip_edges()]
+
+
+static func _read(path: String) -> String:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return "This file is missing from this build (%s)." % path
+	return f.get_as_text()

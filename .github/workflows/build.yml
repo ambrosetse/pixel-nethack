@@ -1,5 +1,5 @@
-# Builds the native libraries and exports the game for every platform.
-# Runs on pull requests and pushes to main; release.yml calls it too.
+# Builds the native libraries and exports and packages the game for every
+# platform, on pull requests, pushes to main, and as a reusable workflow.
 name: Build
 
 on:
@@ -43,7 +43,7 @@ jobs:
           - platform: android
             templates: android_release.apk
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Submodules (godot-cpp, NetHack and its Lua)
         run: |
@@ -63,7 +63,7 @@ jobs:
 
       - name: Java 17
         if: matrix.platform == 'android'
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
@@ -74,7 +74,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ANDROID_NDK_VERSION" > /dev/null
 
       - name: SCons cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .scons-cache
           key: scons-${{ matrix.platform }}-${{ github.sha }}
@@ -94,11 +94,16 @@ jobs:
               scons -j4 platform=android arch=arm64 target=template_release
               scons -j4 platform=android arch=x86_64 target=template_release ;;
           esac
+          # The editor that exports loads the extension for its own platform:
+          # without it every script that uses NetHackSession fails to parse.
+          if [ "${{ matrix.platform }}" != linux ]; then
+            scons -j4 target=template_debug godot/bin/libpixelnethack.linux.template_debug.x86_64.so
+          fi
           ls -l godot/bin
 
       - name: Godot and export templates cache
         id: godot-cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/godot
@@ -141,9 +146,16 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Import the project
-        # Godot 4.7.2 crashes while shutting down after an import with a
-        # godot-cpp extension loaded; the import itself completes.
+        # A first headless import with a GDExtension loaded can crash on exit
+        # after the import has finished (godotengine/godot#111645).
         run: ~/godot/godot --headless --path godot --import || true
+
+      - name: Licence files for the archives
+        run: |
+          mkdir -p notices
+          cp LICENSE notices/
+          ~/godot/godot --headless --path godot -s res://scripts/about/write_notices.gd -- "$PWD/notices/THIRD-PARTY-NOTICES.txt"
+          test -s notices/THIRD-PARTY-NOTICES.txt
 
       - name: Smoke test (editor)
         if: matrix.platform == 'linux'
@@ -178,7 +190,7 @@ jobs:
 
       - name: Upload the Windows smoke test
         if: matrix.platform == 'windows'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: smoke-windows
           path: export/smoke-windows
@@ -189,29 +201,30 @@ jobs:
           mkdir -p dist
           case "${{ matrix.platform }}" in
             linux)
+              cp notices/* export/linux/
               tar -C export -czf "dist/PixelNethack-$VERSION-linux-x86_64.tar.gz" --transform "s,^linux,PixelNethack-$VERSION-linux-x86_64," linux ;;
             windows)
+              cp notices/* export/windows/
               (cd export && mv windows "PixelNethack-$VERSION-windows-x86_64" && zip -qr "../dist/PixelNethack-$VERSION-windows-x86_64.zip" "PixelNethack-$VERSION-windows-x86_64") ;;
             android)
               cp export/android/PixelNethack.apk "dist/PixelNethack-$VERSION-android.apk" ;;
           esac
           ls -l dist
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pkg-${{ matrix.platform }}
           path: dist/*
           if-no-files-found: error
 
-  # Runs the smoke test on the exported Windows build: the Windows entry
-  # point (engine/src/nh_winmain.c) is only exercised here.
+  # Runs the smoke test on the exported Windows build, on Windows.
   windows-smoke:
     name: windows smoke test
     needs: linux-host
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: smoke-windows
           path: smoke
@@ -226,7 +239,7 @@ jobs:
     name: macos + ios
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Submodules (godot-cpp, NetHack and its Lua)
         run: |
@@ -237,7 +250,7 @@ jobs:
         run: pipx install scons==$SCONS_VERSION
 
       - name: SCons cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .scons-cache
           key: scons-apple-${{ github.sha }}
@@ -249,11 +262,14 @@ jobs:
         run: |
           scons -j4 platform=macos arch=universal target=template_release
           scons -j4 platform=ios arch=arm64 target=template_release
+          # The editor that exports loads the extension for its own platform.
+          scons -j4 platform=macos arch=universal target=template_debug \
+            godot/bin/libpixelnethack.macos.template_debug.universal.dylib
           ls -l godot/bin
 
       - name: Godot and export templates cache
         id: godot-cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/godot
@@ -271,7 +287,15 @@ jobs:
             version.txt macos.zip ios.zip
 
       - name: Import the project
+        # Can crash on exit after importing (godotengine/godot#111645).
         run: ~/godot/Godot.app/Contents/MacOS/Godot --headless --path godot --import || true
+
+      - name: Licence files for the archives
+        run: |
+          mkdir -p notices
+          cp LICENSE notices/
+          ~/godot/Godot.app/Contents/MacOS/Godot --headless --path godot -s res://scripts/about/write_notices.gd -- "$PWD/notices/THIRD-PARTY-NOTICES.txt"
+          test -s notices/THIRD-PARTY-NOTICES.txt
 
       - name: Export macOS
         run: |
@@ -304,11 +328,13 @@ jobs:
         run: |
           mkdir -p dist
           cp export/macos/PixelNethack.zip "dist/PixelNethack-$VERSION-macos-universal.zip"
+          zip -qj "dist/PixelNethack-$VERSION-macos-universal.zip" notices/*
+          cp notices/* export/ios/
           cp "$RUNNER_TEMP/ipa/PixelNethack.ipa" "dist/PixelNethack-$VERSION-ios-unsigned.ipa"
           (cd export && mv ios "PixelNethack-$VERSION-ios-xcode" && zip -qry "../dist/PixelNethack-$VERSION-ios-xcode-project.zip" "PixelNethack-$VERSION-ios-xcode")
           ls -l dist
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pkg-apple
           path: dist/*

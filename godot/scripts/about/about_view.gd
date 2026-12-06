@@ -1,9 +1,8 @@
-## About and licence: NetHack's licence as shipped with the app, and where to
-## get the source code it requires us to offer. Shown over the title screen;
-## closes itself.
+## About and licence: NetHack's licence and the third-party notices shipped
+## with the app, and where to get the source code NetHack's licence requires us
+## to offer. Shown over the title screen; closes itself.
 extends Control
 
-const LICENCE_PATH := "res://nethack/LICENSE"
 const SOURCE_URL := "https://github.com/ambrosetse/pixel-nethack/releases/latest"
 
 
@@ -39,6 +38,11 @@ func _ready() -> void:
 	link.text = SOURCE_URL
 	link.uri = SOURCE_URL
 	col.add_child(link)
+	var notices := Label.new()
+	notices.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notices.text = ("It is built with Godot Engine, godot-cpp and Lua, which are MIT "
+			+ "licensed; their notices follow NetHack's licence.")
+	col.add_child(notices)
 
 	var text := RichTextLabel.new()
 	text.name = "LicenceText"
@@ -46,7 +50,7 @@ func _ready() -> void:
 	text.selection_enabled = true
 	text.add_theme_font_override("normal_font", DialogStyle.mono_font())
 	text.add_theme_font_size_override("normal_font_size", DialogStyle.SMALL_FONT_SIZE)
-	text.text = licence_text()
+	text.text = "%s\n%s" % [Licences.nethack(), Licences.third_party()]
 	col.add_child(text)
 
 	var close := PromptDialogBase.make_button("Close", true)
@@ -60,9 +64,3 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		queue_free()
 
-
-static func licence_text() -> String:
-	var f := FileAccess.open(LICENCE_PATH, FileAccess.READ)
-	if f == null:
-		return "The licence file is missing from this build (%s)." % LICENCE_PATH
-	return f.get_as_text()

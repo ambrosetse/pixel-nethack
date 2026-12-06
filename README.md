@@ -22,7 +22,9 @@ None of the builds are signed, so each system asks you to confirm once:
   such as AltStore or Sideloadly; or open `…-ios-xcode-project.zip` in Xcode, set your team
   under Signing & Capabilities, and run it on your device.
 
-Each release also includes the full source (`…-source.tar.gz`, NetHack included).
+Each release also includes the full source (`…-source.tar.gz`, NetHack included). The Windows,
+Linux, macOS and iOS Xcode archives carry `LICENSE` and `THIRD-PARTY-NOTICES.txt`; the app shows
+both under **About and licence**.
 
 ## Building
 
@@ -77,4 +79,6 @@ How the bridge works, and its API: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Licence
 
-NetHack is distributed under the NetHack General Public License; see `LICENSE`.
+NetHack is distributed under the NetHack General Public License; see `LICENSE`. The app also
+contains Godot Engine, godot-cpp and Lua, which are MIT licensed; their notices are in the app's
+About view and in each release archive's `THIRD-PARTY-NOTICES.txt`.

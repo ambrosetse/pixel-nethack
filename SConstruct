@@ -54,7 +54,23 @@ if platform in ("linux", "android"):
 lib_name = "godot/bin/libpixelnethack{}{}".format(ext["suffix"], ext["SHLIBSUFFIX"])
 library = ext.SharedLibrary(lib_name, source=Glob("engine/src/*.cpp"))
 
-# NetHack's licence, shown in the app's About view.
-licence = env.Command("godot/nethack/LICENSE", "LICENSE", Copy("$TARGET", "$SOURCE"))
+# The licences shown in the app's About view: NetHack's, and the MIT notices of
+# the code built into the extension (godot-cpp) and the core (Lua).
+def lua_notice(target, source, env):
+    text = source[0].get_text_contents()
+    start = text.rindex("/****")
+    block = text[start:text.index("****/", start)]
+    lines = [line.lstrip("*").strip() for line in block.splitlines()[1:]]
+    with open(str(target[0]), "w") as out:
+        out.write("\n".join(lines).strip() + "\n")
 
-Default(library, core, nethack["data"], licence)
+
+licences = [
+    env.Command("godot/nethack/LICENSE", "LICENSE", Copy("$TARGET", "$SOURCE")),
+    env.Command("godot/nethack/licenses/godot-cpp.txt", "thirdparty/godot-cpp/LICENSE.md",
+                Copy("$TARGET", "$SOURCE")),
+    env.Command("godot/nethack/licenses/lua.txt", "thirdparty/NetHack/submodules/lua/lua.h",
+                lua_notice),
+]
+
+Default(library, core, nethack["data"], licences)

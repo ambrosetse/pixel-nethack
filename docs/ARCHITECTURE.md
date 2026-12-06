@@ -146,7 +146,8 @@ executable example of this API.
   rather than regularized. NetHack's Windows sources expect a
   case-insensitive file system, so the build writes lowercase-forwarding
   headers under `build/nh/winshim/`.
-- **Data.** Exports include `nethack/*` (the data, tiles and `LICENSE`) as
+- **Data.** Exports include `nethack/*` (the data, tiles, `LICENSE` and the
+  godot-cpp and Lua notices under `licenses/`) as
   plain files inside the `.pck`, APK or app bundle; `start_game()` copies
   `nethack/dat` from `res://` to the playground under `user://`, so the same
   code works from inside an APK or an iOS bundle. `tiles.png` is read as

@@ -24,12 +24,18 @@ extends Node
 signal dialog_opened(kind: String, dialog: Control)
 ## The game thread finished (not counting a save for an app suspend).
 signal game_finished(game_over: bool, saved: bool)
+## A game could not start; `message` is what the title screen shows.
+signal start_failed(message: String)
 
 const GAME_SCENES := ["res://scenes/game/game.tscn", "res://scenes/game.tscn"]
 const TITLE_SCENE := "res://scenes/title/title.tscn"
 const CHARACTER_KEYS := ["role", "race", "gender", "alignment"]
 ## How long a suspend or close waits for NetHack to finish writing the save.
 const SAVE_WAIT_MS := 5000
+## Shown when a game cannot start. On a phone the usual cause is a game
+## already played in this run of the app, whose engine the system keeps
+## loaded.
+const START_FAILED_MESSAGE := "The game could not start. Close and reopen the app to play again."
 
 var session: NetHackSession
 ## The open dialog for the current request, or null.
@@ -51,6 +57,7 @@ var _suspended := false
 var _ended_while_suspended := false
 var _resume_wanted := false
 var _quitting := false
+var _start_error := ""
 
 
 func _ready() -> void:
@@ -227,8 +234,9 @@ func launch(options: Dictionary) -> void:
 	game_options = options.duplicate(true)
 	var root := _instantiate_game_scene()
 	var tree := get_tree()
-	# A game scene with `start_options` starts its own game when it is ready
-	# (if `autostart`), through its `start()` so it can add what it needs.
+	# A game scene with `start_options` and `autostart` would start its own
+	# game with them when ready, through its `start()` so it can add what it
+	# needs; it gets the same options here.
 	var self_starting: bool = "start_options" in root and root.get("autostart") == true
 	if "start_options" in root:
 		var merged: Dictionary = root.start_options.duplicate(true)
@@ -236,14 +244,19 @@ func launch(options: Dictionary) -> void:
 			merged.erase(k)
 		merged.merge(game_options, true)
 		root.start_options = merged
+	_starter = root.start if root.has_method("start") else _find_session(root).start_game
+	# Started here rather than by the scene, so a failed start is seen.
+	var start_with: Dictionary = game_options
+	if self_starting:
+		root.set("autostart", false)
+		start_with = root.start_options
 	var old := tree.current_scene
 	tree.root.add_child(root)
 	tree.current_scene = root
 	if old:
 		old.queue_free()
-	_starter = root.start if root.has_method("start") else _find_session(root).start_game
-	if not self_starting:
-		_starter.call(game_options)
+	if not _starter.call(start_with):
+		_on_start_failed()
 
 
 func _instantiate_game_scene() -> Node:
@@ -278,10 +291,32 @@ func _restart() -> void:
 	_suspended = false
 	_ended_while_suspended = false
 	_resume_wanted = false
+	var ok := false
 	if _starter.is_valid():
-		_starter.call(game_options)
+		ok = _starter.call(game_options)
 	elif session:
-		session.start_game(game_options)
+		ok = session.start_game(game_options)
+	if not ok:
+		_on_start_failed()
+
+
+## A game did not start: say so and go back to the title screen, rather than
+## leave the player on a game scene with no game.
+func _on_start_failed() -> void:
+	_close_stale()
+	_awaiting_command = false
+	_suspended = false
+	_start_error = START_FAILED_MESSAGE
+	start_failed.emit(START_FAILED_MESSAGE)
+	if ResourceLoader.exists(TITLE_SCENE):
+		get_tree().change_scene_to_file.call_deferred(TITLE_SCENE)
+
+
+## The message for the last game that failed to start, once; "" if none.
+func take_start_error() -> String:
+	var message := _start_error
+	_start_error = ""
+	return message
 
 
 # --- saving -----------------------------------------------------------------------

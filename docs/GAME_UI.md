@@ -126,7 +126,8 @@ callers through:
 | `frame1_texture` | One texture holding every tile's second frame, at the tileset's tile size (Scale3x in DawnLike HD), packed in its own layout: always go through `frame_region`. Null if no tile has one. |
 
 Frame 0 is exactly what the map draws, so a caller that ignores frames
-sees no change. Nothing animates with frames yet.
+sees no change. Map features with frames animate as
+[Animated terrain](#animated-terrain) describes.
 
 ## Languages
 

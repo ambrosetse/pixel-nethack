@@ -55,7 +55,16 @@ static func _style(state: String) -> StyleBox:
 	return _styles[state]
 
 
-## Called by Tilesets.select().
+## Icon alone in a `side` square (the label stays in the tooltip), or icon
+## over label at the size the button was set up with.
+func set_compact(on: bool, side: Vector2) -> void:
+	custom_minimum_size = side
+	text = "" if on else str(entry["label"])
+	var icon_share := 0.62 if on else 0.5
+	add_theme_constant_override("icon_max_width", int(minf(side.x, side.y) * icon_share))
+	vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if on else VERTICAL_ALIGNMENT_TOP
+
+
 func apply_tileset(_tileset: MapTileset) -> void:
 	_refresh_icon.call_deferred()
 

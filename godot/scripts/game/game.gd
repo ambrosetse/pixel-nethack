@@ -27,11 +27,10 @@ signal game_finished(game_over: bool, saved: bool)
 @export var autostart := true
 
 ## NetHack options added to every game: `time` and `showexp` for the status
-## bar; no tips, because the tips describe keyboard controls, and the
+## bar, and no tips, because the tips describe keyboard controls, and the
 ## getpos tip would open in the middle of a tap-travel or long press and
-## swallow its click; and `verbose`, whose position-picking instruction
-## tells the interface that NetHack wants a position.
-const HUD_OPTIONS := ["time", "showexp", "!tips", "verbose"]
+## swallow its click.
+const HUD_OPTIONS := ["time", "showexp", "!tips"]
 ## Nodes in this group are asked to close what they show, by
 ## `close_overlay()`, before the Android back button opens the game menu.
 const OVERLAY_GROUP := "closes_on_back"
@@ -47,8 +46,6 @@ const GETPOS_PREFIXES := [
 	"Where do you want to travel to?", "(For instructions type a ", "Move cursor to ",
 	"Please move the cursor to ", "Pick ",
 ]
-## NetHack prints this (with `verbose`) as it starts picking a position.
-const GETPOS_START := "(For instructions type a "
 const ARROW_KEYS := {
 	KEY_LEFT: "h", KEY_RIGHT: "l", KEY_UP: "k", KEY_DOWN: "j",
 	KEY_HOME: "y", KEY_PAGEUP: "u", KEY_END: "b", KEY_PAGEDOWN: "n",
@@ -66,6 +63,7 @@ const ARROW_KEYS := {
 var awaiting_command := false
 ## NetHack is picking a map position for a command; the next tap gives it.
 var picking_position := false
+var _position_next := false
 var catalogue := CommandCatalogue.new()
 var _local_dialog: DirectionDialog
 var _player_name := ""
@@ -86,6 +84,7 @@ func _ready() -> void:
 	session.status_flushed.connect(hud.status_bar.refresh)
 	session.message.connect(_on_message)
 	session.inventory_changed.connect(hud.quick_bar.set_inventory)
+	session.position_requested.connect(func(): _position_next = true)
 	session.input_requested.connect(_on_input_requested)
 	session.prompt_requested.connect(_on_prompt)
 	session.direction_requested.connect(_on_direction)
@@ -135,7 +134,14 @@ func _load_quick_slots() -> void:
 	hud.quick_bar.load_for(_playground.path_join("quickbar-%s.json" % safe))
 
 
+## NetHack waits for a key: a command, or (after position_requested) a
+## map position for the command it is running.
 func _on_input_requested() -> void:
+	if _position_next:
+		_start_pick()
+	else:
+		_end_pick()
+	_position_next = false
 	awaiting_command = not picking_position
 	_picking_by_touch = false
 
@@ -143,8 +149,8 @@ func _on_input_requested() -> void:
 func _on_message(text: String, _attr: int) -> void:
 	if _picking_by_touch and is_getpos_instruction(text):
 		return
-	if text.begins_with(GETPOS_START):
-		_start_pick()
+	# NetHack's keyboard help for picking a position: a tap does it here.
+	if text.begins_with(GETPOS_PREFIXES[1]):
 		return
 	hud.message_log.add_message(GameText.t(text))
 
@@ -170,6 +176,8 @@ func _on_map_cleared() -> void:
 
 ## Keep the hero in the middle of the map the HUD leaves open.
 func _update_view_shift() -> void:
+	if not is_inside_tree():
+		return
 	var area := hud.map_area()
 	camera.set_view_shift(area.get_center() - get_viewport().get_visible_rect().size / 2.0)
 
@@ -342,8 +350,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var code := key_code_for(k)
 	if code > 0:
-		if picking_position and char(code) in [char(27), ".", ",", ";", ":"]:
-			_end_pick()
 		awaiting_command = false
 		session.send_key(code)
 		command_sent.emit("key", char(code), Vector2i(-1, -1))

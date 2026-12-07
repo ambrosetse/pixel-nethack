@@ -74,7 +74,8 @@ func _begin() -> void:
 		"race": "human",
 		"gender": "female",
 		"alignment": "neutral",
-		"options": ["!legacy", "!tutorial", "!autopickup"],
+		# verbose off: a position pick must be seen without its instruction line.
+		"options": ["!legacy", "!tutorial", "!autopickup", "!verbose"],
 	})
 	_check(ok, "game started")
 	_check_keys()
@@ -208,7 +209,7 @@ func _panel_opens_and_closes() -> void:
 			"the back button closes the panel, not opening the game menu")
 	var labels := PackedStringArray()
 	for id in CommandCatalogue.DOCK:
-		labels.append(hud.command_dock.button(id).text)
+		labels.append(hud.command_dock.button(id).entry["label"])
 	_check(labels.size() >= 8 and labels.size() <= 10, "the dock shows %d commands: %s" % [labels.size(), labels])
 	var cam: FollowCamera = game.camera
 	var area: Rect2 = hud.map_area()
@@ -271,7 +272,8 @@ func _travel_from_panel() -> void:
 ## NetHack waits for a position: the banner shows, the dock is idle, and a
 ## tap on the map gives the position.
 func _pick_position() -> void:
-	_check(game.picking_position and not game.awaiting_command, "NetHack is picking a position")
+	_check(game.picking_position and not game.awaiting_command,
+			"NetHack is picking a position (seen with verbose off)")
 	_check(game.hud.pick_banner.visible, "the banner asks for a tap on the map")
 	var logged := "\n".join(game.hud.message_log.lines)
 	_check(logged.contains("Where do you want to travel to?") and not logged.contains("(For instructions"),

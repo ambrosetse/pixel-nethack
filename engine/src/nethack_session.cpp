@@ -308,6 +308,9 @@ void NetHackSession::emit_event(const Event &ev) {
             emit_signal("bell");
             break;
         case EventType::InputRequest:
+            if (ev.i[0]) {
+                emit_signal("position_requested");
+            }
             emit_signal("input_requested");
             break;
         case EventType::PromptRequest:
@@ -548,12 +551,14 @@ bool NetHackSession::key_waiting() {
     return !keys_.empty();
 }
 
-int NetHackSession::wait_input(pnb_input *out) {
+int NetHackSession::wait_input(pnb_input *out, bool picking) {
     std::unique_lock<std::mutex> lock(mutex_);
     if (hangup_) {
         return PNB_HANGUP;
     }
-    if (keys_.empty() && !wait_answer(lock, Pending::Input, Event{EventType::InputRequest}, true)) {
+    Event ev{EventType::InputRequest};
+    ev.i[0] = picking ? 1 : 0;
+    if (keys_.empty() && !wait_answer(lock, Pending::Input, std::move(ev), true)) {
         return PNB_HANGUP;
     }
     *out = keys_.front();
@@ -724,6 +729,7 @@ void NetHackSession::_bind_methods() {
     ADD_SIGNAL(MethodInfo("inventory_changed", PropertyInfo(Variant::ARRAY, "items")));
     ADD_SIGNAL(MethodInfo("bell"));
     ADD_SIGNAL(MethodInfo("input_requested"));
+    ADD_SIGNAL(MethodInfo("position_requested"));
     ADD_SIGNAL(MethodInfo("prompt_requested", PropertyInfo(Variant::STRING, "query"),
                           PropertyInfo(Variant::STRING, "choices"), PropertyInfo(Variant::INT, "default_key"),
                           PropertyInfo(Variant::INT, "request_id")));
@@ -852,9 +858,9 @@ void pnb_bell(void) {
     push(Event{EventType::Bell});
 }
 
-int pnb_wait_input(pnb_input *out) {
+int pnb_wait_input(pnb_input *out, int picking) {
     NetHackSession *s = NetHackSession::active();
-    return s ? s->wait_input(out) : PNB_HANGUP;
+    return s ? s->wait_input(out, picking != 0) : PNB_HANGUP;
 }
 
 int pnb_wait_prompt(const char *query, const char *choices, int def, int is_direction,

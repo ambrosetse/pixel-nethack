@@ -1,8 +1,7 @@
 ## Every NetHack command a player can give in a normal game, as on-screen
-## buttons: what each sends, its group, icon and words. Built from NetHack's
-## own command table (`extcmdlist` in src/cmd.c); the commands left out are in
-## `EXCLUDED` with the reason. tests/hud/command_catalogue_test.gd fails when
-## a command in that table is in neither.
+## buttons: what each sends, its group, icon and words. The `nh` names are
+## NetHack's own (`extcmdlist` in src/cmd.c); a player command with no button
+## is in `EXCLUDED` with the reason.
 ##
 ## An entry is a Dictionary:
 ##   id      unique name for the button
@@ -34,8 +33,7 @@ const GROUPS := [MOVE, ACTIONS, ITEMS, MAGIC, LOOK, GAME]
 ## Always on screen, in this order.
 const DOCK := ["search", "rest", "pickup", "inventory", "eat", "fire", "cast", "down", "up", "log"]
 
-## NetHack commands with no button, and why. Wizard-mode and internal
-## commands are left out by their flags in the table.
+## Player commands with no button, and why.
 const EXCLUDED := {
 	"whatdoes": "Waits for a key press to describe; with no keyboard there is no key to ask about, and every button's tooltip names what it does and its key.",
 	"perminv": "Scrolls a persistent inventory window, which this interface does not have.",

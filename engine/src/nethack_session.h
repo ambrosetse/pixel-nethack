@@ -91,7 +91,7 @@ public:
     void inventory_begin();
     void inventory_add(InventoryItem &&item);
     void inventory_end();
-    int wait_input(pnb_input *out);
+    int wait_input(pnb_input *out, bool picking);
     int wait_prompt(const char *query, const char *choices, int def, bool is_direction,
                     pnb_prompt_answer *out);
     int wait_text(int kind, const char *prompt, char *buf, int bufsz, int *cancelled);

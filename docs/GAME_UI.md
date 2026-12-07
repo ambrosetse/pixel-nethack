@@ -70,7 +70,7 @@ it must use NetHack's tile size (16 px).
 NetHack's text is translated where it is shown, never in the session's
 signals: the message log (`game.gd`), the status bar's values, and every
 dialog call `GameText.t()` (`scripts/i18n/game_text.gd`) on the line they
-display. Code that reads NetHack's text (the getpos instructions, the depth
+display. Code that reads NetHack's text (the getpos help line, the depth
 in a level name, the letters a question offers) reads the English. Status
 conditions are NetHack's abbreviations, shown through
 `GameText.CONDITIONS` and the interface catalogue. Interface strings use
@@ -94,9 +94,9 @@ position-picking instructions NetHack prints for a tap-travel or long press
 are not logged, since the tap has already picked the square. The game
 starts with NetHack's `time` and `showexp` options on, for the status bar,
 `tips` off: the tips describe keyboard controls, and the position-picking tip
-would interrupt a tap-travel or long press; and `verbose` on, whose
-"(For instructions type a '?')" line is how the scene knows NetHack is
-picking a position.
+would interrupt a tap-travel or long press. The scene knows NetHack is
+picking a position from the session's `position_requested` signal, so no
+option a player can change turns map picks off.
 
 ## Commands
 
@@ -112,8 +112,12 @@ commands for each direction are the Run, Rush and Move buttons.
 
 - **Dock.** The bottom row holds `CommandCatalogue.DOCK` (Search, Rest, Pick
   up, Inventory, Eat, Fire, Cast, Down, Up, Log) and **More**, beside the
-  quick-use slots. Its buttons narrow to keep it on one row; on a narrow
-  screen the quick-use slots wrap under it.
+  quick-use slots. Where the window shows the game at full size or larger and
+  the dock fits one row, each button shows its icon over its label. Where the
+  window shrinks the game (a phone) or the row would not fit, the buttons are
+  icon-only squares at least 48 window pixels a side, wrapping into rows of
+  even length, and the label stays in the tooltip; the quick-use slots wrap
+  under them.
 - **Panel.** More opens every command as an icon grid, one tab per group. It
   closes after a command, on Esc or the Android back button, on Close, or on
   a tap outside it.

@@ -621,7 +621,9 @@ pnw_nh_poskey(coordxy *x, coordxy *y, int *mod)
 
     pnw_report_player();
     pnb->map_flush();
-    if (pnb->wait_input(&in) == PNB_HANGUP)
+    /* getpos() keeps its cursor in getposx/getposy, which are 0 (never a
+       map column) whenever it is not running */
+    if (pnb->wait_input(&in, gg.getposx != 0) == PNB_HANGUP)
         return pnw_hangup();
     if (in.key == 0) {
         *x = (coordxy) in.x;
@@ -639,7 +641,7 @@ pnw_nhgetch(void)
     pnw_report_player();
     pnb->map_flush();
     do {
-        if (pnb->wait_input(&in) == PNB_HANGUP)
+        if (pnb->wait_input(&in, 0) == PNB_HANGUP)
             return pnw_hangup();
     } while (in.key == 0); /* map clicks mean nothing here */
     return in.key;

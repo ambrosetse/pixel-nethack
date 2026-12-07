@@ -1,0 +1,156 @@
+## Settings, over the title screen or the game: the tileset the map is drawn
+## with, saved in user://settings.cfg [tiles] and applied at once to an open
+## map (see Tilesets). Closes itself.
+##
+## Other settings add a section with add_section().
+class_name SettingsView
+extends Control
+
+## Tiles shown beside each tileset choice: a hero, a monster, an item and a
+## piece of the dungeon.
+const PREVIEW_TILES := ["valkyrie,female", "red dragon,male", "long sword", "fountain",
+		"staircase down"]
+
+signal closed
+
+var tileset_buttons := {}
+var _col: VBoxContainer
+
+
+func _ready() -> void:
+	theme = DialogStyle.theme()
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var bg := ColorRect.new()
+	bg.color = DialogStyle.BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	add_child(margin)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 12)
+	margin.add_child(outer)
+	var title := Label.new()
+	title.text = "Settings"
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", DialogStyle.HEADER)
+	outer.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	_col = VBoxContainer.new()
+	_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_col.add_theme_constant_override("separation", 10)
+	scroll.add_child(_col)
+
+	_add_tileset_section()
+
+	var close := PromptDialogBase.make_button("Close", true)
+	close.pressed.connect(close_view)
+	outer.add_child(close)
+	var chosen: Button = tileset_buttons.get(Tilesets.current_id())
+	(chosen if chosen else close).grab_focus()
+
+
+## A heading and an empty box for a group of settings; returns the box.
+func add_section(heading: String) -> VBoxContainer:
+	var label := Label.new()
+	label.text = heading
+	label.add_theme_color_override("font_color", DialogStyle.HEADER)
+	_col.add_child(label)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_col.add_child(box)
+	return box
+
+
+func _add_tileset_section() -> void:
+	var box := add_section("Tiles")
+	var group := ButtonGroup.new()
+	var preview := _preview_tiles()
+	for id in Tilesets.ids():
+		var b := Button.new()
+		b.name = "Tileset_" + id
+		b.toggle_mode = true
+		b.button_group = group
+		b.custom_minimum_size.y = DialogStyle.BUTTON_HEIGHT + 24
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.button_pressed = id == Tilesets.current_id()
+		b.pressed.connect(choose_tileset.bind(id))
+		var row := HBoxContainer.new()
+		row.set_anchors_preset(Control.PRESET_FULL_RECT)
+		row.offset_left = 12
+		row.offset_right = -12
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(row)
+		var text := VBoxContainer.new()
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.alignment = BoxContainer.ALIGNMENT_CENTER
+		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(text)
+		var name_label := Label.new()
+		name_label.text = Tilesets.display_name(id)
+		text.add_child(name_label)
+		var credit := Label.new()
+		credit.text = Tilesets.credit(id)
+		credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		credit.add_theme_color_override("font_color", DialogStyle.MUTED)
+		credit.add_theme_font_size_override("font_size", DialogStyle.SMALL_FONT_SIZE)
+		text.add_child(credit)
+		var tileset := Tilesets.get_tileset(id)
+		for tile in preview:
+			var icon := TextureRect.new()
+			icon.texture = tileset.tile_texture(tile)
+			icon.custom_minimum_size = Vector2(DialogStyle.ICON_SIZE, DialogStyle.ICON_SIZE)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(icon)
+		box.add_child(b)
+		tileset_buttons[id] = b
+
+
+## Choose a tileset: saved, and any open map redraws with it.
+func choose_tileset(id: String) -> void:
+	Tilesets.select(id, get_tree())
+	var b: Button = tileset_buttons.get(id)
+	if b and not b.button_pressed:
+		b.set_pressed_no_signal(true)
+
+
+func close_view() -> void:
+	if is_queued_for_deletion():
+		return
+	closed.emit()
+	queue_free()
+
+
+## NetHack tile indices of PREVIEW_TILES, from the tile names the build writes.
+static func _preview_tiles() -> Array[int]:
+	var out: Array[int] = []
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(MapTileset.NETHACK_JSON))
+	if not meta is Dictionary:
+		return out
+	var names: Array = meta.get("names", [])
+	for n in PREVIEW_TILES:
+		var i := names.find(n)
+		if i >= 0:
+			out.append(i)
+	return out
+
+
+## Esc or the back button closes. Over a game, no other key reaches the
+## map: the view sits in the game's Dialogs layer, so it sees unhandled keys
+## before the game does (the GUI has already had the ones it uses).
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	get_viewport().set_input_as_handled()
+	if event.is_action_pressed("ui_cancel"):
+		close_view()

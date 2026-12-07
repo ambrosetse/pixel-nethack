@@ -63,6 +63,9 @@ func _ready() -> void:
 	new_button = PromptDialogBase.make_button("New Game")
 	new_button.pressed.connect(new_game)
 	col.add_child(new_button)
+	var settings := PromptDialogBase.make_button("Settings")
+	settings.pressed.connect(open_settings)
+	col.add_child(settings)
 	var about := PromptDialogBase.make_button("About and licence")
 	about.pressed.connect(func(): add_child(load("res://scenes/about/about.tscn").instantiate()))
 	col.add_child(about)
@@ -92,6 +95,10 @@ func _on_name_changed(text: String) -> void:
 	name_edit.text = clean
 	name_edit.caret_column = clampi(caret, 0, clean.length())
 	status_label.text = SaveGames.NAME_HINT
+
+
+func open_settings() -> void:
+	add_child(load("res://scenes/settings/settings.tscn").instantiate())
 
 
 func _refresh() -> void:

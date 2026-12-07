@@ -1,6 +1,6 @@
 ## The licences the app ships with: NetHack's, then the notices of the
-## MIT-licensed code built into it (Godot Engine, godot-cpp, Lua) and of the
-## libraries Godot Engine itself is built from.
+## MIT-licensed code built into it (Godot Engine, godot-cpp, Lua), of the
+## DawnLike tileset, and of the libraries Godot Engine itself is built from.
 class_name Licences
 extends RefCounted
 
@@ -8,6 +8,7 @@ const NETHACK_PATH := "res://nethack/LICENSE"
 const STAGED_NOTICES := [
 	["godot-cpp", "res://nethack/licenses/godot-cpp.txt"],
 	["Lua (built into NetHack)", "res://nethack/licenses/lua.txt"],
+	["DawnLike tileset (CC BY 4.0)", "res://tilesets/dawnlike/LICENSE.txt"],
 ]
 
 

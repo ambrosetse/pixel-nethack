@@ -147,7 +147,8 @@ executable example of this API.
   case-insensitive file system, so the build writes lowercase-forwarding
   headers under `build/nh/winshim/`.
 - **Data.** Exports include `nethack/*` (the data, tiles, `LICENSE` and the
-  godot-cpp and Lua notices under `licenses/`) as
+  godot-cpp and Lua notices under `licenses/`) and `tilesets/*` (other
+  tilesets' sheets, maps and licences, also imported with `keep`) as
   plain files inside the `.pck`, APK or app bundle; `start_game()` copies
   `nethack/dat` from `res://` to the playground under `user://`, so the same
   code works from inside an APK or an iOS bundle. `tiles.png` is read as

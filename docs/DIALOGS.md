@@ -23,12 +23,14 @@ cancels. `PromptRouter.is_dialog_open()` tells the rest of the interface
 whether a dialog is open.
 
 A **Menu** button in the top-right corner (also opened by the Android back
-button) opens Inventory, Help, Discoveries and **Save and quit**. **Save and
+button) opens Inventory, Help, Discoveries, **Settings** (the Settings view, over
+the game; see [GAME_UI.md](GAME_UI.md#tilesets)) and **Save and quit**. **Save and
 quit** sends NetHack's own save command, `S`.
 
 ## Title screen and saving
 
-`res://scenes/title/title.tscn` is the main scene. **Continue** appears when
+`res://scenes/title/title.tscn` is the main scene. **Settings** opens
+`res://scenes/settings/settings.tscn`. **Continue** appears when
 NetHack has a save file for the last player name. **New Game** takes a name,
 and either picks a random character or lets NetHack ask through its menus.
 Both call `PromptRouter.launch(options)`. That opens

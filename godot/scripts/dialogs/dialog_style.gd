@@ -1,5 +1,5 @@
 ## Shared look for every prompt dialog and the title screen: one theme with
-## large, touch-sized controls, and item icons cut from NetHack's tile atlas.
+## large, touch-sized controls, and item icons from the chosen tileset.
 class_name DialogStyle
 extends RefCounted
 
@@ -20,14 +20,7 @@ const TEXT := Color("#e6e1d6")
 const MUTED := Color("#9aa1ad")
 const HEADER := Color("#e3b85a")
 
-const TILES_PNG := "res://nethack/tiles.png"
-const TILES_JSON := "res://nethack/tiles.json"
-
 static var _theme: Theme
-static var _atlas: Texture2D
-static var _atlas_loaded := false
-static var _tile_size := 16
-static var _columns := 1
 static var _mono: SystemFont
 
 
@@ -80,31 +73,7 @@ static func mono_font() -> Font:
 	return _mono
 
 
-## The icon for NetHack tile `tile`, or null when there is none.
+## The icon for NetHack tile `tile` in the chosen tileset, or null when
+## there is none.
 static func tile_icon(tile: int) -> Texture2D:
-	if tile < 0:
-		return null
-	_load_atlas()
-	if _atlas == null:
-		return null
-	var a := AtlasTexture.new()
-	a.atlas = _atlas
-	a.region = Rect2((tile % _columns) * _tile_size, (tile / _columns) * _tile_size,
-			_tile_size, _tile_size)
-	return a
-
-
-static func _load_atlas() -> void:
-	if _atlas_loaded:
-		return
-	_atlas_loaded = true
-	var meta = JSON.parse_string(FileAccess.get_file_as_string(TILES_JSON))
-	var bytes := FileAccess.get_file_as_bytes(TILES_PNG)
-	if not (meta is Dictionary) or bytes.is_empty():
-		return
-	var img := Image.new()
-	if img.load_png_from_buffer(bytes) != OK:
-		return
-	_tile_size = int(meta.get("tile_size", 16))
-	_columns = maxi(1, int(meta.get("columns", 1)))
-	_atlas = ImageTexture.create_from_image(img)
+	return Tilesets.current().tile_texture(tile)

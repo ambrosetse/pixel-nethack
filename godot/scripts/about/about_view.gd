@@ -41,7 +41,9 @@ func _ready() -> void:
 	var notices := Label.new()
 	notices.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notices.text = ("It is built with Godot Engine, godot-cpp and Lua, which are MIT "
-			+ "licensed; their notices follow NetHack's licence.")
+			+ "licensed. Its default tiles are DawnLike by DragonDePlatino and "
+			+ "DawnBringer, CC BY 4.0 (opengameart.org). Their notices follow "
+			+ "NetHack's licence.")
 	col.add_child(notices)
 
 	var text := RichTextLabel.new()

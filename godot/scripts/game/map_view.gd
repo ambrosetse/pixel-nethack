@@ -1,11 +1,10 @@
 ## The dungeon map: two TileMapLayers (background under foreground) fed one
 ## cell at a time from NetHackSession's map_glyph signal, drawn with the
-## tile atlas the build makes from NetHack's own tileset.
+## chosen tileset (see Tilesets): it asks the tileset for each tile's region
+## rather than reading a tile sheet itself.
 class_name MapView
 extends Node2D
 
-const TILES_PNG := "res://nethack/tiles.png"
-const TILES_JSON := "res://nethack/tiles.json"
 const MAP_COLUMNS := 80
 const MAP_ROWS := 21
 
@@ -13,6 +12,8 @@ var tile_size := 16
 var columns := 40
 var tile_count := 0
 var atlas_texture: Texture2D
+## What the map draws with; change it with apply_tileset().
+var tileset: MapTileset
 
 var _source: TileSetAtlasSource
 var _bg: TileMapLayer
@@ -23,20 +24,21 @@ var _hero_cell := Vector2i(-1, -1)
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_load_atlas()
-	var tileset := TileSet.new()
-	tileset.tile_size = Vector2i(tile_size, tile_size)
+	add_to_group(Tilesets.GROUP)
+	_use_tileset(tileset if tileset else Tilesets.current())
+	var tiles := TileSet.new()
+	tiles.tile_size = Vector2i(tile_size, tile_size)
 	_source = TileSetAtlasSource.new()
 	_source.texture = atlas_texture
 	_source.texture_region_size = Vector2i(tile_size, tile_size)
-	tileset.add_source(_source, 0)
+	tiles.add_source(_source, 0)
 	_bg = TileMapLayer.new()
 	_bg.name = "Background"
-	_bg.tile_set = tileset
+	_bg.tile_set = tiles
 	add_child(_bg)
 	_fg = TileMapLayer.new()
 	_fg.name = "Foreground"
-	_fg.tile_set = tileset
+	_fg.tile_set = tiles
 	add_child(_fg)
 	_hero_marker = ColorRect.new()
 	_hero_marker.color = Color(1, 1, 1, 0)
@@ -47,36 +49,37 @@ func _ready() -> void:
 	_hero_marker.draw.connect(_draw_hero_marker)
 
 
-func _load_atlas() -> void:
-	var json_text := FileAccess.get_file_as_string(TILES_JSON)
-	var info: Variant = JSON.parse_string(json_text)
-	if info is Dictionary:
-		tile_size = int(info.get("tile_size", tile_size))
-		columns = int(info.get("columns", columns))
-		tile_count = int(info.get("count", 0))
-	else:
-		push_error("MapView: cannot read %s; run scons first" % TILES_JSON)
-	var image := Image.new()
-	var bytes := FileAccess.get_file_as_bytes(TILES_PNG)
-	if bytes.is_empty() or image.load_png_from_buffer(bytes) != OK:
-		push_error("MapView: cannot read %s" % TILES_PNG)
-		image = Image.create(tile_size, tile_size, false, Image.FORMAT_RGBA8)
-	atlas_texture = ImageTexture.create_from_image(image)
+func _use_tileset(t: MapTileset) -> void:
+	tileset = t
+	tile_size = t.tile_size
+	columns = t.columns
+	tile_count = t.tile_count
+	atlas_texture = t.texture
 
 
-## Atlas coordinates of a NetHack tile index.
+## Draw with `t` from now on. Cells keep their tiles, so an open map
+## redraws at once. Tilesets share NetHack's tile size and order.
+func apply_tileset(t: MapTileset) -> void:
+	if t == null or t == tileset:
+		return
+	if _source == null:
+		tileset = t
+		return
+	if t.tile_size != tile_size:
+		push_warning("MapView: tileset %s has a different tile size; not applied" % t.id)
+		return
+	_use_tileset(t)
+	_source.texture = atlas_texture
+
+
+## Atlas coordinates of a NetHack tile index, from the tileset.
 func tile_coords(tile: int) -> Vector2i:
-	return Vector2i(tile % columns, tile / columns)
+	return tileset.region(tile).position / tile_size
 
 
 ## A texture of one tile, for icons outside the map (the quick-use bar).
 func tile_texture(tile: int) -> Texture2D:
-	if tile < 0:
-		return null
-	var t := AtlasTexture.new()
-	t.atlas = atlas_texture
-	t.region = Rect2(Vector2(tile_coords(tile) * tile_size), Vector2(tile_size, tile_size))
-	return t
+	return tileset.tile_texture(tile) if tileset else null
 
 
 func set_glyph(x: int, y: int, tile: int, bg_tile: int) -> void:
@@ -86,7 +89,7 @@ func set_glyph(x: int, y: int, tile: int, bg_tile: int) -> void:
 
 
 func _set_layer_cell(layer: TileMapLayer, cell: Vector2i, tile: int) -> void:
-	if tile < 0 or (tile_count > 0 and tile >= tile_count):
+	if not tileset.has_tile(tile):
 		layer.erase_cell(cell)
 		return
 	var coords := tile_coords(tile)

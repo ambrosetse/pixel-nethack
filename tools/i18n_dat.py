@@ -85,11 +85,9 @@ def sources(locale, root=DAT_I18N):
 
 
 def staged_names(locale, root=DAT_I18N):
-    """The files staged for one locale (compiled names, not sources)."""
-    out = set()
-    for name in sources(locale, root):
-        out.add(COMPILED[name][0] if name in COMPILED else name)
-    return sorted(out)
+    """The files stage() writes for one locale (compiled names, not sources)."""
+    srcs = [s for s in sources(locale, root) if s not in STAGE_EXCLUDED]
+    return sorted({COMPILED[s][0] if s in COMPILED else s for s in srcs})
 
 
 def stage(makedefs, nh_dat, out_dir, work_root, root=DAT_I18N):
@@ -119,7 +117,7 @@ def stage(makedefs, nh_dat, out_dir, work_root, root=DAT_I18N):
             for flag in flags:
                 subprocess.check_call([os.path.abspath(makedefs), flag],
                                       cwd=os.path.join(work, "util"))
-        for name in sorted({COMPILED[s][0] if s in COMPILED else s for s in srcs}):
+        for name in staged_names(loc, root):
             src = os.path.join(work, "dat", name) if name in outputs else os.path.join(root, loc, name)
             shutil.copy2(src, dest)
             staged.append("i18n/%s/%s" % (loc, name))

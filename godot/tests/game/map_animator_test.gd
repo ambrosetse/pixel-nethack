@@ -1,13 +1,7 @@
-## Headless test for the map animations (map_animator.gd).
+## Headless test for the map animations, fed session events without a game.
 ##
 ##   godot --headless --path godot -s res://tests/game/map_animator_test.gd
 ##
-## Feeds a MapView and a MapAnimator the events NetHackSession would send,
-## without a game, and checks: a one-square move glides to its square, a long
-## jump snaps, a new update finishes running animations at once, attacks
-## lunge and flash, a heavy hit shakes the camera, a new level fades in, a
-## pickup hops, "reduced" keeps only glides, fades and flashes, "off" starts
-## no tween at all, and the setting is saved without touching other sections.
 ## Exits 0 on pass.
 extends SceneTree
 
@@ -49,6 +43,8 @@ func _run() -> void:
 	await _test_attacks()
 	_test_level_fade()
 	_test_pickup()
+	_test_prompt_key_is_not_a_move()
+	await _test_flash_outlives_glide()
 	_test_reduced()
 	await _test_off()
 	_test_setting_saved()
@@ -57,7 +53,7 @@ func _run() -> void:
 
 # --- helpers --------------------------------------------------------------------
 
-## Draw a cell and tell the animator, as game.gd and the session would.
+## Draw a cell and report it to the animator.
 func _glyph(cell: Vector2i, glyph: int, tile: int, ch: String, flags := 0) -> void:
 	map.set_glyph(cell.x, cell.y, tile, FLOOR_TILE)
 	anim.note_glyph(cell.x, cell.y, glyph, ch.unicode_at(0), flags)
@@ -108,6 +104,9 @@ func _test_glide() -> void:
 	_reset(a)
 	_move_hero(a, b)
 	var s := anim.stand_in(b)
+	var last := [Vector2.ZERO]
+	if s != null:
+		s.tree_exiting.connect(func(): last[0] = s.position)
 	_check(anim.active_count("glide") == 1 and s != null, "a one-square move glides")
 	_check(s != null and s.position == map.foreground_layer().map_to_local(a),
 			"the glide starts on the old square")
@@ -120,8 +119,6 @@ func _test_glide() -> void:
 		var ax := map.foreground_layer().map_to_local(a).x
 		var bx := map.foreground_layer().map_to_local(b).x
 		_check(s.position.x > ax and s.position.x <= bx, "the sprite is on its way (x %.1f)" % s.position.x)
-	var last := [Vector2.ZERO]
-	s.tree_exiting.connect(func(): last[0] = s.position)
 	await _seconds(MapAnimator.GLIDE_SEC + 0.1)
 	_check(last[0] == map.foreground_layer().map_to_local(b), "the glide ends on the new square")
 	_check(anim.active_count() == 0 and anim.stand_in(b) == null, "the glide is over")
@@ -235,11 +232,66 @@ func _test_level_fade() -> void:
 func _test_pickup() -> void:
 	AnimationSettings.set_mode("on")
 	_reset(Vector2i(10, 5))
+	anim.note_inventory([{"letter": "a", "tile": DAGGER_TILE, "quantity": 1},
+			{"letter": "d", "tile": DAGGER_TILE, "quantity": 5}])
 	anim.note_message("f - a dagger.")
 	anim.commit()
 	_check(anim.active_count("bounce") == 0, "no hop before the item is in the inventory")
-	anim.note_inventory([{"letter": "f", "tile": DAGGER_TILE}])
+	anim.note_inventory([{"letter": "a", "tile": DAGGER_TILE, "quantity": 1},
+			{"letter": "d", "tile": DAGGER_TILE, "quantity": 5},
+			{"letter": "f", "tile": DAGGER_TILE, "quantity": 1}])
 	_check(anim.active_count("bounce") == 1, "a picked-up item hops")
+	anim.finish_all()
+	anim.note_waiting()
+	anim.note_message("a - a long sword (weapon in hand).")
+	anim.note_inventory([{"letter": "a", "tile": DAGGER_TILE, "quantity": 1},
+			{"letter": "d", "tile": DAGGER_TILE, "quantity": 5},
+			{"letter": "f", "tile": DAGGER_TILE, "quantity": 1}])
+	anim.commit()
+	_check(anim.active_count("bounce") == 0, "wielding an item does not hop")
+	anim.note_waiting()
+	anim.note_inventory([{"letter": "a", "tile": DAGGER_TILE, "quantity": 1},
+			{"letter": "d", "tile": DAGGER_TILE, "quantity": 7},
+			{"letter": "f", "tile": DAGGER_TILE, "quantity": 1}])
+	anim.note_message("d - 7 daggers.")
+	anim.commit()
+	_check(anim.active_count("bounce") == 1, "an item stacking onto a letter hops")
+	anim.finish_all()
+
+
+func _test_prompt_key_is_not_a_move() -> void:
+	AnimationSettings.set_mode("on")
+	var hero := Vector2i(10, 5)
+	_reset(hero)
+	_glyph(Vector2i(11, 5), JACKAL_GLYPH, JACKAL_TILE, "d")
+	anim.commit()
+	anim.note_waiting()
+	anim.note_command("move", "l", Vector2i(11, 5))
+	anim.note_waiting(false)
+	anim.note_command("key", "y", Vector2i(-1, -1))
+	anim.note_message("You hit the jackal.")
+	anim.commit()
+	_check(anim.active_count("flash") == 1, "a y answering a prompt is not taken as an up-left attack")
+	anim.finish_all()
+
+
+func _test_flash_outlives_glide() -> void:
+	AnimationSettings.set_mode("on")
+	var a := Vector2i(10, 5)
+	var b := Vector2i(11, 5)
+	_reset(a)
+	anim.note_status("hp_max", "20")
+	anim.note_status("hp", "20")
+	anim.commit()
+	anim.note_waiting()
+	_move_hero(a, b)
+	anim.note_status("hp", "18")
+	anim.commit()
+	_check(anim.active_count("glide") == 1 and anim.active_count("flash") == 1, "the hero glides and flashes")
+	await _seconds(MapAnimator.GLIDE_SEC + 0.05)
+	await process_frame
+	_check(anim.active_count("glide") == 0 and anim.active_count("flash") == 1,
+			"the flash keeps going after the glide ends")
 	anim.finish_all()
 
 

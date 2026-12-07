@@ -58,7 +58,7 @@ var _player_name := ""
 var _playground := DEFAULT_PLAYGROUND
 var _snap_camera := true
 var _picking_by_touch := false
-## Animations over the map (see map_animator.gd); it only watches.
+## Animates the map from what the session reports; it never sends input.
 var animator: MapAnimator
 
 

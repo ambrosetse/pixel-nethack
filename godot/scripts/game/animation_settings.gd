@@ -8,7 +8,7 @@ const MODES := ["on", "reduced", "off"]
 const SECTION := "animation"
 const KEY := "mode"
 
-## Where the setting is kept (tests point this elsewhere).
+## Where the setting is kept.
 static var settings_path := "user://settings.cfg"
 static var _mode := ""
 

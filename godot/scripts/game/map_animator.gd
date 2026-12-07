@@ -40,7 +40,7 @@ const MAX_GLIDE_CELLS := 2
 const HIDDEN_ALT := 4096
 const FLASH_COLOR := Color(1.0, 0.45, 0.35, 0.9)
 
-## NetHack's MG_* glyph flags (display.h).
+## NetHack's MG_* glyph flags.
 const MG_HERO := 0x1
 const MG_CORPSE := 0x2
 const MG_INVIS := 0x4
@@ -91,6 +91,14 @@ var _hero_attacks: Array[bool] = []
 var _monster_attacked := false
 var _pickups: Array[String] = []
 var _inventory_tiles := {}
+var _inventory_counts := {}
+var _inventory_known := false
+## Letters that are new or grew in this update; only those count as pickups,
+## since NetHack prints the same "f - a dagger." line on wield, identify etc.
+var _gained := {}
+## A direction key is a move only while NetHack waits for a command or a
+## direction; otherwise it answers some other prompt.
+var _direction_keys_move := false
 
 ## Running animations: {kind, tween, cells, done}.
 var _active: Array[Dictionary] = []
@@ -111,16 +119,16 @@ func attach(session: NetHackSession, follow_camera: Camera2D = null) -> void:
 	session.status_flushed.connect(commit)
 	session.message.connect(func(text, _a): note_message(text))
 	session.inventory_changed.connect(note_inventory)
-	session.input_requested.connect(note_waiting)
+	session.input_requested.connect(note_waiting.bind(true))
 	session.prompt_requested.connect(func(_q, _c, _d, _r): note_waiting())
-	session.direction_requested.connect(func(_q, _r): note_waiting())
+	session.direction_requested.connect(func(_q, _r): note_waiting(true))
 	session.text_requested.connect(func(_p, _k, _r): note_waiting())
 	session.menu_requested.connect(func(_w, _p, _h, _i, _r): note_waiting())
 	session.text_window_requested.connect(func(_w, _l, _r): note_waiting())
 	session.game_ended.connect(func(_s, _o, _v): finish_all())
 
 
-## Without a session (tests): the map and camera to animate.
+## The map and camera to animate, without connecting to a session.
 func setup(view: MapView, follow_camera: Camera2D = null) -> void:
 	map_view = view
 	camera = follow_camera
@@ -129,8 +137,9 @@ func setup(view: MapView, follow_camera: Camera2D = null) -> void:
 # --- what the session reports ---------------------------------------------------
 
 ## NetHack waits for the player: the next event starts a new update.
-func note_waiting() -> void:
+func note_waiting(for_command_or_direction := false) -> void:
 	_waiting = true
+	_direction_keys_move = for_command_or_direction
 
 
 func note_glyph(x: int, y: int, glyph: int, ch: int, flags: int) -> void:
@@ -211,19 +220,27 @@ func note_message(text: String) -> void:
 
 
 func note_inventory(items: Array) -> void:
+	_begin_update()
 	_inventory_tiles.clear()
+	var counts := {}
 	for item in items:
-		_inventory_tiles[str(item.get("letter", ""))] = int(item.get("tile", -1))
+		var letter := str(item.get("letter", ""))
+		_inventory_tiles[letter] = int(item.get("tile", -1))
+		counts[letter] = int(item.get("quantity", 1))
+		if _inventory_known and counts[letter] > int(_inventory_counts.get(letter, 0)):
+			_gained[letter] = true
+	_inventory_counts = counts
+	_inventory_known = true
 	_start_bounces()
 
 
-## A command the game sent (game.gd's command_sent): remembers the direction
-## of the last move, so an attack knows its target.
+## A command sent to NetHack: remembers the direction of the last move, so an
+## attack knows its target.
 func note_command(kind: String, keys: String, cell: Vector2i) -> void:
 	_last_dir = Vector2i.ZERO
 	if kind == "move" and _hero.x >= 0 and cell.x >= 0:
 		_last_dir = cell - _hero
-	elif keys.length() == 1 and DIRECTION_KEYS.has(keys.to_lower()):
+	elif _direction_keys_move and keys.length() == 1 and DIRECTION_KEYS.has(keys.to_lower()):
 		_last_dir = DIRECTION_KEYS[keys.to_lower()]
 
 
@@ -288,6 +305,7 @@ func _begin_update() -> void:
 	_hero_attacks.clear()
 	_monster_attacked = false
 	_pickups.clear()
+	_gained.clear()
 	_hp_lost = 0
 
 
@@ -416,6 +434,9 @@ func _release(cell: Vector2i) -> void:
 	if layer.get_cell_source_id(cell) == r[0] and layer.get_cell_atlas_coords(cell) == r[1] \
 			and layer.get_cell_alternative_tile(cell) == HIDDEN_ALT:
 		layer.set_cell(cell, r[0], r[1], r[2])
+	# A flash riding on the sprite stays where it is and runs to its end.
+	for child in s.get_children():
+		child.reparent(self)
 	s.queue_free()
 
 
@@ -519,8 +540,9 @@ func _start_bounces() -> void:
 		return
 	var left: Array[String] = []
 	for letter in _pickups:
-		if _inventory_tiles.has(letter):
-			_bounce(int(_inventory_tiles[letter]))
+		if _gained.has(letter):
+			_gained.erase(letter)
+			_bounce(int(_inventory_tiles.get(letter, -1)))
 		else:
 			left.append(letter)
 	_pickups = left

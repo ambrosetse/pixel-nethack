@@ -74,7 +74,7 @@ of its own tile.
 | A monster attacks | Lunges at the hero, when exactly one hostile creature is next to the hero | `The jackal bites!`-style messages |
 | HP drops | The hero flashes; a loss over a fifth of max HP shakes the camera | `status_changed` `hp` |
 | New level | The map fades in (0.3 s) | `map_cleared` with a change of `depth` or `dungeon` |
-| Pickup | The item hops over the hero | `f - a dagger.` and that letter's tile from `inventory_changed` |
+| Pickup | The item hops over the hero | `f - a dagger.` for a letter that `inventory_changed` shows as new or grown (the same line on wield or identify does not count) |
 
 Messages are read as NetHack sends them, before any translation.
 

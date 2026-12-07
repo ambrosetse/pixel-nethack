@@ -66,6 +66,9 @@ msgstr ""
 msgid "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too."
 msgstr ""
 
+msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
+msgstr ""
+
 msgid "Settings"
 msgstr ""
 

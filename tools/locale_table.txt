@@ -1,0 +1,108 @@
+# Interface strings: english|zh_TW|zh_CN|ko|ja
+# The English column is what the scripts pass to tr(); tools/build_locale.py
+# turns this table into godot/locale/*.po. Where ambrosetse/game-nethack-client
+# (tools/locale_table.txt) has the same string, its wording is used.
+# NetHack's own text is not here: see i18n/README.md.
+
+# --- title screen ---
+Pixel Nethack|Pixel Nethack|Pixel Nethack|Pixel Nethack|Pixel Nethack
+NetHack 5.0, by touch|NetHack 5.0，觸控遊玩|NetHack 5.0，触控游玩|터치로 즐기는 NetHack 5.0|タッチで遊ぶ NetHack 5.0
+Continue|繼續|继续|이어하기|続きから
+Continue as %s|以 %s 繼續|以 %s 继续|이어하기: %s|%s で続きから
+Your name|你的名字|你的名字|이름|あなたの名前
+Random character|隨機角色|随机角色|무작위 캐릭터|ランダムキャラクター
+New Game|新遊戲|新游戏|새 게임|ニューゲーム
+About and licence|關於與授權|关于与许可|정보 및 라이선스|情報とライセンス
+Quit|離開|退出|종료|終了
+Language|語言|语言|언어|言語
+%s already has a saved game. Delete it and start over?|%s 已有存檔。要刪除並重新開始嗎？|%s 已有存档。要删除并重新开始吗？|%s의 저장된 게임이 있습니다. 삭제하고 새로 시작할까요?|%s にはセーブデータがあります。削除して最初から始めますか？
+Keep it|保留|保留|유지|残す
+Delete and start|刪除並開始|删除并开始|삭제 후 시작|削除して開始
+Names use letters, digits, spaces, _ and .|名字只能使用英文字母、數字、空格、_ 和 .|名字只能使用英文字母、数字、空格、_ 和 .|이름에는 영문자, 숫자, 공백, _ 와 . 만 쓸 수 있습니다|名前に使えるのは英字、数字、スペース、_ と . です
+The game could not start. Close and reopen the app to play again.|無法開始遊戲。請關閉並重新開啟應用程式後再玩。|无法开始游戏。请关闭并重新打开应用后再玩。|게임을 시작할 수 없습니다. 앱을 닫았다가 다시 열어 주세요.|ゲームを開始できませんでした。アプリを閉じて開き直してください。
+
+# --- about ---
+About Pixel Nethack|關於 Pixel Nethack|关于 Pixel Nethack|Pixel Nethack 정보|Pixel Nethack について
+A touch-first client for NetHack 5.0. NetHack is copyright the NetHack DevTeam and others, and is distributed under the NetHack General Public License below. The source code of this app, NetHack included, is available from:|以觸控為主的 NetHack 5.0 用戶端。NetHack 版權屬於 NetHack DevTeam 及其他人，依下方的 NetHack 通用公共授權條款發布。本應用程式的原始碼（包括 NetHack）可從以下網址取得：|以触控为主的 NetHack 5.0 客户端。NetHack 版权归 NetHack DevTeam 及其他人所有，依下方的 NetHack 通用公共许可证发布。本应用的源代码（包括 NetHack）可从以下网址获取：|터치 중심의 NetHack 5.0 클라이언트입니다. NetHack의 저작권은 NetHack DevTeam 등에 있으며, 아래의 NetHack 일반 공중 사용 허가서에 따라 배포됩니다. 이 앱의 소스 코드(NetHack 포함)는 다음에서 받을 수 있습니다:|タッチ操作を中心とした NetHack 5.0 クライアントです。NetHack の著作権は NetHack DevTeam ほかにあり、下記の NetHack General Public License のもとで配布されています。このアプリのソースコード（NetHack を含む）は次から入手できます：
+It is built with Godot Engine, godot-cpp and Lua, which are MIT licensed, and shows Chinese, Korean and Japanese in Noto Sans CJK, under the SIL Open Font License; their notices follow NetHack's licence.|本應用程式以 Godot Engine、godot-cpp 與 Lua 建置（皆為 MIT 授權），中文、韓文與日文使用 Noto Sans CJK 字型（SIL Open Font License 授權）；它們的授權聲明附於 NetHack 授權條款之後。|本应用以 Godot Engine、godot-cpp 和 Lua 构建（均为 MIT 许可），中文、韩文和日文使用 Noto Sans CJK 字体（SIL Open Font License 许可）；它们的许可声明附在 NetHack 许可证之后。|이 앱은 MIT 라이선스인 Godot Engine, godot-cpp, Lua로 만들었으며, 중국어·한국어·일본어는 SIL Open Font License를 따르는 Noto Sans CJK 글꼴로 표시합니다. 각 고지문은 NetHack 라이선스 뒤에 있습니다.|このアプリは MIT ライセンスの Godot Engine、godot-cpp、Lua で作られており、中国語・韓国語・日本語は SIL Open Font License の Noto Sans CJK フォントで表示します。それぞれの告知は NetHack のライセンスの後にあります。
+Game text translations: ambrosetse/game-nethack-client.|遊戲文字翻譯：ambrosetse/game-nethack-client。|游戏文字翻译：ambrosetse/game-nethack-client。|게임 텍스트 번역: ambrosetse/game-nethack-client.|ゲームテキストの翻訳：ambrosetse/game-nethack-client。
+
+# --- dialogs ---
+Close|關閉|关闭|닫기|閉じる
+OK|確定|确定|확인|OK
+Cancel|取消|取消|취소|キャンセル
+Yes|是|是|예|はい
+No|否|否|아니요|いいえ
+All|全部|全部|전부|すべて
+None|無|无|없음|なし
+%d selected|已選 %d 項|已选 %d 项|%d개 선택됨|%d 個選択
+List choices|列出選項|列出选项|선택지 보기|選択肢を表示
+Show everything|顯示全部|显示全部|전부 보기|すべて表示
+Nothing (bare hands)|什麼都不用（空手）|什么都不用（空手）|없음 (맨손)|なし（素手）
+Gold|金幣|金币|금화|金貨
+Self|自己|自己|자신|自分
+self (.)|自己 (.)|自己 (.)|자신 (.)|自分 (.)
+Up  <|上  <|上  <|위  <|上  <
+Down  >|下  >|下  >|아래  >|下  >
+Extended command|擴充指令|扩展命令|확장 명령|拡張コマンド
+pray, loot, offer…|pray、loot、offer…|pray、loot、offer…|pray, loot, offer…|pray、loot、offer…
+Menu|選單|菜单|메뉴|メニュー
+Game menu|遊戲選單|游戏菜单|게임 메뉴|ゲームメニュー
+Game|遊戲|游戏|게임|ゲーム
+Inventory|物品|物品|소지품|持ち物
+Help|說明|帮助|도움말|ヘルプ
+Discoveries|已發現物品|已发现物品|발견한 물건|発見済みのアイテム
+Save and quit|存檔並離開|保存并退出|저장 후 종료|セーブして終了
+Resume|繼續遊戲|继续游戏|계속하기|再開
+(cancelled: no direction dialog yet)|（已取消：尚無方向對話框）|（已取消：尚无方向对话框）|(취소됨: 방향 대화 상자 없음)|（キャンセル：方向ダイアログがありません）
+(cancelled: no text dialog yet)|（已取消：尚無文字對話框）|（已取消：尚无文字对话框）|(취소됨: 텍스트 대화 상자 없음)|（キャンセル：テキストダイアログがありません）
+(cancelled: no menu dialog yet)|（已取消：尚無選單對話框）|（已取消：尚无菜单对话框）|(취소됨: 메뉴 대화 상자 없음)|（キャンセル：メニューダイアログがありません）
+
+# --- HUD ---
+HP|生命|生命|HP|HP
+Pw|魔力|魔力|마력|魔力
+AC:|防禦:|防御:|AC:|AC:
+XL:|經驗:|经验:|경험:|経験:
+T:|回合:|回合:|턴:|ターン:
+Depth:|深度:|深度:|깊이:|深さ:
+Search|搜尋|搜索|탐색|探す
+Rest|休息|休息|휴식|休む
+Pick up|撿起|捡起|줍기|拾う
+Log|記錄|记录|기록|ログ
+Close log|關閉記錄|关闭记录|기록 닫기|ログを閉じる
+Set|設定|设置|지정|登録
+Assign items to quick slots|將物品指定到快捷欄|将物品指定到快捷栏|퀵 슬롯에 아이템 지정|クイックスロットにアイテムを登録
+(empty slot)|（空欄位）|（空栏位）|(빈 슬롯)|（空きスロット）
+Empty slot|空欄位|空栏位|빈 슬롯|空きスロット
+
+# --- status conditions (GameText.CONDITIONS), game-nethack-client's COND_* wording ---
+Bare-handed|空手|空手|맨손|素手
+Blind|失明|失明|실명|盲目
+Busy|忙碌|忙碌|바쁨|作業中
+Confused|混亂|混乱|혼란|混乱
+Deaf|失聰|失聪|청각 상실|難聴
+Iron burns|鐵灼傷|铁灼伤|철 화상|鉄の火傷
+Flying|飛行|飞行|비행|飛行
+Food poisoning|食物中毒|食物中毒|식중독|食中毒
+Glowing hands|發光之手|发光之手|빛나는 손|光る手
+Grabbed|被抓住|被抓住|붙잡힘|掴まれ
+Hallucinating|幻覺|幻觉|환각|幻覚
+Held|被抓住|被抓住|붙들림|拘束
+On ice|冰上|冰上|빙판|氷上
+In lava|陷入熔岩|陷入熔岩|용암 속|溶岩の中
+Levitating|懸浮|悬浮|공중 부양|浮遊
+Paralyzed|麻痺|麻痹|마비|麻痺
+Riding|騎乘|骑乘|탑승|騎乗
+Asleep|睡眠|睡眠|수면|睡眠
+Slimed|黏液化|黏液化|슬라임화|スライム化
+Slippery fingers|手指滑溜|手指滑溜|미끄러운 손|滑る指
+Stoning|石化中|石化中|석화 중|石化中
+Strangled|窒息|窒息|질식|窒息
+Stunned|暈眩|晕眩|기절|朦朧
+Underwater|水中|水中|수중|水中
+Terminally ill|重病|重病|중병|重病
+Tethered|被拴住|被拴住|묶임|繋がれ
+Trapped|受困|受困|갇힘|罠にかかり
+Unconscious|昏迷|昏迷|의식 불명|意識不明
+Wounded legs|腿傷|腿伤|다리 부상|脚の負傷
+Holding|抓住|抓住|붙잡는 중|掴んでいる

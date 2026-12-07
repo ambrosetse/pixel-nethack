@@ -1,5 +1,6 @@
 ## HP and Pw bars plus the bottom-line fields, updated from NetHack's status
-## signals. Values collect as they arrive and are shown on status_flushed.
+## signals. Values collect as they arrive and are shown on status_flushed,
+## in English as NetHack sent them; only what is shown is translated.
 class_name StatusBar
 extends PanelContainer
 
@@ -27,11 +28,11 @@ func _ready() -> void:
 	var bars := HBoxContainer.new()
 	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(bars)
-	var hp := _make_bar("HP", Color(0.8, 0.15, 0.15))
+	var hp := _make_bar(tr("HP"), Color(0.8, 0.15, 0.15))
 	_hp_bar = hp[0]
 	_hp_label = hp[1]
 	bars.add_child(hp[2])
-	var pw := _make_bar("Pw", Color(0.2, 0.4, 0.9))
+	var pw := _make_bar(tr("Pw"), Color(0.2, 0.4, 0.9))
 	_pw_bar = pw[0]
 	_pw_label = pw[1]
 	bars.add_child(pw[2])
@@ -81,24 +82,25 @@ func set_conditions(list: PackedStringArray) -> void:
 
 
 func refresh() -> void:
-	_set_bar(_hp_bar, _hp_label, "HP", "hp", "hp_max")
-	_set_bar(_pw_bar, _pw_label, "Pw", "energy", "energy_max")
+	_set_bar(_hp_bar, _hp_label, tr("HP"), "hp", "hp_max")
+	_set_bar(_pw_bar, _pw_label, tr("Pw"), "energy", "energy_max")
 	var parts: PackedStringArray = []
 	_append_location(parts)
-	_append(parts, "AC:", "ac")
+	_append(parts, tr("AC:"), "ac")
 	if values.has("xp_level"):
-		var xl: String = "XL:" + str(values["xp_level"])
+		var xl: String = tr("XL:") + str(values["xp_level"])
 		if str(values.get("exp_points", "")) != "":
 			xl += "/" + str(values["exp_points"])
 		parts.append(xl)
 	_append(parts, "$", "gold")
-	_append(parts, "T:", "time")
+	_append(parts, tr("T:"), "time")
 	_fields.text = "   ".join(parts)
 	var flags: PackedStringArray = []
 	for key in ["hunger", "cap"]:
 		if str(values.get(key, "")) != "":
-			flags.append(str(values[key]))
-	flags.append_array(conditions)
+			flags.append(GameText.t(str(values[key])))
+	for c in conditions:
+		flags.append(GameText.condition(c))
 	_conditions.text = " ".join(flags)
 	_conditions.visible = not flags.is_empty()
 
@@ -110,13 +112,13 @@ func _append_location(parts: PackedStringArray) -> void:
 	if branch.begins_with("The "):
 		branch = branch.substr(4)
 	if branch != "":
-		parts.append(branch)
+		parts.append(GameText.t(branch))
 	var desc := str(values.get("level_desc", ""))
 	var depth := str(values.get("depth", ""))
 	if desc != "":
-		parts.append(desc)
+		parts.append(GameText.t(desc))
 	if depth != "" and desc.replace(" ", "") != "Dlvl:" + depth:
-		parts.append("Depth:" + depth)
+		parts.append(tr("Depth:") + depth)
 
 
 func _append(parts: PackedStringArray, prefix: String, key: String) -> void:

@@ -61,6 +61,7 @@ var _start_error := ""
 
 
 func _ready() -> void:
+	Language.apply(Language.current())
 	get_tree().auto_accept_quit = false
 	get_tree().quit_on_go_back = false
 	get_tree().node_added.connect(_on_node_added)
@@ -196,8 +197,8 @@ func _on_inventory(items: Array) -> void:
 
 func _add_menu_button() -> void:
 	_menu_button = Button.new()
-	_menu_button.text = "Menu"
-	_menu_button.tooltip_text = "Game menu"
+	_menu_button.text = tr("Menu")
+	_menu_button.tooltip_text = tr("Game menu")
 	_menu_button.theme = DialogStyle.theme()
 	_menu_button.focus_mode = Control.FOCUS_NONE
 	_menu_button.custom_minimum_size = Vector2(88, 56)
@@ -230,8 +231,13 @@ func _on_game_menu_choice(command: String) -> void:
 
 ## Open the game scene and start a game with `options` (see NetHackSession's
 ## start_game). Character keys left out are asked by NetHack's own menus.
+## `language` defaults to the chosen language; the game's text and data
+## files stay in it until the game ends.
 func launch(options: Dictionary) -> void:
 	game_options = options.duplicate(true)
+	if not game_options.has("language"):
+		game_options["language"] = Language.current()
+	GameText.language = game_options["language"]
 	var root := _instantiate_game_scene()
 	var tree := get_tree()
 	# A game scene with `start_options` and `autostart` would start its own
@@ -306,8 +312,8 @@ func _on_start_failed() -> void:
 	_close_stale()
 	_awaiting_command = false
 	_suspended = false
-	_start_error = START_FAILED_MESSAGE
-	start_failed.emit(START_FAILED_MESSAGE)
+	_start_error = tr(START_FAILED_MESSAGE)
+	start_failed.emit(_start_error)
 	if ResourceLoader.exists(TITLE_SCENE):
 		get_tree().change_scene_to_file.call_deferred(TITLE_SCENE)
 

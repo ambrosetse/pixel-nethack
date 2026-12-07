@@ -67,6 +67,16 @@ GDScript UI ── methods ──▶ NetHackSession (C++, main thread)
 (`user://nethack` by default) when its manifest differs. Saves, scores and
 bones stay there. Exports must include `nethack/*` as non-resource files.
 
+Translated data files (help, rumours, oracles, encyclopedia, quest text;
+`i18n/dat`, see `i18n/README.md`) are staged as `dat/i18n/<language>/` with
+a manifest each; the compiled ones go through `makedefs_utf8`, a makedefs
+that keeps UTF-8. `start_game()` with a `language` copies them over the
+English files, and records the language in the playground's manifest, so
+starting in another language (or English) copies again. NetHack itself is
+not changed: it reads whatever files the playground has. A save restored in
+another language than it was made in can show a garbled oracle, since
+NetHack keeps the oracle file's offsets in the save.
+
 The atlas is `tiles.png`: tile *n* is at column `n % columns`, row
 `n / columns` of `tile_size` squares (`tiles.json`). The tile index in
 signals comes from NetHack's tilemap. Background is transparent.
@@ -77,7 +87,7 @@ signals comes from NetHack's tilemap. Background is transparent.
 
 | Method | Use |
 |---|---|
-| `start_game(options: Dictionary) -> bool` | Keys (all optional): `name`, `role`, `race`, `gender`, `alignment`, `options` (Array of NetHack option strings, e.g. `"!autopickup"`), `playground`, `data_dir`. Missing role/race/gender/alignment are asked through `menu_requested`. |
+| `start_game(options: Dictionary) -> bool` | Keys (all optional): `name`, `role`, `race`, `gender`, `alignment`, `options` (Array of NetHack option strings, e.g. `"!autopickup"`), `playground`, `data_dir`, `language` (`zh_TW`, `zh_CN`, `ko` or `ja`: that language's data files, see Data). Missing role/race/gender/alignment are asked through `menu_requested`. |
 | `save_and_exit()` | Save now and end the game, from any state (NetHack's hangup save). For app backgrounding and closing. Freeing the node does this too. |
 | `is_running() -> bool` | A game thread is active. |
 | `send_key(key: int)` / `send_keys(text: String)` | Queue keystrokes (NetHack commands). |

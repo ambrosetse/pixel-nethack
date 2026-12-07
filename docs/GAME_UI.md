@@ -24,6 +24,17 @@ Game (game.gd)
 | `scripts/hud/quick_bar.gd` | Five slots. **Set**, then a slot, picks an inventory item; a tap uses it. Saved per character in `<playground>/quickbar-<name>.json`, removed when that game ends for good. |
 | `scripts/hud/item_commands.gd` | Item class to command: potion `q`, scroll/spellbook `r`, wand `z`, tool `a`, food `e`, ring/amulet `P`, armour `W`, gem `t`, weapon `w` (a stack of missiles `t`). |
 
+## Languages
+
+NetHack's text is translated where it is shown, never in the session's
+signals: the message log (`game.gd`), the status bar's values, and every
+dialog call `GameText.t()` (`scripts/i18n/game_text.gd`) on the line they
+display. Code that reads NetHack's text (the getpos instructions, the depth
+in a level name, the letters a question offers) reads the English. Status
+conditions are NetHack's abbreviations, shown through
+`GameText.CONDITIONS` and the interface catalogue. Interface strings use
+`tr()`; see `i18n/README.md` and `tools/locale_table.txt`.
+
 ## Input
 
 | Input | NetHack receives |

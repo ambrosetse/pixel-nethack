@@ -6,20 +6,24 @@ extends PromptDialogBase
 
 signal chosen(command: String)
 
-const ENTRIES := [
-	["Inventory", "i"], ["Help", "?"], ["Discoveries", "\\"], ["Save and quit", "S"],
-]
+## [label, command] for each entry.
+static func entries() -> Array:
+	return [
+		[TranslationServer.translate("Inventory"), "i"], [TranslationServer.translate("Help"), "?"],
+		[TranslationServer.translate("Discoveries"), "\\"],
+		[TranslationServer.translate("Save and quit"), "S"],
+	]
 
 
 func setup() -> GameMenuDialog:
 	max_width = 420.0
-	title_label.text = "Game"
-	for e in ENTRIES:
+	title_label.text = tr("Game")
+	for e in entries():
 		var b := make_button(e[0])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_choose.bind(e[1]))
 		body.add_child(b)
-	add_footer_button("Resume", cancel, true)
+	add_footer_button(tr("Resume"), cancel, true)
 	return self
 
 

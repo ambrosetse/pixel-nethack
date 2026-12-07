@@ -1,0 +1,7 @@
+The game-text translations (zh_TW, zh_CN, ko, ja) in this app - the
+catalogue in i18n/core_text, the translated data files in i18n/dat and the
+matcher in godot/scripts/i18n/core_text.gd - come from
+https://github.com/ambrosetse/game-nethack-client at commit
+bbd0e01561265aa6ae1f50d9ae89db823ef3671f. They translate NetHack's own text
+and data files and are distributed, like NetHack, under the NetHack General
+Public License shown above.

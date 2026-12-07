@@ -23,16 +23,13 @@ func _ready() -> void:
 	margin.add_child(col)
 
 	var title := Label.new()
-	title.text = "About Pixel Nethack"
+	title.text = tr("About Pixel Nethack")
 	title.add_theme_font_size_override("font_size", 30)
 	title.add_theme_color_override("font_color", DialogStyle.HEADER)
 	col.add_child(title)
 	var intro := Label.new()
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	intro.text = ("A touch-first client for NetHack 5.0. NetHack is copyright the "
-			+ "NetHack DevTeam and others, and is distributed under the NetHack "
-			+ "General Public License below. The source code of this app, NetHack "
-			+ "included, is available from:")
+	intro.text = tr("A touch-first client for NetHack 5.0. NetHack is copyright the NetHack DevTeam and others, and is distributed under the NetHack General Public License below. The source code of this app, NetHack included, is available from:")
 	col.add_child(intro)
 	var link := LinkButton.new()
 	link.text = SOURCE_URL
@@ -40,8 +37,10 @@ func _ready() -> void:
 	col.add_child(link)
 	var notices := Label.new()
 	notices.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notices.text = ("It is built with Godot Engine, godot-cpp and Lua, which are MIT "
-			+ "licensed; their notices follow NetHack's licence.")
+	notices.text = "%s %s" % [
+		tr("It is built with Godot Engine, godot-cpp and Lua, which are MIT licensed, and shows Chinese, Korean and Japanese in Noto Sans CJK, under the SIL Open Font License; their notices follow NetHack's licence."),
+		tr("Game text translations: ambrosetse/game-nethack-client."),
+	]
 	col.add_child(notices)
 
 	var text := RichTextLabel.new()
@@ -53,7 +52,7 @@ func _ready() -> void:
 	text.text = "%s\n%s" % [Licences.nethack(), Licences.third_party()]
 	col.add_child(text)
 
-	var close := PromptDialogBase.make_button("Close", true)
+	var close := PromptDialogBase.make_button(tr("Close"), true)
 	close.pressed.connect(queue_free)
 	col.add_child(close)
 	close.grab_focus()

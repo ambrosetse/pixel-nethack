@@ -2,7 +2,10 @@
 
 A touch-first Godot 4 client for [NetHack](https://github.com/NetHack/NetHack) 5.0.0, for
 Windows, Linux, macOS, Android and iOS. NetHack's own engine runs unmodified underneath, through
-a GDExtension window port.
+a GDExtension window port. It speaks English, Traditional and Simplified Chinese, Korean and
+Japanese, interface and game text alike (pick one on the title screen); the game-text
+translations come from [game-nethack-client](https://github.com/ambrosetse/game-nethack-client),
+see [i18n/README.md](i18n/README.md).
 
 ## Download
 
@@ -75,10 +78,14 @@ The import finishes its work but Godot 4.7.2 then crashes while shutting
 down, with any godot-cpp 10.0.0 extension loaded (reproduced with a one-class
 extension), hence `|| true`.
 
+The other tests, translations included, are listed in [docs/DIALOGS.md](docs/DIALOGS.md) and
+[docs/GAME_UI.md](docs/GAME_UI.md); CI runs them all.
+
 How the bridge works, and its API: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Licence
 
 NetHack is distributed under the NetHack General Public License; see `LICENSE`. The app also
-contains Godot Engine, godot-cpp and Lua, which are MIT licensed; their notices are in the app's
-About view and in each release archive's `THIRD-PARTY-NOTICES.txt`.
+contains Godot Engine, godot-cpp and Lua, which are MIT licensed, and a subset of Noto Sans CJK,
+under the SIL Open Font License 1.1 (`godot/assets/fonts/OFL.txt`); their notices are in the
+app's About view and in each release archive's `THIRD-PARTY-NOTICES.txt`.

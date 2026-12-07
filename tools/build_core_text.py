@@ -3,7 +3,7 @@
 
     python3 tools/build_core_text.py [CATALOGUE_DIR] [JSON_OUT]
 
-The catalogue is one file per area (i18n/README.md), read in CATALOGUE_FILES
+The catalogue is one file per area, read in CATALOGUE_FILES
 order; that order is the order pattern rows are tried in.  Each file is pipe
 separated: english|zh_TW|zh_CN|ko|ja.  Lines starting with '#' and blank lines
 are ignored.  The English column is stored with its whitespace collapsed

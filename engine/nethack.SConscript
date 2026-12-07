@@ -237,7 +237,7 @@ data += manifest
 
 # --- translated data files (i18n/dat) ---------------------------------------
 # Staged under dat/i18n/<locale>/ with a manifest each; start_game() with
-# that `language` copies them over the English files (see i18n/README.md).
+# that `language` copies them over the English files.
 # Compiled ones go through a makedefs that keeps UTF-8.
 
 sys.path.insert(0, Dir("#tools").abspath)

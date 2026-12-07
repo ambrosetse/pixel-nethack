@@ -47,8 +47,9 @@ UTF-8 byte as `%` and two hex digits ("Ann Lee" is `Ann%20Lee`); elsewhere
 `save/<uid><name>` with `.`, `/` and space turned into `_`.
 
 **Language** lists English, 繁體中文, 简体中文, 한국어 and 日本語. It starts
-on the OS locale's language (zh_TW, zh_HK, zh_MO or Hant: Traditional; other
-Chinese: Simplified; ko; ja; anything else: English), and a pick is saved in
+on the OS locale's language (the Hant or Hans script if given, else zh_TW,
+zh_HK or zh_MO: Traditional, other Chinese: Simplified; ko; ja; anything
+else: English), and a pick is saved in
 `user://settings.cfg` under `[language] code`. Picking one switches the
 interface at once (the title screen lays itself out again) and the game text
 from the next game: `launch()` passes the language to `start_game()` and to

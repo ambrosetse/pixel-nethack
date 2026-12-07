@@ -11,9 +11,6 @@ compiled by makedefs where the English one is, as
 godot/nethack/dat/i18n/<locale>/<file>, with a manifest.txt per locale;
 start_game() with that `language` copies those files into the playground in
 place of the English ones (NetHackSession::prepare_playground).
-
-Copied from ambrosetse/game-nethack-client and adapted: the staging
-directory, the per-locale manifest, and files left out (STAGE_EXCLUDED).
 """
 
 import os
@@ -56,9 +53,7 @@ COPIED = ["help", "hh", "cmdhelp", "keyhelp", "history", "opthelp", "optmenu",
 # files every locale must have
 REQUIRED = ["quest.lua"]
 # Translated but not staged.  engrave: NetHack wears engravings down byte by
-# byte (engrave.c wipeout_text), which breaks UTF-8 characters apart;
-# game-nethack-client patches the engine for that, and this project does not
-# edit NetHack, so random engravings stay English.
+# byte (engrave.c wipeout_text), which breaks UTF-8 characters apart.
 STAGE_EXCLUDED = ["engrave.txt"]
 # The longest line each file may have, in bytes without the newline.
 # makedefs reads its input with fgetline(), which loses everything from a

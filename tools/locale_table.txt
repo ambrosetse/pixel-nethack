@@ -1,8 +1,6 @@
 # Interface strings: english|zh_TW|zh_CN|ko|ja
 # The English column is what the scripts pass to tr(); tools/build_locale.py
-# turns this table into godot/locale/*.po. Where ambrosetse/game-nethack-client
-# (tools/locale_table.txt) has the same string, its wording is used.
-# NetHack's own text is not here: see i18n/README.md.
+# turns this table into godot/locale/*.po. NetHack's own text is not here.
 
 # --- title screen ---
 Pixel Nethack|Pixel Nethack|Pixel Nethack|Pixel Nethack|Pixel Nethack
@@ -79,7 +77,7 @@ Assign items to quick slots|將物品指定到快捷欄|将物品指定到快捷
 (empty slot)|（空欄位）|（空栏位）|(빈 슬롯)|（空きスロット）
 Empty slot|空欄位|空栏位|빈 슬롯|空きスロット
 
-# --- status conditions (GameText.CONDITIONS), game-nethack-client's COND_* wording ---
+# --- status conditions (GameText.CONDITIONS) ---
 Bare-handed|空手|空手|맨손|素手
 Blind|失明|失明|실명|盲目
 Busy|忙碌|忙碌|바쁨|作業中

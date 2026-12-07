@@ -1,6 +1,6 @@
 ## NetHack's text as the player sees it: messages, menus, prompts, text
 ## windows and status values, translated into the language the game was
-## started in (CoreText, the game-nethack-client catalogue). Lines with no
+## started in (CoreText). Lines with no
 ## translation, and every line of an English game, are shown as NetHack wrote
 ## them.
 ##

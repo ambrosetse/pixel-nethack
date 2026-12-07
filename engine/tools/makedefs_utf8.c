@@ -8,8 +8,6 @@
  * reading it again), the filter is switched off, and makedefs.c is compiled
  * unchanged.  The English data files still go through the stock makedefs.
  *
- * Copied from ambrosetse/game-nethack-client (native/tools/makedefs_utf8.c).
- *
  * NetHack may be freely redistributed.  See license for details.
  */
 #define MAKEDEFS_C

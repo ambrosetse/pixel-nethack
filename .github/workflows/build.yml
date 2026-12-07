@@ -109,6 +109,9 @@ jobs:
           python3 -I tools/extract_core_strings.py --check
           python3 -I tools/check_translations.py
           python3 -I -m unittest discover -s tools -p "test_*.py"
+          python3 -m venv "$RUNNER_TEMP/fonttools"
+          "$RUNNER_TEMP/fonttools/bin/pip" install -q fonttools==4.69.1
+          "$RUNNER_TEMP/fonttools/bin/python" -I tools/subset_cjk_font.py --check
 
       - name: Godot and export templates cache
         id: godot-cache

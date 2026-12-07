@@ -25,14 +25,20 @@ static var _cjk: Font
 
 
 ## The language for an OS locale such as "zh_TW", "zh_Hant_HK" or "ko-KR":
-## Traditional Chinese for Taiwan, Hong Kong, Macau and the Hant script,
-## Simplified for any other Chinese, Korean, Japanese, else English.
+## a Chinese script (Hant, Hans) decides first, else Traditional Chinese for
+## Taiwan, Hong Kong and Macau and Simplified for any other Chinese; Korean,
+## Japanese, else English.
 static func from_locale(locale: String) -> String:
 	var parts := locale.replace("-", "_").split("_")
 	var lang := parts[0].to_lower()
 	if lang == "zh":
-		for p in parts.slice(1):
-			if p in ["TW", "HK", "MO", "Hant"]:
+		var rest := parts.slice(1)
+		if rest.has("Hant"):
+			return "zh_TW"
+		if rest.has("Hans"):
+			return "zh_CN"
+		for p in rest:
+			if p in ["TW", "HK", "MO"]:
 				return "zh_TW"
 		return "zh_CN"
 	if lang in ["ko", "ja"]:

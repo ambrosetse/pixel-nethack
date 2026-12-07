@@ -9,9 +9,6 @@ scripts write it in tr("..."), so English needs no lookup; en.po carries it
 too, as msgstr, so every language has a catalogue.  \\n in a column is a
 newline.  Every translation must keep the English's %s / %d placeholders,
 in the same order.
-
-Adapted from ambrosetse/game-nethack-client's tool of the same name, which
-keys its table by name rather than by English text.
 """
 
 import os

@@ -3,7 +3,7 @@
 ##
 ##   godot --headless --path godot -s res://tests/i18n/i18n_test.gd
 ##
-## 1. The core-text matcher on game-nethack-client's cases
+## 1. The core-text matcher on its cases
 ##    (core_text_cases.txt, on the shipped table and on the fixture), and its
 ##    speed on the shipped table.
 ## 2. A sample of NetHack's text from each catalogue area in each language,
@@ -146,6 +146,10 @@ func _check_catalogues() -> void:
 			var full: String = GameText.CONDITIONS[abbrev]
 			if catalogue.get_message(full) == "":
 				_check(false, "%s: condition %s has no translation" % [code, full])
+	TranslationServer.set_locale("ja")
+	var anim: String = GameMenuDialog._animation_label()
+	TranslationServer.set_locale("en")
+	_check(anim.begins_with("アニメーション："), "the game menu's animation button translates: " + anim)
 
 
 # --- 4. language setting -----------------------------------------------------------
@@ -154,7 +158,7 @@ func _check_locale_mapping() -> void:
 	print("== OS locale mapping")
 	var cases := {
 		"zh_TW": "zh_TW", "zh_HK": "zh_TW", "zh_MO": "zh_TW", "zh_Hant": "zh_TW",
-		"zh_Hant_HK": "zh_TW", "zh-TW": "zh_TW", "zh_CN": "zh_CN", "zh_Hans": "zh_CN",
+		"zh_Hant_HK": "zh_TW", "zh_Hans_HK": "zh_CN", "zh_Hant_CN": "zh_TW", "zh-TW": "zh_TW", "zh_CN": "zh_CN", "zh_Hans": "zh_CN",
 		"zh_SG": "zh_CN", "zh": "zh_CN", "ko": "ko", "ko_KR": "ko", "ja_JP": "ja", "ja": "ja",
 		"en_US": "en", "fr_FR": "en", "": "en", "jv": "en",
 	}

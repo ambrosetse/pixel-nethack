@@ -24,6 +24,16 @@ About Pixel Nethack|關於 Pixel Nethack|关于 Pixel Nethack|Pixel Nethack 정�
 A touch-first client for NetHack 5.0. NetHack is copyright the NetHack DevTeam and others, and is distributed under the NetHack General Public License below. The source code of this app, NetHack included, is available from:|以觸控為主的 NetHack 5.0 用戶端。NetHack 版權屬於 NetHack DevTeam 及其他人，依下方的 NetHack 通用公共授權條款發布。本應用程式的原始碼（包括 NetHack）可從以下網址取得：|以触控为主的 NetHack 5.0 客户端。NetHack 版权归 NetHack DevTeam 及其他人所有，依下方的 NetHack 通用公共许可证发布。本应用的源代码（包括 NetHack）可从以下网址获取：|터치 중심의 NetHack 5.0 클라이언트입니다. NetHack의 저작권은 NetHack DevTeam 등에 있으며, 아래의 NetHack 일반 공중 사용 허가서에 따라 배포됩니다. 이 앱의 소스 코드(NetHack 포함)는 다음에서 받을 수 있습니다:|タッチ操作を中心とした NetHack 5.0 クライアントです。NetHack の著作権は NetHack DevTeam ほかにあり、下記の NetHack General Public License のもとで配布されています。このアプリのソースコード（NetHack を含む）は次から入手できます：
 It is built with Godot Engine, godot-cpp and Lua, which are MIT licensed, and shows Chinese, Korean and Japanese in Noto Sans CJK, under the SIL Open Font License; their notices follow NetHack's licence.|本應用程式以 Godot Engine、godot-cpp 與 Lua 建置（皆為 MIT 授權），中文、韓文與日文使用 Noto Sans CJK 字型（SIL Open Font License 授權）；它們的授權聲明附於 NetHack 授權條款之後。|本应用以 Godot Engine、godot-cpp 和 Lua 构建（均为 MIT 许可），中文、韩文和日文使用 Noto Sans CJK 字体（SIL Open Font License 许可）；它们的许可声明附在 NetHack 许可证之后。|이 앱은 MIT 라이선스인 Godot Engine, godot-cpp, Lua로 만들었으며, 중국어·한국어·일본어는 SIL Open Font License를 따르는 Noto Sans CJK 글꼴로 표시합니다. 각 고지문은 NetHack 라이선스 뒤에 있습니다.|このアプリは MIT ライセンスの Godot Engine、godot-cpp、Lua で作られており、中国語・韓国語・日本語は SIL Open Font License の Noto Sans CJK フォントで表示します。それぞれの告知は NetHack のライセンスの後にあります。
 Game text translations: ambrosetse/game-nethack-client.|遊戲文字翻譯：ambrosetse/game-nethack-client。|游戏文字翻译：ambrosetse/game-nethack-client。|게임 텍스트 번역: ambrosetse/game-nethack-client.|ゲームテキストの翻訳：ambrosetse/game-nethack-client。
+Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too.|預設圖塊為 DragonDePlatino 與 DawnBringer 的 DawnLike（CC BY 4.0，opengameart.org），其授權聲明亦附於後。|默认图块为 DragonDePlatino 和 DawnBringer 的 DawnLike（CC BY 4.0，opengameart.org），其许可声明也附在后面。|기본 타일은 DragonDePlatino와 DawnBringer의 DawnLike(CC BY 4.0, opengameart.org)이며, 그 라이선스도 뒤에 있습니다.|標準のタイルは DragonDePlatino と DawnBringer による DawnLike（CC BY 4.0、opengameart.org）で、そのライセンスも後に続きます。
+
+# --- settings ---
+Settings|設定|设置|설정|設定
+Tiles|圖塊|图块|타일|タイル
+Animations|動畫|动画|애니메이션|アニメーション
+DawnLike|DawnLike|DawnLike|DawnLike|DawnLike
+NetHack|NetHack|NetHack|NetHack|NetHack
+DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0|DawnLike，作者 DragonDePlatino 與 DawnBringer，CC BY 4.0|DawnLike，作者 DragonDePlatino 和 DawnBringer，CC BY 4.0|DawnLike, 제작 DragonDePlatino 및 DawnBringer, CC BY 4.0|DawnLike（作：DragonDePlatino、DawnBringer、CC BY 4.0）
+NetHack's own tiles|NetHack 原有圖塊|NetHack 原有图块|NetHack 기본 타일|NetHack 本来のタイル
 
 # --- dialogs ---
 Close|關閉|关闭|닫기|閉じる
@@ -52,7 +62,6 @@ Help|說明|帮助|도움말|ヘルプ
 Discoveries|已發現物品|已发现物品|발견한 물건|発見済みのアイテム
 Save and quit|存檔並離開|保存并退出|저장 후 종료|セーブして終了
 Resume|繼續遊戲|继续游戏|계속하기|再開
-Animations: %s|動畫：%s|动画：%s|애니메이션: %s|アニメーション：%s
 On|開|开|켜짐|オン
 Reduced|減少|减少|줄임|控えめ
 Off|關|关|꺼짐|オフ

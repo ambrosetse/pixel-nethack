@@ -1,6 +1,7 @@
 ## The licences the app ships with: NetHack's, then the notices of the
 ## MIT-licensed code built into it (Godot Engine, godot-cpp, Lua), the CJK font,
-## the translations, and the libraries Godot Engine itself is built from.
+## the translations, the DawnLike tileset, and the libraries Godot Engine
+## itself is built from.
 class_name Licences
 extends RefCounted
 
@@ -11,6 +12,7 @@ const STAGED_NOTICES := [
 	["Noto Sans CJK (SIL Open Font License 1.1)", "res://nethack/licenses/noto-sans-cjk.txt"],
 	["Translations from ambrosetse/game-nethack-client (NetHack General Public License)",
 			"res://nethack/licenses/translations.txt"],
+	["DawnLike tileset (CC BY 4.0)", "res://tilesets/dawnlike/LICENSE.txt"],
 ]
 
 

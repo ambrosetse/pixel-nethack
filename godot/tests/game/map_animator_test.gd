@@ -26,6 +26,8 @@ func _initialize() -> void:
 	AnimationSettings.settings_path = DIR.path_join("settings.cfg")
 	DirAccess.remove_absolute(AnimationSettings.settings_path)
 	AnimationSettings.reload()
+	Tilesets.settings_path = DIR.path_join("settings.cfg")
+	Tilesets.reload_setting()
 	map = MapView.new()
 	root.add_child(map)
 	camera = Camera2D.new()
@@ -47,6 +49,7 @@ func _run() -> void:
 	await _test_flash_outlives_glide()
 	_test_reduced()
 	await _test_off()
+	await _test_tileset_switch()
 	_test_setting_saved()
 	_finish()
 
@@ -349,6 +352,27 @@ func _test_off() -> void:
 	_check(map.modulate.a == 1.0 and camera.offset == Vector2.ZERO, "off: no fade or shake")
 
 
+func _test_tileset_switch() -> void:
+	AnimationSettings.set_mode("on")
+	var a := Vector2i(10, 5)
+	var b := Vector2i(11, 5)
+	_reset(a)
+	_move_hero(a, b)
+	_check(_hidden(b), "a glide hides its square")
+	var other := "nethack" if map.tileset.id != "nethack" else "dawnlike"
+	map.apply_tileset(Tilesets.get_tileset(other))
+	_check(anim.active_count() == 0 and not _hidden(b)
+			and map.foreground_layer().get_cell_atlas_coords(b) == map.tile_coords(HERO_TILE),
+			"a tileset switch finishes the glide and shows the square again")
+	anim.note_waiting()
+	_move_hero(b, a)
+	var s := anim.stand_in(a)
+	_check(s != null and _hidden(a) and s.texture == map.tileset.texture,
+			"after the switch a glide hides its square and draws from the new atlas")
+	await _seconds(MapAnimator.GLIDE_SEC + 0.1)
+	_check(anim.active_count() == 0 and not _hidden(a), "and shows it again when done")
+
+
 func _test_setting_saved() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(AnimationSettings.settings_path)
@@ -360,7 +384,7 @@ func _test_setting_saved() -> void:
 	cfg = ConfigFile.new()
 	cfg.load(AnimationSettings.settings_path)
 	_check(cfg.get_value("tiles", "set", "") == "other", "other sections are kept")
-	_check(AnimationSettings.next_mode() == "off", "the menu button moves to the next mode")
+	_check(AnimationSettings.next_mode() == "off", "next_mode() moves to the next mode")
 
 
 func _finish() -> void:

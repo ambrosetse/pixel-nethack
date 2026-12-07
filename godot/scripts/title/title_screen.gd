@@ -1,12 +1,11 @@
 ## The title screen: Continue (when the player has a saved game), New Game,
 ## and Quit on desktop. A new game takes a name and either a random character
-## or NetHack's own role, race, gender and alignment menus. The language
-## picker switches the interface at once and the game text from the next game.
+## or NetHack's own role, race, gender and alignment menus. Settings (the
+## language among them) opens over it.
 extends Control
 
 var name_edit: LineEdit
 var random_check: CheckButton
-var language_picker: OptionButton
 var continue_button: Button
 var new_button: Button
 var status_label: Label
@@ -73,6 +72,9 @@ func _build() -> void:
 	new_button = PromptDialogBase.make_button(tr("New Game"))
 	new_button.pressed.connect(new_game)
 	col.add_child(new_button)
+	var settings := PromptDialogBase.make_button(tr("Settings"))
+	settings.pressed.connect(open_settings)
+	col.add_child(settings)
 	var about := PromptDialogBase.make_button(tr("About and licence"))
 	about.pressed.connect(func(): add_child(load("res://scenes/about/about.tscn").instantiate()))
 	col.add_child(about)
@@ -86,49 +88,33 @@ func _build() -> void:
 	status_label.add_theme_color_override("font_color", DialogStyle.MUTED)
 	status_label.add_theme_font_size_override("font_size", DialogStyle.SMALL_FONT_SIZE)
 	col.add_child(status_label)
-	col.add_child(_language_row())
 
 
-## "Language" and a picker listing each language in its own writing.
-func _language_row() -> Control:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	var label := Label.new()
-	label.text = tr("Language")
-	row.add_child(label)
-	language_picker = OptionButton.new()
-	language_picker.custom_minimum_size.y = DialogStyle.BUTTON_HEIGHT
-	var current := Language.current()
-	for code in Language.CODES:
-		language_picker.add_item(Language.NATIVE_NAMES[code])
-		language_picker.set_item_metadata(language_picker.item_count - 1, code)
-		language_picker.set_item_auto_translate_mode(language_picker.item_count - 1,
-				Node.AUTO_TRANSLATE_MODE_DISABLED)
-		if code == current:
-			language_picker.select(language_picker.item_count - 1)
-	language_picker.item_selected.connect(_on_language_selected)
-	row.add_child(language_picker)
-	return row
-
-
-## Switch language and lay the screen out again in it, keeping what was typed.
+## Switch language and lay the screen out again in it, keeping what was typed
+## and any view open over it.
 func set_language(code: String) -> void:
 	Language.choose(code)
+	relayout()
+
+
+func relayout() -> void:
 	var typed := name_edit.text
 	var random := random_check.button_pressed
 	var status := status_label.text
+	var over: Array[Node] = []
 	for c in get_children():
-		remove_child(c)
-		c.queue_free()
+		if c is SettingsView:
+			over.append(c)
+		else:
+			remove_child(c)
+			c.queue_free()
 	_build()
+	for c in over:
+		move_child(c, -1)
 	name_edit.text = typed
 	random_check.button_pressed = random
 	status_label.text = status
 	_refresh()
-
-
-func _on_language_selected(index: int) -> void:
-	set_language(str(language_picker.get_item_metadata(index)))
 
 
 ## Strip what a player name may not use as it is typed or pasted, and say why.
@@ -140,6 +126,12 @@ func _on_name_changed(text: String) -> void:
 	name_edit.text = clean
 	name_edit.caret_column = clampi(caret, 0, clean.length())
 	status_label.text = tr(SaveGames.NAME_HINT)
+
+
+func open_settings() -> void:
+	var view: SettingsView = load("res://scenes/settings/settings.tscn").instantiate()
+	view.language_changed.connect(func(_code): relayout())
+	add_child(view)
 
 
 func _refresh() -> void:

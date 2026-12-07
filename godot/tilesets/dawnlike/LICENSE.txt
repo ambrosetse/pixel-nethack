@@ -1,0 +1,21 @@
+DawnLike - 16x16 Universal Rogue-like tileset v1.81
+by DragonDePlatino, with the palette by DawnBringer.
+
+Licensed under the Creative Commons Attribution 4.0 International
+License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+Original source: https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181
+Copied from:     https://github.com/tommyettinger/DawnLikeAtlas
+                 (folder original/DawnLike_181, commit b5898187c2253d9213e4ae02d7228e81cdace302),
+                 whose LICENSE.txt states CC BY 4.0 and the attribution to DawnBringer.
+
+The sheets in this folder are those files, unmodified (SOURCE.txt lists
+their SHA-256 sums). README.txt is the readme that ships inside the
+DawnLike archive; it predates the move to CC BY 4.0 and still names
+CC BY-SA 3.0, which is the licence of older releases.
+
+Pixel Nethack draws these sprites in place of NetHack's own tiles,
+choosing one sprite per NetHack tile (tools/tilesets/dawnlike.map);
+NetHack's tile is used where no sprite was chosen. The sprite names used
+to make that choice (tools/tilesets/dawnlike_names.tsv) are from
+DawnLikeAtlas by Tommy Ettinger, also CC BY 4.0.

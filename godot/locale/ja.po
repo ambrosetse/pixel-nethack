@@ -64,6 +64,30 @@ msgstr "このアプリは MIT ライセンスの Godot Engine、godot-cpp、Lua
 msgid "Game text translations: ambrosetse/game-nethack-client."
 msgstr "ゲームテキストの翻訳：ambrosetse/game-nethack-client。"
 
+msgid "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too."
+msgstr "標準のタイルは DragonDePlatino と DawnBringer による DawnLike（CC BY 4.0、opengameart.org）で、そのライセンスも後に続きます。"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Tiles"
+msgstr "タイル"
+
+msgid "Animations"
+msgstr "アニメーション"
+
+msgid "DawnLike"
+msgstr "DawnLike"
+
+msgid "NetHack"
+msgstr "NetHack"
+
+msgid "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0"
+msgstr "DawnLike（作：DragonDePlatino、DawnBringer、CC BY 4.0）"
+
+msgid "NetHack's own tiles"
+msgstr "NetHack 本来のタイル"
+
 msgid "Close"
 msgstr "閉じる"
 
@@ -141,9 +165,6 @@ msgstr "セーブして終了"
 
 msgid "Resume"
 msgstr "再開"
-
-msgid "Animations: %s"
-msgstr "アニメーション：%s"
 
 msgid "On"
 msgstr "オン"

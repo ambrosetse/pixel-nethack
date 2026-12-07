@@ -23,6 +23,7 @@ var _picking_slot := -1
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(Tilesets.GROUP)
 	for i in SLOT_COUNT:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(56, 56)
@@ -112,6 +113,11 @@ func _on_picked(id: int) -> void:
 	assign(_picking_slot, "" if id == 0 else char(id))
 	_picking_slot = -1
 	set_assigning(false)
+
+
+## Called by Tilesets.select(): redraw the icons in the new tileset.
+func apply_tileset(_tileset: MapTileset) -> void:
+	_refresh.call_deferred()
 
 
 func _refresh() -> void:

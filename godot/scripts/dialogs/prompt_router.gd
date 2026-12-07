@@ -51,6 +51,7 @@ var _host: Control
 var _own_layer: CanvasLayer
 var _menu_button: Button
 var _game_menu: GameMenuDialog
+var _settings: Control
 var _awaiting_command := false
 var _starter: Callable
 var _suspended := false
@@ -213,7 +214,8 @@ func _add_menu_button() -> void:
 
 ## Open the game menu; only while NetHack waits for a command.
 func open_game_menu() -> void:
-	if session == null or not _awaiting_command or is_dialog_open() or is_instance_valid(_game_menu):
+	if session == null or not _awaiting_command or is_dialog_open() or is_instance_valid(_game_menu) \
+			or is_instance_valid(_settings):
 		return
 	_game_menu = GameMenuDialog.new().setup()
 	_game_menu.chosen.connect(_on_game_menu_choice)
@@ -222,9 +224,20 @@ func open_game_menu() -> void:
 
 func _on_game_menu_choice(command: String) -> void:
 	_game_menu = null
+	if command == GameMenuDialog.SETTINGS:
+		open_settings()
+		return
 	if session and _awaiting_command and session.is_running():
 		_awaiting_command = false
 		session.send_keys(command)
+
+
+## The Settings view over the game; the game waits underneath.
+func open_settings() -> void:
+	if _host == null or is_instance_valid(_settings):
+		return
+	_settings = load("res://scenes/settings/settings.tscn").instantiate()
+	_host.add_child(_settings)
 
 
 # --- starting games ---------------------------------------------------------------
@@ -344,9 +357,12 @@ func _notification(what: int) -> void:
 			save_and_quit()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if session == null:
-				get_tree().quit()
+				if not SettingsView.close_open(get_tree()):
+					get_tree().quit()
 			elif is_dialog_open():
 				current.cancel()
+			elif is_instance_valid(_settings):
+				_settings.close_view()
 			elif is_instance_valid(_game_menu):
 				_game_menu.cancel()
 			else:

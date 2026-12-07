@@ -64,6 +64,30 @@ msgstr "이 앱은 MIT 라이선스인 Godot Engine, godot-cpp, Lua로 만들었
 msgid "Game text translations: ambrosetse/game-nethack-client."
 msgstr "게임 텍스트 번역: ambrosetse/game-nethack-client."
 
+msgid "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too."
+msgstr "기본 타일은 DragonDePlatino와 DawnBringer의 DawnLike(CC BY 4.0, opengameart.org)이며, 그 라이선스도 뒤에 있습니다."
+
+msgid "Settings"
+msgstr "설정"
+
+msgid "Tiles"
+msgstr "타일"
+
+msgid "Animations"
+msgstr "애니메이션"
+
+msgid "DawnLike"
+msgstr "DawnLike"
+
+msgid "NetHack"
+msgstr "NetHack"
+
+msgid "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0"
+msgstr "DawnLike, 제작 DragonDePlatino 및 DawnBringer, CC BY 4.0"
+
+msgid "NetHack's own tiles"
+msgstr "NetHack 기본 타일"
+
 msgid "Close"
 msgstr "닫기"
 
@@ -141,9 +165,6 @@ msgstr "저장 후 종료"
 
 msgid "Resume"
 msgstr "계속하기"
-
-msgid "Animations: %s"
-msgstr "애니메이션: %s"
 
 msgid "On"
 msgstr "켜짐"

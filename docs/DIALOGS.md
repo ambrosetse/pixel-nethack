@@ -23,14 +23,15 @@ cancels. `PromptRouter.is_dialog_open()` tells the rest of the interface
 whether a dialog is open.
 
 A **Menu** button in the top-right corner (also opened by the Android back
-button) opens Inventory, Help, Discoveries, **Save and quit**, and
-**Animations**, which cycles On / Reduced / Off without closing the menu
-(see [GAME_UI.md](GAME_UI.md#animations)). **Save and
+button) opens Inventory, Help, Discoveries, **Settings** (the Settings view, over
+the game: tileset and animations; see [GAME_UI.md](GAME_UI.md#tilesets)) and
+**Save and quit**. **Save and
 quit** sends NetHack's own save command, `S`.
 
 ## Title screen and saving
 
-`res://scenes/title/title.tscn` is the main scene. **Continue** appears when
+`res://scenes/title/title.tscn` is the main scene. **Settings** opens
+`res://scenes/settings/settings.tscn`. **Continue** appears when
 NetHack has a save file for the last player name. **New Game** takes a name,
 and either picks a random character or lets NetHack ask through its menus.
 Both call `PromptRouter.launch(options)`. That opens
@@ -46,12 +47,14 @@ where `<enc>` keeps A–Z, a–z, 0–9, `_`, `-` and `.` and writes every other
 UTF-8 byte as `%` and two hex digits ("Ann Lee" is `Ann%20Lee`); elsewhere
 `save/<uid><name>` with `.`, `/` and space turned into `_`.
 
-**Language** lists English, 繁體中文, 简体中文, 한국어 and 日本語. It starts
+**Language**, in **Settings** (title screen, or **Menu › Settings** in a
+game), lists English, 繁體中文, 简体中文, 한국어 and 日本語. It starts
 on the OS locale's language (the Hant or Hans script if given, else zh_TW,
 zh_HK or zh_MO: Traditional, other Chinese: Simplified; ko; ja; anything
 else: English), and a pick is saved in
 `user://settings.cfg` under `[language] code`. Picking one switches the
-interface at once (the title screen lays itself out again) and the game text
+interface at once (the Settings view and the title screen under it lay
+themselves out again) and the game text
 from the next game: `launch()` passes the language to `start_game()` and to
 `GameText`. Interface strings are `tr()` with English msgids, from
 `tools/locale_table.txt` (`python3 tools/build_locale.py` writes

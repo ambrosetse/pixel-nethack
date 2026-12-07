@@ -63,6 +63,30 @@ msgstr ""
 msgid "Game text translations: ambrosetse/game-nethack-client."
 msgstr ""
 
+msgid "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too."
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Tiles"
+msgstr ""
+
+msgid "Animations"
+msgstr ""
+
+msgid "DawnLike"
+msgstr ""
+
+msgid "NetHack"
+msgstr ""
+
+msgid "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0"
+msgstr ""
+
+msgid "NetHack's own tiles"
+msgstr ""
+
 msgid "Close"
 msgstr ""
 
@@ -139,9 +163,6 @@ msgid "Save and quit"
 msgstr ""
 
 msgid "Resume"
-msgstr ""
-
-msgid "Animations: %s"
 msgstr ""
 
 msgid "On"

@@ -17,7 +17,9 @@ Game (game.gd)
 
 | Script | What it does |
 |---|---|
-| `scripts/game/map_view.gd` | Builds a TileSet from `res://nethack/tiles.png` / `tiles.json` and sets one cell per `map_glyph` signal; `map_cleared` clears it. |
+| `scripts/game/map_view.gd` | Sets one cell per `map_glyph` signal, with the region the chosen tileset gives for the glyph's tile; `map_cleared` clears it. |
+| `scripts/tiles/map_tileset.gd` | `MapTileset`: a picture for every NetHack tile, in NetHack's tile order. `region(tile)` and `tile_texture(tile)` are all the map, the quick-use bar and the dialogs ask of it. |
+| `scripts/tiles/tilesets.gd` | `Tilesets`: the choices (DawnLike, the default, and NetHack's own), the saved choice, and `select()`, which redraws every open map. |
 | `scripts/game/map_animator.gd` | The animations (below). |
 | `scripts/game/animation_settings.gd` | The animation setting: `on`, `reduced` or `off` in `user://settings.cfg` under `[animation]`. |
 | `scripts/game/follow_camera.gd` | Follows the hero with smoothing; zoom clamped to 0.75–8; a drag pans until the hero moves. |
@@ -26,6 +28,38 @@ Game (game.gd)
 | `scripts/hud/message_log.gd` | The newest messages over the map for 4 s, letting taps through to the map; Log opens the scrollable log (300 lines). |
 | `scripts/hud/quick_bar.gd` | Five slots. **Set**, then a slot, picks an inventory item; a tap uses it. Saved per character in `<playground>/quickbar-<name>.json`, removed when that game ends for good. |
 | `scripts/hud/item_commands.gd` | Item class to command: potion `q`, scroll/spellbook `r`, wand `z`, tool `a`, food `e`, ring/amulet `P`, armour `W`, gem `t`, weapon `w` (a stack of missiles `t`). |
+
+## Tilesets
+
+The map draws from a tileset chosen in **Settings** (title screen, or
+**Menu › Settings** in a game), saved in `user://settings.cfg` as
+`[tiles] tileset` (`dawnlike` or `nethack`). A change redraws an open map
+at once: cells keep their NetHack tile and the map swaps the texture, and
+running animations finish first. The same view holds the animation setting
+(see [Animations](#animations)) and the language (see
+[DIALOGS.md](DIALOGS.md)).
+
+Under an object, a monster or the hero the background layer draws the
+terrain there (floor, dark floor, corridor, water…), which the bridge works
+out for each seen cell; walls and unseen cells get none.
+
+**DawnLike** (DragonDePlatino and DawnBringer, CC BY 4.0) is the default.
+Its sheets are committed unmodified under `godot/tilesets/dawnlike/`, with
+their SHA-256 sums and source in `SOURCE.txt`
+(`tools/tilesets/fetch_dawnlike.py --check` compares them with the
+published files). `map.json` there says which sprite draws each NetHack
+tile; at startup `MapTileset.from_map()` builds an atlas in NetHack's tile
+order from it, keeping NetHack's tile wherever the map has none.
+
+`map.json` is generated: edit `tools/tilesets/dawnlike.map` and run
+`tools/tilesets/dawnlike.py build`. `check` (run in CI) fails when
+`map.json` is stale, a chosen sprite is blank, or objects that look alike
+in NetHack would look different; it prints the coverage per kind of tile.
+Objects are matched by their appearance only, never by what they are, so an
+unidentified object gives nothing away.
+
+A new tileset is one more entry in `Tilesets.CHOICES` with its own map file;
+it must use NetHack's tile size (16 px).
 
 ## Languages
 
@@ -93,7 +127,7 @@ Animations never hold anything up: input and answers go to NetHack as
 before, and the first event after NetHack next asks for input (or redraws a
 cell under a running animation) finishes every running animation at once.
 
-The setting, cycled by **Animations** in the game menu: **On** is all of the
+The setting, under **Animations** in **Settings**: **On** is all of the
 above; **Reduced** keeps glides and the fade (shorter) and hit flashes, with no
 lunge, hop or shake; **Off** starts no tween at all.
 
@@ -110,6 +144,8 @@ mobile the margins follow the display's safe area.
 ```sh
 godot --headless --path godot -s res://tests/game/game_scene_test.gd
 godot --headless --path godot -s res://tests/game/map_animator_test.gd
+godot --headless --path godot -s res://tests/tiles/tileset_test.gd
+python3 tools/tilesets/dawnlike.py check
 ```
 
 The second feeds the animator events without a game: glide target, the snap

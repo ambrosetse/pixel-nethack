@@ -147,9 +147,9 @@ func _check_catalogues() -> void:
 			if catalogue.get_message(full) == "":
 				_check(false, "%s: condition %s has no translation" % [code, full])
 	TranslationServer.set_locale("ja")
-	var anim: String = GameMenuDialog._animation_label()
+	var anim: String = SettingsView._mode_label("reduced")
 	TranslationServer.set_locale("en")
-	_check(anim.begins_with("アニメーション："), "the game menu's animation button translates: " + anim)
+	_check(anim == "控えめ", "the Settings view's animation choices translate: " + anim)
 
 
 # --- 4. language setting -----------------------------------------------------------
@@ -188,21 +188,30 @@ func _check_setting() -> void:
 
 
 func _check_title_picker() -> void:
-	print("== title screen picker")
+	print("== language picker in Settings, over the title screen")
 	var title: Control = (load("res://scenes/title/title.tscn") as PackedScene).instantiate()
 	root.add_child(title)
 	title.name_edit.text = "Typed"
-	var picker: OptionButton = title.language_picker
+	_check(title.find_children("*", "OptionButton", true, false).is_empty(),
+			"the title screen has no language picker of its own")
+	title.open_settings()
+	var view: SettingsView = title.find_children("*", "SettingsView", true, false)[0]
+	var picker := view.language_picker
 	_expect(picker.item_count, 5, "five languages listed")
 	_expect(picker.get_item_text(picker.selected), "English", "English is selected")
-	title.set_language("ko")
+	view.set_language("ko")
 	_expect(title.new_button.text, "새 게임", "New Game is Korean at once")
-	_expect(title.language_picker.get_item_text(title.language_picker.selected), "한국어",
+	_check(is_instance_valid(view) and view.get_parent() == title and not view.is_queued_for_deletion(),
+			"Settings stays open over the title")
+	_expect(view.language_picker.get_item_text(view.language_picker.selected), "한국어",
 			"the picker shows Korean")
+	_expect((view.find_children("*", "Label", true, false)[0] as Label).text, "설정",
+			"the Settings view is Korean at once")
 	_expect(title.name_edit.text, "Typed", "the typed name is kept")
 	_expect(Language.saved(), "ko", "the pick is saved")
-	title.set_language("en")
+	view.set_language("en")
 	_expect(title.new_button.text, "New Game", "and back to English")
+	view.close_view()
 	title.queue_free()
 
 

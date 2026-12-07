@@ -106,7 +106,7 @@ Each answer method returns `false`, with a warning, when the request it names
 
 | Signal | Meaning |
 |---|---|
-| `map_glyph(x, y, glyph, tile, ch, color, flags, bg_glyph, bg_tile)` | A map cell changed. `x` 1–79, `y` 0–20. `flags` are NetHack's `MG_*` glyph flags. |
+| `map_glyph(x, y, glyph, tile, ch, color, flags, bg_glyph, bg_tile)` | A map cell changed. `x` 1–79, `y` 0–20. `flags` are NetHack's `MG_*` glyph flags. `bg_glyph` is the terrain under an object, monster or the hero on a seen cell (floor, corridor, water…), otherwise unexplored. |
 | `map_cleared()` / `map_flushed()` | Map wiped (level change) / a batch of updates is complete. |
 | `cursor_moved(x, y)` / `player_moved(x, y)` | Map cursor / hero position. |
 | `status_changed(field, value, color, percent)` | `field` is one of `title str dx co in wi ch align score cap gold energy energy_max xp_level ac hit_dice time hunger hp hp_max level_desc exp_points weapon armor terrain version`, plus `depth` (the level's depth as a number string, e.g. `"3"`) and `dungeon` (the branch name, e.g. `"The Dungeons of Doom"`, `"The Quest"`), which follow every `level_desc`; `percent` drives HP/Pw bars. |
@@ -157,7 +157,8 @@ executable example of this API.
   case-insensitive file system, so the build writes lowercase-forwarding
   headers under `build/nh/winshim/`.
 - **Data.** Exports include `nethack/*` (the data, tiles, `LICENSE` and the
-  godot-cpp and Lua notices under `licenses/`) as
+  godot-cpp and Lua notices under `licenses/`) and `tilesets/*` (other
+  tilesets' sheets, maps and licences, also imported with `keep`) as
   plain files inside the `.pck`, APK or app bundle; `start_game()` copies
   `nethack/dat` from `res://` to the playground under `user://`, so the same
   code works from inside an APK or an iOS bundle. `tiles.png` is read as

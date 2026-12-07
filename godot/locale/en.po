@@ -64,6 +64,30 @@ msgstr "It is built with Godot Engine, godot-cpp and Lua, which are MIT licensed
 msgid "Game text translations: ambrosetse/game-nethack-client."
 msgstr "Game text translations: ambrosetse/game-nethack-client."
 
+msgid "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too."
+msgstr "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too."
+
+msgid "Settings"
+msgstr "Settings"
+
+msgid "Tiles"
+msgstr "Tiles"
+
+msgid "Animations"
+msgstr "Animations"
+
+msgid "DawnLike"
+msgstr "DawnLike"
+
+msgid "NetHack"
+msgstr "NetHack"
+
+msgid "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0"
+msgstr "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0"
+
+msgid "NetHack's own tiles"
+msgstr "NetHack's own tiles"
+
 msgid "Close"
 msgstr "Close"
 
@@ -141,9 +165,6 @@ msgstr "Save and quit"
 
 msgid "Resume"
 msgstr "Resume"
-
-msgid "Animations: %s"
-msgstr "Animations: %s"
 
 msgid "On"
 msgstr "On"

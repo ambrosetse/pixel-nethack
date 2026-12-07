@@ -64,6 +64,30 @@ msgstr "本应用以 Godot Engine、godot-cpp 和 Lua 构建（均为 MIT 许可
 msgid "Game text translations: ambrosetse/game-nethack-client."
 msgstr "游戏文字翻译：ambrosetse/game-nethack-client。"
 
+msgid "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too."
+msgstr "默认图块为 DragonDePlatino 和 DawnBringer 的 DawnLike（CC BY 4.0，opengameart.org），其许可声明也附在后面。"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Tiles"
+msgstr "图块"
+
+msgid "Animations"
+msgstr "动画"
+
+msgid "DawnLike"
+msgstr "DawnLike"
+
+msgid "NetHack"
+msgstr "NetHack"
+
+msgid "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0"
+msgstr "DawnLike，作者 DragonDePlatino 和 DawnBringer，CC BY 4.0"
+
+msgid "NetHack's own tiles"
+msgstr "NetHack 原有图块"
+
 msgid "Close"
 msgstr "关闭"
 
@@ -141,9 +165,6 @@ msgstr "保存并退出"
 
 msgid "Resume"
 msgstr "继续游戏"
-
-msgid "Animations: %s"
-msgstr "动画：%s"
 
 msgid "On"
 msgstr "开"

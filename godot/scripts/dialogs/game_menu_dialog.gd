@@ -23,8 +23,20 @@ func setup() -> GameMenuDialog:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_choose.bind(e[1]))
 		body.add_child(b)
+	var anim := make_button(_animation_label())
+	anim.name = "AnimationButton"
+	anim.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	anim.pressed.connect(func():
+		AnimationSettings.set_mode(AnimationSettings.next_mode())
+		anim.text = _animation_label())
+	body.add_child(anim)
 	add_footer_button("Resume", cancel, true)
 	return self
+
+
+## The animation setting's button text; pressing it moves to the next mode.
+static func _animation_label() -> String:
+	return "Animations: %s" % AnimationSettings.mode().capitalize()
 
 
 func _focus_first() -> void:

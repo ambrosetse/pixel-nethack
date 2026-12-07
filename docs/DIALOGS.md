@@ -24,7 +24,8 @@ whether a dialog is open.
 
 A **Menu** button in the top-right corner (also opened by the Android back
 button) opens Inventory, Help, Discoveries, **Settings** (the Settings view, over
-the game; see [GAME_UI.md](GAME_UI.md#tilesets)) and **Save and quit**. **Save and
+the game: tileset and animations; see [GAME_UI.md](GAME_UI.md#tilesets)) and
+**Save and quit**. **Save and
 quit** sends NetHack's own save command, `S`.
 
 ## Title screen and saving

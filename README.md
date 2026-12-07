@@ -4,6 +4,10 @@ A touch-first Godot 4 client for [NetHack](https://github.com/NetHack/NetHack) 5
 Windows, Linux, macOS, Android and iOS. NetHack's own engine runs unmodified underneath, through
 a GDExtension window port.
 
+- **Every command by mouse or touch:** the dock at the bottom holds the most-used commands, and
+  **More** opens every NetHack command as an icon grid in tabs (Move, Actions, Items, Magic, Look,
+  Game). Whatever a command asks next (an item, a direction, a spot on the map, yes or no) is
+  answered by tapping too.
 - **Tilesets:** the map is drawn with the [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181)
   16×16 tileset by DawnBringer and DragonDePlatino (CC BY 4.0) by default, or with NetHack's own
   tiles. Switch in Settings, from the title screen or the in-game menu.

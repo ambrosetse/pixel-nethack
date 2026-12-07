@@ -167,6 +167,9 @@ func _check_frames() -> void:
 			"frames wrap around")
 	_check(d.frame_count(sword) == 1 and d.frame_region(sword, 1) == d.region(sword)
 			and d.frame_texture(sword, 1) == d.texture, "a long sword has one frame")
+	_check(d.frame_count(_index("fountain")) == 2 and d.frame_count(_index("sink")) == 2,
+			"the fountain and the sink have two frames")
+	_check(d.frame_count(_index("arrow trap")) == 1, "a trap has one")
 	var n := Tilesets.get_tileset("nethack")
 	_check(n.frame_count(ant) == 1 and n.frame1_texture == null, "NetHack's tiles have one frame")
 	_check(d.frame_count(-1) == 1 and d.frame_count(d.tile_count) == 1, "a tile number out of range has one frame")

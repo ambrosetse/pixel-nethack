@@ -25,7 +25,8 @@ repeated name; the client computes the same keys from tiles.json. A tile
 without a key falls back to NetHack's own tile. "frames" lists a tile's
 animation frames after its first: DawnLike draws creatures, and some
 decor, effects, traps and trees, on two sheets (Pest0.png, Pest1.png),
-and the same cell on the "1" sheet is the second frame.
+and the same cell on the "1" sheet is the second frame where it differs
+(for the traps and the tree the map uses, it does not).
 
 DawnLike HD (godot/tilesets/dawnlike_hd/map.json) is the same map at
 HD_FACTOR times the size. Its sheets are Scale3x copies of these, made by

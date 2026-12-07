@@ -526,17 +526,76 @@ pnw_update_positionbar(char *posbar UNUSED)
 
 /* --- map ---------------------------------------------------------------- */
 
+/* The terrain under a seen cell, for the map to draw beneath an object,
+   monster or the hero. NetHack's own (get_bkglyph_and_framecolor) runs only
+   with iflags.use_background_glyph, which also resends every map cell on
+   each update, and it leaves a lit floor unexplored. This follows its
+   choices, and gives walls and unseen cells no background. */
+static int
+pnw_background(coordxy x, coordxy y, int glyph)
+{
+    struct rm *lev;
+    int idx;
+
+    if (!isok(x, y) || glyph == GLYPH_UNEXPLORED)
+        return GLYPH_UNEXPLORED;
+    lev = &levl[x][y];
+    if (!lev->seenv)
+        return GLYPH_UNEXPLORED;
+    switch (lev->typ) {
+    case CORR:
+        idx = (lev->waslit || flags.lit_corridor) ? S_litcorr : S_corr;
+        break;
+    case ICE:
+        idx = S_ice;
+        break;
+    case AIR:
+        idx = S_air;
+        break;
+    case CLOUD:
+        idx = S_cloud;
+        break;
+    case POOL:
+    case MOAT:
+        idx = S_pool;
+        break;
+    case WATER:
+        idx = S_water;
+        break;
+    case LAVAPOOL:
+        idx = S_lava;
+        break;
+    case LAVAWALL:
+        idx = S_lavawall;
+        break;
+    default:
+        if (!ACCESSIBLE(lev->typ))
+            return GLYPH_UNEXPLORED;
+        idx = S_room;
+        break;
+    }
+    if (!cansee(x, y) && (!lev->waslit || flags.dark_room)) {
+        if (idx == S_litcorr)
+            idx = S_corr;
+        else if (idx == S_room)
+            idx = (flags.dark_room && iflags.use_color) ? DARKROOMSYM : S_stone;
+    }
+    return cmap_to_glyph(idx);
+}
+
 static void
 pnw_print_glyph(winid w, coordxy x, coordxy y, const glyph_info *gi,
                 const glyph_info *bkgi)
 {
     struct pnw_window *win = pnw_get(w);
+    int bg;
 
     if (!win || win->type != NHW_MAP || !gi)
         return;
+    bg = (bkgi && bkgi->glyph != GLYPH_UNEXPLORED)
+             ? bkgi->glyph : pnw_background(x, y, gi->glyph);
     pnb->map_glyph(x, y, gi->glyph, gi->gm.tileidx, gi->ttychar,
-                  gi->gm.sym.color, gi->gm.glyphflags,
-                  bkgi ? bkgi->glyph : -1, bkgi ? bkgi->gm.tileidx : -1);
+                  gi->gm.sym.color, gi->gm.glyphflags, bg, pnw_tile_of(bg));
 }
 
 static void

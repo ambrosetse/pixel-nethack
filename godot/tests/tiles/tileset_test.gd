@@ -8,12 +8,13 @@
 ## does not cover falls back to NetHack's; that objects that look alike in
 ## NetHack look alike in DawnLike; that the number of tiles DawnLike covers
 ## has not dropped; the setting's round trip through user://settings.cfg,
-## keeping other sections; and that the Settings view, the title screen and
-## the game menu reach it and an open map redraws at once. Needs `scons`
+## keeping other sections; that the Settings view, the title screen and
+## the game menu reach it and an open map redraws at once; the animation
+## setting in the same view; and that the back button closes the view. Needs `scons`
 ## first (for res://nethack/tiles.*). Exits 0 on pass.
 extends SceneTree
 
-## DawnLike's coverage of NetHack's 1515 tiles. Raise it when the map
+## How many NetHack tiles DawnLike covers. Raise it when the map
 ## covers more; the test fails if it drops.
 const MIN_MAPPED := 1451
 const SETTINGS := "user://tileset_test/settings.cfg"
@@ -47,6 +48,10 @@ func _initialize() -> void:
 	DirAccess.remove_absolute(SETTINGS)
 	Tilesets.settings_path = SETTINGS
 	Tilesets.reload_setting()
+	# Its static vars are set up on first use, which would undo an earlier
+	# assignment.
+	AnimationSettings.reload()
+	AnimationSettings.settings_path = SETTINGS
 	_check_nethack()
 	_check_dawnlike()
 	_check_setting()
@@ -159,6 +164,16 @@ func _check_views() -> void:
 			"dialog icons follow the choice")
 	view.tileset_buttons["dawnlike"].pressed.emit()
 	_check(map.tileset.id == "dawnlike", "and back to DawnLike")
+	_check(view.animation_buttons.keys() == AnimationSettings.MODES,
+			"the Settings view offers every animation setting")
+	_check(view.animation_buttons[AnimationSettings.mode()].button_pressed,
+			"and shows the current one")
+	view.animation_buttons["off"].pressed.emit()
+	cfg = ConfigFile.new()
+	cfg.load(SETTINGS)
+	_check(AnimationSettings.mode() == "off" and cfg.get_value("animation", "mode", "") == "off"
+			and cfg.get_value("tiles", "tileset", "") == "dawnlike",
+			"choosing an animation setting saves it beside the tileset")
 	view.close_view()
 
 	var title: Control = load("res://scenes/title/title.tscn").instantiate()
@@ -171,6 +186,18 @@ func _check_views() -> void:
 	_check(found, "the title screen has a Settings button")
 	_check(not title.find_children("*", "SettingsView", true, false).is_empty() \
 			or _has_settings_child(title), "it opens the Settings view")
+	root.get_node("PromptRouter").notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	var open := title.find_children("*", "SettingsView", true, false).filter(
+			func(v): return not v.is_queued_for_deletion())
+	_check(open.is_empty(), "the back button on the title screen closes Settings, not the app")
+	var menu := GameMenuDialog.new().setup()
+	root.add_child(menu)
+	var labels := []
+	for b in menu.find_children("*", "Button", true, false):
+		labels.append(b.text)
+	_check(not labels.any(func(t): return t.begins_with("Animations")),
+			"the animation setting lives in Settings, not the game menu")
+	menu.queue_free()
 	var has_entry := false
 	for e in GameMenuDialog.ENTRIES:
 		has_entry = has_entry or e[1] == GameMenuDialog.SETTINGS

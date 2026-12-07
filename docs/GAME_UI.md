@@ -34,7 +34,13 @@ Game (game.gd)
 The map draws from a tileset chosen in **Settings** (title screen, or
 **Menu › Settings** in a game), saved in `user://settings.cfg` as
 `[tiles] tileset` (`dawnlike` or `nethack`). A change redraws an open map
-at once: cells keep their NetHack tile and the map swaps the texture.
+at once: cells keep their NetHack tile and the map swaps the texture, and
+running animations finish first. The same view holds the animation setting
+(see [Animations](#animations)).
+
+Under an object, a monster or the hero the background layer draws the
+terrain there (floor, dark floor, corridor, water…), which the bridge works
+out for each seen cell; walls and unseen cells get none.
 
 **DawnLike** (DragonDePlatino and DawnBringer, CC BY 4.0) is the default.
 Its sheets are committed unmodified under `godot/tilesets/dawnlike/`, with
@@ -109,7 +115,7 @@ Animations never hold anything up: input and answers go to NetHack as
 before, and the first event after NetHack next asks for input (or redraws a
 cell under a running animation) finishes every running animation at once.
 
-The setting, cycled by **Animations** in the game menu: **On** is all of the
+The setting, under **Animations** in **Settings**: **On** is all of the
 above; **Reduced** keeps glides and the fade (shorter) and hit flashes, with no
 lunge, hop or shake; **Off** starts no tween at all.
 

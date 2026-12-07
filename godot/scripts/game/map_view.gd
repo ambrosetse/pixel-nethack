@@ -68,6 +68,10 @@ func apply_tileset(t: MapTileset) -> void:
 	if t.tile_size != tile_size:
 		push_warning("MapView: tileset %s has a different tile size; not applied" % t.id)
 		return
+	# A running animation's sprites are cut from the old atlas.
+	for c in get_children():
+		if c is MapAnimator:
+			c.finish_all()
 	_use_tileset(t)
 	_source.texture = atlas_texture
 

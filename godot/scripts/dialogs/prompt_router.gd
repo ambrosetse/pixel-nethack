@@ -351,7 +351,8 @@ func _notification(what: int) -> void:
 			save_and_quit()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if session == null:
-				get_tree().quit()
+				if not SettingsView.close_open(get_tree()):
+					get_tree().quit()
 			elif is_dialog_open():
 				current.cancel()
 			elif is_instance_valid(_settings):

@@ -1,6 +1,7 @@
 ## Settings, over the title screen or the game: the tileset the map is drawn
 ## with, saved in user://settings.cfg [tiles] and applied at once to an open
-## map (see Tilesets). Closes itself.
+## map (see Tilesets), and the animations (see AnimationSettings). Closes
+## itself.
 ##
 ## Other settings add a section with add_section().
 class_name SettingsView
@@ -13,11 +14,16 @@ const PREVIEW_TILES := ["valkyrie,female", "red dragon,male", "long sword", "fou
 
 signal closed
 
+## Every open Settings view, wherever it was opened from.
+const GROUP := "settings_views"
+
 var tileset_buttons := {}
+var animation_buttons := {}
 var _col: VBoxContainer
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	theme = DialogStyle.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -48,6 +54,7 @@ func _ready() -> void:
 	scroll.add_child(_col)
 
 	_add_tileset_section()
+	_add_animation_section()
 
 	var close := PromptDialogBase.make_button("Close", true)
 	close.pressed.connect(close_view)
@@ -114,6 +121,34 @@ func _add_tileset_section() -> void:
 			row.add_child(icon)
 		box.add_child(b)
 		tileset_buttons[id] = b
+
+
+func _add_animation_section() -> void:
+	var box := add_section("Animations")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	box.add_child(row)
+	var group := ButtonGroup.new()
+	for mode in AnimationSettings.MODES:
+		var b := PromptDialogBase.make_button(mode.capitalize())
+		b.name = "Animation_" + mode
+		b.toggle_mode = true
+		b.button_group = group
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.button_pressed = mode == AnimationSettings.mode()
+		b.pressed.connect(AnimationSettings.set_mode.bind(mode))
+		row.add_child(b)
+		animation_buttons[mode] = b
+
+
+## Close the most recently opened Settings view, if one is open.
+static func close_open(tree: SceneTree) -> bool:
+	var views := tree.get_nodes_in_group(GROUP).filter(
+			func(v): return not v.is_queued_for_deletion())
+	if views.is_empty():
+		return false
+	views[-1].close_view()
+	return true
 
 
 ## Choose a tileset: saved, and any open map redraws with it.

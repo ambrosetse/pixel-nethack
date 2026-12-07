@@ -23,7 +23,9 @@ cancels. `PromptRouter.is_dialog_open()` tells the rest of the interface
 whether a dialog is open.
 
 A **Menu** button in the top-right corner (also opened by the Android back
-button) opens Inventory, Help, Discoveries and **Save and quit**. **Save and
+button) opens Inventory, Help, Discoveries, **Save and quit**, and
+**Animations**, which cycles On / Reduced / Off without closing the menu
+(see [GAME_UI.md](GAME_UI.md#animations)). **Save and
 quit** sends NetHack's own save command, `S`.
 
 ## Title screen and saving

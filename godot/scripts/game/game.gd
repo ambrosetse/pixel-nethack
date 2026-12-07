@@ -58,6 +58,8 @@ var _player_name := ""
 var _playground := DEFAULT_PLAYGROUND
 var _snap_camera := true
 var _picking_by_touch := false
+## Animations over the map (see map_animator.gd); it only watches.
+var animator: MapAnimator
 
 
 func _ready() -> void:
@@ -85,6 +87,11 @@ func _ready() -> void:
 	hud.map_touch.long_pressed.connect(func(p): farlook_cell(screen_to_cell(p)))
 	hud.map_touch.dragged.connect(camera.pan_by)
 	hud.map_touch.zoomed.connect(camera.zoom_by)
+	animator = MapAnimator.new()
+	animator.name = "Animator"
+	map_view.add_child(animator)
+	animator.attach(session, camera)
+	command_sent.connect(animator.note_command)
 	camera.fit_to_screen(map_view.tile_size)
 	camera.follow(map_view.cell_center(Vector2i(40, 10)), true)
 	if autostart:

@@ -11,7 +11,7 @@ var line_edit: LineEdit
 func setup(p_session: Object, prompt: String, p_kind: String) -> TextEntryDialog:
 	session = p_session
 	kind = p_kind
-	title_label.text = prompt if prompt != "#" else "Extended command"
+	title_label.text = GameText.t(prompt) if prompt != "#" else tr("Extended command")
 	line_edit = LineEdit.new()
 	line_edit.custom_minimum_size.y = DialogStyle.BUTTON_HEIGHT
 	line_edit.virtual_keyboard_enabled = true
@@ -19,11 +19,11 @@ func setup(p_session: Object, prompt: String, p_kind: String) -> TextEntryDialog
 	line_edit.keep_editing_on_text_submit = false
 	line_edit.max_length = 255
 	if kind == "extcmd":
-		line_edit.placeholder_text = "pray, loot, offer…"
+		line_edit.placeholder_text = tr("pray, loot, offer…")
 	line_edit.text_submitted.connect(func(_t): confirm())
 	body.add_child(line_edit)
-	add_footer_button("Cancel", cancel)
-	add_footer_button("OK", confirm, true)
+	add_footer_button(tr("Cancel"), cancel)
+	add_footer_button(tr("OK"), confirm, true)
 	return self
 
 

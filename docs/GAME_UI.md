@@ -36,7 +36,8 @@ The map draws from a tileset chosen in **Settings** (title screen, or
 `[tiles] tileset` (`dawnlike` or `nethack`). A change redraws an open map
 at once: cells keep their NetHack tile and the map swaps the texture, and
 running animations finish first. The same view holds the animation setting
-(see [Animations](#animations)).
+(see [Animations](#animations)) and the language (see
+[DIALOGS.md](DIALOGS.md)).
 
 Under an object, a monster or the hero the background layer draws the
 terrain there (floor, dark floor, corridor, water…), which the bridge works
@@ -59,6 +60,17 @@ unidentified object gives nothing away.
 
 A new tileset is one more entry in `Tilesets.CHOICES` with its own map file;
 it must use NetHack's tile size (16 px).
+
+## Languages
+
+NetHack's text is translated where it is shown, never in the session's
+signals: the message log (`game.gd`), the status bar's values, and every
+dialog call `GameText.t()` (`scripts/i18n/game_text.gd`) on the line they
+display. Code that reads NetHack's text (the getpos instructions, the depth
+in a level name, the letters a question offers) reads the English. Status
+conditions are NetHack's abbreviations, shown through
+`GameText.CONDITIONS` and the interface catalogue. Interface strings use
+`tr()`; see `i18n/README.md` and `tools/locale_table.txt`.
 
 ## Input
 

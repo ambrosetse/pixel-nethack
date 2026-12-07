@@ -85,13 +85,34 @@ bool NetHackSession::prepare_playground(const Dictionary &options, std::string &
         UtilityFunctions::push_error("NetHackSession: cannot create ", playground);
         return false;
     }
+    // A language's translated data files (data_dir/i18n/<language>/, listed
+    // in its own manifest) are copied in place of the English ones.
+    String language = options.get("language", "");
+    String overlay_dir = data_dir.path_join("i18n").path_join(language);
+    String overlay;
+    if (!language.is_empty() && language != "en" && !language.contains("/") && !language.contains("\\")) {
+        overlay = FileAccess::get_file_as_string(overlay_dir.path_join("manifest.txt"));
+    }
+    String wanted = overlay.is_empty() ? manifest : manifest + "language " + language + "\n" + overlay;
     // Copy the data files when the playground's manifest differs: first run,
-    // or an app update that changed them. Save files and scores stay.
+    // an app update that changed them, or another language. Save files and
+    // scores stay.
     String installed = FileAccess::get_file_as_string(playground.path_join("manifest.txt"));
-    if (installed != manifest) {
+    if (installed != wanted) {
         PackedStringArray names = manifest.split("\n", false);
+        PackedStringArray translated = overlay.split("\n", false);
+        if (!translated.is_empty()) {
+            translated.remove_at(0);
+        }
+        for (const String &name : translated) {
+            if (!names.has(name)) {
+                names.append(name);
+            }
+        }
         for (int i = 1; i < names.size(); i++) {
-            PackedByteArray bytes = FileAccess::get_file_as_bytes(data_dir.path_join(names[i]));
+            String source = translated.has(names[i]) ? overlay_dir.path_join(names[i])
+                                                     : data_dir.path_join(names[i]);
+            PackedByteArray bytes = FileAccess::get_file_as_bytes(source);
             Ref<FileAccess> out = FileAccess::open(playground.path_join(names[i]), FileAccess::WRITE);
             if (out.is_null()) {
                 UtilityFunctions::push_error("NetHackSession: cannot write ", names[i]);
@@ -101,7 +122,7 @@ bool NetHackSession::prepare_playground(const Dictionary &options, std::string &
         }
         Ref<FileAccess> out = FileAccess::open(playground.path_join("manifest.txt"), FileAccess::WRITE);
         if (out.is_valid()) {
-            out->store_string(manifest);
+            out->store_string(wanted);
         }
     }
     for (const char *name : {"record", "logfile", "xlogfile", "perm"}) {

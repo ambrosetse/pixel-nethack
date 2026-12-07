@@ -35,7 +35,7 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	_panel.add_child(box)
 	var close := Button.new()
-	close.text = "Close log"
+	close.text = tr("Close log")
 	close.focus_mode = Control.FOCUS_NONE
 	close.size_flags_horizontal = Control.SIZE_SHRINK_END
 	close.pressed.connect(hide_log)

@@ -1,7 +1,7 @@
-## Settings, over the title screen or the game: the tileset the map is drawn
-## with, saved in user://settings.cfg [tiles] and applied at once to an open
-## map (see Tilesets), and the animations (see AnimationSettings). Closes
-## itself.
+## Settings, over the title screen or the game: the language (see Language),
+## the tileset the map is drawn with, saved in user://settings.cfg [tiles] and
+## applied at once to an open map (see Tilesets), and the animations (see
+## AnimationSettings). Closes itself.
 ##
 ## Other settings add a section with add_section().
 class_name SettingsView
@@ -13,12 +13,15 @@ const PREVIEW_TILES := ["valkyrie,female", "red dragon,male", "long sword", "fou
 		"staircase down"]
 
 signal closed
+## The interface switched to `code`; the view has laid itself out again.
+signal language_changed(code: String)
 
 ## Every open Settings view, wherever it was opened from.
 const GROUP := "settings_views"
 
 var tileset_buttons := {}
 var animation_buttons := {}
+var language_picker: OptionButton
 var _col: VBoxContainer
 
 
@@ -27,6 +30,13 @@ func _ready() -> void:
 	theme = DialogStyle.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_build()
+	var chosen: Button = tileset_buttons.get(Tilesets.current_id())
+	if chosen:
+		chosen.grab_focus()
+
+
+func _build() -> void:
 	var bg := ColorRect.new()
 	bg.color = DialogStyle.BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -40,7 +50,7 @@ func _ready() -> void:
 	outer.add_theme_constant_override("separation", 12)
 	margin.add_child(outer)
 	var title := Label.new()
-	title.text = "Settings"
+	title.text = tr("Settings")
 	title.add_theme_font_size_override("font_size", 30)
 	title.add_theme_color_override("font_color", DialogStyle.HEADER)
 	outer.add_child(title)
@@ -53,14 +63,13 @@ func _ready() -> void:
 	_col.add_theme_constant_override("separation", 10)
 	scroll.add_child(_col)
 
+	_add_language_section()
 	_add_tileset_section()
 	_add_animation_section()
 
-	var close := PromptDialogBase.make_button("Close", true)
+	var close := PromptDialogBase.make_button(tr("Close"), true)
 	close.pressed.connect(close_view)
 	outer.add_child(close)
-	var chosen: Button = tileset_buttons.get(Tilesets.current_id())
-	(chosen if chosen else close).grab_focus()
 
 
 ## A heading and an empty box for a group of settings; returns the box.
@@ -75,8 +84,40 @@ func add_section(heading: String) -> VBoxContainer:
 	return box
 
 
+## Each language listed in its own writing.
+func _add_language_section() -> void:
+	var box := add_section(tr("Language"))
+	language_picker = OptionButton.new()
+	language_picker.custom_minimum_size.y = DialogStyle.BUTTON_HEIGHT
+	var current := Language.current()
+	for code in Language.CODES:
+		language_picker.add_item(Language.NATIVE_NAMES[code])
+		var i := language_picker.item_count - 1
+		language_picker.set_item_metadata(i, code)
+		language_picker.set_item_auto_translate_mode(i, Node.AUTO_TRANSLATE_MODE_DISABLED)
+		if code == current:
+			language_picker.select(i)
+	language_picker.item_selected.connect(
+			func(i): set_language(str(language_picker.get_item_metadata(i))))
+	box.add_child(language_picker)
+
+
+## Switch the interface to `code` at once, here and in what is underneath
+## (through language_changed); NetHack's text follows from the next game.
+func set_language(code: String) -> void:
+	Language.choose(code)
+	language_changed.emit(code)
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
+	tileset_buttons.clear()
+	animation_buttons.clear()
+	_build()
+	language_picker.grab_focus()
+
+
 func _add_tileset_section() -> void:
-	var box := add_section("Tiles")
+	var box := add_section(tr("Tiles"))
 	var group := ButtonGroup.new()
 	var preview := _preview_tiles()
 	for id in Tilesets.ids():
@@ -100,10 +141,10 @@ func _add_tileset_section() -> void:
 		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(text)
 		var name_label := Label.new()
-		name_label.text = Tilesets.display_name(id)
+		name_label.text = tr(Tilesets.display_name(id))
 		text.add_child(name_label)
 		var credit := Label.new()
-		credit.text = Tilesets.credit(id)
+		credit.text = tr(Tilesets.credit(id))
 		credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		credit.add_theme_color_override("font_color", DialogStyle.MUTED)
 		credit.add_theme_font_size_override("font_size", DialogStyle.SMALL_FONT_SIZE)
@@ -124,13 +165,13 @@ func _add_tileset_section() -> void:
 
 
 func _add_animation_section() -> void:
-	var box := add_section("Animations")
+	var box := add_section(tr("Animations"))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	box.add_child(row)
 	var group := ButtonGroup.new()
 	for mode in AnimationSettings.MODES:
-		var b := PromptDialogBase.make_button(mode.capitalize())
+		var b := PromptDialogBase.make_button(_mode_label(mode))
 		b.name = "Animation_" + mode
 		b.toggle_mode = true
 		b.button_group = group
@@ -139,6 +180,13 @@ func _add_animation_section() -> void:
 		b.pressed.connect(AnimationSettings.set_mode.bind(mode))
 		row.add_child(b)
 		animation_buttons[mode] = b
+
+
+static func _mode_label(mode: String) -> String:
+	match mode:
+		"reduced": return TranslationServer.translate("Reduced")
+		"off": return TranslationServer.translate("Off")
+	return TranslationServer.translate("On")
 
 
 ## Close the most recently opened Settings view, if one is open.

@@ -23,10 +23,10 @@ func setup(p_session: Object, p_window: int, lines: PackedStringArray) -> TextWi
 	text_view.add_theme_font_size_override("normal_font_size", DialogStyle.SMALL_FONT_SIZE)
 	text_view.add_theme_color_override("default_color", DialogStyle.TEXT)
 	text_view.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	text_view.text = "\n".join(lines)
+	text_view.text = GameText.page(lines)
 	text_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(text_view)
-	add_footer_button("Close", confirm, true)
+	add_footer_button(tr("Close"), confirm, true)
 	_line_count = lines.size()
 	return self
 

@@ -9,11 +9,6 @@
 class_name QuestionDialog
 extends PromptDialogBase
 
-const NAMES := {
-	"y": "Yes", "n": "No", "q": "Quit", "a": "All",
-	"?": "List choices", "*": "Show everything", "-": "Nothing (bare hands)",
-	"$": "Gold",
-}
 
 var query := ""
 ## The keys offered, in order. Empty with `any_key` true: any key will do.
@@ -35,7 +30,7 @@ func setup(p_session: Object, p_query: String, p_choices: String, p_default: int
 	accepted = p_choices
 	choices = p_choices.get_slice("\u001b", 0)
 	any_key = p_choices == ""
-	title_label.text = query
+	title_label.text = GameText.t(query)
 	if any_key:
 		choices = object_choices(query)
 	var names := {}
@@ -49,9 +44,9 @@ func setup(p_session: Object, p_query: String, p_choices: String, p_default: int
 		_build_object_list(names)
 	else:
 		_build_buttons()
-	add_footer_button("Cancel", cancel)
+	add_footer_button(tr("Cancel"), cancel)
 	if any_key and choices == "":
-		add_footer_button("Continue", func(): choose(" "), true)
+		add_footer_button(tr("Continue"), func(): choose(" "), true)
 	return self
 
 
@@ -64,7 +59,7 @@ func _build_buttons() -> void:
 	_list = row
 	for i in choices.length():
 		var c := choices[i]
-		var label := str(NAMES.get(c, c))
+		var label := choice_name(c)
 		var b := make_button(label if label == c else "%s  (%s)" % [label, c],
 				c.unicode_at(0) == default_key)
 		b.custom_minimum_size.x = 140
@@ -87,7 +82,8 @@ func _build_object_list(names: Dictionary) -> void:
 		b.custom_minimum_size.y = DialogStyle.ROW_HEIGHT
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var it: Dictionary = names.get(c, {})
-		b.text = "%s   %s" % [c, it.get("text", NAMES.get(c, ""))]
+		var named := GameText.t(str(it["text"])) if it.has("text") else choice_name(c)
+		b.text = "%s   %s" % [c, named if named != c else ""]
 		if not it.is_empty():
 			b.icon = DialogStyle.tile_icon(int(it.get("tile", -1)))
 			b.expand_icon = true
@@ -146,6 +142,20 @@ func _key(k: InputEventKey) -> bool:
 		choose(c)
 		return true
 	return false
+
+
+## What the button for choice key `c` says, or `c` itself.
+static func choice_name(c: String) -> String:
+	match c:
+		"y": return TranslationServer.translate("Yes")
+		"n": return TranslationServer.translate("No")
+		"q": return TranslationServer.translate("Quit")
+		"a": return TranslationServer.translate("All")
+		"?": return TranslationServer.translate("List choices")
+		"*": return TranslationServer.translate("Show everything")
+		"-": return TranslationServer.translate("Nothing (bare hands)")
+		"$": return TranslationServer.translate("Gold")
+	return c
 
 
 ## The object letters a "which object?" question offers, from the bracket at

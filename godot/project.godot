@@ -34,3 +34,8 @@ window/handheld/orientation=6
 [rendering]
 
 textures/vram_compression/import_etc2_astc=true
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/en.po", "res://locale/zh_TW.po", "res://locale/zh_CN.po", "res://locale/ko.po", "res://locale/ja.po")
+locale/fallback="en"

@@ -199,7 +199,7 @@ func _check_views() -> void:
 			"the animation setting lives in Settings, not the game menu")
 	menu.queue_free()
 	var has_entry := false
-	for e in GameMenuDialog.ENTRIES:
+	for e in GameMenuDialog.entries():
 		has_entry = has_entry or e[1] == GameMenuDialog.SETTINGS
 	_check(has_entry, "the game menu has a Settings entry")
 	_finish()

@@ -1,6 +1,7 @@
 ## The title screen: Continue (when the player has a saved game), New Game,
 ## and Quit on desktop. A new game takes a name and either a random character
-## or NetHack's own role, race, gender and alignment menus.
+## or NetHack's own role, race, gender and alignment menus. Settings (the
+## language among them) opens over it.
 extends Control
 
 var name_edit: LineEdit
@@ -15,6 +16,14 @@ var _confirm: Control
 func _ready() -> void:
 	theme = DialogStyle.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_build()
+	var start_error: String = PromptRouter.take_start_error()
+	if start_error != "":
+		status_label.text = start_error
+	_refresh()
+
+
+func _build() -> void:
 	var bg := ColorRect.new()
 	bg.color = DialogStyle.BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -28,13 +37,13 @@ func _ready() -> void:
 	center.add_child(col)
 
 	var title := Label.new()
-	title.text = "Pixel Nethack"
+	title.text = tr("Pixel Nethack")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 52)
 	title.add_theme_color_override("font_color", DialogStyle.HEADER)
 	col.add_child(title)
 	var sub := Label.new()
-	sub.text = "NetHack 5.0, by touch"
+	sub.text = tr("NetHack 5.0, by touch")
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_color_override("font_color", DialogStyle.MUTED)
 	col.add_child(sub)
@@ -43,12 +52,12 @@ func _ready() -> void:
 	_profile = SaveGames.load_profile()
 	var player := str(_profile.get("name", ""))
 
-	continue_button = PromptDialogBase.make_button("Continue", true)
+	continue_button = PromptDialogBase.make_button(tr("Continue"), true)
 	continue_button.pressed.connect(continue_game)
 	col.add_child(continue_button)
 
 	name_edit = LineEdit.new()
-	name_edit.placeholder_text = "Your name"
+	name_edit.placeholder_text = tr("Your name")
 	name_edit.text = SaveGames.clean_name(player) if player != "" else SaveGames.DEFAULT_NAME
 	name_edit.max_length = 30
 	name_edit.custom_minimum_size.y = DialogStyle.BUTTON_HEIGHT
@@ -57,20 +66,20 @@ func _ready() -> void:
 	name_edit.text_submitted.connect(func(_t): new_game())
 	col.add_child(name_edit)
 	random_check = CheckButton.new()
-	random_check.text = "Random character"
+	random_check.text = tr("Random character")
 	random_check.button_pressed = bool(_profile.get("random", false))
 	col.add_child(random_check)
-	new_button = PromptDialogBase.make_button("New Game")
+	new_button = PromptDialogBase.make_button(tr("New Game"))
 	new_button.pressed.connect(new_game)
 	col.add_child(new_button)
-	var settings := PromptDialogBase.make_button("Settings")
+	var settings := PromptDialogBase.make_button(tr("Settings"))
 	settings.pressed.connect(open_settings)
 	col.add_child(settings)
-	var about := PromptDialogBase.make_button("About and licence")
+	var about := PromptDialogBase.make_button(tr("About and licence"))
 	about.pressed.connect(func(): add_child(load("res://scenes/about/about.tscn").instantiate()))
 	col.add_child(about)
 	if not OS.has_feature("mobile") and not OS.has_feature("web"):
-		var quit := PromptDialogBase.make_button("Quit")
+		var quit := PromptDialogBase.make_button(tr("Quit"))
 		quit.pressed.connect(func(): get_tree().quit())
 		col.add_child(quit)
 	status_label = Label.new()
@@ -80,9 +89,31 @@ func _ready() -> void:
 	status_label.add_theme_font_size_override("font_size", DialogStyle.SMALL_FONT_SIZE)
 	col.add_child(status_label)
 
-	var start_error: String = PromptRouter.take_start_error()
-	if start_error != "":
-		status_label.text = start_error
+
+## Switch language and lay the screen out again in it, keeping what was typed
+## and any view open over it.
+func set_language(code: String) -> void:
+	Language.choose(code)
+	relayout()
+
+
+func relayout() -> void:
+	var typed := name_edit.text
+	var random := random_check.button_pressed
+	var status := status_label.text
+	var over: Array[Node] = []
+	for c in get_children():
+		if c is SettingsView:
+			over.append(c)
+		else:
+			remove_child(c)
+			c.queue_free()
+	_build()
+	for c in over:
+		move_child(c, -1)
+	name_edit.text = typed
+	random_check.button_pressed = random
+	status_label.text = status
 	_refresh()
 
 
@@ -94,18 +125,20 @@ func _on_name_changed(text: String) -> void:
 	var caret := name_edit.caret_column - (text.length() - clean.length())
 	name_edit.text = clean
 	name_edit.caret_column = clampi(caret, 0, clean.length())
-	status_label.text = SaveGames.NAME_HINT
+	status_label.text = tr(SaveGames.NAME_HINT)
 
 
 func open_settings() -> void:
-	add_child(load("res://scenes/settings/settings.tscn").instantiate())
+	var view: SettingsView = load("res://scenes/settings/settings.tscn").instantiate()
+	view.language_changed.connect(func(_code): relayout())
+	add_child(view)
 
 
 func _refresh() -> void:
 	var player := str(_profile.get("name", ""))
 	var can_continue := player != "" and SaveGames.has_save(player)
 	continue_button.visible = can_continue
-	continue_button.text = "Continue as %s" % player if can_continue else "Continue"
+	continue_button.text = tr("Continue as %s") % player if can_continue else tr("Continue")
 	if can_continue:
 		continue_button.grab_focus()
 	else:
@@ -159,9 +192,9 @@ class ConfirmReplace extends PromptDialogBase:
 
 	func setup(player: String, cb: Callable) -> ConfirmReplace:
 		_cb = cb
-		title_label.text = "%s already has a saved game. Delete it and start over?" % player
-		add_footer_button("Keep it", cancel)
-		add_footer_button("Delete and start", confirm)
+		title_label.text = tr("%s already has a saved game. Delete it and start over?") % player
+		add_footer_button(tr("Keep it"), cancel)
+		add_footer_button(tr("Delete and start"), confirm)
 		return self
 
 	func _focus_first() -> void:

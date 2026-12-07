@@ -2,10 +2,17 @@
 
 A touch-first Godot 4 client for [NetHack](https://github.com/NetHack/NetHack) 5.0.0, for
 Windows, Linux, macOS, Android and iOS. NetHack's own engine runs unmodified underneath, through
-a GDExtension window port. It speaks English, Traditional and Simplified Chinese, Korean and
-Japanese, interface and game text alike (pick one on the title screen); the game-text
-translations come from [game-nethack-client](https://github.com/ambrosetse/game-nethack-client),
-see [i18n/README.md](i18n/README.md).
+a GDExtension window port.
+
+- **Tilesets:** the map is drawn with the [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181)
+  16×16 tileset by DawnBringer and DragonDePlatino (CC BY 4.0) by default, or with NetHack's own
+  tiles. Switch in Settings, from the title screen or the in-game menu.
+- **Animations:** creatures glide between squares, attacks lunge and flash, a new level fades in,
+  picked-up items hop and heavy hits shake the camera. Settings turns them down or off.
+- **Languages:** English, Traditional and Simplified Chinese, Korean and Japanese, interface and
+  game text alike (pick one in Settings). The game-text translations come from
+  [game-nethack-client](https://github.com/ambrosetse/game-nethack-client), see
+  [i18n/README.md](i18n/README.md).
 
 ## Download
 

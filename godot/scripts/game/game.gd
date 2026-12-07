@@ -111,6 +111,7 @@ func _ready() -> void:
 	command_sent.connect(animator.note_command)
 	camera.fit_to_screen(map_view.tile_size)
 	camera.follow(map_view.cell_center(Vector2i(40, 10)), true)
+	map_view.tile_size_changed.connect(_on_tile_size_changed)
 	_update_view_shift.call_deferred()
 	if autostart:
 		start(start_options)
@@ -186,6 +187,17 @@ func _on_player_moved(x: int, y: int) -> void:
 	map_view.set_hero(x, y)
 	camera.follow(map_view.cell_center(Vector2i(x, y)), _snap_camera)
 	_snap_camera = false
+
+
+## A tileset of another tile size: tiles stay the same size on screen and
+## the hero stays in the middle (or the point the camera was on, before
+## the hero is on the map).
+func _on_tile_size_changed(old_size: int, new_size: int) -> void:
+	camera.set_tile_size(new_size)
+	var hero := map_view.hero_cell()
+	var at := map_view.cell_center(hero) if hero.x >= 0 \
+			else camera.position * float(new_size) / old_size
+	camera.follow(at, true)
 
 
 func _on_status_changed(field: String, value: String, _color: int, percent: int) -> void:

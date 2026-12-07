@@ -4,14 +4,21 @@
 ## NetHack's own tilemap; see docs/ARCHITECTURE.md), and never index a sheet
 ## themselves.
 ##
-## `nethack()` is NetHack's own tiles. `from_map()` draws each tile from
-## another artist's sheets as a map file says, and keeps NetHack's picture
-## for any tile the map does not list.
+## `nethack()` is NetHack's own tiles, at their own size or upscaled.
+## `from_map()` draws each tile from another artist's sheets as a map file
+## says, at the tile size the map file declares, and keeps NetHack's
+## picture, scaled to that size, for any tile the map does not list.
+##
+## Some tiles have animation frames besides the picture in `texture`:
+## `frame_count()`, `frame_region()` and `frame_texture()` (docs/GAME_UI.md).
 class_name MapTileset
 extends Resource
 
 const NETHACK_PNG := "res://nethack/tiles.png"
 const NETHACK_JSON := "res://nethack/tiles.json"
+## NetHack's atlas upscaled by the build (Scale2x, Scale3x), by factor.
+const NETHACK_SCALED_PNG := "res://nethack/tiles_x%d.png"
+const SCALED_FACTORS: Array[int] = [2, 3]
 
 ## Saved in settings, e.g. "dawnlike".
 @export var id := ""
@@ -21,14 +28,21 @@ const NETHACK_JSON := "res://nethack/tiles.json"
 @export var credit := ""
 
 var texture: Texture2D
-var tile_size := 16
+## Side of one tile in `texture`, in pixels.
+var tile_size := 0
 var columns := 40
 var tile_count := 0
 ## Tiles drawn from this tileset's own sheets rather than NetHack's.
 var mapped_count := 0
+## The texture holding every tile's second frame (see frame_region()), or
+## null if no tile has one.
+var frame1_texture: Texture2D
 
 var _mapped := PackedByteArray()
 var _icons := {}
+## For each frame after the first: its texture, and {tile: region in it}.
+var _frame_textures: Array[Texture2D] = []
+var _frame_regions: Array[Dictionary] = []
 
 
 ## Texture region of NetHack tile `tile`, or an empty Rect2i if there is none.
@@ -52,6 +66,33 @@ func is_mapped(tile: int) -> bool:
 	return tile >= 0 and tile < _mapped.size() and _mapped[tile] == 1
 
 
+## How many animation frames `tile` has: 1 for a still tile (and for no
+## tile), 2 for a DawnLike creature that has a second frame.
+func frame_count(tile: int) -> int:
+	if not has_tile(tile):
+		return 1
+	var n := 1
+	for regions in _frame_regions:
+		if not regions.has(tile):
+			break
+		n += 1
+	return n
+
+
+## Region of animation frame `frame` of `tile`, in frame_texture(tile, frame).
+## Frame 0 is region(tile) in `texture`. `frame` wraps around frame_count(),
+## so a running counter can be passed as it is.
+func frame_region(tile: int, frame: int) -> Rect2i:
+	var f := posmod(frame, frame_count(tile))
+	return region(tile) if f == 0 else _frame_regions[f - 1][tile]
+
+
+## The texture frame_region(tile, frame) is a region of.
+func frame_texture(tile: int, frame: int) -> Texture2D:
+	var f := posmod(frame, frame_count(tile))
+	return texture if f == 0 else _frame_textures[f - 1]
+
+
 ## A texture of one tile, for icons outside the map; null if there is none.
 func tile_texture(tile: int) -> Texture2D:
 	if not has_tile(tile) or texture == null:
@@ -64,24 +105,32 @@ func tile_texture(tile: int) -> Texture2D:
 	return _icons[tile]
 
 
-## NetHack's own tiles, as the build makes them.
-static func nethack() -> MapTileset:
+## NetHack's own tiles, as the build makes them: at their own size, or
+## upscaled `factor` times with a pixel-art scaler (2 or 3).
+static func nethack(factor := 1) -> MapTileset:
 	var t := MapTileset.new()
 	t.id = "nethack"
 	t.display_name = "NetHack"
 	t.credit = "NetHack's own tiles"
 	var base := _load_nethack()
-	t._take(base["image"], base["meta"])
+	t._take(base["meta"], base["tile_size"])
+	var image: Image = base["image"]
+	if factor != 1:
+		image = _nethack_at(base, t.tile_size * factor)
+		t.tile_size *= factor
 	t.mapped_count = t.tile_count
 	t._mapped.resize(t.tile_count)
 	t._mapped.fill(1)
-	t.texture = ImageTexture.create_from_image(base["image"])
+	t.texture = ImageTexture.create_from_image(image)
 	return t
 
 
 ## A tileset drawn from the sheets a map file names (see tools/tilesets/).
 ## Keys in the map file are NetHack tile names from tiles.json, with "#2",
-## "#3"... on a repeated name. Returns null if the map cannot be read.
+## "#3"... on a repeated name. The map's "tile_size" is the size of its
+## sheets' tiles, any size; NetHack's tiles are scaled to it for the tiles
+## it leaves out. Its "frames" give a tile's animation frames after the
+## first. Returns null if the map cannot be read.
 static func from_map(tileset_id: String, name: String, credit_line: String,
 		map_path: String) -> MapTileset:
 	var info: Variant = JSON.parse_string(FileAccess.get_file_as_string(map_path))
@@ -89,24 +138,27 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 		push_error("MapTileset: cannot read %s" % map_path)
 		return null
 	var base := _load_nethack()
-	var image: Image = base["image"]
 	var meta: Dictionary = base["meta"]
 	var t := MapTileset.new()
 	t.id = tileset_id
 	t.display_name = name
 	t.credit = credit_line
-	t._take(image, meta)
-	if int(info.get("tile_size", t.tile_size)) != t.tile_size:
-		push_error("MapTileset: %s has %s px tiles, NetHack's are %d px" % [
-				map_path, info.get("tile_size"), t.tile_size])
+	t._take(meta, base["tile_size"])
+	t.tile_size = int(info.get("tile_size", t.tile_size))
+	if t.tile_size <= 0:
+		push_error("MapTileset: %s has no usable tile_size" % map_path)
 		return null
+	var image := _nethack_at(base, t.tile_size)
 	var folder := map_path.get_base_dir()
 	var sheets: Array[Image] = []
 	for path: String in info.get("sheets", []):
 		sheets.append(_read_png(folder.path_join(path)))
 	var tiles: Dictionary = info["tiles"]
+	var frames: Dictionary = info.get("frames", {}) if info.get("frames") is Dictionary else {}
 	var names: Array = meta.get("names", [])
 	var seen := {}
+	## Per frame after the first: [[tile, sheet, col, row], ...].
+	var extra: Array[Array] = []
 	t._mapped.resize(t.tile_count)
 	var size := Vector2i(t.tile_size, t.tile_size)
 	for i in mini(names.size(), t.tile_count):
@@ -114,40 +166,106 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 		seen[tile_name] = int(seen.get(tile_name, 0)) + 1
 		var key := tile_name if seen[tile_name] == 1 else "%s#%d" % [tile_name, seen[tile_name]]
 		var where: Variant = tiles.get(key)
-		if not where is Array or where.size() != 3:
+		if not t._valid_cell(where, sheets):
 			continue
-		var sheet_index := int(where[0])
-		if sheet_index < 0 or sheet_index >= sheets.size() or sheets[sheet_index] == null:
-			continue
-		var src := Rect2i(Vector2i(int(where[1]), int(where[2])) * t.tile_size, size)
 		var dst := t.atlas_coords(i) * t.tile_size
 		image.fill_rect(Rect2i(dst, size), Color(0, 0, 0, 0))
-		image.blit_rect(sheets[sheet_index], src, dst)
+		image.blit_rect(sheets[int(where[0])], t._cell_rect(where), dst)
 		t._mapped[i] = 1
 		t.mapped_count += 1
+		var more: Variant = frames.get(key)
+		if not more is Array:
+			continue
+		for f in (more as Array).size():
+			if not t._valid_cell(more[f], sheets):
+				break
+			if extra.size() <= f:
+				extra.append([])
+			extra[f].append([i, more[f]])
 	t.texture = ImageTexture.create_from_image(image)
+	t._build_frames(extra, sheets)
 	return t
 
 
-func _take(image: Image, meta: Dictionary) -> void:
-	tile_size = int(meta.get("tile_size", 16))
+func _valid_cell(where: Variant, sheets: Array[Image]) -> bool:
+	if not where is Array or (where as Array).size() != 3:
+		return false
+	var sheet_index := int(where[0])
+	return sheet_index >= 0 and sheet_index < sheets.size() and sheets[sheet_index] != null
+
+
+func _cell_rect(where: Array) -> Rect2i:
+	return Rect2i(Vector2i(int(where[1]), int(where[2])) * tile_size, Vector2i(tile_size, tile_size))
+
+
+## One texture per frame after the first, holding just the tiles that have
+## that frame, packed `columns` to a row. from_map() gives a tile frame k+1
+## only if it has frame k, so frame_count() can stop at the first without.
+func _build_frames(extra: Array[Array], sheets: Array[Image]) -> void:
+	for cells in extra:
+		var regions := {}
+		var rows := ceili(cells.size() / float(columns))
+		var image := Image.create(columns * tile_size, maxi(1, rows) * tile_size, false, Image.FORMAT_RGBA8)
+		for n in cells.size():
+			var tile: int = cells[n][0]
+			var where: Array = cells[n][1]
+			var dst := Vector2i(n % columns, n / columns) * tile_size
+			image.blit_rect(sheets[int(where[0])], _cell_rect(where), dst)
+			regions[tile] = Rect2i(dst, Vector2i(tile_size, tile_size))
+		_frame_textures.append(ImageTexture.create_from_image(image))
+		_frame_regions.append(regions)
+	frame1_texture = _frame_textures[0] if not _frame_textures.is_empty() else null
+
+
+func _take(meta: Dictionary, base_tile_size: int) -> void:
+	tile_size = base_tile_size
 	columns = maxi(1, int(meta.get("columns", 40)))
 	tile_count = int(meta.get("count", 0))
-	if tile_count <= 0:
-		tile_count = columns * (image.get_height() / tile_size)
 
 
-## NetHack's atlas as an RGBA8 image, and its tiles.json.
+## NetHack's atlas as an RGBA8 image, its tiles.json, and its tile size.
 static func _load_nethack() -> Dictionary:
 	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(NETHACK_JSON))
 	if not meta is Dictionary:
 		push_error("MapTileset: cannot read %s; run scons first" % NETHACK_JSON)
 		meta = {}
 	var image := _read_png(NETHACK_PNG)
+	var cols := maxi(1, int(meta.get("columns", 40)))
 	if image == null:
-		var size := int(meta.get("tile_size", 16))
-		image = Image.create(size, size, false, Image.FORMAT_RGBA8)
-	return {"image": image, "meta": meta}
+		image = Image.create(cols, 1, false, Image.FORMAT_RGBA8)
+	var size := int(meta.get("tile_size", image.get_width() / cols))
+	if int(meta.get("count", 0)) <= 0:
+		meta["count"] = cols * (image.get_height() / maxi(1, size))
+	return {"image": image, "meta": meta, "tile_size": size}
+
+
+## NetHack's atlas with `size` px tiles: its own, or the copy the build
+## upscaled with Scale2x / Scale3x. A size the build made no copy for is
+## the nearest smaller copy enlarged by repeating pixels (or shrunk, below
+## NetHack's own size), so the tiles still line up.
+static func _nethack_at(base: Dictionary, size: int) -> Image:
+	var own: int = base["tile_size"]
+	var image: Image = base["image"]
+	if size == own:
+		return image.duplicate()
+	var best := 1
+	for f in SCALED_FACTORS:
+		if own * f <= size and f > best:
+			best = f
+	if best > 1:
+		var scaled := _read_png(NETHACK_SCALED_PNG % best)
+		if scaled != null:
+			image = scaled
+		else:
+			best = 1
+	if own * best == size:
+		return image
+	var meta: Dictionary = base["meta"]
+	var cols := maxi(1, int(meta.get("columns", 40)))
+	var rows := image.get_height() / (own * best)
+	var out := image.duplicate() as Image
+	out.resize(cols * size, rows * size, Image.INTERPOLATE_NEAREST)
+	return out
 
 
 ## A PNG read as plain bytes (the files are imported with "keep", so they

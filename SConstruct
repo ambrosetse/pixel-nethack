@@ -19,9 +19,11 @@
 # RANLIB in the environment to override it, and HOST_CC for the build-time
 # NetHack generators (makedefs, tilemap) when cross-compiling.
 
+import json
 import os
+import sys
 
-base = Environment(tools=["default"], PLATFORM="")
+base =Environment(tools=["default"], PLATFORM="")
 for var in ("CC", "CXX", "AR", "RANLIB"):
     if os.environ.get(var):
         base[var] = os.environ[var]
@@ -78,4 +80,24 @@ licences = [
                 Copy("$TARGET", "$SOURCE")),
 ]
 
-Default(library, core, nethack["data"], licences)
+
+# DawnLike HD: every sheet its map.json names, Scale3x copies of the committed
+# DawnLike sheets (tools/tilesets/pixelscale.py), next to that map.json.
+sys.path.insert(0, os.path.abspath("tools/tilesets"))
+import dawnlike  # noqa: E402
+import pixelscale  # noqa: E402
+
+
+def scale_sheet(target, source, env):
+    pixelscale.scale_png(source[0].abspath, target[0].abspath, dawnlike.HD_FACTOR, dawnlike.TILE)
+    with open(target[1].abspath, "w") as f:
+        f.write('[remap]\n\nimporter="keep"\n')
+
+
+with open("godot/tilesets/dawnlike_hd/map.json") as f:
+    hd_sheets = json.load(f)["sheets"]
+tilesets_hd = [env.Command(["godot/tilesets/dawnlike_hd/" + s, "godot/tilesets/dawnlike_hd/%s.import" % s],
+                           ["godot/tilesets/dawnlike/" + s, "tools/tilesets/pixelscale.py"], scale_sheet)
+               for s in hd_sheets]
+
+Default(library, core, nethack["data"], licences, tilesets_hd)

@@ -2,8 +2,8 @@
 """Build and check the DawnLike tileset's map from NetHack tiles to DawnLike
 sprites.
 
-    tools/tilesets/dawnlike.py build    # write godot/tilesets/dawnlike/map.json
-    tools/tilesets/dawnlike.py check    # fail if map.json is stale or wrong; print coverage
+    tools/tilesets/dawnlike.py build    # write the DawnLike and DawnLike HD map.json
+    tools/tilesets/dawnlike.py check    # fail if either is stale or wrong; print coverage
 
 Inputs:
   thirdparty/NetHack/win/share/{monsters,objects,other}.txt
@@ -19,10 +19,18 @@ Inputs:
       Anything not listed is matched by name where the names agree.
 
 Output map.json: {"tile_size", "sheets": [paths], "tiles": {key: [sheet, col, row]},
-"coverage": {class: [mapped, total]}}. A key is the tile's name in
-NetHack's tile files, with "#2", "#3"... on a repeated name; the client
-computes the same keys from tiles.json. A tile without a key falls back
-to NetHack's own tile.
+"frames": {key: [[sheet, col, row], ...]}, "coverage": {class: [mapped, total]}}.
+A key is the tile's name in NetHack's tile files, with "#2", "#3"... on a
+repeated name; the client computes the same keys from tiles.json. A tile
+without a key falls back to NetHack's own tile. "frames" lists a tile's
+animation frames after its first: DawnLike draws creatures, and some
+decor, effects, traps and trees, on two sheets (Pest0.png, Pest1.png),
+and the same cell on the "1" sheet is the second frame.
+
+DawnLike HD (godot/tilesets/dawnlike_hd/map.json) is the same map at
+HD_FACTOR times the size. Its sheets are Scale3x copies of these, made by
+the build (tools/tilesets/pixelscale.py, run from SConstruct), so only its
+map.json is committed.
 
 Two rules keep the tileset from giving anything away or hiding anything:
 objects that look alike in NetHack (the same appearance before " / ")
@@ -45,6 +53,13 @@ TSV = os.path.join(HERE, "dawnlike_names.tsv")
 RULES = os.path.join(HERE, "dawnlike.map")
 TILESET = os.path.join(ROOT, "godot", "tilesets", "dawnlike")
 OUT = os.path.join(TILESET, "map.json")
+OUT_HD = os.path.join(ROOT, "godot", "tilesets", "dawnlike_hd", "map.json")
+TILE = 16
+# DawnLike HD's scale (Scale3x: 16 px to 48 px). SConstruct reads it too.
+HD_FACTOR = 3
+
+sys.path.insert(0, HERE)
+import pixelscale  # noqa: E402
 
 # Sheet names in the TSV -> (sheet file, rows above the TSV's first row, or
 # the sheet row of each TSV row where the TSV skips blank rows).
@@ -326,22 +341,66 @@ def blank_cells(mapping):
     return bad
 
 
+# --- animation frames --------------------------------------------------------
+
+# DawnLike's second-frame sheets: the same name ending in 1. Door0/Door1 and
+# Chest0/Chest1 are closed and open pictures, not frames, so they never pair.
+_frame_sheet_re = re.compile(r"^(Characters/\w+|Objects/(?:Decor|Effect|Ground|Pit|Trap|Tree))0\.png$")
+
+
+def frame_sheet(path):
+    m = _frame_sheet_re.match(path)
+    return m.group(1) + "1.png" if m else None
+
+
+def frames(mapping):
+    """{key: [(sheet, col, row)]}: the second frame of every mapped tile
+    whose sheet has a frame sheet, where that cell is drawn and differs."""
+    images, out, missing = {}, OrderedDict(), set()
+
+    def cell(path, col, row):
+        if path not in images:
+            images[path] = pixelscale.read_png(os.path.join(TILESET, path))
+        w, _h, px = images[path]
+        return [px[(row * TILE + y) * w + col * TILE + x] for y in range(TILE) for x in range(TILE)]
+
+    for key, (path, col, row) in mapping.items():
+        second = frame_sheet(path)
+        if second is None:
+            continue
+        if not os.path.exists(os.path.join(TILESET, second)):
+            missing.add(second)
+            continue
+        pixels = cell(second, col, row)
+        if any(pixels) and pixels != cell(path, col, row):
+            out[key] = [(second, col, row)]
+    if missing:
+        raise SystemExit("frame sheets missing; add them with fetch_dawnlike.py --pin: %s"
+                         % " ".join(sorted(missing)))
+    return out
+
+
 # --- output ------------------------------------------------------------------
 
-def render(tiles, mapping):
-    sheets = sorted({v[0] for v in mapping.values()})
+def render(tiles, mapping, extra, tile_size=TILE):
+    sheets = sorted({v[0] for v in mapping.values()} | {f[0] for v in extra.values() for f in v})
     index = {s: i for i, s in enumerate(sheets)}
     coverage = OrderedDict()
     for key, name, section, _ in tiles:
         cls = tile_class(name, section)
         done, total = coverage.get(cls, (0, 0))
         coverage[cls] = (done + (key in mapping), total + 1)
-    lines = ["{", '"tile_size": 16,', '"sheets": %s,' % json.dumps(sheets),
+    lines = ["{", '"tile_size": %d,' % tile_size, '"sheets": %s,' % json.dumps(sheets),
              '"coverage": %s,' % json.dumps({k: list(v) for k, v in coverage.items()}),
              '"tiles": {']
     entries = ["%s: [%d, %d, %d]" % (json.dumps(k), index[v[0]], v[1], v[2]) for k, v in mapping.items()]
     lines.append(",\n".join(entries))
-    lines.append("}", )
+    lines.append("},")
+    lines.append('"frames": {')
+    entries = ["%s: [%s]" % (json.dumps(k), ", ".join("[%d, %d, %d]" % (index[f[0]], f[1], f[2]) for f in v))
+               for k, v in extra.items()]
+    lines.append(",\n".join(entries))
+    lines.append("}")
     lines.append("}")
     return "\n".join(lines) + "\n", coverage
 
@@ -363,17 +422,22 @@ def appearance_problems(tiles, mapping):
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
     tiles, mapping = build_map()
-    text, coverage = render(tiles, mapping)
+    extra = frames(mapping)
+    text, coverage = render(tiles, mapping, extra)
+    outputs = ((OUT, text), (OUT_HD, render(tiles, mapping, extra, TILE * HD_FACTOR)[0]))
     problems = blank_cells(mapping)
     split, shared = appearance_problems(tiles, mapping)
     problems += ["objects that look alike in NetHack get different sprites: %s" % a for a in split]
     if cmd == "build":
-        with open(OUT, "w", encoding="utf-8") as f:
-            f.write(text)
+        for path, body in outputs:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(body)
     elif cmd == "check":
-        current = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
-        if current != text:
-            problems.append("%s is out of date: run tools/tilesets/dawnlike.py build" % OUT)
+        for path, body in outputs:
+            current = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+            if current != body:
+                problems.append("%s is out of date: run tools/tilesets/dawnlike.py build" % path)
     elif cmd == "unmapped":
         for key, name, section, _ in tiles:
             if key not in mapping:
@@ -388,6 +452,7 @@ def main():
         total[1] += count
         print("  %-8s %4d / %4d  (%3d%%)" % (cls, done, count, 100 * done // count))
     print("  %-8s %4d / %4d  (%3d%%)" % ("all", total[0], total[1], 100 * total[0] // total[1]))
+    print("Tiles with a second animation frame: %d" % len(extra))
     if shared:
         print("Different-looking objects sharing a sprite:")
         for group in shared:

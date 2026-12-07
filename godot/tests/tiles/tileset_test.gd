@@ -54,6 +54,9 @@ func _initialize() -> void:
 	AnimationSettings.settings_path = SETTINGS
 	_check_nethack()
 	_check_dawnlike()
+	_check_hd()
+	_check_frames()
+	_check_other_sizes()
 	_check_setting()
 	_check_views.call_deferred()
 
@@ -68,7 +71,7 @@ func _check_nethack() -> void:
 	for key in SAMPLES + FALLBACKS:
 		var i := _index(key)
 		var r := t.region(i)
-		_check(r == Rect2i(Vector2i(i % t.columns, i / t.columns) * 16, Vector2i(16, 16)),
+		_check(r == Rect2i(Vector2i(i % t.columns, i / t.columns) * t.tile_size, Vector2i(t.tile_size, t.tile_size)),
 				"nethack: region of %s is its place in NetHack's atlas" % key)
 		_check(_same(_pixels(t, i), atlas.get_region(r)), "nethack: %s is NetHack's tile" % key)
 	_check(t.region(-1) == Rect2i() and t.region(t.tile_count) == Rect2i(),
@@ -101,7 +104,7 @@ func _check_dawnlike() -> void:
 		if not sheets.has(path):
 			sheets[path] = MapTileset._read_png(MAP.get_base_dir().path_join(path))
 		var sprite: Image = sheets[path].get_region(
-				Rect2i(Vector2i(int(where[1]), int(where[2])) * 16, Vector2i(16, 16)))
+				Rect2i(Vector2i(int(where[1]), int(where[2])) * d.tile_size, Vector2i(d.tile_size, d.tile_size)))
 		_check(d.is_mapped(i), "dawnlike: %s is drawn from DawnLike" % key)
 		_check(_same(_pixels(d, i), sprite), "dawnlike: %s is its sprite from %s" % [key, path])
 		_check(not _same(_pixels(d, i), _pixels(n, i)), "dawnlike: %s differs from NetHack's" % key)
@@ -115,9 +118,139 @@ func _check_dawnlike() -> void:
 			"dawnlike: two potion colours look different")
 
 
+func _check_hd() -> void:
+	print("== HD tilesets")
+	for pair in [["dawnlike_hd", "dawnlike"], ["nethack_hd", "nethack"]]:
+		var hd := Tilesets.get_tileset(pair[0])
+		var base := Tilesets.get_tileset(pair[1])
+		_check(hd.id == pair[0], "%s loads" % pair[0])
+		_check(hd.tile_size == base.tile_size * 3 and hd.tile_count == base.tile_count,
+				"%s has %s's tiles at 3x the size (%d px)" % [pair[0], pair[1], hd.tile_size])
+		_check(hd.mapped_count == base.mapped_count,
+				"%s maps as many tiles as %s (%d)" % [pair[0], pair[1], hd.mapped_count])
+		var smoothed := false
+		for key in SAMPLES + FALLBACKS:
+			var i := _index(key)
+			var small := _pixels(base, i)
+			var big := _pixels(hd, i)
+			_check(_scale3x_centres(small, big), "%s: %s is %s's tile, upscaled" % [pair[0], key, pair[1]])
+			var nearest := small.duplicate() as Image
+			nearest.resize(hd.tile_size, hd.tile_size, Image.INTERPOLATE_NEAREST)
+			smoothed = smoothed or not _same(nearest, big)
+		_check(smoothed, "%s is smoothed by the pixel-art scaler, not just enlarged" % pair[0])
+	var ant := _index("giant ant,male")
+	var hd := Tilesets.get_tileset("dawnlike_hd")
+	_check(hd.frame_count(ant) == 2 and hd.frame_region(ant, 1).size == Vector2i(48, 48),
+			"dawnlike_hd: a creature's second frame is upscaled too")
+	_check(_scale3x_centres(_frame_pixels(Tilesets.get_tileset("dawnlike"), ant, 1), _frame_pixels(hd, ant, 1)),
+			"dawnlike_hd: and it is DawnLike's second frame")
+
+
+func _check_frames() -> void:
+	print("== animation frames")
+	var d := Tilesets.get_tileset("dawnlike")
+	var ant := _index("giant ant,male")
+	var sword := _index("long sword")
+	_check(d.frame_count(ant) == 2, "dawnlike: a giant ant has two frames")
+	_check(d.frame_region(ant, 0) == d.region(ant) and d.frame_texture(ant, 0) == d.texture,
+			"frame 0 is the tile itself")
+	_check(d.frame_texture(ant, 1) == d.frame1_texture and d.frame1_texture != null,
+			"frame 1 is in frame1_texture")
+	var where: Array = map_info["frames"]["giant ant,male"][0]
+	var sheet := MapTileset._read_png(MAP.get_base_dir().path_join(map_info["sheets"][int(where[0])]))
+	_check(str(map_info["sheets"][int(where[0])]).ends_with("Pest1.png")
+			and _same(_frame_pixels(d, ant, 1), sheet.get_region(
+				Rect2i(Vector2i(int(where[1]), int(where[2])) * 16, Vector2i(16, 16)))),
+			"frame 1 is the ant on DawnLike's Pest1 sheet")
+	_check(not _same(_frame_pixels(d, ant, 1), _pixels(d, ant)), "and differs from frame 0")
+	_check(d.frame_region(ant, 2) == d.frame_region(ant, 0) and d.frame_region(ant, -1) == d.frame_region(ant, 1),
+			"frames wrap around")
+	_check(d.frame_count(sword) == 1 and d.frame_region(sword, 1) == d.region(sword)
+			and d.frame_texture(sword, 1) == d.texture, "a long sword has one frame")
+	var n := Tilesets.get_tileset("nethack")
+	_check(n.frame_count(ant) == 1 and n.frame1_texture == null, "NetHack's tiles have one frame")
+	_check(d.frame_count(-1) == 1 and d.frame_count(d.tile_count) == 1, "a tile number out of range has one frame")
+
+
+## A map file with 32 px tiles, and one with 24 px tiles (no upscaled
+## NetHack atlas for that size).
+func _check_other_sizes() -> void:
+	print("== other tile sizes")
+	var folder := SETTINGS.get_base_dir()
+	var ant := _index("giant ant,male")
+	var sword := _index("long sword")
+	var n := Tilesets.get_tileset("nethack")
+	for size in [32, 24]:
+		var sheet := Image.create(size * 2, size, false, Image.FORMAT_RGBA8)
+		sheet.fill_rect(Rect2i(0, 0, size, size), Color.RED)
+		sheet.fill_rect(Rect2i(size, 0, size, size), Color.BLUE)
+		sheet.set_pixel(1, 2, Color.WHITE)
+		sheet.save_png(folder.path_join("sheet%d.png" % size))
+		var map_path := folder.path_join("map%d.json" % size)
+		var f := FileAccess.open(map_path, FileAccess.WRITE)
+		f.store_string(JSON.stringify({"tile_size": size, "sheets": ["sheet%d.png" % size],
+				"tiles": {"giant ant,male": [0, 0, 0]}, "frames": {"giant ant,male": [[0, 1, 0]]}}))
+		f.close()
+		var t := MapTileset.from_map("t%d" % size, "Test", "", map_path)
+		_check(t != null and t.tile_size == size and t.mapped_count == 1,
+				"a map with %d px tiles loads" % size)
+		if t == null:
+			continue
+		_check(t.region(sword).size == Vector2i(size, size), "%d px: regions are %d px" % [size, size])
+		_check(_same(_pixels(t, ant), sheet.get_region(Rect2i(0, 0, size, size))),
+				"%d px: a mapped tile is its sprite" % size)
+		_check(t.frame_count(ant) == 2 and _same(_frame_pixels(t, ant, 1), sheet.get_region(Rect2i(size, 0, size, size))),
+				"%d px: its second frame is the map's frame" % size)
+		var fallback := _pixels(t, sword)
+		if size == 32:
+			var x2 := MapTileset._read_png(MapTileset.NETHACK_SCALED_PNG % 2)
+			_check(x2 != null and _same(fallback, x2.get_region(Rect2i(Vector2i(sword % n.columns, sword / n.columns) * size,
+					Vector2i(size, size)))), "32 px: NetHack's tile is scaled with Scale2x for a tile the map leaves out")
+		else:
+			var nearest := _pixels(n, sword)
+			nearest.resize(size, size, Image.INTERPOLATE_NEAREST)
+			_check(_same(fallback, nearest), "24 px: NetHack's tile is enlarged to fit a tile the map leaves out")
+
+
+## An open map switched to the 32 px map file of _check_other_sizes().
+func _check_size_switch() -> void:
+	var folder := SETTINGS.get_base_dir()
+	var ant := _index("giant ant,male")
+	var map := MapView.new()
+	root.add_child(map)
+	map.set_glyph(10, 5, ant, -1)
+	var t32 := MapTileset.from_map("t32", "Test", "", folder.path_join("map32.json"))
+	var sizes: Array = []
+	map.tile_size_changed.connect(func(a, b): sizes.append([a, b]))
+	var before := map.tile_size
+	map.apply_tileset(t32)
+	_check(map.tile_size == 32 and map.foreground_layer().tile_set.tile_size == Vector2i(32, 32)
+			and map.background_layer().tile_set == map.foreground_layer().tile_set,
+			"an open map takes a tileset of another size")
+	_check(sizes == [[before, 32]], "and says so")
+	_check(map.foreground_layer().get_cell_atlas_coords(Vector2i(10, 5)) == t32.atlas_coords(ant)
+			and map.foreground_layer().tile_set.get_source(0).texture == t32.texture,
+			"a cell keeps its tile at the new size")
+	_check(map.cell_center(Vector2i(1, 1)) == Vector2(48, 48), "cells are 32 px apart")
+	map.queue_free()
+
+
+## Scale3x keeps every source pixel at the centre of its 3x3 block.
+func _scale3x_centres(small: Image, big: Image) -> bool:
+	if big.get_size() != small.get_size() * 3:
+		return false
+	for y in small.get_height():
+		for x in small.get_width():
+			var a := small.get_pixel(x, y)
+			var b := big.get_pixel(x * 3 + 1, y * 3 + 1)
+			if a != b and not (a.a == 0 and b.a == 0):
+				return false
+	return true
+
+
 func _check_setting() -> void:
 	print("== setting")
-	_check(Tilesets.current_id() == "dawnlike", "DawnLike is the default")
+	_check(Tilesets.current_id() == "dawnlike_hd", "DawnLike HD is the default")
 	var other := ConfigFile.new()
 	other.set_value("animation", "mode", "reduced")
 	other.save(SETTINGS)
@@ -132,15 +265,16 @@ func _check_setting() -> void:
 	cfg.set_value("tiles", "tileset", "no-such-tileset")
 	cfg.save(SETTINGS)
 	Tilesets.reload_setting()
-	_check(Tilesets.current_id() == "dawnlike", "an unknown saved tileset gives the default")
-	Tilesets.select("dawnlike")
+	_check(Tilesets.current_id() == Tilesets.DEFAULT, "an unknown saved tileset gives the default")
+	Tilesets.select("dawnlike_hd")
 
 
 func _check_views() -> void:
 	print("== views")
+	_check_size_switch()
 	var map := MapView.new()
 	root.add_child(map)
-	_check(map.tileset.id == "dawnlike", "a new map draws with the chosen tileset")
+	_check(map.tileset.id == "dawnlike_hd", "a new map draws with the chosen tileset")
 	var tile := _index("giant ant,male")
 	map.set_glyph(10, 5, tile, -1)
 	var coords := map.foreground_layer().get_cell_atlas_coords(Vector2i(10, 5))
@@ -148,11 +282,12 @@ func _check_views() -> void:
 
 	var view: SettingsView = load("res://scenes/settings/settings.tscn").instantiate()
 	root.add_child(view)
-	_check(view.tileset_buttons.has("nethack") and view.tileset_buttons.has("dawnlike"),
-			"the Settings view offers both tilesets")
-	_check(view.tileset_buttons["dawnlike"].button_pressed, "the Settings view shows the choice")
+	_check(view.tileset_buttons.keys() == Array(Tilesets.ids()),
+			"the Settings view offers every tileset, HD ones included")
+	_check(view.tileset_buttons["dawnlike_hd"].button_pressed, "the Settings view shows the choice")
 	view.tileset_buttons["nethack"].pressed.emit()
-	_check(map.tileset.id == "nethack", "choosing in the Settings view redraws the open map")
+	_check(map.tileset.id == "nethack" and map.tile_size == Tilesets.get_tileset("nethack").tile_size,
+			"choosing in the Settings view redraws the open map, at the new tile size")
 	_check(map.foreground_layer().tile_set.get_source(0).texture == Tilesets.get_tileset("nethack").texture,
 			"the map's atlas is NetHack's now")
 	_check(map.foreground_layer().get_cell_atlas_coords(Vector2i(10, 5)) == coords,
@@ -226,6 +361,10 @@ func _index(key: String) -> int:
 
 func _pixels(t: MapTileset, tile: int) -> Image:
 	return t.texture.get_image().get_region(t.region(tile))
+
+
+func _frame_pixels(t: MapTileset, tile: int, frame: int) -> Image:
+	return t.frame_texture(tile, frame).get_image().get_region(t.frame_region(tile, frame))
 
 
 func _same(a: Image, b: Image) -> bool:

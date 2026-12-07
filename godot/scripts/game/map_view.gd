@@ -1,14 +1,22 @@
 ## The dungeon map: two TileMapLayers (background under foreground) fed one
 ## cell at a time from NetHackSession's map_glyph signal, drawn with the
 ## chosen tileset (see Tilesets): it asks the tileset for each tile's region
-## rather than reading a tile sheet itself.
+## rather than reading a tile sheet itself. Tilesets differ in tile size; a
+## map cell is one tile of the current tileset, so world positions change
+## with it (tile_size_changed).
 class_name MapView
 extends Node2D
 
+## The tileset changed to one with a different tile size: every world
+## position on the map is scaled by new_size / old_size.
+signal tile_size_changed(old_size: int, new_size: int)
+
 const MAP_COLUMNS := 80
 const MAP_ROWS := 21
+## The hero marker's outline, in tiles.
+const HERO_MARKER_WIDTH := 0.06
 
-var tile_size := 16
+var tile_size := 0
 var columns := 40
 var tile_count := 0
 var atlas_texture: Texture2D
@@ -26,12 +34,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_to_group(Tilesets.GROUP)
 	_use_tileset(tileset if tileset else Tilesets.current())
-	var tiles := TileSet.new()
-	tiles.tile_size = Vector2i(tile_size, tile_size)
-	_source = TileSetAtlasSource.new()
-	_source.texture = atlas_texture
-	_source.texture_region_size = Vector2i(tile_size, tile_size)
-	tiles.add_source(_source, 0)
+	var tiles := _new_tile_set()
 	_bg = TileMapLayer.new()
 	_bg.name = "Background"
 	_bg.tile_set = tiles
@@ -57,23 +60,53 @@ func _use_tileset(t: MapTileset) -> void:
 	atlas_texture = t.texture
 
 
+## A TileSet with one atlas source on the current tileset's texture.
+func _new_tile_set() -> TileSet:
+	var tiles := TileSet.new()
+	tiles.tile_size = Vector2i(tile_size, tile_size)
+	_source = TileSetAtlasSource.new()
+	_source.texture = atlas_texture
+	_source.texture_region_size = Vector2i(tile_size, tile_size)
+	tiles.add_source(_source, 0)
+	return tiles
+
+
 ## Draw with `t` from now on. Cells keep their tiles, so an open map
-## redraws at once. Tilesets share NetHack's tile size and order.
+## redraws at once. Tilesets share NetHack's tile order; one with another
+## tile size gets a new TileSet, every cell is placed again, and
+## tile_size_changed tells the camera.
 func apply_tileset(t: MapTileset) -> void:
 	if t == null or t == tileset:
 		return
 	if _source == null:
 		tileset = t
 		return
-	if t.tile_size != tile_size:
-		push_warning("MapView: tileset %s has a different tile size; not applied" % t.id)
-		return
-	# A running animation's sprites are cut from the old atlas.
+	# A running animation's sprites are cut from the old atlas, and its
+	# hidden cells use an alternative tile of the old source.
 	for c in get_children():
 		if c is MapAnimator:
 			c.finish_all()
+	var old_size := tile_size
+	var old_columns := columns
 	_use_tileset(t)
-	_source.texture = atlas_texture
+	if tile_size == old_size and columns == old_columns:
+		_source.texture = atlas_texture
+		return
+	var tiles := _new_tile_set()
+	for layer: TileMapLayer in [_bg, _fg]:
+		var cells := {}
+		for cell in layer.get_used_cells():
+			var at := layer.get_cell_atlas_coords(cell)
+			cells[cell] = at.y * old_columns + at.x
+		layer.clear()
+		layer.tile_set = tiles
+		for cell: Vector2i in cells:
+			_set_layer_cell(layer, cell, cells[cell])
+	_hero_marker.size = Vector2(tile_size, tile_size)
+	_hero_marker.position = Vector2(_hero_cell * tile_size)
+	_hero_marker.queue_redraw()
+	if tile_size != old_size:
+		tile_size_changed.emit(old_size, tile_size)
 
 
 ## Atlas coordinates of a NetHack tile index, from the tileset.
@@ -143,4 +176,5 @@ func background_layer() -> TileMapLayer:
 
 
 func _draw_hero_marker() -> void:
-	_hero_marker.draw_rect(Rect2(Vector2.ZERO, _hero_marker.size), Color(1, 0.9, 0.3, 0.8), false, 1.0)
+	_hero_marker.draw_rect(Rect2(Vector2.ZERO, _hero_marker.size), Color(1, 0.9, 0.3, 0.8), false,
+			maxf(1.0, HERO_MARKER_WIDTH * tile_size))

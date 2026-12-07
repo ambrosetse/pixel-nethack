@@ -8,9 +8,12 @@ a GDExtension window port.
   **More** opens every NetHack command as an icon grid in tabs (Move, Actions, Items, Magic, Look,
   Game). Whatever a command asks next (an item, a direction, a spot on the map, yes or no) is
   answered by tapping too.
-- **Tilesets:** the map is drawn with the [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181)
-  16×16 tileset by DawnBringer and DragonDePlatino (CC BY 4.0) by default, or with NetHack's own
-  tiles. Switch in Settings, from the title screen or the in-game menu.
+- **Tilesets:** the map is drawn with **DawnLike HD** by default: the
+  [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181)
+  16×16 tileset by DawnBringer and DragonDePlatino (CC BY 4.0), upscaled to 48×48 with the
+  Scale3x pixel-art scaler. Also DawnLike at its own size, and NetHack's own tiles, plain or HD.
+  Tiles start larger on screen (12 across the short side) and pinch or the wheel zooms both ways.
+  Switch in Settings, from the title screen or the in-game menu.
 - **Animations:** creatures glide between squares, attacks lunge and flash, a new level fades in,
   picked-up items hop and heavy hits shake the camera. Settings turns them down or off.
 - **Languages:** English, Traditional and Simplified Chinese, Korean and Japanese, interface and

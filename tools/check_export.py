@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Checks that an exported build carries the translated data files: every
 file the build stages under nethack/dat/i18n/<locale>/ (i18n_dat), present
-and not empty.
+and not empty. Also the tiles: NetHack's atlas and its upscaled copies,
+and every tileset's map.json and each sheet it names (frame sheets and the
+built DawnLike HD sheets included).
 
     python3 -I tools/check_export.py export/linux/PixelNethack.pck
     python3 -I tools/check_export.py export/android/PixelNethack.apk
@@ -10,15 +12,31 @@ A .pck is read from its directory (Godot 4 pack format 2 to 4, unencrypted);
 an .apk is a zip with the project's files under assets/.
 """
 
+import glob
+import json
 import os
 import struct
 import sys
 import zipfile
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import i18n_dat  # noqa: E402
 
 PCK_RESERVED_BYTES = 16 * 4
+GODOT = os.path.join(HERE, "..", "godot")
+NETHACK_TILES = ["nethack/tiles.png", "nethack/tiles.json", "nethack/tiles_x2.png", "nethack/tiles_x3.png"]
+
+
+def tileset_files():
+    """Every file the tilesets need at run time, as res paths."""
+    out = list(NETHACK_TILES)
+    for path in sorted(glob.glob(os.path.join(GODOT, "tilesets", "*", "map.json"))):
+        folder = os.path.relpath(os.path.dirname(path), GODOT).replace(os.sep, "/")
+        out.append(folder + "/map.json")
+        with open(path, encoding="utf-8") as f:
+            out += [folder + "/" + s for s in json.load(f)["sheets"]]
+    return out
 
 
 def pck_files(path):
@@ -71,7 +89,16 @@ def main(argv):
                 problems.append("empty: " + res)
             else:
                 found += 1
-    print("%s: %d files, %d translated data files" % (path, len(files), found))
+    tiles = 0
+    for res in tileset_files():
+        size = files.get(res)
+        if size is None:
+            problems.append("missing: " + res)
+        elif size == 0:
+            problems.append("empty: " + res)
+        else:
+            tiles += 1
+    print("%s: %d files, %d translated data files, %d tileset files" % (path, len(files), found, tiles))
     for p in problems:
         print("  " + p)
     return 1 if problems else 0

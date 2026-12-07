@@ -18,11 +18,11 @@ Game (game.gd)
 | Script | What it does |
 |---|---|
 | `scripts/game/map_view.gd` | Sets one cell per `map_glyph` signal, with the region the chosen tileset gives for the glyph's tile; `map_cleared` clears it. |
-| `scripts/tiles/map_tileset.gd` | `MapTileset`: a picture for every NetHack tile, in NetHack's tile order. `region(tile)` and `tile_texture(tile)` are all the map, the quick-use bar and the dialogs ask of it. |
-| `scripts/tiles/tilesets.gd` | `Tilesets`: the choices (DawnLike, the default, and NetHack's own), the saved choice, and `select()`, which redraws every open map. |
+| `scripts/tiles/map_tileset.gd` | `MapTileset`: a picture for every NetHack tile, in NetHack's tile order, at the tileset's own tile size. `region(tile)` and `tile_texture(tile)` are all the map, the quick-use bar and the dialogs ask of it; `frame_count()`, `frame_region()` and `frame_texture()` give animation frames (see [Tilesets](#tilesets)). |
+| `scripts/tiles/tilesets.gd` | `Tilesets`: the choices (DawnLike HD, the default, DawnLike, NetHack HD and NetHack's own), the saved choice, and `select()`, which redraws every open map. |
 | `scripts/game/map_animator.gd` | The animations (below). |
 | `scripts/game/animation_settings.gd` | The animation setting: `on`, `reduced` or `off` in `user://settings.cfg` under `[animation]`. |
-| `scripts/game/follow_camera.gd` | Follows the hero with smoothing; zoom clamped to 0.75–8; a drag pans until the hero moves. |
+| `scripts/game/follow_camera.gd` | Follows the hero with smoothing; starts with 12 tiles across the screen's short side; zoom clamped so a tile is 12–128 screen pixels, whatever the tile size; a drag pans until the hero moves. |
 | `scripts/game/map_touch.gd` | Full-screen control under the HUD: tap, long press (0.5 s, or right click), drag, pinch, wheel and trackpad zoom. A touch that starts on a HUD control is left to that control. |
 | `scripts/hud/status_bar.gd` | HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, hunger, encumbrance and conditions, refreshed on `status_flushed`. |
 | `scripts/hud/message_log.gd` | The newest messages over the map for 4 s, letting taps through to the map; Log opens the scrollable log (300 lines). |
@@ -37,18 +37,28 @@ Game (game.gd)
 
 The map draws from a tileset chosen in **Settings** (title screen, or
 **Menu › Settings** in a game), saved in `user://settings.cfg` as
-`[tiles] tileset` (`dawnlike` or `nethack`). A change redraws an open map
-at once: cells keep their NetHack tile and the map swaps the texture, and
-running animations finish first. The same view holds the animation setting
-(see [Animations](#animations)) and the language (see
+`[tiles] tileset` (`dawnlike_hd`, `dawnlike`, `nethack_hd` or `nethack`).
+A change redraws an open map at once: running animations finish first, and
+cells keep their NetHack tile. A tileset of the same tile size only swaps
+the texture; one of another size gets a new `TileSet`, every cell is placed
+again, and `MapView.tile_size_changed` has the game keep tiles the same
+size on screen and the camera on the hero. The same view holds the
+animation setting (see [Animations](#animations)) and the language (see
 [DIALOGS.md](DIALOGS.md)).
 
 Under an object, a monster or the hero the background layer draws the
 terrain there (floor, dark floor, corridor, water…), which the bridge works
 out for each seen cell; walls and unseen cells get none.
 
-**DawnLike** (DragonDePlatino and DawnBringer, CC BY 4.0) is the default.
-Its sheets are committed unmodified under `godot/tilesets/dawnlike/`, with
+| Choice | Tile size | Pictures |
+|---|---|---|
+| DawnLike HD (default) | 48 px | DawnLike, scaled 3x with Scale3x |
+| DawnLike | 16 px | DawnLike |
+| NetHack HD | 48 px | NetHack's own tiles, scaled 3x with Scale3x |
+| NetHack | 16 px | NetHack's own tiles |
+
+**DawnLike** (DragonDePlatino and DawnBringer, CC BY 4.0) is the art of the
+default. Its sheets are committed unmodified under `godot/tilesets/dawnlike/`, with
 their SHA-256 sums and source in `SOURCE.txt`
 (`tools/tilesets/fetch_dawnlike.py --check` compares them with the
 published files). `map.json` there says which sprite draws each NetHack
@@ -62,8 +72,46 @@ in NetHack would look different; it prints the coverage per kind of tile.
 Objects are matched by their appearance only, never by what they are, so an
 unidentified object gives nothing away.
 
-A new tileset is one more entry in `Tilesets.CHOICES` with its own map file;
-it must use NetHack's tile size (16 px).
+**The HD tilesets** are made by the build, not committed: SCons runs
+`tools/tilesets/pixelscale.py` (Scale2x / Scale3x, pure Python, one tile at
+a time so no sprite picks up its neighbour) to write `res://nethack/tiles_x2.png`
+and `tiles_x3.png` beside NetHack's atlas, and a Scale3x copy of every sheet
+`godot/tilesets/dawnlike_hd/map.json` names into that folder. That map is
+DawnLike's, at 48 px, and `dawnlike.py build` writes and `check` checks it
+with DawnLike's. Scaling at build time keeps the game's start fast and the
+result the same on every platform; the tileset test ties each HD tile to
+its source (Scale3x keeps every source pixel at the centre of its 3×3
+block). DawnLike HD is the default because it is the same art, smoothed
+rather than blocky at the larger size, and because a 48 px source tile
+shows less uneven pixel widths than a 16 px one at the camera's fractional
+zoom. A player's saved choice is kept.
+
+**Tile size.** A map file declares its own `tile_size`, any size. NetHack's
+tiles fill what it leaves out, scaled to that size: the build's Scale2x or
+Scale3x copy at 32 or 48 px, otherwise the nearest smaller copy enlarged by
+repeating pixels. A new tileset is one more entry in `Tilesets.CHOICES` with
+its own map file. Nothing else in `godot/scripts` assumes a tile size: the
+camera, touch, animator, quick-use bar, dialogs and command icons all read
+it from the current tileset or the map's `TileSet`.
+
+**Animation frames.** A map file's `"frames"` lists, per tile key, the
+tile's frames after its first as `[sheet, col, row]`. DawnLike draws every
+creature, and some decor, effects, traps and trees, on two sheets
+(`Pest0.png`, `Pest1.png`), and `dawnlike.py` records the cell on the `1`
+sheet as the second frame where it is drawn and differs (886 tiles). The
+`1` sheets are pinned in `SOURCE.txt` like the rest. `Door0`/`Door1` and
+`Chest0`/`Chest1` are closed and open pictures, not frames, and never pair.
+`MapTileset` gives them to callers through:
+
+| Call | Gives |
+|---|---|
+| `frame_count(tile) -> int` | 1 for a still tile (NetHack's tiles, objects, any tile out of range), 2 for a DawnLike creature with a second frame. |
+| `frame_region(tile, frame) -> Rect2i` | The frame's region in `frame_texture(tile, frame)`. `frame` wraps around `frame_count`, so a running counter can be passed as it is. Frame 0 is `region(tile)`. |
+| `frame_texture(tile, frame) -> Texture2D` | `texture` for frame 0; `frame1_texture` for frame 1. |
+| `frame1_texture` | One texture holding every tile's second frame, at the tileset's tile size (Scale3x in DawnLike HD), packed in its own layout: always go through `frame_region`. Null if no tile has one. |
+
+Frame 0 is exactly what the map draws, so a caller that ignores frames
+sees no change. Nothing animates with frames yet.
 
 ## Languages
 
@@ -199,14 +247,21 @@ godot --headless --path godot -s res://tests/hud/command_catalogue_test.gd
 godot --headless --path godot -s res://tests/game/map_animator_test.gd
 godot --headless --path godot -s res://tests/tiles/tileset_test.gd
 python3 tools/tilesets/dawnlike.py check
+python3 -m unittest tools/test_pixelscale.py
 ```
 
 The first also presses dock and panel buttons in a real game and answers
 what they ask by mouse: a direction (kick), an item (eat), a prefix's
-direction (fight) and a map position (travel). The second fails when a
+direction (fight) and a map position (travel), and switches the open game
+between 16 px and 48 px tilesets (camera on the hero, tiles the same size
+on screen, 12 tiles across at the start). The second fails when a
 command in NetHack's table has neither a button nor a reason in `EXCLUDED`,
 and checks every label and description in each language, every icon in
-both tilesets, a tileset switch, and the panel opening and closing. The
+every tileset, a tileset switch, and the panel opening and closing. The
 third feeds the animator events without a game: glide target, the snap
 on a long jump, completion on a new update, attacks, fade, hop, and that
-`off` starts no tween.
+`off` starts no tween. The fourth checks each tileset against the sheets it
+comes from, the HD tilesets against their sources (same tiles mapped,
+Scale3x centres, smoothed rather than enlarged), the frame calls on a
+two-frame creature and a one-frame object, map files with 32 px and 24 px
+tiles, and an open map switching tile size.

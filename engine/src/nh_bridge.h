@@ -66,7 +66,8 @@ typedef struct pnb_host {
     void (*bell)(void);
 
     /* requests */
-    int (*wait_input)(pnb_input *out);
+    /* picking: NetHack is reading a map position (getpos), not a command */
+    int (*wait_input)(pnb_input *out, int picking);
     int (*wait_prompt)(const char *query, const char *choices, int def,
                        int is_direction, pnb_prompt_answer *out);
     /* buf receives at most bufsz-1 bytes; *cancelled is set when the

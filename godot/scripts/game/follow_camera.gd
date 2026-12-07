@@ -10,6 +10,8 @@ const START_TILES_ACROSS := 18.0
 
 var _target := Vector2.ZERO
 var _pan := Vector2.ZERO
+## Where the hero is kept, in screen pixels from the screen's centre.
+var _view_shift := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -37,6 +39,13 @@ func pan_by(screen_delta: Vector2) -> void:
 	position = _target + _pan
 
 
+## Keep the followed point `shift` screen pixels from the screen's centre,
+## e.g. in the middle of the part of the screen the HUD leaves open.
+func set_view_shift(shift: Vector2) -> void:
+	_view_shift = shift
+	offset = -_view_shift / zoom.x
+
+
 func zoom_level() -> float:
 	return zoom.x
 
@@ -44,6 +53,7 @@ func zoom_level() -> float:
 func set_zoom_level(level: float) -> void:
 	var z := clampf(level, MIN_ZOOM, MAX_ZOOM)
 	zoom = Vector2(z, z)
+	offset = -_view_shift / z
 
 
 func zoom_by(factor: float) -> void:

@@ -318,3 +318,606 @@ msgstr "腿伤"
 
 msgid "Holding"
 msgstr "抓住"
+
+msgid "Move"
+msgstr "移动"
+
+msgid "Actions"
+msgstr "动作"
+
+msgid "Items"
+msgstr "物品"
+
+msgid "Magic"
+msgstr "魔法"
+
+msgid "Look"
+msgstr "观察"
+
+msgid "More"
+msgstr "更多"
+
+msgid "Every command, by group"
+msgstr "按分组列出所有命令"
+
+msgid "All commands"
+msgstr "所有命令"
+
+msgid "Tap the map to choose a position"
+msgstr "点击地图以选择位置"
+
+msgid "Step one square in a direction"
+msgstr "朝某个方向走一格"
+
+msgid "Rest up to 20 turns, or until something happens"
+msgstr "休息最多 20 回合，或直到有事发生"
+
+msgid "Run"
+msgstr "奔跑"
+
+msgid "Rush"
+msgstr "冲刺"
+
+msgid "Move only"
+msgstr "只移动"
+
+msgid "Travel"
+msgstr "前往"
+
+msgid "Travel again"
+msgstr "再次前往"
+
+msgid "Up"
+msgstr "上楼"
+
+msgid "Down"
+msgstr "下楼"
+
+msgid "Jump"
+msgstr "跳跃"
+
+msgid "Teleport"
+msgstr "传送"
+
+msgid "Ride"
+msgstr "骑乘"
+
+msgid "Wait"
+msgstr "等待"
+
+msgid "Fight"
+msgstr "攻击"
+
+msgid "Kick"
+msgstr "踢"
+
+msgid "Open"
+msgstr "开门"
+
+msgid "Close door"
+msgstr "关门"
+
+msgid "Force"
+msgstr "撬开"
+
+msgid "Untrap"
+msgstr "解除陷阱"
+
+msgid "Loot"
+msgstr "搜刮"
+
+msgid "Tip"
+msgstr "倒出"
+
+msgid "Chat"
+msgstr "交谈"
+
+msgid "Pay"
+msgstr "付款"
+
+msgid "Sit"
+msgstr "坐下"
+
+msgid "Engrave"
+msgstr "刻字"
+
+msgid "Wipe"
+msgstr "擦脸"
+
+msgid "Here"
+msgstr "这里"
+
+msgid "There"
+msgstr "那里"
+
+msgid "Repeat"
+msgstr "重复"
+
+msgid "By type"
+msgstr "依种类"
+
+msgid "Drop"
+msgstr "丢下"
+
+msgid "Drop many"
+msgstr "丢下多件"
+
+msgid "Eat"
+msgstr "吃"
+
+msgid "Drink"
+msgstr "喝"
+
+msgid "Read"
+msgstr "阅读"
+
+msgid "Zap"
+msgstr "挥动"
+
+msgid "Apply"
+msgstr "使用"
+
+msgid "Wear"
+msgstr "穿上"
+
+msgid "Take off"
+msgstr "脱下"
+
+msgid "Take off all"
+msgstr "全部脱下"
+
+msgid "Wield"
+msgstr "装备武器"
+
+msgid "Swap"
+msgstr "换武器"
+
+msgid "Two weapons"
+msgstr "双武器"
+
+msgid "Fire"
+msgstr "发射"
+
+msgid "Quiver"
+msgstr "箭袋"
+
+msgid "Throw"
+msgstr "投掷"
+
+msgid "Put on"
+msgstr "戴上"
+
+msgid "Remove"
+msgstr "取下"
+
+msgid "Dip"
+msgstr "浸泡"
+
+msgid "Rub"
+msgstr "摩擦"
+
+msgid "Adjust"
+msgstr "调整"
+
+msgid "Call"
+msgstr "称呼"
+
+msgid "Name"
+msgstr "命名"
+
+msgid "In use"
+msgstr "使用中"
+
+msgid "Weapon"
+msgstr "武器"
+
+msgid "Armour"
+msgstr "防具"
+
+msgid "Rings"
+msgstr "戒指"
+
+msgid "Amulet"
+msgstr "护身符"
+
+msgid "Tools"
+msgstr "工具"
+
+msgid "Cast"
+msgstr "施法"
+
+msgid "Spells"
+msgstr "法术"
+
+msgid "Enhance"
+msgstr "提升技能"
+
+msgid "Pray"
+msgstr "祈祷"
+
+msgid "Offer"
+msgstr "献祭"
+
+msgid "Turn undead"
+msgstr "驱散不死"
+
+msgid "Invoke"
+msgstr "发动"
+
+msgid "Ability"
+msgstr "特殊能力"
+
+msgid "Look here"
+msgstr "看这里"
+
+msgid "Look there"
+msgstr "看那里"
+
+msgid "What is"
+msgstr "这是什么"
+
+msgid "Look around"
+msgstr "环顾四周"
+
+msgid "Terrain"
+msgstr "地形"
+
+msgid "Overview"
+msgstr "地城概要"
+
+msgid "Annotate"
+msgstr "楼层注记"
+
+msgid "Trap"
+msgstr "陷阱"
+
+msgid "Attributes"
+msgstr "属性"
+
+msgid "By class"
+msgstr "依类别"
+
+msgid "Conduct"
+msgstr "自我挑战"
+
+msgid "Vanquished"
+msgstr "击败记录"
+
+msgid "Genocided"
+msgstr "灭绝记录"
+
+msgid "Chronicle"
+msgstr "日志"
+
+msgid "Extended"
+msgstr "扩展命令"
+
+msgid "Commands"
+msgstr "命令列表"
+
+msgid "Options"
+msgstr "选项"
+
+msgid "All options"
+msgstr "所有选项"
+
+msgid "Save options"
+msgstr "保存选项"
+
+msgid "Autopickup"
+msgstr "自动拾取"
+
+msgid "Redraw"
+msgstr "重绘"
+
+msgid "Version"
+msgstr "版本"
+
+msgid "Build info"
+msgstr "构建信息"
+
+msgid "History"
+msgstr "历史"
+
+msgid "Explore mode"
+msgstr "探索模式"
+
+msgid "Save"
+msgstr "存档"
+
+msgid "prefix: run until something interesting is seen"
+msgstr "前缀：奔跑直到看见有趣的东西"
+
+msgid "prefix: rush until something interesting is seen"
+msgstr "前缀：冲刺直到看见有趣的东西"
+
+msgid "prefix: request menu or modify command"
+msgstr "前缀：要求菜单或修改命令"
+
+msgid "travel to a specific location on the map"
+msgstr "移动到地图上的指定位置"
+
+msgid "travel to previously selected travel location"
+msgstr "移动到先前选定的目的地"
+
+msgid "go up a staircase"
+msgstr "走上楼梯"
+
+msgid "go down a staircase"
+msgstr "走下楼梯"
+
+msgid "jump to another location"
+msgstr "跳到别的位置"
+
+msgid "teleport around the level"
+msgstr "在本层内传送"
+
+msgid "mount or dismount a saddled steed"
+msgstr "骑上或跳下装了鞍的坐骑"
+
+msgid "search for traps and secret doors"
+msgstr "搜索陷阱与暗门"
+
+msgid "rest one move while doing nothing"
+msgstr "休息一回合，什么也不做"
+
+msgid "prefix: force fight even if you don't see a monster"
+msgstr "前缀：即使没看到怪物也强制攻击"
+
+msgid "kick something"
+msgstr "踢东西"
+
+msgid "open a door"
+msgstr "开门"
+
+msgid "close a door"
+msgstr "关门"
+
+msgid "force a lock"
+msgstr "撬锁"
+
+msgid "untrap something"
+msgstr "解除陷阱"
+
+msgid "loot a box on the floor"
+msgstr "搜刮地上的箱子"
+
+msgid "empty a container"
+msgstr "倒空容器"
+
+msgid "talk to someone"
+msgstr "与人交谈"
+
+msgid "pay your shopping bill"
+msgstr "付清购物账单"
+
+msgid "sit down"
+msgstr "坐下"
+
+msgid "engrave writing on the floor"
+msgstr "在地上刻字"
+
+msgid "wipe off your face"
+msgstr "擦脸"
+
+msgid "show menu of commands you can do here"
+msgstr "显示在这里可用的命令菜单"
+
+msgid "menu of commands you can do from here to adjacent spot"
+msgstr "从这里可对相邻位置使用的命令菜单"
+
+msgid "repeat a previous command"
+msgstr "重复上一个命令"
+
+msgid "show your inventory"
+msgstr "显示你的物品栏"
+
+msgid "show inventory of one specific item class"
+msgstr "显示某一类物品"
+
+msgid "pick up things at the current location"
+msgstr "捡起当前位置的东西"
+
+msgid "drop an item"
+msgstr "丢下物品"
+
+msgid "drop specific item types"
+msgstr "丢下特定种类的物品"
+
+msgid "eat something"
+msgstr "吃东西"
+
+msgid "quaff (drink) something"
+msgstr "喝东西"
+
+msgid "read a scroll or spellbook"
+msgstr "阅读卷轴或魔法书"
+
+msgid "zap a wand"
+msgstr "挥动魔杖"
+
+msgid "apply (use) a tool (pick-axe, key, lamp...)"
+msgstr "使用工具（十字镐、钥匙、灯……）"
+
+msgid "wear a piece of armor"
+msgstr "穿上一件防具"
+
+msgid "take off one piece of armor"
+msgstr "脱下一件防具"
+
+msgid "remove all armor"
+msgstr "脱下所有防具"
+
+msgid "wield (put in use) a weapon"
+msgstr "挥舞（使用）武器"
+
+msgid "swap wielded and secondary weapons"
+msgstr "交换手持武器与备用武器"
+
+msgid "toggle two-weapon combat"
+msgstr "切换双武器战斗"
+
+msgid "fire ammunition from quiver"
+msgstr "发射箭袋中的弹药"
+
+msgid "select ammunition for quiver"
+msgstr "选择放入箭袋的弹药"
+
+msgid "throw something"
+msgstr "投掷东西"
+
+msgid "put on an accessory (ring, amulet, etc)"
+msgstr "戴上饰品（戒指、护身符等）"
+
+msgid "remove an accessory (ring, amulet, etc)"
+msgstr "取下饰品（戒指、护身符等）"
+
+msgid "dip an object into something"
+msgstr "把物品浸入某物中"
+
+msgid "rub a lamp or a stone"
+msgstr "摩擦灯或石头"
+
+msgid "adjust inventory letters"
+msgstr "调整物品栏字母"
+
+msgid "name a monster, specific object, or type of object"
+msgstr "为怪物、特定物品或物品种类命名"
+
+msgid "same as call; name a monster or object or object type"
+msgstr "与 call 相同；为怪物、物品或物品种类命名"
+
+msgid "show all equipment in use"
+msgstr "显示所有使用中的装备"
+
+msgid "show the weapon currently wielded"
+msgstr "显示当前挥舞的武器"
+
+msgid "show the armor currently worn"
+msgstr "显示当前穿着的防具"
+
+msgid "show the ring(s) currently worn"
+msgstr "显示当前戴着的戒指"
+
+msgid "show the amulet currently worn"
+msgstr "显示当前佩戴的护身符"
+
+msgid "show the tools currently in use"
+msgstr "显示当前使用中的工具"
+
+msgid "show gold, possibly shop credit or debt"
+msgstr "显示金币，以及可能的商店存款或欠款"
+
+msgid "zap (cast) a spell"
+msgstr "施放法术"
+
+msgid "list and reorder known spells"
+msgstr "列出并重新排列已知法术"
+
+msgid "advance or check weapon and spell skills"
+msgstr "提升或查看武器与法术技能"
+
+msgid "pray to the gods for help"
+msgstr "向神祈求帮助"
+
+msgid "offer a sacrifice to the gods"
+msgstr "向神献祭"
+
+msgid "turn undead away"
+msgstr "驱散不死生物"
+
+msgid "invoke an object's special powers"
+msgstr "发动物品的特殊力量"
+
+msgid "use monster's special ability"
+msgstr "使用怪物的特殊能力"
+
+msgid "look at what is here"
+msgstr "查看这里有什么"
+
+msgid "show what type of thing a map symbol corresponds to"
+msgstr "显示地图符号代表哪种东西"
+
+msgid "show what type of thing a symbol corresponds to"
+msgstr "显示某个符号代表哪种东西"
+
+msgid "describe what you can see"
+msgstr "描述你看得到的东西"
+
+msgid "view map without monsters or objects obstructing it"
+msgstr "查看不被怪物或物品遮挡的地图"
+
+msgid "show a summary of the explored dungeon"
+msgstr "显示已探索地城的概要"
+
+msgid "name current level"
+msgstr "为当前楼层命名"
+
+msgid "describe an adjacent, discovered trap"
+msgstr "描述相邻且已发现的陷阱"
+
+msgid "show your attributes"
+msgstr "显示你的属性"
+
+msgid "show what object types have been discovered"
+msgstr "显示已发现的物品种类"
+
+msgid "show discovered types for one class of objects"
+msgstr "显示某一类物品中已发现的种类"
+
+msgid "list voluntary challenges you have maintained"
+msgstr "列出你一直遵守的自我挑战"
+
+msgid "list vanquished monsters"
+msgstr "列出击败的怪物"
+
+msgid "list monsters that have been genocided or become extinct"
+msgstr "列出已灭绝或绝种的怪物"
+
+msgid "show journal of major events"
+msgstr "显示重大事件日志"
+
+msgid "view recent game messages"
+msgstr "查看最近的游戏消息"
+
+msgid "give a help message"
+msgstr "显示帮助"
+
+msgid "enter and perform an extended command"
+msgstr "输入并执行扩展命令"
+
+msgid "list all extended commands"
+msgstr "列出所有扩展命令"
+
+msgid "show option settings"
+msgstr "显示选项设置"
+
+msgid "show all option settings, possibly change them"
+msgstr "显示所有选项设置，并可修改"
+
+msgid "save the game configuration"
+msgstr "保存游戏设置"
+
+msgid "toggle the 'autopickup' option on/off"
+msgstr "开启/关闭“autopickup”选项"
+
+msgid "redraw screen"
+msgstr "重绘画面"
+
+msgid "show version and date+time program was built"
+msgstr "显示版本与程序构建的日期时间"
+
+msgid "list compile time options for this version of NetHack"
+msgstr "列出此版本 NetHack 编译时的选项"
+
+msgid "show a summary of the game's development"
+msgstr "显示游戏开发的概要"
+
+msgid "enter explore (discovery) mode"
+msgstr "进入探索（发现）模式"
+
+msgid "save the game and exit"
+msgstr "存档并退出"
+
+msgid "exit without saving current game"
+msgstr "不存档并退出当前的游戏"

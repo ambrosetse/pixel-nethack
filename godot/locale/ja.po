@@ -318,3 +318,606 @@ msgstr "脚の負傷"
 
 msgid "Holding"
 msgstr "掴んでいる"
+
+msgid "Move"
+msgstr "移動"
+
+msgid "Actions"
+msgstr "行動"
+
+msgid "Items"
+msgstr "アイテム"
+
+msgid "Magic"
+msgstr "魔法"
+
+msgid "Look"
+msgstr "調べる"
+
+msgid "More"
+msgstr "その他"
+
+msgid "Every command, by group"
+msgstr "すべてのコマンドをグループ別に"
+
+msgid "All commands"
+msgstr "すべてのコマンド"
+
+msgid "Tap the map to choose a position"
+msgstr "地図をタップして位置を選ぶ"
+
+msgid "Step one square in a direction"
+msgstr "ある方向へ 1 マス進む"
+
+msgid "Rest up to 20 turns, or until something happens"
+msgstr "最大 20 ターン、または何か起きるまで休む"
+
+msgid "Run"
+msgstr "走る"
+
+msgid "Rush"
+msgstr "突進"
+
+msgid "Move only"
+msgstr "移動のみ"
+
+msgid "Travel"
+msgstr "目的地へ"
+
+msgid "Travel again"
+msgstr "もう一度目的地へ"
+
+msgid "Up"
+msgstr "上る"
+
+msgid "Down"
+msgstr "下りる"
+
+msgid "Jump"
+msgstr "跳ぶ"
+
+msgid "Teleport"
+msgstr "テレポート"
+
+msgid "Ride"
+msgstr "乗る"
+
+msgid "Wait"
+msgstr "待つ"
+
+msgid "Fight"
+msgstr "戦う"
+
+msgid "Kick"
+msgstr "蹴る"
+
+msgid "Open"
+msgstr "開ける"
+
+msgid "Close door"
+msgstr "閉める"
+
+msgid "Force"
+msgstr "こじ開ける"
+
+msgid "Untrap"
+msgstr "罠解除"
+
+msgid "Loot"
+msgstr "あさる"
+
+msgid "Tip"
+msgstr "空ける"
+
+msgid "Chat"
+msgstr "話す"
+
+msgid "Pay"
+msgstr "払う"
+
+msgid "Sit"
+msgstr "座る"
+
+msgid "Engrave"
+msgstr "刻む"
+
+msgid "Wipe"
+msgstr "ぬぐう"
+
+msgid "Here"
+msgstr "ここ"
+
+msgid "There"
+msgstr "そこ"
+
+msgid "Repeat"
+msgstr "繰り返す"
+
+msgid "By type"
+msgstr "種類別"
+
+msgid "Drop"
+msgstr "置く"
+
+msgid "Drop many"
+msgstr "まとめて置く"
+
+msgid "Eat"
+msgstr "食べる"
+
+msgid "Drink"
+msgstr "飲む"
+
+msgid "Read"
+msgstr "読む"
+
+msgid "Zap"
+msgstr "振る"
+
+msgid "Apply"
+msgstr "使う"
+
+msgid "Wear"
+msgstr "着る"
+
+msgid "Take off"
+msgstr "脱ぐ"
+
+msgid "Take off all"
+msgstr "全部脱ぐ"
+
+msgid "Wield"
+msgstr "装備"
+
+msgid "Swap"
+msgstr "持ち替え"
+
+msgid "Two weapons"
+msgstr "二刀流"
+
+msgid "Fire"
+msgstr "放つ"
+
+msgid "Quiver"
+msgstr "矢筒"
+
+msgid "Throw"
+msgstr "投げる"
+
+msgid "Put on"
+msgstr "着ける"
+
+msgid "Remove"
+msgstr "外す"
+
+msgid "Dip"
+msgstr "浸す"
+
+msgid "Rub"
+msgstr "こする"
+
+msgid "Adjust"
+msgstr "整理"
+
+msgid "Call"
+msgstr "呼び名"
+
+msgid "Name"
+msgstr "名付け"
+
+msgid "In use"
+msgstr "使用中"
+
+msgid "Weapon"
+msgstr "武器"
+
+msgid "Armour"
+msgstr "防具"
+
+msgid "Rings"
+msgstr "指輪"
+
+msgid "Amulet"
+msgstr "魔除け"
+
+msgid "Tools"
+msgstr "道具"
+
+msgid "Cast"
+msgstr "唱える"
+
+msgid "Spells"
+msgstr "呪文"
+
+msgid "Enhance"
+msgstr "技能向上"
+
+msgid "Pray"
+msgstr "祈る"
+
+msgid "Offer"
+msgstr "捧げる"
+
+msgid "Turn undead"
+msgstr "アンデッド退散"
+
+msgid "Invoke"
+msgstr "発動"
+
+msgid "Ability"
+msgstr "特殊能力"
+
+msgid "Look here"
+msgstr "ここを見る"
+
+msgid "Look there"
+msgstr "あそこを見る"
+
+msgid "What is"
+msgstr "これは何"
+
+msgid "Look around"
+msgstr "見回す"
+
+msgid "Terrain"
+msgstr "地形"
+
+msgid "Overview"
+msgstr "ダンジョン概要"
+
+msgid "Annotate"
+msgstr "階のメモ"
+
+msgid "Trap"
+msgstr "罠"
+
+msgid "Attributes"
+msgstr "属性"
+
+msgid "By class"
+msgstr "分類別"
+
+msgid "Conduct"
+msgstr "縛り"
+
+msgid "Vanquished"
+msgstr "倒した敵"
+
+msgid "Genocided"
+msgstr "虐殺した種"
+
+msgid "Chronicle"
+msgstr "年代記"
+
+msgid "Extended"
+msgstr "拡張コマンド"
+
+msgid "Commands"
+msgstr "コマンド一覧"
+
+msgid "Options"
+msgstr "オプション"
+
+msgid "All options"
+msgstr "全オプション"
+
+msgid "Save options"
+msgstr "設定を保存"
+
+msgid "Autopickup"
+msgstr "自動拾い"
+
+msgid "Redraw"
+msgstr "再描画"
+
+msgid "Version"
+msgstr "バージョン"
+
+msgid "Build info"
+msgstr "ビルド情報"
+
+msgid "History"
+msgstr "歴史"
+
+msgid "Explore mode"
+msgstr "探索モード"
+
+msgid "Save"
+msgstr "セーブ"
+
+msgid "prefix: run until something interesting is seen"
+msgstr "前置キー：面白いものが見えるまで走る"
+
+msgid "prefix: rush until something interesting is seen"
+msgstr "前置キー：面白いものが見えるまで突進する"
+
+msgid "prefix: request menu or modify command"
+msgstr "前置キー：メニューを要求、またはコマンドを変更"
+
+msgid "travel to a specific location on the map"
+msgstr "地図上の指定した場所へ移動"
+
+msgid "travel to previously selected travel location"
+msgstr "前に選んだ目的地へ移動"
+
+msgid "go up a staircase"
+msgstr "階段を上る"
+
+msgid "go down a staircase"
+msgstr "階段を下りる"
+
+msgid "jump to another location"
+msgstr "別の場所へ跳ぶ"
+
+msgid "teleport around the level"
+msgstr "この階の中でテレポートする"
+
+msgid "mount or dismount a saddled steed"
+msgstr "鞍を着けた乗騎に乗る、または降りる"
+
+msgid "search for traps and secret doors"
+msgstr "罠と隠し扉を探す"
+
+msgid "rest one move while doing nothing"
+msgstr "何もせずに 1 手休む"
+
+msgid "prefix: force fight even if you don't see a monster"
+msgstr "前置キー：怪物が見えなくても強制的に戦う"
+
+msgid "kick something"
+msgstr "何かを蹴る"
+
+msgid "open a door"
+msgstr "扉を開ける"
+
+msgid "close a door"
+msgstr "扉を閉める"
+
+msgid "force a lock"
+msgstr "鍵をこじ開ける"
+
+msgid "untrap something"
+msgstr "罠を外す"
+
+msgid "loot a box on the floor"
+msgstr "床の箱をあさる"
+
+msgid "empty a container"
+msgstr "容器を空にする"
+
+msgid "talk to someone"
+msgstr "誰かと話す"
+
+msgid "pay your shopping bill"
+msgstr "買い物の代金を払う"
+
+msgid "sit down"
+msgstr "座る"
+
+msgid "engrave writing on the floor"
+msgstr "床に文字を刻む"
+
+msgid "wipe off your face"
+msgstr "顔をぬぐう"
+
+msgid "show menu of commands you can do here"
+msgstr "ここでできるコマンドのメニューを表示"
+
+msgid "menu of commands you can do from here to adjacent spot"
+msgstr "ここから隣の場所にできるコマンドのメニュー"
+
+msgid "repeat a previous command"
+msgstr "前のコマンドを繰り返す"
+
+msgid "show your inventory"
+msgstr "持ち物を表示"
+
+msgid "show inventory of one specific item class"
+msgstr "特定の種類の持ち物を表示"
+
+msgid "pick up things at the current location"
+msgstr "今いる場所の物を拾う"
+
+msgid "drop an item"
+msgstr "物を置く"
+
+msgid "drop specific item types"
+msgstr "特定の種類の物を置く"
+
+msgid "eat something"
+msgstr "何かを食べる"
+
+msgid "quaff (drink) something"
+msgstr "何かを飲む"
+
+msgid "read a scroll or spellbook"
+msgstr "巻物か魔法書を読む"
+
+msgid "zap a wand"
+msgstr "杖を振る"
+
+msgid "apply (use) a tool (pick-axe, key, lamp...)"
+msgstr "道具を使う（つるはし、鍵、ランプ……）"
+
+msgid "wear a piece of armor"
+msgstr "防具を 1 つ着る"
+
+msgid "take off one piece of armor"
+msgstr "防具を 1 つ脱ぐ"
+
+msgid "remove all armor"
+msgstr "防具をすべて脱ぐ"
+
+msgid "wield (put in use) a weapon"
+msgstr "武器を装備する（使う）"
+
+msgid "swap wielded and secondary weapons"
+msgstr "装備中の武器と予備の武器を入れ替える"
+
+msgid "toggle two-weapon combat"
+msgstr "二刀流を切り替える"
+
+msgid "fire ammunition from quiver"
+msgstr "矢筒の矢弾を放つ"
+
+msgid "select ammunition for quiver"
+msgstr "矢筒に入れる矢弾を選ぶ"
+
+msgid "throw something"
+msgstr "何かを投げる"
+
+msgid "put on an accessory (ring, amulet, etc)"
+msgstr "装身具を着ける（指輪、魔除けなど）"
+
+msgid "remove an accessory (ring, amulet, etc)"
+msgstr "装身具を外す（指輪、魔除けなど）"
+
+msgid "dip an object into something"
+msgstr "物体を何かに浸す"
+
+msgid "rub a lamp or a stone"
+msgstr "ランプか石をこする"
+
+msgid "adjust inventory letters"
+msgstr "持ち物の文字を並べ替える"
+
+msgid "name a monster, specific object, or type of object"
+msgstr "怪物、特定の物体、物体の種類に名前を付ける"
+
+msgid "same as call; name a monster or object or object type"
+msgstr "call と同じ。怪物、物体、物体の種類に名前を付ける"
+
+msgid "show all equipment in use"
+msgstr "使用中の装備をすべて表示"
+
+msgid "show the weapon currently wielded"
+msgstr "装備中の武器を表示"
+
+msgid "show the armor currently worn"
+msgstr "着ている防具を表示"
+
+msgid "show the ring(s) currently worn"
+msgstr "はめている指輪を表示"
+
+msgid "show the amulet currently worn"
+msgstr "着けている魔除けを表示"
+
+msgid "show the tools currently in use"
+msgstr "使用中の道具を表示"
+
+msgid "show gold, possibly shop credit or debt"
+msgstr "金貨と、店の預かり金や借金を表示"
+
+msgid "zap (cast) a spell"
+msgstr "呪文を唱える"
+
+msgid "list and reorder known spells"
+msgstr "覚えた呪文の一覧と並べ替え"
+
+msgid "advance or check weapon and spell skills"
+msgstr "武器と呪文の技能を上げる、または確認する"
+
+msgid "pray to the gods for help"
+msgstr "神に助けを祈る"
+
+msgid "offer a sacrifice to the gods"
+msgstr "神に生贄を捧げる"
+
+msgid "turn undead away"
+msgstr "アンデッドを退散させる"
+
+msgid "invoke an object's special powers"
+msgstr "物体の特殊な力を発動する"
+
+msgid "use monster's special ability"
+msgstr "怪物の特殊能力を使う"
+
+msgid "look at what is here"
+msgstr "ここにある物を見る"
+
+msgid "show what type of thing a map symbol corresponds to"
+msgstr "地図の記号が何に当たるかを表示"
+
+msgid "show what type of thing a symbol corresponds to"
+msgstr "記号が何に当たるかを表示"
+
+msgid "describe what you can see"
+msgstr "見えている物を説明する"
+
+msgid "view map without monsters or objects obstructing it"
+msgstr "怪物や物体に遮られない地図を見る"
+
+msgid "show a summary of the explored dungeon"
+msgstr "探索済みのダンジョンの概要を表示"
+
+msgid "name current level"
+msgstr "今の階に名前を付ける"
+
+msgid "describe an adjacent, discovered trap"
+msgstr "隣にある判明済みの罠を説明する"
+
+msgid "show your attributes"
+msgstr "自分の属性を表示"
+
+msgid "show what object types have been discovered"
+msgstr "判明した物体の種類を表示"
+
+msgid "show discovered types for one class of objects"
+msgstr "特定の種類の物体で判明したものを表示"
+
+msgid "list voluntary challenges you have maintained"
+msgstr "守り続けている自主的な縛りを表示"
+
+msgid "list vanquished monsters"
+msgstr "倒した怪物を表示"
+
+msgid "list monsters that have been genocided or become extinct"
+msgstr "虐殺された、または絶滅した怪物を表示"
+
+msgid "show journal of major events"
+msgstr "主な出来事の記録を表示"
+
+msgid "view recent game messages"
+msgstr "最近のゲームメッセージを見る"
+
+msgid "give a help message"
+msgstr "ヘルプを表示"
+
+msgid "enter and perform an extended command"
+msgstr "拡張コマンドを入力して実行"
+
+msgid "list all extended commands"
+msgstr "拡張コマンドをすべて表示"
+
+msgid "show option settings"
+msgstr "オプション設定を表示"
+
+msgid "show all option settings, possibly change them"
+msgstr "すべてのオプション設定を表示し、変更もできる"
+
+msgid "save the game configuration"
+msgstr "ゲーム設定を保存"
+
+msgid "toggle the 'autopickup' option on/off"
+msgstr "「autopickup」オプションの切り替え"
+
+msgid "redraw screen"
+msgstr "画面を再描画"
+
+msgid "show version and date+time program was built"
+msgstr "バージョンとプログラムのビルド日時を表示"
+
+msgid "list compile time options for this version of NetHack"
+msgstr "この版の NetHack のコンパイル時オプションを表示"
+
+msgid "show a summary of the game's development"
+msgstr "ゲームの開発の歩みを表示"
+
+msgid "enter explore (discovery) mode"
+msgstr "探索（発見）モードに入る"
+
+msgid "save the game and exit"
+msgstr "セーブして終了"
+
+msgid "exit without saving current game"
+msgstr "今のゲームをセーブせずに終える"

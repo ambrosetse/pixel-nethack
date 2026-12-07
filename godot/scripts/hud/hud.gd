@@ -1,10 +1,16 @@
 ## Lays out the HUD over the map: status at the top, messages under it, and
-## the action buttons and quick-use bar at the bottom. Everything is anchored
-## to the screen edges, so it follows the window from phone to desktop.
+## the command dock and quick-use bar at the bottom, with the panel of every
+## command over it all. Everything is anchored to the screen edges, so it
+## follows the window from phone to desktop.
 class_name Hud
 extends Control
 
-signal action_pressed(action: String)
+## A command button was pressed: a CommandCatalogue id.
+signal command_pressed(id: String)
+## The Cancel on the "choose a position" banner.
+signal pick_cancelled
+## The open map between the status bar and the bottom row changed size.
+signal map_area_changed
 
 ## Kept clear at the top right for the game's Menu button, which the dialog
 ## layer draws there.
@@ -14,6 +20,10 @@ var map_touch: MapTouch
 var status_bar: StatusBar
 var message_log: MessageLog
 var quick_bar: QuickBar
+var command_dock: CommandDock
+var command_panel: CommandPanel
+var pick_banner: PanelContainer
+var _bottom: Control
 
 
 func _ready() -> void:
@@ -49,31 +59,76 @@ func _ready() -> void:
 	message_log.name = "MessageLog"
 	message_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(message_log)
+	pick_banner = _make_pick_banner()
+	column.add_child(pick_banner)
 
 	var bottom := HFlowContainer.new()
+	bottom.name = "Bottom"
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.alignment = FlowContainer.ALIGNMENT_CENTER
 	column.add_child(bottom)
-	var actions := HBoxContainer.new()
-	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom.add_child(actions)
-	for a in [["search", tr("Search")], ["rest", tr("Rest")], ["pickup", tr("Pick up")]]:
-		actions.add_child(_button(a[1], func(): action_pressed.emit(a[0])))
-	actions.add_child(_button(tr("Log"), func(): message_log.toggle_log()))
+	_bottom = bottom
+	command_dock = CommandDock.new()
+	command_dock.name = "CommandDock"
+	command_dock.chosen.connect(func(id): command_pressed.emit(id))
+	command_dock.more_pressed.connect(open_panel)
+	bottom.add_child(command_dock)
 	quick_bar = QuickBar.new()
 	quick_bar.name = "QuickBar"
 	bottom.add_child(quick_bar)
+	command_panel = CommandPanel.new()
+	command_panel.chosen.connect(func(id): command_pressed.emit(id))
+	add_child(command_panel)
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
+	bottom.resized.connect(func(): map_area_changed.emit())
+	status_bar.resized.connect(func(): map_area_changed.emit())
 
 
-func _button(text: String, on_press: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(72, 56)
-	b.pressed.connect(on_press)
-	return b
+func open_panel() -> void:
+	command_panel.open()
+
+
+func close_panel() -> void:
+	command_panel.close()
+
+
+func is_panel_open() -> bool:
+	return command_panel.is_open()
+
+
+## Shows or hides the banner that asks for a tap on the map.
+func show_pick_banner(on: bool) -> void:
+	pick_banner.visible = on
+
+
+## The screen rectangle the map is seen through: below the status bar and
+## above the bottom row. The camera keeps the hero in the middle of it.
+func map_area() -> Rect2:
+	var top := status_bar.get_global_rect().end.y
+	var bottom := _bottom.get_global_rect().position.y
+	var view := get_viewport_rect().size
+	if bottom <= top:
+		return Rect2(Vector2.ZERO, view)
+	return Rect2(0, top, view.x, bottom - top)
+
+
+func _make_pick_banner() -> PanelContainer:
+	var banner := PanelContainer.new()
+	banner.name = "PickBanner"
+	banner.theme = DialogStyle.theme()
+	banner.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	banner.visible = false
+	var row := HBoxContainer.new()
+	banner.add_child(row)
+	var label := Label.new()
+	label.text = tr("Tap the map to choose a position")
+	row.add_child(label)
+	var cancel := PromptDialogBase.make_button(tr("Cancel"))
+	cancel.focus_mode = Control.FOCUS_NONE
+	cancel.pressed.connect(func(): pick_cancelled.emit())
+	row.add_child(cancel)
+	return banner
 
 
 ## Keeps the HUD clear of notches and rounded corners on phones.

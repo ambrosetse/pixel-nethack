@@ -1,6 +1,9 @@
 ## The main game scene: drives a NetHackSession, draws its map, follows the
 ## hero with the camera, and turns taps, buttons and keys into NetHack
-## commands.
+## commands. Buttons give the commands of CommandCatalogue; a command that
+## needs a map position (travel, jump, farlook...) takes it from the next tap
+## on the map, and a prefix that needs a direction (fight, run...) asks for it
+## with a DirectionDialog.
 ##
 ## While the `Dialogs` CanvasLayer has no children, this script answers
 ## prompts (menus, yes/no, directions, text entry, text windows) itself, the
@@ -8,8 +11,10 @@
 ## them to whatever that child connected to `session`'s request signals.
 extends Node
 
-## A command was sent: `kind` is move, travel, look, farlook, search, rest,
-## pickup, item or key; `keys` is what NetHack received ("" for a click).
+## A command was sent: `kind` is move, travel, look, farlook, pick (a map
+## position for the command NetHack is running), item, key, or the
+## CommandCatalogue id of a button; `keys` is what NetHack received ("" for
+## a click).
 signal command_sent(kind: String, keys: String, cell: Vector2i)
 ## The game thread finished.
 signal game_finished(game_over: bool, saved: bool)
@@ -26,13 +31,15 @@ signal game_finished(game_over: bool, saved: bool)
 ## getpos tip would open in the middle of a tap-travel or long press and
 ## swallow its click.
 const HUD_OPTIONS := ["time", "showexp", "!tips"]
+## Nodes in this group are asked to close what they show, by
+## `close_overlay()`, before the Android back button opens the game menu.
+const OVERLAY_GROUP := "closes_on_back"
 const DEFAULT_PLAYGROUND := "user://nethack"
 
 const DIRECTION_KEYS := {
 	Vector2i(-1, 0): "h", Vector2i(1, 0): "l", Vector2i(0, -1): "k", Vector2i(0, 1): "j",
 	Vector2i(-1, -1): "y", Vector2i(1, -1): "u", Vector2i(-1, 1): "b", Vector2i(1, 1): "n",
 }
-const ACTION_KEYS := {"search": "s", "rest": "20.", "pickup": ","}
 ## Instruction lines NetHack prints when a map position is picked. A tap or
 ## long press answers them with a click, so they are not logged.
 const GETPOS_PREFIXES := [
@@ -54,6 +61,11 @@ const ARROW_KEYS := {
 
 ## NetHack is waiting for a command (not a prompt), so map taps may act.
 var awaiting_command := false
+## NetHack is picking a map position for a command; the next tap gives it.
+var picking_position := false
+var _position_next := false
+var catalogue := CommandCatalogue.new()
+var _local_dialog: DirectionDialog
 var _player_name := ""
 var _playground := DEFAULT_PLAYGROUND
 var _snap_camera := true
@@ -72,6 +84,7 @@ func _ready() -> void:
 	session.status_flushed.connect(hud.status_bar.refresh)
 	session.message.connect(_on_message)
 	session.inventory_changed.connect(hud.quick_bar.set_inventory)
+	session.position_requested.connect(func(): _position_next = true)
 	session.input_requested.connect(_on_input_requested)
 	session.prompt_requested.connect(_on_prompt)
 	session.direction_requested.connect(_on_direction)
@@ -82,7 +95,11 @@ func _ready() -> void:
 
 	hud.quick_bar.map_view = map_view
 	hud.quick_bar.use_requested.connect(func(keys): _send("item", keys))
-	hud.action_pressed.connect(func(action): _send(action, ACTION_KEYS[action]))
+	hud.command_pressed.connect(run_command)
+	hud.pick_cancelled.connect(cancel_pick)
+	hud.map_area_changed.connect(_update_view_shift.call_deferred)
+	command_sent.connect(func(_k, _keys, _c): hud.close_panel())
+	add_to_group(OVERLAY_GROUP)
 	hud.map_touch.tapped.connect(func(p): tap_cell(screen_to_cell(p)))
 	hud.map_touch.long_pressed.connect(func(p): farlook_cell(screen_to_cell(p)))
 	hud.map_touch.dragged.connect(camera.pan_by)
@@ -94,6 +111,7 @@ func _ready() -> void:
 	command_sent.connect(animator.note_command)
 	camera.fit_to_screen(map_view.tile_size)
 	camera.follow(map_view.cell_center(Vector2i(40, 10)), true)
+	_update_view_shift.call_deferred()
 	if autostart:
 		start(start_options)
 
@@ -116,13 +134,23 @@ func _load_quick_slots() -> void:
 	hud.quick_bar.load_for(_playground.path_join("quickbar-%s.json" % safe))
 
 
+## NetHack waits for a key: a command, or (after position_requested) a
+## map position for the command it is running.
 func _on_input_requested() -> void:
-	awaiting_command = true
+	if _position_next:
+		_start_pick()
+	else:
+		_end_pick()
+	_position_next = false
+	awaiting_command = not picking_position
 	_picking_by_touch = false
 
 
 func _on_message(text: String, _attr: int) -> void:
 	if _picking_by_touch and is_getpos_instruction(text):
+		return
+	# NetHack's keyboard help for picking a position: a tap does it here.
+	if text.begins_with(GETPOS_PREFIXES[1]):
 		return
 	hud.message_log.add_message(GameText.t(text))
 
@@ -144,6 +172,14 @@ func _on_map_glyph(x: int, y: int, _glyph: int, tile: int, _ch: int, _color: int
 func _on_map_cleared() -> void:
 	map_view.clear_map()
 	_snap_camera = true
+
+
+## Keep the hero in the middle of the map the HUD leaves open.
+func _update_view_shift() -> void:
+	if not is_inside_tree():
+		return
+	var area := hud.map_area()
+	camera.set_view_shift(area.get_center() - get_viewport().get_visible_rect().size / 2.0)
 
 
 func _on_player_moved(x: int, y: int) -> void:
@@ -169,6 +205,9 @@ func screen_to_cell(screen_pos: Vector2) -> Vector2i:
 ## Tap on the map: one step to an adjacent square, travel to a farther one,
 ## look here on the hero's own square.
 func tap_cell(cell: Vector2i) -> void:
+	if picking_position:
+		pick_cell(cell)
+		return
 	if cell.x < 0 or not awaiting_command:
 		return
 	var hero := map_view.hero_cell()
@@ -189,6 +228,9 @@ func tap_cell(cell: Vector2i) -> void:
 
 ## Long press on the map: NetHack's farlook (;) on that square.
 func farlook_cell(cell: Vector2i) -> void:
+	if picking_position:
+		pick_cell(cell)
+		return
 	if cell.x < 0 or not awaiting_command:
 		return
 	awaiting_command = false
@@ -196,6 +238,100 @@ func farlook_cell(cell: Vector2i) -> void:
 	session.send_key(";".unicode_at(0))
 	session.send_click(cell.x, cell.y, 1)
 	command_sent.emit("farlook", ";", cell)
+
+
+## The position NetHack is picking: a click on that square.
+func pick_cell(cell: Vector2i) -> void:
+	if cell.x < 0 or not picking_position or not session.is_running():
+		return
+	_end_pick()
+	session.send_click(cell.x, cell.y, 1)
+	command_sent.emit("pick", "", cell)
+
+
+## Give up picking a position: Esc, as on a terminal.
+func cancel_pick() -> void:
+	if not picking_position:
+		return
+	_end_pick()
+	session.send_key(27)
+
+
+func _start_pick() -> void:
+	picking_position = true
+	awaiting_command = false
+	hud.close_panel()
+	hud.show_pick_banner(true)
+
+
+func _end_pick() -> void:
+	picking_position = false
+	hud.show_pick_banner(false)
+
+
+## Run the button command `id` from CommandCatalogue; only while NetHack
+## waits for a command.
+func run_command(id: String) -> void:
+	var e := catalogue.find(id)
+	if e.is_empty():
+		return
+	if e["kind"] == "local":
+		if id == "log":
+			hud.message_log.toggle_log()
+		return
+	if not awaiting_command or not session.is_running() or is_instance_valid(_local_dialog):
+		return
+	match e["kind"]:
+		"keys":
+			_send(id, e["keys"])
+		"ext":
+			awaiting_command = false
+			session.send_extended_command(e["ext"])
+			command_sent.emit(id, "#" + str(e["ext"]), Vector2i(-1, -1))
+		"dir":
+			_ask_direction(e)
+
+
+## A prefix command NetHack follows with a direction key: ask for the
+## direction here, then send both.
+func _ask_direction(e: Dictionary) -> void:
+	if is_instance_valid(_local_dialog) and not _local_dialog.is_finished():
+		return
+	hud.close_panel()
+	_local_dialog = DirectionDialog.new().setup(LocalAnswer.new(_send_direction.bind(e)),
+			"In what direction?")
+	_local_dialog.name = "CommandDirection"
+	dialogs.add_child(_local_dialog)
+
+
+func _send_direction(d: Vector3i, e: Dictionary) -> void:
+	_local_dialog = null
+	var key := "."
+	if d.z < 0:
+		key = "<"
+	elif d.z > 0:
+		key = ">"
+	elif d.x != 0 or d.y != 0:
+		key = DIRECTION_KEYS[Vector2i(d.x, d.y)]
+	var hero := map_view.hero_cell()
+	var cell := hero + Vector2i(d.x, d.y) if hero.x >= 0 and d.z == 0 else Vector2i(-1, -1)
+	_send(str(e["id"]), str(e["keys"]) + key, cell)
+
+
+## Close what this scene shows over the map (a direction asked here, the
+## command panel, a position pick); false when there was nothing.
+func close_overlay() -> bool:
+	if is_instance_valid(_local_dialog) and not _local_dialog.is_finished():
+		_local_dialog.cancel()
+		_local_dialog = null
+		return true
+	if hud.is_panel_open():
+		hud.close_panel()
+		return true
+	if picking_position:
+		cancel_pick()
+		return true
+	return false
 
 
 func _send(kind: String, keys: String, cell := Vector2i(-1, -1)) -> void:
@@ -314,6 +450,28 @@ func _on_text_window(_window: int, lines: PackedStringArray, request_id: int) ->
 
 func _on_game_ended(_status: int, game_over: bool, saved: bool) -> void:
 	awaiting_command = false
+	_end_pick()
+	if is_instance_valid(_local_dialog):
+		_local_dialog.dismiss()
+	_local_dialog = null
+	hud.close_panel()
 	if game_over:
 		hud.quick_bar.forget_game()
 	game_finished.emit(game_over, saved)
+
+
+## Stands in for the session under a DirectionDialog opened here: the
+## direction goes to `on_choice` instead of answering a NetHack request.
+class LocalAnswer extends RefCounted:
+	var _on_choice: Callable
+
+	func _init(on_choice: Callable) -> void:
+		_on_choice = on_choice
+
+	func choose_direction(dx: int, dy: int, dz := 0, _request_id := -1) -> bool:
+		_on_choice.call(Vector3i(dx, dy, dz))
+		return true
+
+	## Esc or Cancel: nothing is sent.
+	func answer_prompt(_key: int, _request_id := -1) -> bool:
+		return true

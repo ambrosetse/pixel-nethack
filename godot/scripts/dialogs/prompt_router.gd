@@ -53,6 +53,7 @@ var _menu_button: Button
 var _game_menu: GameMenuDialog
 var _settings: Control
 var _awaiting_command := false
+var _position_next := false
 var _starter: Callable
 var _suspended := false
 var _ended_while_suspended := false
@@ -108,6 +109,7 @@ func attach(s: NetHackSession, layer: CanvasLayer = null) -> void:
 	s.menu_requested.connect(_on_menu)
 	s.text_window_requested.connect(_on_text_window)
 	s.request_closed.connect(_on_request_closed)
+	s.position_requested.connect(_on_position)
 	s.input_requested.connect(_on_input)
 	s.inventory_changed.connect(_on_inventory)
 	s.game_ended.connect(_on_game_ended)
@@ -118,8 +120,8 @@ func detach() -> void:
 	if session == null:
 		return
 	for sig in ["prompt_requested", "direction_requested", "text_requested", "menu_requested",
-			"text_window_requested", "request_closed", "input_requested", "inventory_changed",
-			"game_ended"]:
+			"text_window_requested", "request_closed", "position_requested", "input_requested",
+			"inventory_changed", "game_ended"]:
 		for c in session.get_signal_connection_list(sig):
 			if c.callable.get_object() == self:
 				session.disconnect(sig, c.callable)
@@ -185,9 +187,15 @@ func _on_request_closed(request_id: int) -> void:
 		current = null
 
 
+## NetHack's next key is a map position, not a command: the game menu waits.
+func _on_position() -> void:
+	_position_next = true
+
+
 func _on_input() -> void:
 	_close_stale()
-	_awaiting_command = true
+	_awaiting_command = not _position_next
+	_position_next = false
 
 
 func _on_inventory(items: Array) -> void:
@@ -361,12 +369,23 @@ func _notification(what: int) -> void:
 					get_tree().quit()
 			elif is_dialog_open():
 				current.cancel()
+			elif _close_overlay():
+				pass
 			elif is_instance_valid(_settings):
 				_settings.close_view()
 			elif is_instance_valid(_game_menu):
 				_game_menu.cancel()
 			else:
 				open_game_menu()
+
+
+## Something the game scene shows over the map (the command panel, a
+## direction it asked for itself) closes before the back button does more.
+func _close_overlay() -> bool:
+	for n in get_tree().get_nodes_in_group("closes_on_back"):
+		if n.has_method("close_overlay") and n.close_overlay():
+			return true
+	return false
 
 
 ## Save the running game now (NetHack's hangup save) and restore it on

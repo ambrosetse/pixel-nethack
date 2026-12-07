@@ -115,6 +115,7 @@ Each answer method returns `false`, with a warning, when the request it names
 | `message(text, attr)` | A message-log line. |
 | `inventory_changed(items)` | Full inventory, one Dictionary per item: `letter` (a one-character String), `text`, `glyph`, `tile`, `object_class`, `quantity`, `worn`. |
 | `input_requested()` | NetHack waits for a command. |
+| `position_requested()` | NetHack is picking a map position (travel, jump, farlook…); the `input_requested()` that follows asks for it, and a click answers. |
 | `prompt_requested(query, choices, default_key, request_id)` | Yes/no-style question; `choices` empty means any key. |
 | `direction_requested(query, request_id)` | Pick a direction. |
 | `text_requested(prompt, kind, request_id)` | Text entry; `kind` is `getlin`, `name` or `extcmd`. |

@@ -117,3 +117,208 @@ Trapped|受困|受困|갇힘|罠にかかり
 Unconscious|昏迷|昏迷|의식 불명|意識不明
 Wounded legs|腿傷|腿伤|다리 부상|脚の負傷
 Holding|抓住|抓住|붙잡는 중|掴んでいる
+
+# --- commands: the dock, the panel and its labels ---
+Move|移動|移动|이동|移動
+Actions|動作|动作|행동|行動
+Items|物品|物品|물건|アイテム
+Magic|魔法|魔法|마법|魔法
+Look|觀察|观察|살펴보기|調べる
+More|更多|更多|더 보기|その他
+Every command, by group|依分組列出所有指令|按分组列出所有命令|모든 명령을 그룹별로|すべてのコマンドをグループ別に
+All commands|所有指令|所有命令|모든 명령|すべてのコマンド
+Tap the map to choose a position|點選地圖以選擇位置|点击地图以选择位置|지도를 눌러 위치를 고르세요|地図をタップして位置を選ぶ
+Step one square in a direction|朝某個方向走一格|朝某个方向走一格|한 방향으로 한 칸 이동|ある方向へ 1 マス進む
+Rest up to 20 turns, or until something happens|休息最多 20 回合，或直到有事發生|休息最多 20 回合，或直到有事发生|최대 20턴 또는 무슨 일이 생길 때까지 쉬기|最大 20 ターン、または何か起きるまで休む
+Run|奔跑|奔跑|달리기|走る
+Rush|衝刺|冲刺|돌진|突進
+Move only|只移動|只移动|이동만|移動のみ
+Travel|前往|前往|찾아가기|目的地へ
+Travel again|再次前往|再次前往|다시 찾아가기|もう一度目的地へ
+Up|上樓|上楼|올라가기|上る
+Down|下樓|下楼|내려가기|下りる
+Jump|跳躍|跳跃|뛰기|跳ぶ
+Teleport|傳送|传送|순간이동|テレポート
+Ride|騎乘|骑乘|타기|乗る
+Wait|等待|等待|기다리기|待つ
+Fight|攻擊|攻击|공격|戦う
+Kick|踢|踢|차기|蹴る
+Open|開門|开门|열기|開ける
+Close door|關門|关门|문 닫기|閉める
+Force|撬開|撬开|억지로 열기|こじ開ける
+Untrap|解除陷阱|解除陷阱|함정 해제|罠解除
+Loot|搜刮|搜刮|뒤지기|あさる
+Tip|倒出|倒出|쏟기|空ける
+Chat|交談|交谈|대화|話す
+Pay|付款|付款|지불|払う
+Sit|坐下|坐下|앉기|座る
+Engrave|刻字|刻字|새기기|刻む
+Wipe|擦臉|擦脸|닦기|ぬぐう
+Here|這裡|这里|여기|ここ
+There|那裡|那里|저기|そこ
+Repeat|重複|重复|반복|繰り返す
+By type|依種類|依种类|종류별|種類別
+Drop|丟下|丢下|내려놓기|置く
+Drop many|丟下多件|丢下多件|여러 개 내려놓기|まとめて置く
+Eat|吃|吃|먹기|食べる
+Drink|喝|喝|마시기|飲む
+Read|閱讀|阅读|읽기|読む
+Zap|揮動|挥动|휘두르기|振る
+Apply|使用|使用|사용|使う
+Wear|穿上|穿上|입기|着る
+Take off|脫下|脱下|벗기|脱ぐ
+Take off all|全部脫下|全部脱下|모두 벗기|全部脱ぐ
+Wield|裝備武器|装备武器|무기 장비|装備
+Swap|換武器|换武器|무기 교체|持ち替え
+Two weapons|雙武器|双武器|쌍수|二刀流
+Fire|發射|发射|발사|放つ
+Quiver|箭袋|箭袋|화살통|矢筒
+Throw|投擲|投掷|던지기|投げる
+Put on|戴上|戴上|착용|着ける
+Remove|取下|取下|빼기|外す
+Dip|浸泡|浸泡|담그기|浸す
+Rub|摩擦|摩擦|문지르기|こする
+Adjust|調整|调整|정리|整理
+Call|稱呼|称呼|부르기|呼び名
+Name|命名|命名|이름 짓기|名付け
+In use|使用中|使用中|사용 중|使用中
+Weapon|武器|武器|무기|武器
+Armour|防具|防具|방어구|防具
+Rings|戒指|戒指|반지|指輪
+Amulet|護身符|护身符|부적|魔除け
+Tools|工具|工具|도구|道具
+Cast|施法|施法|시전|唱える
+Spells|法術|法术|주문|呪文
+Enhance|提升技能|提升技能|기술 향상|技能向上
+Pray|祈禱|祈祷|기도|祈る
+Offer|獻祭|献祭|제물|捧げる
+Turn undead|驅散不死|驱散不死|언데드 퇴치|アンデッド退散
+Invoke|發動|发动|발동|発動
+Ability|特殊能力|特殊能力|특수 능력|特殊能力
+Look here|看這裡|看这里|여기 보기|ここを見る
+Look there|看那裡|看那里|저기 보기|あそこを見る
+What is|這是什麼|这是什么|무엇인가|これは何
+Look around|環顧四周|环顾四周|둘러보기|見回す
+Terrain|地形|地形|지형|地形
+Overview|地城概要|地城概要|던전 개요|ダンジョン概要
+Annotate|樓層註記|楼层注记|층 메모|階のメモ
+Trap|陷阱|陷阱|함정|罠
+Attributes|屬性|属性|속성|属性
+By class|依類別|依类别|분류별|分類別
+Conduct|自我挑戰|自我挑战|자발적 도전|縛り
+Vanquished|擊敗紀錄|击败记录|처치 목록|倒した敵
+Genocided|滅絕紀錄|灭绝记录|학살 목록|虐殺した種
+Chronicle|日誌|日志|연대기|年代記
+Extended|擴充指令|扩展命令|확장 명령|拡張コマンド
+Commands|指令列表|命令列表|명령 목록|コマンド一覧
+Options|選項|选项|옵션|オプション
+All options|所有選項|所有选项|모든 옵션|全オプション
+Save options|儲存選項|保存选项|옵션 저장|設定を保存
+Autopickup|自動撿起|自动拾取|자동 줍기|自動拾い
+Redraw|重繪|重绘|다시 그리기|再描画
+Version|版本|版本|버전|バージョン
+Build info|建置資訊|构建信息|빌드 정보|ビルド情報
+History|歷史|历史|역사|歴史
+Explore mode|探索模式|探索模式|탐험 모드|探索モード
+Save|存檔|存档|저장|セーブ
+
+# --- commands: descriptions, NetHack's own (wording from game-nethack-client) ---
+prefix: run until something interesting is seen|前綴：奔跑直到看見有趣的東西|前缀：奔跑直到看见有趣的东西|접두: 흥미로운 것이 보일 때까지 달리기|前置キー：面白いものが見えるまで走る
+prefix: rush until something interesting is seen|前綴：衝刺直到看見有趣的東西|前缀：冲刺直到看见有趣的东西|접두: 흥미로운 것이 보일 때까지 돌진|前置キー：面白いものが見えるまで突進する
+prefix: request menu or modify command|前綴：要求選單或修改指令|前缀：要求菜单或修改命令|접두: 메뉴를 요청하거나 명령을 바꿈|前置キー：メニューを要求、またはコマンドを変更
+travel to a specific location on the map|移動到地圖上的指定位置|移动到地图上的指定位置|지도의 특정 위치로 이동|地図上の指定した場所へ移動
+travel to previously selected travel location|移動到先前選定的目的地|移动到先前选定的目的地|이전에 고른 목적지로 이동|前に選んだ目的地へ移動
+go up a staircase|走上樓梯|走上楼梯|계단 올라가기|階段を上る
+go down a staircase|走下樓梯|走下楼梯|계단 내려가기|階段を下りる
+jump to another location|跳到別的位置|跳到别的位置|다른 곳으로 뛰기|別の場所へ跳ぶ
+teleport around the level|在本層內傳送|在本层内传送|층 안에서 순간이동|この階の中でテレポートする
+mount or dismount a saddled steed|騎上或跳下裝了鞍的坐騎|骑上或跳下装了鞍的坐骑|안장을 얹은 탈것에 타거나 내리기|鞍を着けた乗騎に乗る、または降りる
+search for traps and secret doors|搜尋陷阱與暗門|搜索陷阱与暗门|함정과 비밀 문 찾기|罠と隠し扉を探す
+rest one move while doing nothing|休息一回合，什麼也不做|休息一回合，什么也不做|아무것도 하지 않고 한 턴 쉬기|何もせずに 1 手休む
+prefix: force fight even if you don't see a monster|前綴：即使沒看到怪物也強制攻擊|前缀：即使没看到怪物也强制攻击|접두: 괴물이 보이지 않아도 강제로 공격|前置キー：怪物が見えなくても強制的に戦う
+kick something|踢東西|踢东西|무언가 걷어차기|何かを蹴る
+open a door|開門|开门|문 열기|扉を開ける
+close a door|關門|关门|문 닫기|扉を閉める
+force a lock|撬鎖|撬锁|자물쇠 억지로 열기|鍵をこじ開ける
+untrap something|解除陷阱|解除陷阱|함정 해제|罠を外す
+loot a box on the floor|搜刮地上的箱子|搜刮地上的箱子|바닥의 상자 뒤지기|床の箱をあさる
+empty a container|倒空容器|倒空容器|용기 비우기|容器を空にする
+talk to someone|與人交談|与人交谈|누군가와 대화|誰かと話す
+pay your shopping bill|付清購物帳單|付清购物账单|쇼핑 계산서 지불|買い物の代金を払う
+sit down|坐下|坐下|앉기|座る
+engrave writing on the floor|在地上刻字|在地上刻字|바닥에 글 새기기|床に文字を刻む
+wipe off your face|擦臉|擦脸|얼굴 닦기|顔をぬぐう
+show menu of commands you can do here|顯示在這裡可用的指令選單|显示在这里可用的命令菜单|여기서 할 수 있는 명령 메뉴 보기|ここでできるコマンドのメニューを表示
+menu of commands you can do from here to adjacent spot|從這裡可對相鄰位置使用的指令選單|从这里可对相邻位置使用的命令菜单|여기서 인접한 곳에 할 수 있는 명령 메뉴|ここから隣の場所にできるコマンドのメニュー
+repeat a previous command|重複上一個指令|重复上一个命令|이전 명령 반복|前のコマンドを繰り返す
+show your inventory|顯示你的物品欄|显示你的物品栏|소지품 보기|持ち物を表示
+show inventory of one specific item class|顯示某一類物品|显示某一类物品|특정 종류의 소지품 보기|特定の種類の持ち物を表示
+pick up things at the current location|撿起目前位置的東西|捡起当前位置的东西|현재 위치의 물건 줍기|今いる場所の物を拾う
+drop an item|丟下物品|丢下物品|물건 내려놓기|物を置く
+drop specific item types|丟下特定種類的物品|丢下特定种类的物品|특정 종류의 물건 내려놓기|特定の種類の物を置く
+eat something|吃東西|吃东西|무언가 먹기|何かを食べる
+quaff (drink) something|喝東西|喝东西|무언가 마시기|何かを飲む
+read a scroll or spellbook|閱讀卷軸或魔法書|阅读卷轴或魔法书|두루마리나 마법서 읽기|巻物か魔法書を読む
+zap a wand|揮動魔杖|挥动魔杖|지팡이 휘두르기|杖を振る
+apply (use) a tool (pick-axe, key, lamp...)|使用工具（十字鎬、鑰匙、燈……）|使用工具（十字镐、钥匙、灯……）|도구 사용 (곡괭이, 열쇠, 램프...)|道具を使う（つるはし、鍵、ランプ……）
+wear a piece of armor|穿上一件防具|穿上一件防具|방어구 하나 입기|防具を 1 つ着る
+take off one piece of armor|脫下一件防具|脱下一件防具|방어구 하나 벗기|防具を 1 つ脱ぐ
+remove all armor|脫下所有防具|脱下所有防具|방어구 모두 벗기|防具をすべて脱ぐ
+wield (put in use) a weapon|揮舞（使用）武器|挥舞（使用）武器|무기 장비 (사용)|武器を装備する（使う）
+swap wielded and secondary weapons|交換手持武器與備用武器|交换手持武器与备用武器|장비한 무기와 예비 무기 교체|装備中の武器と予備の武器を入れ替える
+toggle two-weapon combat|切換雙武器戰鬥|切换双武器战斗|쌍수 전투 전환|二刀流を切り替える
+fire ammunition from quiver|發射箭袋中的彈藥|发射箭袋中的弹药|화살통의 탄약 발사|矢筒の矢弾を放つ
+select ammunition for quiver|選擇放入箭袋的彈藥|选择放入箭袋的弹药|화살통에 넣을 탄약 고르기|矢筒に入れる矢弾を選ぶ
+throw something|投擲東西|投掷东西|무언가 던지기|何かを投げる
+put on an accessory (ring, amulet, etc)|戴上飾品（戒指、護身符等）|戴上饰品（戒指、护身符等）|장신구 착용 (반지, 부적 등)|装身具を着ける（指輪、魔除けなど）
+remove an accessory (ring, amulet, etc)|取下飾品（戒指、護身符等）|取下饰品（戒指、护身符等）|장신구 빼기 (반지, 부적 등)|装身具を外す（指輪、魔除けなど）
+dip an object into something|把物品浸入某物中|把物品浸入某物中|물건을 무언가에 담그기|物体を何かに浸す
+rub a lamp or a stone|摩擦燈或石頭|摩擦灯或石头|램프나 돌 문지르기|ランプか石をこする
+adjust inventory letters|調整物品欄字母|调整物品栏字母|소지품 문자 조정|持ち物の文字を並べ替える
+name a monster, specific object, or type of object|為怪物、特定物品或物品種類命名|为怪物、特定物品或物品种类命名|괴물, 특정 물건, 물건 종류에 이름 붙이기|怪物、特定の物体、物体の種類に名前を付ける
+same as call; name a monster or object or object type|與 call 相同；為怪物、物品或物品種類命名|与 call 相同；为怪物、物品或物品种类命名|call과 같음; 괴물, 물건, 물건 종류에 이름 붙이기|call と同じ。怪物、物体、物体の種類に名前を付ける
+show all equipment in use|顯示所有使用中的裝備|显示所有使用中的装备|사용 중인 모든 장비 보기|使用中の装備をすべて表示
+show the weapon currently wielded|顯示目前揮舞的武器|显示当前挥舞的武器|장비 중인 무기 보기|装備中の武器を表示
+show the armor currently worn|顯示目前穿著的防具|显示当前穿着的防具|착용 중인 방어구 보기|着ている防具を表示
+show the ring(s) currently worn|顯示目前戴著的戒指|显示当前戴着的戒指|끼고 있는 반지 보기|はめている指輪を表示
+show the amulet currently worn|顯示目前配戴的護身符|显示当前佩戴的护身符|착용 중인 부적 보기|着けている魔除けを表示
+show the tools currently in use|顯示目前使用中的工具|显示当前使用中的工具|사용 중인 도구 보기|使用中の道具を表示
+show gold, possibly shop credit or debt|顯示金幣，以及可能的商店存款或欠款|显示金币，以及可能的商店存款或欠款|금화와 상점 외상이나 빚 보기|金貨と、店の預かり金や借金を表示
+zap (cast) a spell|施放法術|施放法术|주문 시전|呪文を唱える
+list and reorder known spells|列出並重新排列已知法術|列出并重新排列已知法术|알고 있는 주문 목록과 순서 변경|覚えた呪文の一覧と並べ替え
+advance or check weapon and spell skills|提升或查看武器與法術技能|提升或查看武器与法术技能|무기와 주문 기술 향상 또는 확인|武器と呪文の技能を上げる、または確認する
+pray to the gods for help|向神祈求幫助|向神祈求帮助|신에게 도움을 기도|神に助けを祈る
+offer a sacrifice to the gods|向神獻祭|向神献祭|신에게 제물 바치기|神に生贄を捧げる
+turn undead away|驅散不死生物|驱散不死生物|언데드 퇴치|アンデッドを退散させる
+invoke an object's special powers|發動物品的特殊力量|发动物品的特殊力量|물건의 특수 능력 발동|物体の特殊な力を発動する
+use monster's special ability|使用怪物的特殊能力|使用怪物的特殊能力|괴물의 특수 능력 사용|怪物の特殊能力を使う
+look at what is here|查看這裡有什麼|查看这里有什么|여기 있는 것 보기|ここにある物を見る
+show what type of thing a map symbol corresponds to|顯示地圖符號代表哪種東西|显示地图符号代表哪种东西|지도 기호가 무엇인지 보기|地図の記号が何に当たるかを表示
+show what type of thing a symbol corresponds to|顯示某個符號代表哪種東西|显示某个符号代表哪种东西|기호가 무엇인지 보기|記号が何に当たるかを表示
+describe what you can see|描述你看得到的東西|描述你看得到的东西|보이는 것 설명|見えている物を説明する
+view map without monsters or objects obstructing it|查看不被怪物或物品遮擋的地圖|查看不被怪物或物品遮挡的地图|괴물이나 물건에 가리지 않은 지도 보기|怪物や物体に遮られない地図を見る
+show a summary of the explored dungeon|顯示已探索地城的概要|显示已探索地城的概要|탐험한 던전 요약 보기|探索済みのダンジョンの概要を表示
+name current level|為目前樓層命名|为当前楼层命名|현재 층에 이름 붙이기|今の階に名前を付ける
+describe an adjacent, discovered trap|描述相鄰且已發現的陷阱|描述相邻且已发现的陷阱|인접한, 발견한 함정 설명|隣にある判明済みの罠を説明する
+show your attributes|顯示你的屬性|显示你的属性|당신의 속성 보기|自分の属性を表示
+show what object types have been discovered|顯示已發現的物品種類|显示已发现的物品种类|발견한 물건 종류 보기|判明した物体の種類を表示
+show discovered types for one class of objects|顯示某一類物品中已發現的種類|显示某一类物品中已发现的种类|특정 종류의 물건 중 발견한 것 보기|特定の種類の物体で判明したものを表示
+list voluntary challenges you have maintained|列出你一直遵守的自我挑戰|列出你一直遵守的自我挑战|지켜 온 자발적 도전 목록|守り続けている自主的な縛りを表示
+list vanquished monsters|列出擊敗的怪物|列出击败的怪物|처치한 괴물 목록|倒した怪物を表示
+list monsters that have been genocided or become extinct|列出已滅絕或絕種的怪物|列出已灭绝或绝种的怪物|학살되었거나 멸종한 괴물 목록|虐殺された、または絶滅した怪物を表示
+show journal of major events|顯示重大事件日誌|显示重大事件日志|주요 사건 일지 보기|主な出来事の記録を表示
+view recent game messages|查看最近的遊戲訊息|查看最近的游戏消息|최근 게임 메시지 보기|最近のゲームメッセージを見る
+give a help message|顯示說明|显示帮助|도움말 보기|ヘルプを表示
+enter and perform an extended command|輸入並執行擴充指令|输入并执行扩展命令|확장 명령을 입력해 실행|拡張コマンドを入力して実行
+list all extended commands|列出所有擴充指令|列出所有扩展命令|모든 확장 명령 목록|拡張コマンドをすべて表示
+show option settings|顯示選項設定|显示选项设置|옵션 설정 보기|オプション設定を表示
+show all option settings, possibly change them|顯示所有選項設定，並可修改|显示所有选项设置，并可修改|모든 옵션 설정 보기 (변경 가능)|すべてのオプション設定を表示し、変更もできる
+save the game configuration|儲存遊戲設定|保存游戏设置|게임 설정 저장|ゲーム設定を保存
+toggle the 'autopickup' option on/off|開啟／關閉「autopickup」選項|开启/关闭“autopickup”选项|'autopickup' 옵션 켜기/끄기|「autopickup」オプションの切り替え
+redraw screen|重繪畫面|重绘画面|화면 다시 그리기|画面を再描画
+show version and date+time program was built|顯示版本與程式建置的日期時間|显示版本与程序构建的日期时间|버전과 프로그램 빌드 날짜, 시간 보기|バージョンとプログラムのビルド日時を表示
+list compile time options for this version of NetHack|列出此版本 NetHack 編譯時的選項|列出此版本 NetHack 编译时的选项|이 버전 NetHack의 컴파일 옵션 목록|この版の NetHack のコンパイル時オプションを表示
+show a summary of the game's development|顯示遊戲開發的概要|显示游戏开发的概要|게임 개발 과정 요약 보기|ゲームの開発の歩みを表示
+enter explore (discovery) mode|進入探索（發現）模式|进入探索（发现）模式|탐험 (발견) 모드로 전환|探索（発見）モードに入る
+save the game and exit|存檔並離開|存档并退出|게임을 저장하고 종료|セーブして終了
+exit without saving current game|不存檔並離開目前的遊戲|不存档并退出当前的游戏|현재 게임을 저장하지 않고 종료|今のゲームをセーブせずに終える

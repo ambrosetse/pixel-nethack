@@ -361,12 +361,23 @@ func _notification(what: int) -> void:
 					get_tree().quit()
 			elif is_dialog_open():
 				current.cancel()
+			elif _close_overlay():
+				pass
 			elif is_instance_valid(_settings):
 				_settings.close_view()
 			elif is_instance_valid(_game_menu):
 				_game_menu.cancel()
 			else:
 				open_game_menu()
+
+
+## Something the game scene shows over the map (the command panel, a
+## direction it asked for itself) closes before the back button does more.
+func _close_overlay() -> bool:
+	for n in get_tree().get_nodes_in_group("closes_on_back"):
+		if n.has_method("close_overlay") and n.close_overlay():
+			return true
+	return false
 
 
 ## Save the running game now (NetHack's hangup save) and restore it on

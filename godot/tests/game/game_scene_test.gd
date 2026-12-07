@@ -5,8 +5,9 @@
 ## Starts the game scene with a fixed character, then checks that glyph
 ## updates reach the tile map, status updates reach the HUD, a tap on a far
 ## square sends NetHack's travel command, an adjacent tap moves, a long press
-## runs farlook, the action buttons and quick-use bar send their commands, and
-## keyboard keys map to vi-keys. Saves and exits 0 on pass.
+## runs farlook, the dock, the command panel and the quick-use bar send their
+## commands, a direction, an item and a map position are given by mouse after
+## a command, and keyboard keys map to vi-keys. Saves and exits 0 on pass.
 extends SceneTree
 
 const TIMEOUT_SEC := 60.0
@@ -25,6 +26,9 @@ var status_seen := {}
 var request_pending := false
 var animations: PackedStringArray = []
 var hero_before_step := Vector2i(-1, -1)
+var router: Node
+## Follow-ups answered by mouse: direction, item.
+var answered := {}
 
 
 func _initialize() -> void:
@@ -40,7 +44,7 @@ func _initialize() -> void:
 func _begin() -> void:
 	session = game.session
 	# Under -s the PromptRouter autoload may miss the session entering the tree.
-	var router := root.get_node_or_null("PromptRouter")
+	router = root.get_node_or_null("PromptRouter")
 	if router != null:
 		router.return_to_title = false
 		if router.session != session:
@@ -58,8 +62,11 @@ func _begin() -> void:
 	game.animator.animation_started.connect(func(kind): animations.append(kind))
 	session.input_requested.connect(_on_input)
 	session.game_ended.connect(_on_game_ended)
+	if router != null:
+		router.dialog_opened.connect(_on_dialog)
 	steps = [_check_map_and_status, _tap_far, _tap_adjacent, _long_press, _buttons,
-			_quick_bar, _save]
+			_quick_bar, _panel_opens_and_closes, _panel_command, _kick_direction, _eat_item,
+			_fight_prefix, _travel_from_panel, _pick_position, _save]
 	var ok: bool = game.start({
 		"playground": PLAYGROUND,
 		"name": "Scenetest",
@@ -83,7 +90,7 @@ func _process(delta: float) -> bool:
 	# input request can be followed by another in the same frame (when NetHack
 	# reads a key before the click sent after it is queued), and a step run for
 	# the earlier one would find the game busy with the keys the last step sent.
-	if request_pending and game.awaiting_command and not steps.is_empty():
+	if request_pending and (game.awaiting_command or game.picking_position) and not steps.is_empty():
 		request_pending = false
 		steps.pop_front().call()
 	return false
@@ -162,7 +169,7 @@ func _long_press() -> void:
 
 func _buttons() -> void:
 	_check(not messages.is_empty(), "farlook answered in the message log")
-	game.hud.action_pressed.emit("search")
+	game.hud.command_pressed.emit("search")
 	_check(sent.back().get("keys") == "s", "the search button sends s")
 
 
@@ -184,6 +191,136 @@ func _quick_bar() -> void:
 	_check(ItemCommands.command_for({"object_class": ItemCommands.WEAPON, "text": "8 daggers",
 			"quantity": 8}) == "t", "stacked daggers are thrown")
 	_next_turn()
+
+
+## The dock's More opens the panel; Esc, the back button and a dock press
+## close or skip it without sending anything; the dock sends its command.
+func _panel_opens_and_closes() -> void:
+	var hud: Hud = game.hud
+	var before := sent.size()
+	hud.command_dock.more_button.pressed.emit()
+	_check(hud.is_panel_open(), "More opens the command panel")
+	_key_press(KEY_ESCAPE)
+	_check(not hud.is_panel_open() and sent.size() == before, "Esc closes the panel and sends nothing")
+	hud.command_dock.more_button.pressed.emit()
+	router._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(not hud.is_panel_open() and not is_instance_valid(router._game_menu),
+			"the back button closes the panel, not opening the game menu")
+	var labels := PackedStringArray()
+	for id in CommandCatalogue.DOCK:
+		labels.append(hud.command_dock.button(id).text)
+	_check(labels.size() >= 8 and labels.size() <= 10, "the dock shows %d commands: %s" % [labels.size(), labels])
+	var cam: FollowCamera = game.camera
+	var area: Rect2 = hud.map_area()
+	_check(area.size.y > 0 and cam.offset.is_equal_approx(
+			-(area.get_center() - game.get_viewport().get_visible_rect().size / 2.0) / cam.zoom.x),
+			"the camera keeps the hero in the middle of the open map")
+	hud.command_dock.button("search").pressed.emit()
+	_check(sent.back().get("kind") == "search" and sent.back().get("keys") == "s",
+			"the dock's Search sends s")
+
+
+func _panel_command() -> void:
+	var hud: Hud = game.hud
+	hud.command_dock.more_button.pressed.emit()
+	hud.command_panel.button("look").pressed.emit()
+	_check(sent.back().get("kind") == "look" and sent.back().get("keys") == ":",
+			"the panel's Look here sends :")
+	_check(not hud.is_panel_open(), "the panel closes after a command")
+
+
+## #kick asks a direction: answered by tapping the dialog's east button.
+func _kick_direction() -> void:
+	game.hud.command_dock.more_button.pressed.emit()
+	game.hud.command_panel.button("kick").pressed.emit()
+	_check(sent.back().get("keys") == "#kick", "the panel's Kick sends #kick")
+
+
+## e asks which item: answered by tapping the food ration.
+func _eat_item() -> void:
+	_check(answered.get("direction", false), "the kick direction was answered by mouse")
+	_check(sent.back().get("keys") == "#kick", "nothing was sent while the direction was asked")
+	game.hud.command_dock.button("eat").pressed.emit()
+	_check(sent.back().get("keys") == "e", "the dock's Eat sends e")
+
+
+## Fight is NetHack's F prefix: the direction is asked here, then F and the key go.
+func _fight_prefix() -> void:
+	_check(answered.get("item", false), "the item to eat was answered by mouse")
+	game.hud.command_dock.more_button.pressed.emit()
+	game.hud.command_panel.button("fight").pressed.emit()
+	var d := game.dialogs.get_node_or_null("CommandDirection") as DirectionDialog
+	_check(d != null, "Fight asks for a direction")
+	if d == null:
+		_next_turn()
+		return
+	var before := sent.size()
+	game.hud.command_dock.button("search").pressed.emit()
+	_check(sent.size() == before, "the dock sends nothing while the direction is asked")
+	d.buttons[Vector3i(-1, 0, 0)].pressed.emit()
+	_check(sent.back().get("kind") == "fight" and sent.back().get("keys") == "Fh",
+			"the direction tapped sends F and h")
+
+
+func _travel_from_panel() -> void:
+	game.hud.command_dock.more_button.pressed.emit()
+	game.hud.command_panel.button("travel").pressed.emit()
+	_check(sent.back().get("keys") == "_", "the panel's Travel sends _")
+
+
+## NetHack waits for a position: the banner shows, the dock is idle, and a
+## tap on the map gives the position.
+func _pick_position() -> void:
+	_check(game.picking_position and not game.awaiting_command, "NetHack is picking a position")
+	_check(game.hud.pick_banner.visible, "the banner asks for a tap on the map")
+	var logged := "\n".join(game.hud.message_log.lines)
+	_check(logged.contains("Where do you want to travel to?") and not logged.contains("(For instructions"),
+			"the question is logged, the keyboard instructions are not")
+	var before := sent.size()
+	game.hud.command_dock.button("search").pressed.emit()
+	_check(sent.size() == before, "the dock sends nothing while a position is picked")
+	var hero: Vector2i = game.map_view.hero_cell()
+	var target := Vector2i(hero.x + (4 if hero.x < 40 else -4), hero.y)
+	game.hud.map_touch.tapped.emit(_screen_pos(target))
+	_check(sent.back().get("kind") == "pick" and sent.back().get("cell") == target,
+			"a tap on the map gives NetHack the position")
+	_check(not game.picking_position and not game.hud.pick_banner.visible, "the banner goes away")
+
+
+## Answer what a command asked, by mouse, as a player would.
+func _on_dialog(kind: String, d: Control) -> void:
+	process_frame.connect(_answer.bind(kind, d), CONNECT_ONE_SHOT)
+
+
+func _answer(kind: String, d: Control) -> void:
+	if not is_instance_valid(d) or d.is_finished():
+		return
+	match kind:
+		"direction":
+			var before := sent.size()
+			game.hud.command_dock.button("search").pressed.emit()
+			if sent.size() == before:
+				answered["direction"] = true
+			d.buttons[Vector3i(1, 0, 0)].pressed.emit()
+		"question":
+			for c in d._buttons:
+				if d._buttons[c].text.contains("food ration"):
+					answered["item"] = true
+					d._buttons[c].pressed.emit()
+					return
+			if d._buttons.has("n"):
+				d._buttons["n"].pressed.emit()
+			else:
+				d.cancel()
+		_:
+			d.cancel()
+
+
+func _key_press(code: Key) -> void:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.pressed = true
+	root.push_input(e)
 
 
 func _save() -> void:
@@ -273,7 +410,7 @@ func _check_touch_on_hud() -> void:
 func _next_turn() -> void:
 	# A step that sent nothing waits for the next command request.
 	if game.awaiting_command:
-		game.hud.action_pressed.emit("search")
+		game.hud.command_pressed.emit("search")
 
 
 func _on_game_ended(_status: int, game_over: bool, saved: bool) -> void:

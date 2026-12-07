@@ -317,3 +317,606 @@ msgstr ""
 
 msgid "Holding"
 msgstr ""
+
+msgid "Move"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Items"
+msgstr ""
+
+msgid "Magic"
+msgstr ""
+
+msgid "Look"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "Every command, by group"
+msgstr ""
+
+msgid "All commands"
+msgstr ""
+
+msgid "Tap the map to choose a position"
+msgstr ""
+
+msgid "Step one square in a direction"
+msgstr ""
+
+msgid "Rest up to 20 turns, or until something happens"
+msgstr ""
+
+msgid "Run"
+msgstr ""
+
+msgid "Rush"
+msgstr ""
+
+msgid "Move only"
+msgstr ""
+
+msgid "Travel"
+msgstr ""
+
+msgid "Travel again"
+msgstr ""
+
+msgid "Up"
+msgstr ""
+
+msgid "Down"
+msgstr ""
+
+msgid "Jump"
+msgstr ""
+
+msgid "Teleport"
+msgstr ""
+
+msgid "Ride"
+msgstr ""
+
+msgid "Wait"
+msgstr ""
+
+msgid "Fight"
+msgstr ""
+
+msgid "Kick"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Close door"
+msgstr ""
+
+msgid "Force"
+msgstr ""
+
+msgid "Untrap"
+msgstr ""
+
+msgid "Loot"
+msgstr ""
+
+msgid "Tip"
+msgstr ""
+
+msgid "Chat"
+msgstr ""
+
+msgid "Pay"
+msgstr ""
+
+msgid "Sit"
+msgstr ""
+
+msgid "Engrave"
+msgstr ""
+
+msgid "Wipe"
+msgstr ""
+
+msgid "Here"
+msgstr ""
+
+msgid "There"
+msgstr ""
+
+msgid "Repeat"
+msgstr ""
+
+msgid "By type"
+msgstr ""
+
+msgid "Drop"
+msgstr ""
+
+msgid "Drop many"
+msgstr ""
+
+msgid "Eat"
+msgstr ""
+
+msgid "Drink"
+msgstr ""
+
+msgid "Read"
+msgstr ""
+
+msgid "Zap"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Wear"
+msgstr ""
+
+msgid "Take off"
+msgstr ""
+
+msgid "Take off all"
+msgstr ""
+
+msgid "Wield"
+msgstr ""
+
+msgid "Swap"
+msgstr ""
+
+msgid "Two weapons"
+msgstr ""
+
+msgid "Fire"
+msgstr ""
+
+msgid "Quiver"
+msgstr ""
+
+msgid "Throw"
+msgstr ""
+
+msgid "Put on"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Dip"
+msgstr ""
+
+msgid "Rub"
+msgstr ""
+
+msgid "Adjust"
+msgstr ""
+
+msgid "Call"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "In use"
+msgstr ""
+
+msgid "Weapon"
+msgstr ""
+
+msgid "Armour"
+msgstr ""
+
+msgid "Rings"
+msgstr ""
+
+msgid "Amulet"
+msgstr ""
+
+msgid "Tools"
+msgstr ""
+
+msgid "Cast"
+msgstr ""
+
+msgid "Spells"
+msgstr ""
+
+msgid "Enhance"
+msgstr ""
+
+msgid "Pray"
+msgstr ""
+
+msgid "Offer"
+msgstr ""
+
+msgid "Turn undead"
+msgstr ""
+
+msgid "Invoke"
+msgstr ""
+
+msgid "Ability"
+msgstr ""
+
+msgid "Look here"
+msgstr ""
+
+msgid "Look there"
+msgstr ""
+
+msgid "What is"
+msgstr ""
+
+msgid "Look around"
+msgstr ""
+
+msgid "Terrain"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Annotate"
+msgstr ""
+
+msgid "Trap"
+msgstr ""
+
+msgid "Attributes"
+msgstr ""
+
+msgid "By class"
+msgstr ""
+
+msgid "Conduct"
+msgstr ""
+
+msgid "Vanquished"
+msgstr ""
+
+msgid "Genocided"
+msgstr ""
+
+msgid "Chronicle"
+msgstr ""
+
+msgid "Extended"
+msgstr ""
+
+msgid "Commands"
+msgstr ""
+
+msgid "Options"
+msgstr ""
+
+msgid "All options"
+msgstr ""
+
+msgid "Save options"
+msgstr ""
+
+msgid "Autopickup"
+msgstr ""
+
+msgid "Redraw"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Build info"
+msgstr ""
+
+msgid "History"
+msgstr ""
+
+msgid "Explore mode"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "prefix: run until something interesting is seen"
+msgstr ""
+
+msgid "prefix: rush until something interesting is seen"
+msgstr ""
+
+msgid "prefix: request menu or modify command"
+msgstr ""
+
+msgid "travel to a specific location on the map"
+msgstr ""
+
+msgid "travel to previously selected travel location"
+msgstr ""
+
+msgid "go up a staircase"
+msgstr ""
+
+msgid "go down a staircase"
+msgstr ""
+
+msgid "jump to another location"
+msgstr ""
+
+msgid "teleport around the level"
+msgstr ""
+
+msgid "mount or dismount a saddled steed"
+msgstr ""
+
+msgid "search for traps and secret doors"
+msgstr ""
+
+msgid "rest one move while doing nothing"
+msgstr ""
+
+msgid "prefix: force fight even if you don't see a monster"
+msgstr ""
+
+msgid "kick something"
+msgstr ""
+
+msgid "open a door"
+msgstr ""
+
+msgid "close a door"
+msgstr ""
+
+msgid "force a lock"
+msgstr ""
+
+msgid "untrap something"
+msgstr ""
+
+msgid "loot a box on the floor"
+msgstr ""
+
+msgid "empty a container"
+msgstr ""
+
+msgid "talk to someone"
+msgstr ""
+
+msgid "pay your shopping bill"
+msgstr ""
+
+msgid "sit down"
+msgstr ""
+
+msgid "engrave writing on the floor"
+msgstr ""
+
+msgid "wipe off your face"
+msgstr ""
+
+msgid "show menu of commands you can do here"
+msgstr ""
+
+msgid "menu of commands you can do from here to adjacent spot"
+msgstr ""
+
+msgid "repeat a previous command"
+msgstr ""
+
+msgid "show your inventory"
+msgstr ""
+
+msgid "show inventory of one specific item class"
+msgstr ""
+
+msgid "pick up things at the current location"
+msgstr ""
+
+msgid "drop an item"
+msgstr ""
+
+msgid "drop specific item types"
+msgstr ""
+
+msgid "eat something"
+msgstr ""
+
+msgid "quaff (drink) something"
+msgstr ""
+
+msgid "read a scroll or spellbook"
+msgstr ""
+
+msgid "zap a wand"
+msgstr ""
+
+msgid "apply (use) a tool (pick-axe, key, lamp...)"
+msgstr ""
+
+msgid "wear a piece of armor"
+msgstr ""
+
+msgid "take off one piece of armor"
+msgstr ""
+
+msgid "remove all armor"
+msgstr ""
+
+msgid "wield (put in use) a weapon"
+msgstr ""
+
+msgid "swap wielded and secondary weapons"
+msgstr ""
+
+msgid "toggle two-weapon combat"
+msgstr ""
+
+msgid "fire ammunition from quiver"
+msgstr ""
+
+msgid "select ammunition for quiver"
+msgstr ""
+
+msgid "throw something"
+msgstr ""
+
+msgid "put on an accessory (ring, amulet, etc)"
+msgstr ""
+
+msgid "remove an accessory (ring, amulet, etc)"
+msgstr ""
+
+msgid "dip an object into something"
+msgstr ""
+
+msgid "rub a lamp or a stone"
+msgstr ""
+
+msgid "adjust inventory letters"
+msgstr ""
+
+msgid "name a monster, specific object, or type of object"
+msgstr ""
+
+msgid "same as call; name a monster or object or object type"
+msgstr ""
+
+msgid "show all equipment in use"
+msgstr ""
+
+msgid "show the weapon currently wielded"
+msgstr ""
+
+msgid "show the armor currently worn"
+msgstr ""
+
+msgid "show the ring(s) currently worn"
+msgstr ""
+
+msgid "show the amulet currently worn"
+msgstr ""
+
+msgid "show the tools currently in use"
+msgstr ""
+
+msgid "show gold, possibly shop credit or debt"
+msgstr ""
+
+msgid "zap (cast) a spell"
+msgstr ""
+
+msgid "list and reorder known spells"
+msgstr ""
+
+msgid "advance or check weapon and spell skills"
+msgstr ""
+
+msgid "pray to the gods for help"
+msgstr ""
+
+msgid "offer a sacrifice to the gods"
+msgstr ""
+
+msgid "turn undead away"
+msgstr ""
+
+msgid "invoke an object's special powers"
+msgstr ""
+
+msgid "use monster's special ability"
+msgstr ""
+
+msgid "look at what is here"
+msgstr ""
+
+msgid "show what type of thing a map symbol corresponds to"
+msgstr ""
+
+msgid "show what type of thing a symbol corresponds to"
+msgstr ""
+
+msgid "describe what you can see"
+msgstr ""
+
+msgid "view map without monsters or objects obstructing it"
+msgstr ""
+
+msgid "show a summary of the explored dungeon"
+msgstr ""
+
+msgid "name current level"
+msgstr ""
+
+msgid "describe an adjacent, discovered trap"
+msgstr ""
+
+msgid "show your attributes"
+msgstr ""
+
+msgid "show what object types have been discovered"
+msgstr ""
+
+msgid "show discovered types for one class of objects"
+msgstr ""
+
+msgid "list voluntary challenges you have maintained"
+msgstr ""
+
+msgid "list vanquished monsters"
+msgstr ""
+
+msgid "list monsters that have been genocided or become extinct"
+msgstr ""
+
+msgid "show journal of major events"
+msgstr ""
+
+msgid "view recent game messages"
+msgstr ""
+
+msgid "give a help message"
+msgstr ""
+
+msgid "enter and perform an extended command"
+msgstr ""
+
+msgid "list all extended commands"
+msgstr ""
+
+msgid "show option settings"
+msgstr ""
+
+msgid "show all option settings, possibly change them"
+msgstr ""
+
+msgid "save the game configuration"
+msgstr ""
+
+msgid "toggle the 'autopickup' option on/off"
+msgstr ""
+
+msgid "redraw screen"
+msgstr ""
+
+msgid "show version and date+time program was built"
+msgstr ""
+
+msgid "list compile time options for this version of NetHack"
+msgstr ""
+
+msgid "show a summary of the game's development"
+msgstr ""
+
+msgid "enter explore (discovery) mode"
+msgstr ""
+
+msgid "save the game and exit"
+msgstr ""
+
+msgid "exit without saving current game"
+msgstr ""

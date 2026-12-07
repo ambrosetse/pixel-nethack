@@ -15,12 +15,24 @@ The interface answers every NetHack request through a dialog. The autoload
 
 The inventory is NetHack's own: `i` opens it as a menu.
 
+Every command button (see [GAME_UI.md](GAME_UI.md#commands)) ends in one of
+these dialogs, or in a map tap: which item (`QuestionDialog`, with `?` and
+`*` opening NetHack's menus), which direction including up, down and self
+(`DirectionDialog`), which spell (`MenuDialog`), yes/no, a count (the
+menus' counts), text (`TextEntryDialog`, for engrave, call, name and wishes,
+with the on-screen keyboard where the platform has one). A position (travel,
+jump, farlook, teleport) is a tap on the map, and the direction after a
+prefix (fight, run, rush) a `DirectionDialog` the game scene opens itself.
+
 Dialogs go under a CanvasLayer named `Dialogs` beside the session, if the
 game scene has one, and otherwise under the router's own layer. While a dialog
 is open it takes all key presses, so none reaches the game's own keyboard
 handling. On desktop, letters choose menu items, Enter accepts and Esc
 cancels. `PromptRouter.is_dialog_open()` tells the rest of the interface
-whether a dialog is open.
+whether a dialog is open. The Android back button first closes a dialog,
+then what the game scene shows over the map (the command panel, its own
+direction dialog, a position pick: nodes in the `closes_on_back` group, by
+`close_overlay()`), and only then opens the game menu.
 
 A **Menu** button in the top-right corner (also opened by the Android back
 button) opens Inventory, Help, Discoveries, **Settings** (the Settings view, over

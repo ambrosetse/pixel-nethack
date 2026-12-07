@@ -85,8 +85,7 @@ def sources(locale, root=DAT_I18N):
 
 
 def staged_names(locale, root=DAT_I18N):
-    """The files stage() writes for one locale (compiled names, not sources).
-    The build declares each as a target, so a build cache restores them."""
+    """The files stage() writes for one locale (compiled names, not sources)."""
     srcs = [s for s in sources(locale, root) if s not in STAGE_EXCLUDED]
     return sorted({COMPILED[s][0] if s in COMPILED else s for s in srcs})
 

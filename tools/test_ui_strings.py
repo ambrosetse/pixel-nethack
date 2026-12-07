@@ -78,7 +78,6 @@ class Scripts(unittest.TestCase):
         self.assertIn("engrave.txt", i18n_dat.STAGE_EXCLUDED)
 
     def test_staged_names_are_what_stage_writes(self):
-        # The build declares staged_names() as its targets.
         for loc in i18n_dat.LOCALES:
             names = i18n_dat.staged_names(loc)
             self.assertNotIn("engrave", names)

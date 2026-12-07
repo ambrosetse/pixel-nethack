@@ -18,6 +18,8 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import i18n_dat  # noqa: E402
 
+PCK_RESERVED_BYTES = 16 * 4
+
 
 def pck_files(path):
     """{res path: size} from a Godot pack file."""
@@ -25,7 +27,7 @@ def pck_files(path):
         magic, version = struct.unpack("<4sI", f.read(8))
         if magic != b"GDPC" or version not in (2, 3, 4):
             raise ValueError("%s: not a Godot 4 pack (%r, version %d)" % (path, magic, version))
-        f.read(12)  # engine major, minor, patch
+        _major, _minor, _patch = struct.unpack("<III", f.read(12))
         flags, _file_base = struct.unpack("<IQ", f.read(12))
         if flags & 1:
             raise ValueError("%s: the directory is encrypted" % path)
@@ -33,14 +35,14 @@ def pck_files(path):
             (dir_offset,) = struct.unpack("<Q", f.read(8))
             f.seek(dir_offset)
         else:
-            f.read(16 * 4)  # reserved
+            _reserved = f.read(PCK_RESERVED_BYTES)
         (count,) = struct.unpack("<I", f.read(4))
         files = {}
         for _ in range(count):
             (n,) = struct.unpack("<I", f.read(4))
             name = f.read(n).rstrip(b"\0").decode("utf-8")
             _offset, size = struct.unpack("<QQ", f.read(16))
-            f.read(16 + 4)  # md5, flags
+            _md5, _flags = struct.unpack("<16sI", f.read(20))
             files[name.removeprefix("res://")] = size
         return files
 

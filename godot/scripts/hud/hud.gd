@@ -9,7 +9,6 @@ signal action_pressed(action: String)
 ## Kept clear at the top right for the game's Menu button, which the dialog
 ## layer draws there.
 const MENU_CORNER := Vector2(96, 56)
-const ACTIONS := [["search", "Search"], ["rest", "Rest"], ["pickup", "Pick up"]]
 
 var map_touch: MapTouch
 var status_bar: StatusBar
@@ -58,9 +57,9 @@ func _ready() -> void:
 	var actions := HBoxContainer.new()
 	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.add_child(actions)
-	for a in ACTIONS:
+	for a in [["search", tr("Search")], ["rest", tr("Rest")], ["pickup", tr("Pick up")]]:
 		actions.add_child(_button(a[1], func(): action_pressed.emit(a[0])))
-	actions.add_child(_button("Log", func(): message_log.toggle_log()))
+	actions.add_child(_button(tr("Log"), func(): message_log.toggle_log()))
 	quick_bar = QuickBar.new()
 	quick_bar.name = "QuickBar"
 	bottom.add_child(quick_bar)

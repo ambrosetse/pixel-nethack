@@ -31,28 +31,28 @@ var buttons := {}   # Vector3i -> Button
 func setup(p_session: Object, query: String) -> DirectionDialog:
 	session = p_session
 	max_width = 420.0
-	title_label.text = query
+	title_label.text = GameText.t(query)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	body.add_child(grid)
 	for cell in COMPASS:
 		var d := Vector3i(cell[0].x, cell[0].y, 0)
-		var b := _dir_button("Self" if d == Vector3i.ZERO else "", d, d == Vector3i.ZERO)
-		b.tooltip_text = "self (.)" if d == Vector3i.ZERO else cell[1]
+		var b := _dir_button(tr("Self") if d == Vector3i.ZERO else "", d, d == Vector3i.ZERO)
+		b.tooltip_text = tr("self (.)") if d == Vector3i.ZERO else cell[1]
 		if d != Vector3i.ZERO:
 			b.add_child(Arrow.new(Vector2(cell[0])))
 		grid.add_child(b)
 	var updown := HBoxContainer.new()
 	updown.alignment = BoxContainer.ALIGNMENT_CENTER
 	body.add_child(updown)
-	var up := _dir_button("Up  <", Vector3i(0, 0, -1))
-	var down := _dir_button("Down  >", Vector3i(0, 0, 1))
+	var up := _dir_button(tr("Up  <"), Vector3i(0, 0, -1))
+	var down := _dir_button(tr("Down  >"), Vector3i(0, 0, 1))
 	up.custom_minimum_size.x = 150
 	down.custom_minimum_size.x = 150
 	updown.add_child(up)
 	updown.add_child(down)
-	add_footer_button("Cancel", cancel)
+	add_footer_button(tr("Cancel"), cancel)
 	return self
 
 

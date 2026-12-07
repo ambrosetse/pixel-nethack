@@ -34,11 +34,11 @@ func _ready() -> void:
 		add_child(b)
 		_buttons.append(b)
 	_assign = Button.new()
-	_assign.text = "Set"
+	_assign.text = tr("Set")
 	_assign.toggle_mode = true
 	_assign.focus_mode = Control.FOCUS_NONE
 	_assign.custom_minimum_size = Vector2(56, 56)
-	_assign.tooltip_text = "Assign items to quick slots"
+	_assign.tooltip_text = tr("Assign items to quick slots")
 	add_child(_assign)
 	_picker = PopupMenu.new()
 	_picker.id_pressed.connect(_on_picked)
@@ -96,11 +96,12 @@ func _on_slot_pressed(slot: int) -> void:
 func _open_picker(slot: int) -> void:
 	_picking_slot = slot
 	_picker.clear()
-	_picker.add_item("(empty slot)", 0)
+	_picker.add_item(tr("(empty slot)"), 0)
 	for item in inventory:
 		var letter := str(item.get("letter", ""))
 		if letter != "" and ItemCommands.command_for(item) != "":
-			_picker.add_item("%s - %s" % [letter, item.get("text", "")], letter.unicode_at(0))
+			_picker.add_item("%s - %s" % [letter, GameText.t(str(item.get("text", "")))],
+					letter.unicode_at(0))
 	var b := _buttons[slot]
 	_picker.popup(Rect2i(Vector2i(b.global_position) + Vector2i(0, -8), Vector2i.ZERO))
 
@@ -120,7 +121,7 @@ func _refresh() -> void:
 		var item := item_for_letter(letter) if letter != "" else {}
 		b.text = letter
 		b.icon = map_view.tile_texture(int(item.get("tile", -1))) if map_view and not item.is_empty() else null
-		b.tooltip_text = str(item.get("text", "")) if not item.is_empty() else "Empty slot"
+		b.tooltip_text = GameText.t(str(item.get("text", ""))) if not item.is_empty() else tr("Empty slot")
 		b.modulate = Color(1, 1, 1, 1 if not item.is_empty() or letter == "" else 0.4)
 
 

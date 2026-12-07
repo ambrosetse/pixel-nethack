@@ -37,7 +37,7 @@ func setup(p_session: Object, p_window: int, prompt: String, p_how: int, p_items
 	window = p_window
 	how = p_how
 	items = p_items
-	title_label.text = prompt
+	title_label.text = GameText.t(prompt)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -84,7 +84,7 @@ func _add_row(item: Dictionary) -> void:
 	var text := str(item.get("text", ""))
 	if not item.get("selectable", false):
 		var l := Label.new()
-		l.text = text
+		l.text = GameText.t(text)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if int(item.get("attr", 0)) != 0:
 			l.add_theme_color_override("font_color", DialogStyle.HEADER)
@@ -117,7 +117,7 @@ func _add_row(item: Dictionary) -> void:
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hb.add_child(icon)
 	var label := Label.new()
-	label.text = text
+	label.text = GameText.t(text)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -155,14 +155,14 @@ func _build_footer() -> void:
 		_status.add_theme_color_override("font_color", DialogStyle.MUTED)
 		_status.add_theme_font_size_override("font_size", DialogStyle.SMALL_FONT_SIZE)
 		footer.add_child(_status)
-		add_footer_button("All", select_all)
-		add_footer_button("None", select_none)
-		add_footer_button("Cancel", cancel)
-		add_footer_button("OK", confirm, true)
+		add_footer_button(tr("All"), select_all)
+		add_footer_button(tr("None"), select_none)
+		add_footer_button(tr("Cancel"), cancel)
+		add_footer_button(tr("OK"), confirm, true)
 	elif how == PICK_ONE:
-		add_footer_button("Cancel", cancel)
+		add_footer_button(tr("Cancel"), cancel)
 	else:
-		add_footer_button("Close", confirm, true)
+		add_footer_button(tr("Close"), confirm, true)
 
 
 func _fit_height(max_height: float) -> void:
@@ -234,7 +234,7 @@ func _refresh() -> void:
 		if _count_boxes.has(idx):
 			_count_boxes[idx].visible = on
 	if _status:
-		_status.text = "%d selected" % selected.size()
+		_status.text = tr("%d selected") % selected.size()
 
 
 func confirm() -> void:

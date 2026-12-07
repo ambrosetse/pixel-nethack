@@ -6,15 +6,19 @@ extends PromptDialogBase
 
 signal chosen(command: String)
 
-const ENTRIES := [
-	["Inventory", "i"], ["Help", "?"], ["Discoveries", "\\"], ["Save and quit", "S"],
-]
+## [label, command] for each entry.
+static func entries() -> Array:
+	return [
+		[TranslationServer.translate("Inventory"), "i"], [TranslationServer.translate("Help"), "?"],
+		[TranslationServer.translate("Discoveries"), "\\"],
+		[TranslationServer.translate("Save and quit"), "S"],
+	]
 
 
 func setup() -> GameMenuDialog:
 	max_width = 420.0
-	title_label.text = "Game"
-	for e in ENTRIES:
+	title_label.text = tr("Game")
+	for e in entries():
 		var b := make_button(e[0])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_choose.bind(e[1]))
@@ -26,13 +30,18 @@ func setup() -> GameMenuDialog:
 		AnimationSettings.set_mode(AnimationSettings.next_mode())
 		anim.text = _animation_label())
 	body.add_child(anim)
-	add_footer_button("Resume", cancel, true)
+	add_footer_button(tr("Resume"), cancel, true)
 	return self
 
 
 ## The animation setting's button text; pressing it moves to the next mode.
 static func _animation_label() -> String:
-	return "Animations: %s" % AnimationSettings.mode().capitalize()
+	var mode: String
+	match AnimationSettings.mode():
+		"reduced": mode = TranslationServer.translate("Reduced")
+		"off": mode = TranslationServer.translate("Off")
+		_: mode = TranslationServer.translate("On")
+	return TranslationServer.translate("Animations: %s") % mode
 
 
 func _focus_first() -> void:

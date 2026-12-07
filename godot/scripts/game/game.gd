@@ -124,7 +124,7 @@ func _on_input_requested() -> void:
 func _on_message(text: String, _attr: int) -> void:
 	if _picking_by_touch and is_getpos_instruction(text):
 		return
-	hud.message_log.add_message(text)
+	hud.message_log.add_message(GameText.t(text))
 
 
 static func is_getpos_instruction(text: String) -> bool:
@@ -279,7 +279,7 @@ func _on_direction(query: String, request_id: int) -> void:
 	awaiting_command = false
 	if _has_dialog_host():
 		return
-	hud.message_log.add_message(query + " (cancelled: no direction dialog yet)")
+	hud.message_log.add_message(query + " " + tr("(cancelled: no direction dialog yet)"))
 	session.answer_prompt(27, request_id)
 
 
@@ -287,7 +287,7 @@ func _on_text(prompt: String, _kind: String, request_id: int) -> void:
 	awaiting_command = false
 	if _has_dialog_host():
 		return
-	hud.message_log.add_message(prompt + " (cancelled: no text dialog yet)")
+	hud.message_log.add_message(prompt + " " + tr("(cancelled: no text dialog yet)"))
 	session.cancel_text(request_id)
 
 
@@ -299,7 +299,7 @@ func _on_menu(_window: int, prompt: String, how: int, items: Array, request_id: 
 		for item in items:
 			hud.message_log.add_message(str(item.get("text", "")))
 	else:
-		hud.message_log.add_message(prompt + " (cancelled: no menu dialog yet)")
+		hud.message_log.add_message(prompt + " " + tr("(cancelled: no menu dialog yet)"))
 	session.cancel_menu(request_id)
 
 

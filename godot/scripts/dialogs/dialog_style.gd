@@ -71,12 +71,14 @@ static func box(bg: Color, edge: Color, width := 1, radius := 8) -> StyleBoxFlat
 	return s
 
 
-## Fixed-width font for text windows, whose layout NetHack aligns by column.
+## Fixed-width font for text windows, whose layout NetHack aligns by column;
+## Chinese, Korean and Japanese come from the bundled CJK font.
 static func mono_font() -> Font:
 	if _mono == null:
 		_mono = SystemFont.new()
 		_mono.font_names = PackedStringArray(["DejaVu Sans Mono", "Menlo", "Consolas",
 				"Roboto Mono", "Droid Sans Mono", "monospace"])
+		Language.with_cjk(_mono)
 	return _mono
 
 

@@ -235,6 +235,42 @@ manifest = env.Command(DATA_OUT + "dat/manifest.txt", list(data), write_manifest
 data += manifest
 
 
+# --- translated data files (i18n/dat) ---------------------------------------
+# Staged under dat/i18n/<locale>/ with a manifest each; start_game() with
+# that `language` copies them over the English files.
+# Compiled ones go through a makedefs that keeps UTF-8.
+
+sys.path.insert(0, Dir("#tools").abspath)
+import i18n_dat  # noqa: E402
+
+makedefs_utf8 = host.Program(
+    HOST_OBJ + "makedefs_utf8",
+    [host.Object(HOST_OBJ + "makedefs_utf8.o", File("#engine/tools/makedefs_utf8.c")),
+     host_obj("src/date.c")] + common)
+
+
+def stage_i18n(target, source, env):
+    import hashlib
+    out_dir = Dir(DATA_OUT + "dat").abspath
+    staged = i18n_dat.stage(source[0].abspath, NH.Dir("dat").abspath, out_dir,
+                            Dir("#build/i18n").abspath)
+    for loc in i18n_dat.LOCALES:
+        names = sorted(p.split("/")[-1] for p in staged if p.startswith("i18n/%s/" % loc))
+        h = hashlib.sha256()
+        for name in names:
+            with open(os.path.join(out_dir, "i18n", loc, name), "rb") as f:
+                h.update(name.encode() + b"\0" + f.read())
+        with open(os.path.join(out_dir, "i18n", loc, "manifest.txt"), "w") as f:
+            f.write(h.hexdigest()[:16] + "\n" + "\n".join(names) + "\n")
+
+
+i18n_sources = sorted(Glob("#i18n/dat/*/*", strings=True))
+data += env.Command([DATA_OUT + "dat/i18n/%s/manifest.txt" % loc for loc in i18n_dat.LOCALES],
+                    [makedefs_utf8] + [File(s) for s in i18n_sources]
+                    + [nh("dat/" + f) for f in dat_inputs] + [File("#tools/i18n_dat.py")],
+                    stage_i18n)
+
+
 def build_tiles(target, source, env):
     nhtiles.convert(target[0].abspath, target[1].abspath, [s.abspath for s in source])
     # The UI reads tiles.png as plain bytes. Imported as a texture, the PNG

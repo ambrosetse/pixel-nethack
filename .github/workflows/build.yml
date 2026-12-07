@@ -191,6 +191,13 @@ jobs:
           test -s "$out"
           ls -l export/${{ matrix.platform }}
 
+      - name: Check the export carries the translated data files
+        run: |
+          case "${{ matrix.platform }}" in
+            android) python3 -I tools/check_export.py export/android/PixelNethack.apk ;;
+            *)       python3 -I tools/check_export.py export/${{ matrix.platform }}/PixelNethack.pck ;;
+          esac
+
       - name: Smoke test (exported build)
         if: matrix.platform == 'linux'
         # Export templates ignore --script: this preset's `smoke_test` feature
@@ -337,6 +344,12 @@ jobs:
           ~/godot/Godot.app/Contents/MacOS/Godot --headless --path godot --export-release "iOS" ../export/ios/PixelNethack.ipa
           git checkout -- godot/export_presets.cfg
           ls export/ios
+
+      - name: Check the exports carry the translated data files
+        run: |
+          unzip -q export/macos/PixelNethack.zip '*.pck' -d "$RUNNER_TEMP/macos"
+          find "$RUNNER_TEMP/macos" export/ios -name '*.pck' -print0 | xargs -0 -n1 python3 -I tools/check_export.py
+          test "$(find "$RUNNER_TEMP/macos" export/ios -name '*.pck' | wc -l)" -ge 2
 
       - name: Build the unsigned .ipa
         run: |

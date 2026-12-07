@@ -7,6 +7,7 @@
 
 import os
 import sys
+import SCons.Errors
 
 Import("env")
 
@@ -254,6 +255,11 @@ def stage_i18n(target, source, env):
     out_dir = Dir(DATA_OUT + "dat").abspath
     staged = i18n_dat.stage(source[0].abspath, NH.Dir("dat").abspath, out_dir,
                             Dir("#build/i18n").abspath)
+    declared = {os.path.relpath(t.abspath, out_dir).replace(os.sep, "/") for t in target}
+    written = set(staged) | {"i18n/%s/manifest.txt" % loc for loc in i18n_dat.LOCALES}
+    if written != declared:
+        raise SCons.Errors.UserError("stage_i18n wrote %s but declares %s"
+                                     % (sorted(written - declared), sorted(declared - written)))
     for loc in i18n_dat.LOCALES:
         names = sorted(p.split("/")[-1] for p in staged if p.startswith("i18n/%s/" % loc))
         h = hashlib.sha256()
@@ -265,7 +271,13 @@ def stage_i18n(target, source, env):
 
 
 i18n_sources = sorted(Glob("#i18n/dat/*/*", strings=True))
-data += env.Command([DATA_OUT + "dat/i18n/%s/manifest.txt" % loc for loc in i18n_dat.LOCALES],
+# Every file stage_i18n writes is a target: CacheDir saves and restores only
+# targets, so an undeclared one is missing after a cache hit.
+i18n_targets = []
+for loc in i18n_dat.LOCALES:
+    i18n_targets.append(DATA_OUT + "dat/i18n/%s/manifest.txt" % loc)
+    i18n_targets += [DATA_OUT + "dat/i18n/%s/%s" % (loc, name) for name in i18n_dat.staged_names(loc)]
+data += env.Command(i18n_targets,
                     [makedefs_utf8] + [File(s) for s in i18n_sources]
                     + [nh("dat/" + f) for f in dat_inputs] + [File("#tools/i18n_dat.py")],
                     stage_i18n)

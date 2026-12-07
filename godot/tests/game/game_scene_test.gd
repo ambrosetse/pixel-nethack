@@ -37,7 +37,7 @@ func _initialize() -> void:
 	AnimationSettings.set_mode("on")
 	Tilesets.settings_path = PLAYGROUND.path_join("settings.cfg")
 	Tilesets.reload_setting()
-	game =(load("res://scenes/game/game.tscn") as PackedScene).instantiate()
+	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.autostart = false
 	game.ready.connect(_begin)
 	root.add_child(game)

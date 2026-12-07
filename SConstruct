@@ -23,7 +23,7 @@ import json
 import os
 import sys
 
-base =Environment(tools=["default"], PLATFORM="")
+base = Environment(tools=["default"], PLATFORM="")
 for var in ("CC", "CXX", "AR", "RANLIB"):
     if os.environ.get(var):
         base[var] = os.environ[var]

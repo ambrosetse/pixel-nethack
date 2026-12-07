@@ -67,7 +67,9 @@ func is_mapped(tile: int) -> bool:
 
 
 ## How many animation frames `tile` has: 1 for a still tile (and for no
-## tile), 2 for a DawnLike creature that has a second frame.
+## tile), 2 where the map file gives a second frame. In DawnLike that is
+## most creatures, the fountain, the sink and most zap and effect tiles;
+## see docs/GAME_UI.md.
 func frame_count(tile: int) -> int:
 	if not has_tile(tile):
 		return 1

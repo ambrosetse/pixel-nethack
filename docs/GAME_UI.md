@@ -95,17 +95,30 @@ camera, touch, animator, quick-use bar, dialogs and command icons all read
 it from the current tileset or the map's `TileSet`.
 
 **Animation frames.** A map file's `"frames"` lists, per tile key, the
-tile's frames after its first as `[sheet, col, row]`. DawnLike draws every
-creature, and some decor, effects, traps and trees, on two sheets
+tile's frames after its first as `[sheet, col, row]`. DawnLike draws its
+creatures, and some decor, effects, traps and trees, on two sheets
 (`Pest0.png`, `Pest1.png`), and `dawnlike.py` records the cell on the `1`
-sheet as the second frame where it is drawn and differs (886 tiles). The
-`1` sheets are pinned in `SOURCE.txt` like the rest. `Door0`/`Door1` and
-`Chest0`/`Chest1` are closed and open pictures, not frames, and never pair.
-`MapTileset` gives them to callers through:
+sheet as the second frame where it is drawn and differs. In the map that
+gives two frames to:
+
+| Tiles | From |
+|---|---|
+| Most monsters and every hero role | `Characters/*1.png` |
+| The fountain and the sink | `Objects/Decor1.png` |
+| 113 zap, explosion and other effect tiles | `Objects/Effect1.png` |
+
+No other object or dungeon feature has one: the trap and tree cells the map
+uses are the same on `Trap1.png` and `Tree1.png`. Those two sheets are still
+pinned, because `dawnlike.py` compares against them. So "two frames" does
+not mean "a creature". Tell a creature from terrain or an effect by its
+glyph, as the animator does. The `1` sheets are pinned in `SOURCE.txt` like
+the rest. `Door0`/`Door1` and `Chest0`/`Chest1` are closed and open
+pictures, not frames, and never pair. `MapTileset` gives the frames to
+callers through:
 
 | Call | Gives |
 |---|---|
-| `frame_count(tile) -> int` | 1 for a still tile (NetHack's tiles, objects, any tile out of range), 2 for a DawnLike creature with a second frame. |
+| `frame_count(tile) -> int` | 1 for a still tile (NetHack's tiles, objects, most features, any tile out of range), 2 for a tile with a second frame (table above). |
 | `frame_region(tile, frame) -> Rect2i` | The frame's region in `frame_texture(tile, frame)`. `frame` wraps around `frame_count`, so a running counter can be passed as it is. Frame 0 is `region(tile)`. |
 | `frame_texture(tile, frame) -> Texture2D` | `texture` for frame 0; `frame1_texture` for frame 1. |
 | `frame1_texture` | One texture holding every tile's second frame, at the tileset's tile size (Scale3x in DawnLike HD), packed in its own layout: always go through `frame_region`. Null if no tile has one. |

@@ -274,12 +274,16 @@ func _on_input() -> void:
 	if phase == 1:
 		_check(_non_ascii(help) and help != english, "the playground has the Japanese help file")
 		_check(installed.contains("language ja"), "the playground records its language")
+		# Both sides read empty when a file is missing, so each must also be
+		# Japanese text of its own.
 		var ja_quest := FileAccess.get_file_as_string("res://nethack/dat/i18n/ja/quest.lua")
+		_check(_non_ascii(ja_quest), "the build staged the Japanese quest text")
 		_check(FileAccess.get_file_as_string(PLAYGROUND.path_join("quest.lua")) == ja_quest,
 				"the Japanese quest text is installed")
+		var ja_data := FileAccess.get_file_as_bytes("res://nethack/dat/i18n/ja/data")
+		_check(_non_ascii(ja_data.get_string_from_utf8()), "the build staged the Japanese encyclopedia")
 		var data := FileAccess.get_file_as_bytes(PLAYGROUND.path_join("data"))
-		_check(data == FileAccess.get_file_as_bytes("res://nethack/dat/i18n/ja/data"),
-				"the Japanese encyclopedia is installed")
+		_check(data == ja_data, "the Japanese encyclopedia is installed")
 		GameText.language = "ja"
 		var shown := 0
 		for m in messages:

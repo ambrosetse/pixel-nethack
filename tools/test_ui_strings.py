@@ -77,6 +77,14 @@ class Scripts(unittest.TestCase):
     def test_engrave_is_not_staged(self):
         self.assertIn("engrave.txt", i18n_dat.STAGE_EXCLUDED)
 
+    def test_staged_names_are_what_stage_writes(self):
+        # The build declares staged_names() as its targets.
+        for loc in i18n_dat.LOCALES:
+            names = i18n_dat.staged_names(loc)
+            self.assertNotIn("engrave", names)
+            self.assertIn("quest.lua", names)
+            self.assertIn("data", names)
+
 
 if __name__ == "__main__":
     unittest.main()

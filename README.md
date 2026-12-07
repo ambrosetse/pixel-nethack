@@ -14,8 +14,11 @@ a GDExtension window port.
   Scale3x pixel-art scaler. Also DawnLike at its own size, and NetHack's own tiles, plain or HD.
   Tiles start larger on screen (12 across the short side) and pinch or the wheel zooms both ways.
   Switch in Settings, from the title screen or the in-game menu.
-- **Animations:** creatures glide between squares, attacks lunge and flash, a new level fades in,
-  picked-up items hop and heavy hits shake the camera. Settings turns them down or off.
+- **Animations:** creatures walk between squares, with a step hop and DawnLike's second frame,
+  facing the way they go. Every creature idles in place. Attacks wind up and lunge, with an
+  original slash, claw or bite mark, sparks and a recoil on a hit, and a whiff and a sidestep on
+  a miss. A new level fades in, picked-up items hop and heavy hits shake the camera. Settings
+  turns them down or off.
 - **Languages:** English, Traditional and Simplified Chinese, Korean and Japanese, interface and
   game text alike (pick one in Settings). The game-text translations come from
   [game-nethack-client](https://github.com/ambrosetse/game-nethack-client), see

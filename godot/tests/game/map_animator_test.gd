@@ -50,6 +50,10 @@ func _run() -> void:
 	_test_reduced()
 	await _test_off()
 	await _test_tileset_switch()
+	await _test_hidden_tile_stays_opaque()
+	await _test_walk()
+	await _test_attack_effects()
+	_test_idle()
 	_test_setting_saved()
 	_finish()
 
@@ -371,6 +375,262 @@ func _test_tileset_switch() -> void:
 			"after the switch a glide hides its square and draws from the new atlas")
 	await _seconds(MapAnimator.GLIDE_SEC + 0.1)
 	_check(anim.active_count() == 0 and not _hidden(a), "and shows it again when done")
+
+
+## Hiding a cell under a sprite must not hide its tile anywhere else: the
+## hidden alternative is a real one, not alternative 0 with a flip bit.
+func _test_hidden_tile_stays_opaque() -> void:
+	AnimationSettings.set_mode("on")
+	var a := Vector2i(10, 5)
+	var b := Vector2i(11, 5)
+	_reset(a)
+	_move_hero(a, b)
+	var layer := map.foreground_layer()
+	var source := layer.tile_set.get_source(0) as TileSetAtlasSource
+	var coords := map.tile_coords(HERO_TILE)
+	_check(_hidden(b) and source.get_tile_data(coords, 0).modulate.a == 1.0,
+			"a hidden cell leaves its tile opaque elsewhere (alternative 0)")
+	_check(MapAnimator.HIDDEN_ALT < TileSetAtlasSource.TRANSFORM_FLIP_H
+			and MapAnimator.BOB_ALT < TileSetAtlasSource.TRANSFORM_FLIP_H,
+			"the animator's alternatives carry no transform bits")
+	anim.finish_all()
+	await process_frame
+	_check(layer.get_cell_tile_data(b).modulate.a == 1.0, "the cell shows its tile again, opaque")
+
+
+## Sample a stand-in sprite every frame until it is gone.
+func _watch(s: Sprite2D, seen: Dictionary) -> void:
+	while is_instance_valid(s) and not s.is_queued_for_deletion():
+		seen["textures"].append(s.texture)
+		seen["ys"].append(s.position.y)
+		seen["scales"].append(s.scale)
+		seen["flip"] = s.flip_h
+		await process_frame
+
+
+func _test_walk() -> void:
+	Tilesets.select("dawnlike_hd")
+	var tileset := map.tileset
+	_check(tileset.frame_count(HERO_TILE) == 2, "the hero tile has two frames in DawnLike HD")
+	for mode in ["on", "reduced"]:
+		AnimationSettings.set_mode(mode)
+		var a := Vector2i(10, 5)
+		var b := Vector2i(11, 5)
+		_reset(a)
+		_move_hero(a, b)
+		var s := anim.stand_in(b)
+		var seen := {"textures": [], "ys": [], "scales": [], "flip": false}
+		await _watch(s, seen)
+		var base_y := map.foreground_layer().map_to_local(b).y
+		_check(tileset.frame1_texture in seen["textures"] and tileset.texture in seen["textures"],
+				"%s: a step shows frame 1 between frame 0" % mode)
+		var hopped: bool = seen["ys"].any(func(y): return y < base_y - 1.0)
+		var squashed: bool = seen["scales"].any(func(sc): return not sc.is_equal_approx(Vector2.ONE))
+		_check(hopped == (mode == "on") and squashed == (mode == "on"),
+				"%s: a step %s" % [mode, "hops and squashes" if mode == "on" else "neither hops nor squashes"])
+		_check(seen["flip"] == MapAnimator.ART_FACES_LEFT, "%s: walking right turns the sprite right" % mode)
+		anim.update_idle(0.0)
+		var alt := map.foreground_layer().get_cell_alternative_tile(b)
+		_check(alt & TileSetAtlasSource.TRANSFORM_FLIP_H != 0
+				and map.foreground_layer().get_cell_atlas_coords(b) == map.tile_coords(HERO_TILE),
+				"%s: it keeps facing right after the step, on the same tile" % mode)
+		anim.note_waiting()
+		_move_hero(b, a)
+		_check(anim.stand_in(a) != null and not anim.stand_in(a).flip_h, "%s: walking left turns it back" % mode)
+		anim.finish_all()
+
+
+func _children_left() -> int:
+	var n := 0
+	for c in anim.get_children():
+		if not c.is_queued_for_deletion():
+			n += 1
+	return n
+
+
+func _effect_marks() -> Array:
+	var marks := []
+	for c in anim.get_children():
+		if c is CreatureEffect and not c.is_queued_for_deletion():
+			marks.append(c.kind)
+	return marks
+
+
+## The hero next to a jackal, ready for an attack: [hero, jackal].
+func _face_off() -> Array[Vector2i]:
+	var hero := Vector2i(10, 5)
+	var jackal := Vector2i(11, 5)
+	_reset(hero)
+	_glyph(jackal, JACKAL_GLYPH, JACKAL_TILE, "d")
+	anim.note_status("hp_max", "20")
+	anim.note_status("hp", "20")
+	anim.commit()
+	anim.note_waiting()
+	return [hero, jackal]
+
+
+func _test_attack_effects() -> void:
+	AnimationSettings.set_mode("on")
+	var cells := _face_off()
+	anim.note_command("move", "l", cells[1])
+	anim.note_message("You hit the jackal.")
+	anim.commit()
+	_check(anim.active_count("lunge") == 1 and anim.active_count("effect") == 1
+			and anim.active_count("burst") == 1 and anim.active_count("recoil") == 1
+			and anim.active_count("puff") == 0, "a hit: lunge, mark, sparks and recoil")
+	_check(_effect_marks().has(CreatureEffect.SLASH), "the hero's hit draws a slash")
+	await _seconds(MapAnimator.WINDUP_SEC * 0.6)
+	await process_frame
+	var s := anim.stand_in(cells[0])
+	_check(s != null and s.position.x < map.foreground_layer().map_to_local(cells[0]).x,
+			"the hero winds up (pulls back) before the lunge")
+	anim.finish_all()
+	await process_frame
+	_check(_children_left() == 0 and anim.active_count() == 0, "finish_all() leaves no sprite or effect")
+
+	anim.note_waiting()
+	anim.note_message("You miss the jackal.")
+	anim.commit()
+	_check(anim.active_count("effect") == 1 and anim.active_count("burst") == 0
+			and anim.active_count("recoil") == 0 and anim.active_count("puff") == 1
+			and anim.active_count("sidestep") == 1 and anim.active_count("flash") == 0,
+			"a miss: a whiff, a puff and a sidestep, no sparks")
+	var whiffs := anim.get_children().filter(func(c): return c is CreatureEffect and c.whiff)
+	_check(whiffs.size() == 1, "the missed slash is drawn as a whiff")
+
+	for verb in [["claws", CreatureEffect.CLAW], ["bites", CreatureEffect.BITE], ["hits", CreatureEffect.SLASH]]:
+		anim.note_waiting()
+		anim.note_message("The jackal %s!" % verb[0])
+		anim.commit()
+		_check(anim.stand_in(cells[1]) != null and _effect_marks().has(verb[1])
+				and anim.active_count("burst") == 1 and anim.active_count("recoil") == 1,
+				"the jackal %s: it lunges, with a %s mark, sparks, and the hero recoils" % verb)
+	anim.note_waiting()
+	anim.note_message("The jackal misses!")
+	anim.commit()
+	_check(anim.active_count("sidestep") == 1 and anim.active_count("burst") == 0,
+			"a monster's miss: the hero sidesteps, no sparks")
+
+	AnimationSettings.set_mode("reduced")
+	anim.note_waiting()
+	anim.note_message("You hit the jackal.")
+	anim.commit()
+	_check(anim.active_count("effect") == 1 and anim.active_count("lunge") == 0
+			and anim.active_count("burst") == 0 and anim.active_count("recoil") == 0,
+			"reduced: the mark only, no wind-up, lunge, sparks or recoil")
+	anim.finish_all()
+	await process_frame
+	_check(_children_left() == 0, "no effect left after finish_all() in reduced")
+
+
+## What `cell` showed while idle ran for `sec` seconds: sources, alternatives
+## and atlas coordinates seen.
+func _idle_over(cell: Vector2i, sec: float) -> Dictionary:
+	var seen := {"sources": {}, "alts": {}, "coords": {}}
+	var layer := map.foreground_layer()
+	var t := 0.0
+	while t < sec:
+		anim.update_idle(MapAnimator.IDLE_TICK_SEC)
+		t += MapAnimator.IDLE_TICK_SEC
+		seen["sources"][layer.get_cell_source_id(cell)] = true
+		seen["alts"][layer.get_cell_alternative_tile(cell)] = true
+		seen["coords"][layer.get_cell_atlas_coords(cell)] = true
+	return seen
+
+
+func _test_idle() -> void:
+	var jackal := Vector2i(30, 8)
+	var hero := Vector2i(10, 5)
+	for id in ["dawnlike_hd", "dawnlike"]:
+		Tilesets.select(id)
+		AnimationSettings.set_mode("on")
+		_reset(hero)
+		_glyph(jackal, JACKAL_GLYPH, JACKAL_TILE, "d")
+		var seen := _idle_over(jackal, 3.0)
+		_check(seen["sources"].has(0) and seen["sources"].has(MapAnimator.FRAME_SOURCE)
+				and seen["coords"].size() == 1 and seen["coords"].has(map.tile_coords(JACKAL_TILE)),
+				"%s: an idle jackal alternates frames 0 and 1 on its own tile" % id)
+		_check(_idle_over(hero, 3.0)["sources"].has(MapAnimator.FRAME_SOURCE), "%s: the hero idles too" % id)
+		var src := map.foreground_layer().tile_set.get_source(MapAnimator.FRAME_SOURCE) as TileSetAtlasSource
+		_check(src != null and src.texture.get_size() == map.tileset.texture.get_size(),
+				"%s: the frame atlas is laid out like the map's atlas" % id)
+		_floor(Vector2i(31, 8))
+		_check(_idle_over(Vector2i(31, 8), 1.0)["sources"].keys() == [0],
+				"%s: idle leaves a square with no creature alone" % id)
+
+	# Two creatures do not idle in step.
+	Tilesets.select("dawnlike")
+	_reset(hero)
+	var other := Vector2i(33, 9)
+	_glyph(jackal, JACKAL_GLYPH, JACKAL_TILE, "d")
+	_glyph(other, JACKAL_GLYPH, JACKAL_TILE, "d")
+	var differ := false
+	for i in 60:
+		anim.update_idle(MapAnimator.IDLE_TICK_SEC)
+		if map.foreground_layer().get_cell_source_id(jackal) != map.foreground_layer().get_cell_source_id(other):
+			differ = true
+	_check(differ, "two jackals idle out of step")
+
+	# A glide onto a square: idle leaves the hidden square alone.
+	anim.commit()
+	anim.note_waiting()
+	_floor(jackal)
+	var step := jackal + Vector2i(-1, 0)
+	_glyph(step, JACKAL_GLYPH, JACKAL_TILE, "d")
+	anim.commit()
+	_check(anim.stand_in(step) != null, "the jackal steps")
+	var during := _idle_over(step, 0.06)
+	_check(during["alts"].keys() == [MapAnimator.HIDDEN_ALT] and during["sources"].keys() == [0],
+			"idle never fights a glide")
+	anim.finish_all()
+
+	# NetHack's own tiles have one frame: they breathe instead.
+	Tilesets.select("nethack")
+	_reset(hero)
+	_glyph(jackal, JACKAL_GLYPH, JACKAL_TILE, "d")
+	_check(map.tileset.frame_count(JACKAL_TILE) == 1, "NetHack's jackal has one frame")
+	var nh := _idle_over(jackal, 3.0)
+	_check(nh["alts"].has(MapAnimator.BOB_ALT) and nh["alts"].has(0)
+			and not nh["sources"].has(MapAnimator.FRAME_SOURCE),
+			"a one-frame tile breathes (bob alternative) instead")
+	var bob := (map.foreground_layer().tile_set.get_source(0) as TileSetAtlasSource) \
+			.get_tile_data(map.tile_coords(JACKAL_TILE), MapAnimator.BOB_ALT)
+	_check(bob.texture_origin.y >= 1, "the breath lifts the tile")
+	AnimationSettings.set_mode("reduced")
+	_check(not _idle_over(jackal, 3.0)["alts"].has(MapAnimator.BOB_ALT), "reduced: no breathing bob")
+	Tilesets.select("dawnlike")
+	_reset(hero)
+	_glyph(jackal, JACKAL_GLYPH, JACKAL_TILE, "d")
+	_check(_idle_over(jackal, 3.0)["sources"].has(MapAnimator.FRAME_SOURCE), "reduced: frames still alternate")
+
+	# Off stops idle and shows frame 0; on starts it again.
+	AnimationSettings.set_mode("on")
+	_idle_over(jackal, 0.6)
+	AnimationSettings.set_mode("off")
+	var off := _idle_over(jackal, 2.0)
+	_check(anim.idle_count() == 0 and off["sources"].keys() == [0] and off["alts"].keys() == [0],
+			"off: idle stops, frame 0 at rest")
+	AnimationSettings.set_mode("on")
+	_idle_over(jackal, 2.0)
+	_check(anim.idle_count() > 0, "idle starts again when animations are back on")
+	# A level change forgets every creature.
+	anim.note_waiting()
+	anim.note_cleared()
+	map.clear_map()
+	anim.update_idle(1.0)
+	_check(anim.idle_count() == 0 and _children_left() == 0, "a level change leaves nothing idling")
+	# A tileset switch while idling puts the cells back first.
+	_glyph(jackal, JACKAL_GLYPH, JACKAL_TILE, "d")
+	var t := 0.0
+	while map.foreground_layer().get_cell_source_id(jackal) != MapAnimator.FRAME_SOURCE and t < 3.0:
+		anim.update_idle(MapAnimator.IDLE_TICK_SEC)
+		t += MapAnimator.IDLE_TICK_SEC
+	Tilesets.select("dawnlike_hd")
+	_check(map.foreground_layer().get_cell_source_id(jackal) == 0
+			and map.foreground_layer().get_cell_atlas_coords(jackal) == map.tile_coords(JACKAL_TILE),
+			"a tileset switch puts idling cells back on their own tile first")
+	_check(_idle_over(jackal, 3.0)["sources"].has(MapAnimator.FRAME_SOURCE), "and they idle again at the new size")
+	anim.finish_all()
 
 
 func _test_setting_saved() -> void:

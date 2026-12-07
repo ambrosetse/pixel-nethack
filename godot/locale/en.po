@@ -142,6 +142,18 @@ msgstr "Save and quit"
 msgid "Resume"
 msgstr "Resume"
 
+msgid "Animations: %s"
+msgstr "Animations: %s"
+
+msgid "On"
+msgstr "On"
+
+msgid "Reduced"
+msgstr "Reduced"
+
+msgid "Off"
+msgstr "Off"
+
 msgid "(cancelled: no direction dialog yet)"
 msgstr "(cancelled: no direction dialog yet)"
 

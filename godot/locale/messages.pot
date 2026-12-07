@@ -141,6 +141,18 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
+msgid "Animations: %s"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Reduced"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
 msgid "(cancelled: no direction dialog yet)"
 msgstr ""
 

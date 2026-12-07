@@ -9,6 +9,7 @@ Game (game.gd)
 ├── Session      NetHackSession
 ├── World
 │   ├── Map      map_view.gd     two TileMapLayers: background under foreground
+│   │   └── Animator  map_animator.gd  sprites over the map (added by game.gd)
 │   └── Camera   follow_camera.gd
 ├── Hud/Root     hud.gd          status, messages, buttons, quick-use bar, MapTouch
 └── Dialogs      CanvasLayer     where a dialog host attaches (see Prompts)
@@ -17,6 +18,8 @@ Game (game.gd)
 | Script | What it does |
 |---|---|
 | `scripts/game/map_view.gd` | Builds a TileSet from `res://nethack/tiles.png` / `tiles.json` and sets one cell per `map_glyph` signal; `map_cleared` clears it. |
+| `scripts/game/map_animator.gd` | The animations (below). |
+| `scripts/game/animation_settings.gd` | The animation setting: `on`, `reduced` or `off` in `user://settings.cfg` under `[animation]`. |
 | `scripts/game/follow_camera.gd` | Follows the hero with smoothing; zoom clamped to 0.75–8; a drag pans until the hero moves. |
 | `scripts/game/map_touch.gd` | Full-screen control under the HUD: tap, long press (0.5 s, or right click), drag, pinch, wheel and trackpad zoom. A touch that starts on a HUD control is left to that control. |
 | `scripts/hud/status_bar.gd` | HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, hunger, encumbrance and conditions, refreshed on `status_flushed`. |
@@ -66,6 +69,34 @@ passing the signal's `request_id`, and writes it to the message log, so the scen
 starts a game; `start_options` and `autostart` set what the scene starts on
 its own.
 
+## Animations
+
+`MapAnimator` reads only what the session already reports and draws sprites
+over the map, cut from whatever atlas texture a cell's tile resolves to, so
+it works with any tileset. It never changes which tile a cell shows: while a
+sprite stands in for a cell, the cell is drawn with a transparent alternative
+of its own tile.
+
+| Event | Animation | From |
+|---|---|---|
+| Hero or monster moves up to 2 squares | Glides there (0.1 s) | `player_moved`; a creature glyph leaving one cell and the same glyph arriving near it |
+| Farther move, or any move onto a new level | Snaps | |
+| Hero attacks | Lunges toward the target and back; the target flashes on a hit | `You hit …` / `You miss …` messages; the target is the square the last move pointed at |
+| A monster attacks | Lunges at the hero, when exactly one hostile creature is next to the hero | `The jackal bites!`-style messages |
+| HP drops | The hero flashes; a loss over a fifth of max HP shakes the camera | `status_changed` `hp` |
+| New level | The map fades in (0.3 s) | `map_cleared` with a change of `depth` or `dungeon` |
+| Pickup | The item hops over the hero | `f - a dagger.` for a letter that `inventory_changed` shows as new or grown (the same line on wield or identify does not count) |
+
+Messages are read as NetHack sends them, before any translation.
+
+Animations never hold anything up: input and answers go to NetHack as
+before, and the first event after NetHack next asks for input (or redraws a
+cell under a running animation) finishes every running animation at once.
+
+The setting, cycled by **Animations** in the game menu: **On** is all of the
+above; **Reduced** keeps glides and the fade (shorter) and hit flashes, with no
+lunge, hop or shake; **Off** starts no tween at all.
+
 ## Layout
 
 The project stretches with `canvas_items` / `expand` from a 720×720 base (a
@@ -78,4 +109,9 @@ mobile the margins follow the display's safe area.
 
 ```sh
 godot --headless --path godot -s res://tests/game/game_scene_test.gd
+godot --headless --path godot -s res://tests/game/map_animator_test.gd
 ```
+
+The second feeds the animator events without a game: glide target, the snap
+on a long jump, completion on a new update, attacks, fade, hop, and that
+`off` starts no tween.

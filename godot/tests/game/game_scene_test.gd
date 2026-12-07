@@ -23,10 +23,14 @@ var last_glyph := {}
 var status_seen := {}
 ## Set by input_requested, consumed by the next step.
 var request_pending := false
+var animations: PackedStringArray = []
+var hero_before_step := Vector2i(-1, -1)
 
 
 func _initialize() -> void:
 	_remove_dir(PLAYGROUND)
+	AnimationSettings.settings_path = PLAYGROUND.path_join("settings.cfg")
+	AnimationSettings.set_mode("on")
 	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.autostart = false
 	game.ready.connect(_begin)
@@ -51,6 +55,7 @@ func _begin() -> void:
 	game.command_sent.connect(func(kind, keys, cell):
 		sent.append({"kind": kind, "keys": keys, "cell": cell})
 		print("  > %s %s %s" % [kind, keys, cell]))
+	game.animator.animation_started.connect(func(kind): animations.append(kind))
 	session.input_requested.connect(_on_input)
 	session.game_ended.connect(_on_game_ended)
 	steps = [_check_map_and_status, _tap_far, _tap_adjacent, _long_press, _buttons,
@@ -136,6 +141,8 @@ func _tap_adjacent() -> void:
 			"tap-travel's position instructions stay out of the message log")
 	var hero: Vector2i = game.map_view.hero_cell()
 	var target := hero + Vector2i(0, 1)
+	hero_before_step = hero
+	animations.clear()
 	game.hud.map_touch.tapped.emit(_screen_pos(target))
 	var last: Dictionary = sent.back()
 	_check(last.get("kind") == "move" and last.get("keys") == "j", "an adjacent tap moves one step")
@@ -143,6 +150,10 @@ func _tap_adjacent() -> void:
 
 func _long_press() -> void:
 	var hero: Vector2i = game.map_view.hero_cell()
+	if MapAnimator.chebyshev(hero, hero_before_step) == 1:
+		_check("glide" in animations, "the hero's step glides")
+	else:
+		print("  (the step was blocked; glide not checked)")
 	messages.clear()
 	game.hud.map_touch.long_pressed.emit(_screen_pos(hero))
 	var last: Dictionary = sent.back()

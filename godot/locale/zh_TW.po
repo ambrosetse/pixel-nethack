@@ -128,7 +128,7 @@ msgid "Game"
 msgstr "遊戲"
 
 msgid "Inventory"
-msgstr "物品"
+msgstr "物品欄"
 
 msgid "Help"
 msgstr "說明"
@@ -141,6 +141,18 @@ msgstr "存檔並離開"
 
 msgid "Resume"
 msgstr "繼續遊戲"
+
+msgid "Animations: %s"
+msgstr "動畫：%s"
+
+msgid "On"
+msgstr "開"
+
+msgid "Reduced"
+msgstr "減少"
+
+msgid "Off"
+msgstr "關"
 
 msgid "(cancelled: no direction dialog yet)"
 msgstr "（已取消：尚無方向對話框）"
@@ -170,7 +182,7 @@ msgid "Depth:"
 msgstr "深度:"
 
 msgid "Search"
-msgstr "搜尋"
+msgstr "搜索"
 
 msgid "Rest"
 msgstr "休息"

@@ -142,6 +142,18 @@ msgstr "저장 후 종료"
 msgid "Resume"
 msgstr "계속하기"
 
+msgid "Animations: %s"
+msgstr "애니메이션: %s"
+
+msgid "On"
+msgstr "켜짐"
+
+msgid "Reduced"
+msgstr "줄임"
+
+msgid "Off"
+msgstr "꺼짐"
+
 msgid "(cancelled: no direction dialog yet)"
 msgstr "(취소됨: 방향 대화 상자 없음)"
 
@@ -173,7 +185,7 @@ msgid "Search"
 msgstr "탐색"
 
 msgid "Rest"
-msgstr "휴식"
+msgstr "쉬기"
 
 msgid "Pick up"
 msgstr "줍기"

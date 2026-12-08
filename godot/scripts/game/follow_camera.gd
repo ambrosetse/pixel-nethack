@@ -73,11 +73,13 @@ func tile_screen_pixels() -> float:
 
 
 ## The smallest and largest whole step: how many screen pixels each of the
-## tile's own pixels takes, kept within MIN_TILE_PIXELS..MAX_TILE_PIXELS
-## a tile where it can be, and never under 1.
+## tile's own pixels takes, keeping a tile within MIN_TILE_PIXELS..
+## MAX_TILE_PIXELS canvas units (as every other tile size is) where it can
+## be, and never under 1.
 func _crisp_steps() -> Vector2i:
-	var low := maxi(1, ceili(MIN_TILE_PIXELS / tile_size))
-	return Vector2i(low, maxi(low, floori(MAX_TILE_PIXELS / tile_size)))
+	var s := _stretch()
+	var low := maxi(1, ceili(MIN_TILE_PIXELS * s / tile_size))
+	return Vector2i(low, maxi(low, floori(MAX_TILE_PIXELS * s / tile_size)))
 
 
 ## The window's stretch of the canvas: screen pixels per canvas unit.

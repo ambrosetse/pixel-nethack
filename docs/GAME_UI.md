@@ -284,7 +284,8 @@ ground. Only the cells in view are drawn, at most 20 times a second, as
 the terrain effects are. Absent or `false` (the default), nothing is drawn.
 
 **Crisp 32 px.** A 32 px tileset zooms in whole steps: the camera shows a
-tile at 32, 64, 96 or 128 screen pixels, counting the window's stretch,
+tile at a whole multiple of 32 screen pixels (counting the window's
+stretch), within the same 12–128 canvas units every tileset zooms over,
 so with the map's nearest filtering every source pixel is the same width.
 A zoom asked for between two steps shows the nearest one. Other tile sizes
 zoom freely, as before.

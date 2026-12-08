@@ -53,7 +53,7 @@ func _run() -> void:
 	_test_switches()
 	_test_plain()
 	await _test_shadows()
-	_test_crisp_zoom()
+	await _test_crisp_zoom()
 	if failures.is_empty():
 		print("MAP LOOK TEST PASSED")
 		quit(0)
@@ -282,23 +282,16 @@ func _test_crisp_zoom() -> void:
 	print("== crisp zoom at 32 px")
 	var cam := FollowCamera.new()
 	root.add_child(cam)
+	# The canvas is 720 units on the short side: a 720, 1440 (1440p) and
+	# 2160 (4K) window stretch it 1, 2 and 3 times.
+	for side in [720, 1440, 2160]:
+		root.size = Vector2i(side * 16 / 9, side)
+		await _frames()
+		_check_crisp_steps(cam, side)
+	root.size = Vector2i(1280, 720)
+	await _frames()
 	cam.fit_to_screen(32)
-	_check(cam.crisp(), "a 32 px set zooms in whole steps")
-	var whole := true
-	var sizes := {}
-	var low := cam.min_zoom()
-	var high := cam.max_zoom()
-	for i in 13:
-		cam.set_zoom_level(lerpf(low * 0.5, high * 1.5, i / 12.0))
-		var px := cam.tile_screen_pixels()
-		# The zoom is a 32-bit float: a millionth of a pixel off is whole.
-		var steps := px / 32.0
-		whole = whole and absf(steps - roundf(steps)) < 0.001 and roundi(steps) >= 1 \
-				and roundi(px) <= FollowCamera.MAX_TILE_PIXELS
-		sizes[roundi(px)] = true
-	_check(whole, "every zoom shows a tile at a whole multiple of 32 screen px %s" % [sizes.keys()])
-	_check(sizes.size() == 4, "1x to 4x are all offered")
-	cam.set_zoom_level(low)
+	cam.set_zoom_level(cam.min_zoom())
 	for i in 6:
 		cam.zoom_by(1.1)
 	_check(is_equal_approx(cam.tile_screen_pixels(), 64.0), "a slow pinch still reaches the next step")
@@ -310,3 +303,31 @@ func _test_crisp_zoom() -> void:
 	_check(not cam.crisp() and is_equal_approx(cam.zoom_level(), 1.37), "and so does a 48 px one")
 	_check(map.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "the map is drawn with nearest filtering")
 	cam.queue_free()
+
+
+## Every zoom on a `side` px tall window: a whole multiple of 32 screen px,
+## and every step from MIN_TILE_PIXELS to MAX_TILE_PIXELS canvas units on offer.
+func _check_crisp_steps(cam: FollowCamera, side: int) -> void:
+	cam.fit_to_screen(32)
+	var stretch := cam._stretch()
+	_check(cam.crisp() and is_equal_approx(stretch, side / 720.0),
+			"%d px window: stretch %.2f, whole steps" % [side, stretch])
+	var whole := true
+	var sizes := {}
+	var low := cam.min_zoom()
+	var high := cam.max_zoom()
+	for i in 25:
+		cam.set_zoom_level(lerpf(low * 0.5, high * 1.5, i / 24.0))
+		var px := cam.tile_screen_pixels()
+		# The zoom is a 32-bit float: a millionth of a pixel off is whole.
+		var steps := px / 32.0
+		var units := px / stretch
+		whole = whole and absf(steps - roundf(steps)) < 0.001 and units >= FollowCamera.MIN_TILE_PIXELS - 0.01 \
+				and units <= FollowCamera.MAX_TILE_PIXELS + 0.01
+		sizes[roundi(px)] = true
+	var want := floori(FollowCamera.MAX_TILE_PIXELS * stretch / 32.0)
+	var fewest := maxi(1, ceili(FollowCamera.MIN_TILE_PIXELS * stretch / 32.0))
+	_check(whole and sizes.size() == want - fewest + 1,
+			"%d px window: every whole step within 12-128 canvas units %s" % [side, sizes.keys()])
+	_check(roundi(cam.tile_screen_pixels()) == want * 32, "%d px window: zooms in to %d screen px (128 units)"
+			% [side, want * 32])

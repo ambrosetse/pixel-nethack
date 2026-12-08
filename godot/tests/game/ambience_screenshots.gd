@@ -12,7 +12,6 @@ extends SceneTree
 const DIR := "user://ambience_screenshots"
 ## The part of the map shown: columns and rows.
 const VIEW := Vector2i(26, 13)
-## A torch spot on row 2 is wanted inside the room, so the room starts here.
 const ROOM := Rect2i(1, 1, 24, 11)
 
 var out_dir := ""
@@ -56,6 +55,10 @@ func _run() -> void:
 	for name in tilesets:
 		map.apply_tileset(Tilesets.get_tileset(name))
 		_draw_room()
+		if terrain.torch_count() == 0:
+			push_error("ambience_screenshots: the room's top wall has no torch")
+			quit(1)
+			return
 		var view := root.get_visible_rect().size
 		var s := minf(view.x / (VIEW.x * map.tile_size), view.y / (VIEW.y * map.tile_size))
 		map.scale = Vector2(s, s)

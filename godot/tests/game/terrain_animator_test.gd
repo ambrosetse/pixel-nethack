@@ -58,10 +58,12 @@ func _run() -> void:
 	_test_torches_dark_room()
 	_test_torches_excluded()
 	_test_torches_stable()
-	_test_torches_near_hero()
+	_test_torches_lit_run()
 	_test_halo_sources()
+	_test_lava_shore()
 	_test_ambience_modes()
 	_test_water_shore()
+	await _test_reduced_follows_camera()
 	_finish()
 
 
@@ -400,6 +402,8 @@ func _test_torches_excluded() -> void:
 	_reset()
 	map.set_hero(60, 18)
 	var spot := _spots(3, 10, 30)[0]
+	for x in range(spot.x - 4, spot.x + 5):
+		_draw(Vector2i(x, 4), floor_tile)
 	for tile_name in ["horizontal closed door", "horizontal open door", "no door", "main walls tlcorn",
 			"main walls trcorn", "main walls tdwall", "main walls tuwall", "main walls cross wall",
 			"main walls vertical"]:
@@ -456,18 +460,40 @@ func _test_torches_stable() -> void:
 	for x in range(10, 31):
 		_draw(Vector2i(x, 4), dark_floor)
 	_check(_torch_set() == first, "the room remembered dark once the hero leaves: they stay")
+	map.apply_tileset(Tilesets.get_tileset("dcss"))
+	terrain.advance(0.0)
+	_check(_torch_set() == first, "and a tileset switch with the room remembered dark keeps them")
+	map.apply_tileset(Tilesets.get_tileset("dawnlike"))
+	terrain.advance(0.0)
+	_check(_torch_set() == first, "and switching back too")
 
 
-func _test_torches_near_hero() -> void:
+## The hero's cell from MapView can lag the map (it comes after the cells),
+## so the dark-room rule must not depend on it.
+func _test_torches_lit_run() -> void:
 	_reset()
-	var spot := _spots(3, 10, 30)[0]
-	map.set_hero(spot.x, spot.y + 1)
-	terrain.advance(0.0)
-	_room_top(3, 10, 30, floor_tile)
-	_check(not terrain.torch_at(spot), "lit floor right by the hero does not light a torch yet")
-	map.set_hero(spot.x + 6, spot.y + 4)
-	terrain.advance(0.0)
-	_check(terrain.torch_at(spot), "it lights once the hero has moved off and it is still lit")
+	var spot := _spots(3, 10, 30)[1]
+	map.set_hero(70, 18)
+	for x in range(spot.x - 6, spot.x + 7):
+		_draw(Vector2i(x, 3), hwall)
+		_draw(Vector2i(x, 4), dark_floor)
+	# The hero arrives under the wall; the map still says the hero is far off.
+	for dx in range(-1, 2):
+		for dy in range(0, 3):
+			_draw(Vector2i(spot.x + dx, 4 + dy), floor_tile)
+	_check(not terrain.torch_at(spot), "a dark room lit 3 cells round a hero the map has not placed yet: none")
+	_draw(Vector2i(spot.x + 2, 4), floor_tile)
+	_check(not terrain.torch_at(spot), "4 lit while the hero steps: none")
+	_draw(Vector2i(spot.x - 2, 4), floor_tile)
+	_check(terrain.torch_at(spot), "a lit stretch of %d lights it" % TerrainAnimator.TORCH_RUN)
+	# Near a room's corner the stretch runs one way only.
+	_reset()
+	var corner := spot.x
+	for x in range(corner, corner + 5):
+		_draw(Vector2i(x, 3), hwall)
+		_draw(Vector2i(x, 4), floor_tile)
+	_draw(Vector2i(corner - 1, 4), TerrainAnimator.tile_named("main walls vertical"))
+	_check(terrain.torch_at(spot), "a spot beside the room's side wall, the floor lit to the right: lit")
 
 
 func _test_halo_sources() -> void:
@@ -478,6 +504,7 @@ func _test_halo_sources() -> void:
 		Vector2i(15, 15): "fountain", Vector2i(17, 15): "pool", Vector2i(19, 15): "magic trap",
 	}
 	for c: Vector2i in cells:
+		_draw(c + Vector2i.DOWN, floor_tile)
 		_draw(c, TerrainAnimator.tile_named(cells[c]))
 	var src := terrain.halo_sources()
 	_check(src.get(Vector2i(5, 15)) == "lava" and src.get(Vector2i(7, 15)) == "lava"
@@ -501,6 +528,23 @@ func _test_halo_sources() -> void:
 	_check(moved, "on: the halos flicker")
 	_draw(Vector2i(5, 15), floor_tile)
 	_check(not terrain.halo_sources().has(Vector2i(5, 15)), "a redrawn cell drops its halo")
+
+
+func _test_lava_shore() -> void:
+	_reset()
+	for x in range(20, 25):
+		for y in range(5, 10):
+			_draw(Vector2i(x, y), TerrainAnimator.tile_named("molten lava"))
+	for x in range(19, 26):
+		_draw(Vector2i(x, 4), floor_tile)
+		_draw(Vector2i(x, 10), floor_tile)
+	var src := terrain.halo_sources()
+	_check(src.has(Vector2i(22, 5)) and src.has(Vector2i(22, 9)) and not src.has(Vector2i(22, 7)),
+			"lava lights from its shore, not from the middle of the pool")
+	_check(not src.has(Vector2i(20, 7)) and terrain.halo_strength(Vector2i(22, 7)) == 0.0,
+			"and not from a side that meets nothing seen")
+	_check(terrain.halo_strength(Vector2i(22, 5)) >= 0.25 and terrain.halo_strength(Vector2i(22, 5)) <= TerrainAnimator.HALO_MAX,
+			"a shore cell glows clearly, within the cap")
 
 
 func _test_ambience_modes() -> void:
@@ -535,6 +579,28 @@ func _test_ambience_modes() -> void:
 	AnimationSettings.set_mode("on")
 	terrain.advance(0.0)
 	_check(terrain.torch_at(torch) and terrain.halos_drawn(), "on again: the torches are back")
+
+
+## In `reduced` nothing moves, so the drawing is redone when the camera
+## shows other cells, or torches and halos scrolled in would be missing.
+func _test_reduced_follows_camera() -> void:
+	_reset()
+	_room_top(3, 10, 30, floor_tile)
+	AnimationSettings.set_mode("reduced")
+	terrain.advance(0.0)
+	await process_frame
+	await process_frame
+	var before := terrain.drawn_view()
+	map.position -= Vector2(20, 0) * map.tile_size
+	terrain.advance(0.016)
+	await process_frame
+	await process_frame
+	_check(before != Rect2i() and terrain.drawn_view() != before
+			and terrain.drawn_view() == terrain.visible_cells(),
+			"reduced: a camera move redraws the torches and halos for the cells now in view")
+	map.position = Vector2.ZERO
+	AnimationSettings.set_mode("on")
+	terrain.advance(0.0)
 
 
 func _test_water_shore() -> void:

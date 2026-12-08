@@ -47,20 +47,24 @@ const BLAST_PREFIX := "explosion fiery "
 ## Tiles whose name ends with this are a horizontal wall, in every wall style.
 const HWALL_SUFFIX := "walls horizontal"
 ## The lit floor a torch needs below its wall. A dark room shows the floor
-## next to the hero with this tile too, see _check_torch().
+## next to the hero with this tile too, see TORCH_RUN.
 const LIT_FLOOR := "floor of a room"
 ## Torches stand on a row's spots, one every this many cells.
 const TORCH_SPACING := 5
-## A lit floor this close to the hero may be lit only by the hero's
-## presence (the floor next to the hero in a dark room), so it does not
-## light a torch until seen from farther away.
-const HERO_REACH := 2
-## The strongest halo: the alpha of its centre, added to the floor.
+## The lit floor below a torch must be part of a lit stretch of at least
+## this many cells along its row. A dark room shows at most the 3 cells
+## around the hero lit (4 for a moment while the hero steps), so it never
+## qualifies, whatever the hero's cell is known to be.
+const TORCH_RUN := 5
+## The strongest one light gets: the alpha of its centre, added to the
+## floor. Lights that overlap add up.
 const HALO_MAX := 0.4
 ## Light sources: {kind: [strength (times HALO_MAX), radius in tiles]}.
+## A fire explosion is nine cells at once, so each is dim; lava lights only
+## from the cells at its shore.
 const HALOS := {
-	"torch": [0.9, 2.0], "fire": [0.9, 1.7], "blast": [1.0, 1.8],
-	"altar": [0.6, 1.4], "lava": [0.4, 1.3],
+	"torch": [0.9, 2.0], "fire": [0.9, 1.7], "blast": [0.4, 1.6],
+	"altar": [0.6, 1.4], "lava": [0.85, 1.6],
 }
 const HALO_COLOUR := Color(1.0, 0.62, 0.28)
 ## NetHack's tiles from this one on are map features and effects; the ones
@@ -81,10 +85,9 @@ var _ground := {}
 ## Wall cells with a torch: {cell: true}. A torch, once lit, stays while the
 ## cell is a horizontal wall, so it does not go out as the hero walks away.
 var _torches := {}
-## Torch spots held back only by the hero being near: {cell: true}.
-var _pending := {}
-var _hero := Vector2i(-1, -1)
 var _glow: Node2D
+## The cells drawn last, so a still drawing (`reduced`) follows the camera.
+var _drawn_view := Rect2i()
 ## Per layer: {cell: [atlas coords]} for cells this animator hid.
 var _hidden: Array[Dictionary] = [{}, {}]
 var _overlays: Array[TileMapLayer] = []
@@ -133,10 +136,6 @@ func advance(seconds: float) -> void:
 	var now := AnimationSettings.mode()
 	if now != mode:
 		_set_mode(now)
-	if map_view.hero_cell() != _hero:
-		_hero = map_view.hero_cell()
-		for cell: Vector2i in _pending.keys():
-			_check_torch(cell)
 	if mode == "off":
 		return
 	_clock += seconds
@@ -150,6 +149,8 @@ func advance(seconds: float) -> void:
 		if _since_draw >= 1.0 / EFFECT_FPS:
 			_since_draw = 0.0
 			_redraw()
+	elif mode == "reduced" and _visible_cells() != _drawn_view:
+		_redraw()
 
 
 # --- what the map draws -------------------------------------------------------
@@ -160,7 +161,8 @@ func note_cell(cell: Vector2i) -> void:
 		_read_cell(layer_index, cell)
 	_read_ground(cell)
 	_check_torch(cell)
-	_check_torch(cell + Vector2i.UP)
+	for dx in range(1 - TORCH_RUN, TORCH_RUN):
+		_check_torch(cell + Vector2i(dx, -1))
 	_redraw()
 
 
@@ -174,12 +176,13 @@ func note_cleared() -> void:
 	_effects.clear()
 	_ground.clear()
 	_torches.clear()
-	_pending.clear()
 	_redraw()
 
 
-## Read every cell of the map again.
+## Read every cell of the map again. Torches already lit stay on walls that
+## still take one, though their room may be remembered dark by now.
 func rescan() -> void:
+	var lit := _torches.duplicate()
 	_unhide_all()
 	note_cleared()
 	var cells := {}
@@ -191,6 +194,9 @@ func rescan() -> void:
 		_read_ground(cell)
 	for cell: Vector2i in cells:
 		_check_torch(cell)
+	for wall: Vector2i in lit:
+		if _ground.get(wall, "") == "hwall" and torch_spot(wall):
+			_torches[wall] = true
 
 
 ## Called with every tileset change, after the MapView has redrawn with it.
@@ -240,12 +246,23 @@ func torch_count() -> int:
 	return _torches.size()
 
 
+## The cells the last drawing covered.
+func drawn_view() -> Rect2i:
+	return _drawn_view
+
+
+## The map cells the screen shows now, clamped to the map.
+func visible_cells() -> Rect2i:
+	return _visible_cells()
+
+
 ## Every light source on the map: {cell: kind}, kind a key of HALOS.
 func halo_sources() -> Dictionary:
 	var out := {}
 	for cell: Vector2i in _effects:
-		if HALOS.has(_effects[cell]):
-			out[cell] = _effects[cell]
+		var kind: String = _effects[cell]
+		if HALOS.has(kind) and (kind != "lava" or _is_shore(cell)):
+			out[cell] = kind
 	for cell: Vector2i in _torches:
 		out[cell] = "torch"
 	return out
@@ -260,7 +277,7 @@ func halos_drawn() -> bool:
 ## flickering in `on`, never above HALO_MAX.
 func halo_strength(cell: Vector2i) -> float:
 	var kind: String = "torch" if _torches.has(cell) else _effects.get(cell, "")
-	if mode == "off" or not HALOS.has(kind):
+	if mode == "off" or not HALOS.has(kind) or (kind == "lava" and not _is_shore(cell)):
 		return 0.0
 	return HALO_MAX * float(HALOS[kind][0]) * _flicker(_seed(cell))
 
@@ -356,26 +373,41 @@ func _read_ground(cell: Vector2i) -> void:
 
 
 ## Light a torch on `wall` if it is a horizontal wall on a torch spot with
-## lit room floor directly below. Doors, corners and T-junctions have tiles
-## of their own and are never a horizontal wall. A torch that is lit stays
-## until the wall is redrawn as something else or the map is cleared.
+## lit room floor directly below, in a lit stretch of TORCH_RUN cells or
+## more. Doors, corners and T-junctions have tiles of their own and are
+## never a horizontal wall. A torch that is lit stays until the wall is
+## redrawn as something else or the map is cleared.
 func _check_torch(wall: Vector2i) -> void:
 	if _ground.get(wall, "") != "hwall" or not torch_spot(wall):
 		_torches.erase(wall)
-		_pending.erase(wall)
 		return
-	if _torches.has(wall):
+	if _torches.has(wall) or _lit_run(wall + Vector2i.DOWN) < TORCH_RUN:
 		return
-	var below := wall + Vector2i.DOWN
-	if _ground.get(below, "") != "lit":
-		_pending.erase(wall)
-		return
-	var hero := map_view.hero_cell()
-	if hero.x >= 0 and maxi(absi(hero.x - below.x), absi(hero.y - below.y)) <= HERO_REACH:
-		_pending[wall] = true
-		return
-	_pending.erase(wall)
 	_torches[wall] = true
+
+
+## The length of the lit floor stretch along the row through `cell`,
+## counted up to TORCH_RUN; 0 when `cell` is not lit floor.
+func _lit_run(cell: Vector2i) -> int:
+	if _ground.get(cell, "") != "lit":
+		return 0
+	var n := 1
+	for dir: int in [-1, 1]:
+		var at := cell + Vector2i(dir, 0)
+		while n < TORCH_RUN and _ground.get(at, "") == "lit":
+			n += 1
+			at.x += dir
+	return n
+
+
+## Whether lava `cell` meets a seen cell that is not lava.
+func _is_shore(cell: Vector2i) -> bool:
+	var fg := map_view.foreground_layer()
+	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var n := cell + side
+		if _effects.get(n, "") != "lava" and fg.get_cell_source_id(n) >= 0:
+			return true
+	return false
 
 
 # --- frames -------------------------------------------------------------------
@@ -528,6 +560,7 @@ func _draw() -> void:
 		return
 	var ts := float(map_view.tile_size)
 	var view := _visible_cells()
+	_drawn_view = view
 	for cell: Vector2i in _torches:
 		if view.has_point(cell):
 			_draw_torch(cell, Vector2(cell) * ts, ts)
@@ -549,19 +582,31 @@ func _draw_glow() -> void:
 	var tex := _halo()
 	for cell: Vector2i in _torches:
 		if view.has_point(cell):
-			_draw_halo(tex, cell, "torch", Vector2(cell) * ts + Vector2(0.5, 1.05) * ts, ts)
+			# Cut at the top of the wall: no light on what lies beyond it.
+			_draw_halo(tex, cell, "torch", Vector2(cell) * ts + Vector2(0.5, 1.0) * ts, ts, cell.y * ts)
 	for cell: Vector2i in _effects:
 		var kind: String = _effects[cell]
-		if HALOS.has(kind) and view.has_point(cell):
-			_draw_halo(tex, cell, kind, (Vector2(cell) + Vector2(0.5, 0.5)) * ts, ts)
+		if not HALOS.has(kind) or not view.has_point(cell):
+			continue
+		if kind == "lava" and not _is_shore(cell):
+			continue
+		_draw_halo(tex, cell, kind, (Vector2(cell) + Vector2(0.5, 0.5)) * ts, ts)
 
 
-func _draw_halo(tex: Texture2D, cell: Vector2i, kind: String, centre: Vector2, ts: float) -> void:
+## One light centred on `centre`, cut off above `top` when given.
+func _draw_halo(tex: Texture2D, cell: Vector2i, kind: String, centre: Vector2, ts: float,
+		top := -INF) -> void:
 	var f := _flicker(_seed(cell))
 	var r := float(HALOS[kind][1]) * ts * (0.96 + 0.04 * f)
 	var col := HALO_COLOUR
 	col.a = HALO_MAX * float(HALOS[kind][0]) * f
-	_glow.draw_texture_rect(tex, Rect2(centre - Vector2(r, r), Vector2(r, r) * 2.0), false, col)
+	var rect := Rect2(centre - Vector2(r, r), Vector2(r, r) * 2.0)
+	var cut := clampf((top - rect.position.y) / rect.size.y, 0.0, 1.0)
+	var size := Vector2(tex.get_width(), tex.get_height())
+	var src := Rect2(Vector2(0, size.y * cut), Vector2(size.x, size.y * (1.0 - cut)))
+	rect.position.y += rect.size.y * cut
+	rect.size.y *= 1.0 - cut
+	_glow.draw_texture_rect_region(tex, rect, src, col)
 
 
 ## A light's flicker, 1.0 when still: in `on` it wavers between about 0.75

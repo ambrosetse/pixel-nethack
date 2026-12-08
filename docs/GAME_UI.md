@@ -349,19 +349,27 @@ below. Doors, corners and T-junctions have tiles of their own, so they never
 get one, and neither does a dark room (`dark part of a room`). The spots are
 fixed by the cell's position alone, one every 5 cells along a row with each
 row shifted by its own amount, so the same walls get the same torches
-however the map is redrawn. A dark room also shows the floor next to the
-hero as `floor of a room`, so floor within 2 cells of the hero does not light
-a torch until it is seen lit from farther off. A torch once lit stays until
-its wall is redrawn as something else or the map is cleared, so it does not
-go out as the hero leaves the room. Decoration only: no game state is implied.
+however the map is redrawn. A dark room also shows the floor around the
+hero as `floor of a room`, at most 3 cells along a row (4 for a moment as
+the hero steps), so the floor below a torch must be part of a lit stretch
+of at least 5 cells along its row. That needs nothing of where the hero is,
+which the map learns only after the cells; a torch spot within 2 cells of a
+room's side wall gets one only if the floor is lit 5 cells the other way,
+and a room narrower than 5 cells gets none. A hero carrying a light that
+reaches far enough would light some in a dark room. A torch once lit stays
+until its wall is redrawn as something else or the map is cleared (a
+tileset switch keeps it), so it does not go out as the hero leaves the
+room. Decoration only: no game state is implied.
 
 **Light halos.** A soft round glow, added to the colours under it (additive
 blending, on the animator's `Glow` child), around every torch (centred on
-the floor below it, lighting the wall and the floor), `molten lava` and
-`wall of lava`, `fire trap`, every `altar` and the `explosion fiery` tiles.
-Its centre is at most `HALO_MAX` (0.4) bright, each kind a fraction of it,
-and it draws under the HUD. In **On** it flickers a little, never above the
-cap.
+the foot of its wall and cut off at the wall's top, so it lights the wall
+and the floor but nothing beyond), the shore cells of `molten lava` and
+`wall of lava` (those beside a seen cell of something else), `fire trap`,
+every `altar` and the `explosion fiery` tiles. One light's centre is at
+most `HALO_MAX` (0.4) bright, each kind a fraction of it; where lights
+overlap they add, so a fire explosion's nine cells are each dim. Halos
+draw under the HUD. In **On** they flicker a little, never above the cap.
 
 ![Torches, halos, lava, water and a fire trap in DawnLike HD](images/ambience-dawnlike_hd.png)
 ![The same room in Dungeon Crawl](images/ambience-dcss.png)
@@ -370,7 +378,9 @@ cap.
 renders these (it needs a display).
 
 **Setting.** **On**: frames, effects, flickering torches and halos.
-**Reduced**: frames, and torches and halos held still; nothing else moves.
+**Reduced**: frames, and torches and halos held still; nothing else moves,
+and they are drawn again only when a cell changes or the camera shows
+other cells.
 **Off**: every cell back on frame 0 at once, nothing drawn.
 
 **Cost.** Nothing waits on it, and input never looks at it. A drawn cell
@@ -380,7 +390,7 @@ for cells inside the camera's view (two cells more for halos, which
 spill over). On a large lit level, such as a water level, that is the few
 hundred cells on screen, each a handful of rectangles or one arc; a halo
 is one textured rectangle. In **Reduced** nothing is redrawn until a cell
-changes. A level with no effect cell or torch draws nothing.
+changes or the camera shows other cells. A level with no effect cell or torch draws nothing.
 
 ## Layout
 

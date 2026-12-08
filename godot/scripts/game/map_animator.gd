@@ -633,17 +633,21 @@ func _attack(from: Vector2i, target: Vector2i, attack: Dictionary, delay := 0.0)
 			contact += WINDUP_SEC + LUNGE_SEC * 0.4
 	var mark: String = attack.mark if hit else CreatureEffect.SLASH
 	_effect(mark, target, dir, contact, EFFECT_SEC, not hit)
-	# The hero's own flash comes from the HP it loses (_commit_hits).
-	if hit and target != _hero:
+	# After a killing blow the square holds a corpse, an object or nothing:
+	# sparks still fly, but nothing there recoils or flashes.
+	var standing := target == _hero or _creatures.has(target)
+	if mode == "on":
+		if hit:
+			_effect(CreatureEffect.BURST, target, dir, contact, BURST_SEC)
+			if standing:
+				_nudge(target, dir * RECOIL_REACH, contact, "recoil")
+		else:
+			_effect(CreatureEffect.PUFF, target, dir, contact, BURST_SEC)
+			_nudge(target, dir.orthogonal() * SIDESTEP_REACH, contact, "sidestep")
+	# After the recoil, so the flash rides on the sprite that moves. The
+	# hero's own flash comes from the HP it loses (_commit_hits).
+	if hit and standing and target != _hero:
 		_flash(target, contact)
-	if mode != "on":
-		return
-	if hit:
-		_effect(CreatureEffect.BURST, target, dir, contact, BURST_SEC)
-		_nudge(target, dir * RECOIL_REACH, contact, "recoil")
-	else:
-		_effect(CreatureEffect.PUFF, target, dir, contact, BURST_SEC)
-		_nudge(target, dir.orthogonal() * SIDESTEP_REACH, contact, "sidestep")
 
 
 ## Pull back, lunge toward `toward` and come home; false if `from` could
@@ -713,6 +717,8 @@ func _flash(cell: Vector2i, delay := 0.0) -> void:
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	s.material = mat
 	s.modulate = Color(FLASH_COLOR, 0.0)
+	# A child does not inherit its parent's flip.
+	s.flip_h = _flipped(cell)
 	var holder: Sprite2D = _stand_ins.get(cell)
 	if holder != null:
 		holder.add_child(s)

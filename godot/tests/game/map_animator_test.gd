@@ -53,6 +53,7 @@ func _run() -> void:
 	await _test_hidden_tile_stays_opaque()
 	await _test_walk()
 	await _test_attack_effects()
+	await _test_flash_rides_recoil()
 	_test_idle()
 	_test_setting_saved()
 	_finish()
@@ -388,7 +389,9 @@ func _test_hidden_tile_stays_opaque() -> void:
 	var layer := map.foreground_layer()
 	var source := layer.tile_set.get_source(0) as TileSetAtlasSource
 	var coords := map.tile_coords(HERO_TILE)
-	_check(_hidden(b) and source.get_tile_data(coords, 0).modulate.a == 1.0,
+	_check(_hidden(b) and layer.get_cell_tile_data(b).modulate.a == 0.0,
+			"the cell under the sprite really is hidden (not a flipped alternative 0)")
+	_check(source.get_tile_data(coords, 0).modulate.a == 1.0,
 			"a hidden cell leaves its tile opaque elsewhere (alternative 0)")
 	_check(MapAnimator.HIDDEN_ALT < TileSetAtlasSource.TRANSFORM_FLIP_H
 			and MapAnimator.BOB_ALT < TileSetAtlasSource.TRANSFORM_FLIP_H,
@@ -521,6 +524,56 @@ func _test_attack_effects() -> void:
 	anim.finish_all()
 	await process_frame
 	_check(_children_left() == 0, "no effect left after finish_all() in reduced")
+
+
+## Flash sprites over `cell`: [on its stand-in, loose on the animator].
+func _flashes(cell: Vector2i) -> Array:
+	var is_flash := func(c): return c is Sprite2D and c.material is CanvasItemMaterial \
+			and not c.is_queued_for_deletion()
+	var holder := anim.stand_in(cell)
+	var on := holder.get_children().filter(is_flash) if holder != null else []
+	var loose := anim.get_children().filter(func(c): return is_flash.call(c) \
+			and c.position == map.foreground_layer().map_to_local(cell))
+	return [on, loose]
+
+
+## A hit's flash goes on the recoiling sprite, turned the same way, and a
+## killing blow knocks nothing back.
+func _test_flash_rides_recoil() -> void:
+	AnimationSettings.set_mode("on")
+	var cells := _face_off()
+	anim.note_command("move", "l", cells[1])
+	anim.note_message("You hit the jackal.")
+	anim.commit()
+	var f := _flashes(cells[1])
+	_check(anim.active_count("recoil") == 1 and f[0].size() == 1 and f[1].is_empty(),
+			"the jackal's flash rides on its recoiling sprite, none left on its square")
+	_check(f[0].size() == 1 and f[0][0].flip_h == anim.stand_in(cells[1]).flip_h,
+			"the jackal's flash faces the way the jackal does")
+	anim.finish_all()
+
+	# The hero faces right after attacking right; a bite flashes it while it recoils.
+	anim.note_waiting()
+	anim.note_message("The jackal bites!")
+	anim.note_status("hp", "18")
+	anim.commit()
+	var hero := anim.stand_in(cells[0])
+	f = _flashes(cells[0])
+	_check(hero != null and hero.flip_h == MapAnimator.ART_FACES_LEFT and f[0].size() == 1
+			and f[0][0].flip_h == hero.flip_h,
+			"the right-facing hero flashes the right way round on its recoiling sprite")
+	anim.finish_all()
+
+	anim.note_waiting()
+	_glyph(cells[1], 3000, JACKAL_TILE, "%", MapAnimator.MG_CORPSE)
+	anim.note_message("You kill the jackal!")
+	anim.commit()
+	_check(anim.active_count("burst") == 1 and anim.active_count("recoil") == 0
+			and anim.active_count("flash") == 0,
+			"a killing blow: sparks, but the corpse neither recoils nor flashes")
+	anim.finish_all()
+	await process_frame
+	_check(_children_left() == 0, "no sprite left after the kill")
 
 
 ## What `cell` showed while idle ran for `sec` seconds: sources, alternatives

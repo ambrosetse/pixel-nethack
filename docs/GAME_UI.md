@@ -228,7 +228,7 @@ they scale with the tiles.
 |---|---|---|
 | Hero or monster moves up to 2 squares | Walks there (0.14 s): a hop with squash and stretch, the tile's second frame mid-step where it has one, and it turns to face the way it walks and keeps facing that way | `player_moved`; a creature glyph leaving one cell and the same glyph arriving near it |
 | Farther move, or any move onto a new level | Snaps | |
-| Hero attacks | Pulls back, lunges toward the target and back. A hit draws a slash (a bite for `You bite`) on the target, with sparks, a flash and a recoil. A miss draws a grey whiff with a puff, and the target sidesteps | `You hit …` / `You miss …` messages; the target is the square the last move pointed at |
+| Hero attacks | Pulls back, lunges toward the target and back. A hit draws a slash (a bite for `You bite`) on the target, with sparks, a flash and a recoil (only sparks on a kill, as the corpse does not move). A miss draws a grey whiff with a puff, and the target sidesteps | `You hit …` / `You miss …` messages; the target is the square the last move pointed at |
 | A monster attacks | The same at the hero, when exactly one hostile creature is next to the hero: a claw mark for `claws`/`scratches`, a bite mark for `bites`/`stings`, a slash for any other blow, and a whiff for `misses` | `The jackal bites!`-style messages |
 | HP drops | The hero flashes; a loss over a fifth of max HP shakes the camera | `status_changed` `hp` |
 | Idle | Every creature on the map, pets and the hero included, alternates its two frames (0.55 s each, give or take a fifth). Each creature runs on its own timer. A tile with one frame (all of NetHack's own tiles) breathes instead, a pixel or so up and down | creature glyphs on the map |

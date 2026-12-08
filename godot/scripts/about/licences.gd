@@ -1,6 +1,6 @@
 ## The licences the app ships with: NetHack's, then the notices of the
 ## MIT-licensed code built into it (Godot Engine, godot-cpp, Lua), the CJK font,
-## the translations, the DawnLike and Dungeon Crawl tilesets, and the
+## the translations, the DawnLike, Dungeon Crawl and Painted tilesets, and the
 ## libraries Godot Engine itself is built from.
 class_name Licences
 extends RefCounted
@@ -15,6 +15,7 @@ const STAGED_NOTICES := [
 	["DawnLike tileset (CC BY 4.0)", "res://tilesets/dawnlike/LICENSE.txt"],
 	["DawnLike HD tileset (an adaptation of DawnLike, CC BY 4.0)", "res://tilesets/dawnlike_hd/README.txt"],
 	["Dungeon Crawl tileset (Dungeon Crawl Stone Soup tiles, CC0 1.0)", "res://tilesets/dcss/README.txt"],
+	["Painted tileset (original art for Pixel Nethack, CC BY-SA 4.0)", "res://tilesets/painted/LICENSE.txt"],
 ]
 
 

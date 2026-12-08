@@ -23,6 +23,8 @@ const CHOICES := {
 			"res://tilesets/dcss/map.json"],
 	"painted": ["Painted", "Original art for Pixel Nethack",
 			"res://tilesets/painted/map.json"],
+	"lantern": ["Lantern", "Original pixel art for Pixel Nethack",
+			"res://tilesets/lantern/map.json"],
 	"nethack_hd": ["NetHack HD", "NetHack's own tiles, scaled 3x with Scale3x", "nethack:3"],
 	"nethack": ["NetHack", "NetHack's own tiles", "nethack:1"],
 }

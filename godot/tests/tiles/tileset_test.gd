@@ -11,7 +11,9 @@
 ## Scale2x fallbacks and its frames (up to eight); Painted at 64 px, every
 ## dungeon feature and effect drawn from its own sheets, a tile it leaves
 ## out falling back to NetHack's, and the frames of the terrain the
-## animator animates; the setting's round trip through user://settings.cfg,
+## animator animates; Lantern at 32 px, every dungeon feature and "other"
+## tile drawn from its own sheets, its variants and frames on its sheets,
+## and frames for the terrain the animator animates; the setting's round trip through user://settings.cfg,
 ## keeping other sections; that the Settings view, the title screen and
 ## the game menu reach it and an open map redraws at once; the animation
 ## setting in the same view; and that the back button closes the view. Needs `scons`
@@ -66,6 +68,25 @@ const PAINTED_FRAMES := {"fountain": 4, "pool": 4, "water": 4, "molten lava": 4,
 		"sink": 2, "fire trap": 3, "magic trap": 4, "jackal,male": 2, "grid bug,female": 2,
 		"valkyrie,female": 2, "wizard,male": 2}
 
+const LANTERN_MAP := "res://tilesets/lantern/map.json"
+## Kinds of tile Lantern draws every one of.
+const LANTERN_FULL := ["feature", "other"]
+## One tile of each kind of feature and "other" tile Lantern draws.
+const LANTERN_SAMPLES := [
+	"stone", "main walls horizontal", "main walls tlcorn", "mines walls tuwall", "gehennom walls cross wall",
+	"knox walls vertical", "sokoban walls brcorn", "floor of a room", "dark part of a room", "corridor",
+	"lit corridor", "no door", "horizontal closed door", "vertical open door", "staircase up", "ladder down",
+	"branch staircase down", "lawful altar", "fountain", "sink", "throne", "grave", "tree", "iron bars",
+	"pool", "water", "molten lava", "ice", "air", "cloud", "horizontal open drawbridge", "bear trap",
+	"land mine#2", "magic portal", "vibrating square", "valid position", "unexplored", "nothing",
+]
+## Tiles with animation frames in Lantern, and how many.
+const LANTERN_FRAMES := {"fountain": 4, "pool": 4, "water": 4, "molten lava": 4, "wall of lava": 4,
+		"sink": 2, "lawful altar": 2, "fire trap": 3, "magic trap": 4}
+## Tiles with variants in Lantern, and the fewest each has.
+const LANTERN_VARIANTS := {"floor of a room": 4, "dark part of a room": 4, "corridor": 3,
+		"main walls horizontal": 3, "main walls vertical": 3, "mines walls tlcorn": 3}
+
 ## One tile of each kind DawnLike should draw, by its key in map.json.
 const SAMPLES := [
 	"giant ant,male", "red dragon,female", "valkyrie,female", "cave dweller,male",
@@ -102,6 +123,7 @@ func _initialize() -> void:
 	_check_dawnlike()
 	_check_dcss()
 	_check_painted()
+	_check_lantern()
 	_check_hd()
 	_check_frames()
 	_check_other_sizes()
@@ -282,6 +304,79 @@ func _check_painted() -> void:
 	var icon := t.tile_texture(_index("jackal,male"))
 	_check(icon != null and icon.get_size() == Vector2(64, 64),
 			"painted: a monster's icon for the quick-use bar and dialogs is its 64 px picture")
+
+
+func _check_lantern() -> void:
+	print("== Lantern tileset")
+	var t := Tilesets.get_tileset("lantern")
+	var n := Tilesets.get_tileset("nethack")
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LANTERN_MAP))
+	_check(t.id == "lantern" and t.tile_size == 32 and t.tile_count == n.tile_count,
+			"Lantern loads at 32 px, in NetHack's tile order")
+	_check(Tilesets.display_name("lantern") == "Lantern"
+			and Tilesets.credit("lantern") == "Original pixel art for Pixel Nethack",
+			"Lantern is credited as original pixel art")
+	_check(Tilesets.DEFAULT != "lantern", "Lantern is not the default yet")
+	_check(info.get("shadows", false) == true, "Lantern asks for drop shadows")
+	var expected := 0
+	for cls: String in info["coverage"]:
+		var cov: Array = info["coverage"][cls]
+		expected += int(cov[0])
+		if cls in LANTERN_FULL:
+			_check(int(cov[0]) == int(cov[1]), "lantern: every %s tile is drawn (%d of %d)" % [cls, cov[0], cov[1]])
+	print("  Lantern draws %d of %d tiles" % [t.mapped_count, t.tile_count])
+	_check(t.mapped_count == expected, "every tile in its map.json was drawn (%d of %d)" % [t.mapped_count, expected])
+	var folder := LANTERN_MAP.get_base_dir()
+	var sheets := {}
+	for key in LANTERN_SAMPLES:
+		var i := _index(key)
+		var where: Array = info["tiles"].get(key, [])
+		if where.is_empty():
+			_check(false, "lantern: map.json lists %s" % key)
+			continue
+		var sprite := _lantern_cell(sheets, folder, info, where)
+		_check(t.is_mapped(i) and _same(_pixels(t, i), sprite), "lantern: %s is its picture on %s"
+				% [key, info["sheets"][int(where[0])]])
+	for key: String in LANTERN_FRAMES:
+		var i := _index(key)
+		var want: int = LANTERN_FRAMES[key]
+		var frames: Array = info["frames"].get(key, [])
+		_check(t.frame_count(i) == want and frames.size() == want - 1,
+				"lantern: %s has %d frames (has %d)" % [key, want, t.frame_count(i)])
+		if frames.is_empty():
+			continue
+		_check(_same(_frame_pixels(t, i, 1), _lantern_cell(sheets, folder, info, frames[0]))
+				and not _same(_frame_pixels(t, i, 1), _pixels(t, i)),
+				"lantern: frame 1 of %s is its own picture" % key)
+	# Every feature the terrain animator animates has frames in Lantern.
+	for i in t.tile_count:
+		if TerrainAnimator.is_feature(i) and not TerrainAnimator.effect_kind(i) in ["", "blast"]:
+			_check(t.frame_count(i) > 1, "lantern: %s, which the animator animates, has frames" % names[i])
+	_check(t.frame_count(_index("arrow trap")) == 1, "lantern: an arrow trap is still")
+	var variants: Dictionary = info.get("variants", {})
+	for key: String in LANTERN_VARIANTS:
+		var spots: Array = variants.get(key, [])
+		_check(spots.size() >= int(LANTERN_VARIANTS[key]),
+				"lantern: %s has at least %d variants (has %d)" % [key, LANTERN_VARIANTS[key], spots.size()])
+		var base := _lantern_cell(sheets, folder, info, info["tiles"][key])
+		var seen := [base.get_data()]
+		for spot: Array in spots:
+			var pic := _lantern_cell(sheets, folder, info, spot)
+			_check(pic.get_size() == Vector2i(32, 32) and not pic.is_invisible() and not pic.get_data() in seen,
+					"lantern: a variant of %s is a picture of its own" % key)
+			seen.append(pic.get_data())
+	var icon := t.tile_texture(_index("fountain"))
+	_check(icon != null and icon.get_size() == Vector2(32, 32), "lantern: a tile's icon is its 32 px picture")
+
+
+## The 32 px picture at map.json spot [sheet, col, row].
+func _lantern_cell(sheets: Dictionary, folder: String, info: Dictionary, where: Array) -> Image:
+	var path: String = info["sheets"][int(where[0])]
+	if not sheets.has(path):
+		sheets[path] = MapTileset._read_png(folder.path_join(path))
+	var img: Image = sheets[path].get_region(Rect2i(Vector2i(int(where[1]), int(where[2])) * 32, Vector2i(32, 32)))
+	img.convert(Image.FORMAT_RGBA8)
+	return img
 
 
 func _check_hd() -> void:

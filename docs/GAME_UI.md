@@ -77,8 +77,10 @@ unidentified object gives nothing away.
 tiles as packaged by [crawl/tiles](https://github.com/crawl/tiles), which
 releases them under CC0 1.0 (the packager's statement, the CC0 text and the
 artists who signed off are committed beside the sprites;
-`TILES_UNDER_UNKNOWN_LICENSE.md` lists the tiles it could not clear, and
-`dcss.py check` refuses any of them). Each sprite is its own 32×32 file,
+`TILES_UNDER_UNKNOWN_LICENSE.md` lists the tiles it could not clear, by
+name and, per artist, by path, and `dcss.py check` refuses any of them; the
+2010 release predates that list, so its `dc-mon/`, `dc-dngn/` and
+`dc-misc/` paths are also checked under their later names). Each sprite is its own 32×32 file,
 committed unmodified under `godot/tilesets/dcss/` (`2015/` from the Nov-2015
 release, `2010/` from the Oct-5-2010 one, which has the RLTiles-era
 monsters NetHack needs), so a map cell is always `[sheet, 0, 0]`.
@@ -88,12 +90,15 @@ and removes the rest, `--check` compares them with the published files.
 `tools/tilesets/dcss_files.txt` lists every upstream sprite the map may
 name, so `dcss.map` can use a file name (`giant newt`) or a path.
 `tools/tilesets/dcss.py build|check|unmapped` follows DawnLike's rules and
-checks; `check` also fails on a sprite that is not 32×32. A monster
+checks; `check` also fails on a sprite that is not 32×32, and on two
+different monsters drawn with the same picture (compared by pixels, since
+the releases carry identical copies under different paths). A monster
 Dungeon Crawl has nothing like is left to NetHack's tile rather than drawn
-as something else. Coverage: 504 of 763 monster tiles, all 26 hero tiles,
-273 of 483 objects, 92 of 122 dungeon features (walls, floors, doors,
-stairs, fountain, altars, traps, water, lava); zaps, explosions and the
-other effect tiles stay NetHack's.
+as something else. Coverage: 458 of 763 monster tiles, all 26 hero tiles,
+249 of 483 objects, 93 of 122 dungeon features (walls, floors, doors,
+stairs, fountain, altars, traps, water, lava), 88 of 118 effects (zaps as
+Dungeon Crawl's coloured bolts, lightning as its zigzags, explosions as a
+cloud of their colour); the rest stay NetHack's.
 
 **The HD tilesets** are made by the build, not committed: SCons runs
 `tools/tilesets/pixelscale.py` (Scale2x / Scale3x, pure Python, one tile at
@@ -148,7 +153,7 @@ callers through:
 
 Dungeon Crawl's frames come from `dcss.map` (`tile = a | b | c`), from the
 numbered sprites Dungeon Crawl itself animates: the fountain (2 frames),
-pools and water (2), molten lava (4), the chaotic altar's flames (8) and
+pools and water (2), the chaotic altar's flames (8) and
 the dust, ice, energy and fire vortices (4 each). A frame past the second
 is in its own texture: `frame_texture(tile, frame)` gives it.
 

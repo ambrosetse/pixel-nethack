@@ -31,8 +31,9 @@ fetches them and pins their sums). Output shape: as DawnLike's.
 The rules DawnLike follows hold here too, and `check` enforces them the
 same way: objects that look alike in NetHack get the same sprite, objects
 that look different get different sprites (listed), an object is matched
-by appearance only, never by what it really is. `check` also refuses a
-sprite the packager lists as under an unknown licence.
+by appearance only, never by what it really is. Different monsters get
+different sprites too. `check` also refuses a sprite the packager lists
+as under an unknown licence, by name or by path.
 """
 
 import json
@@ -182,12 +183,69 @@ def build_map():
     return tiles, mapping
 
 
+# The 2010 release still uses the folder names crawl-ref had before it
+# renamed them; the packager's list names files by the newer ones.
+OLD_FOLDERS = (("dc-mon/", "mon/"), ("dc-dngn/", "dngn/"), ("dc-misc/", "misc/"))
+
+
+def rltiles_paths(path):
+    """A local sprite path (2010/dc-mon/x.png) as crawl-ref's rltiles/ has
+    named it: as is (dc-mon/x.png), and renamed (mon/x.png)."""
+    rel = path.split("/", 1)[1]
+    out = {rel}
+    for old, new in OLD_FOLDERS:
+        if rel.startswith(old):
+            out.add(new + rel[len(old):])
+    return out
+
+
 def unknown_licence():
-    """File names the packager could not clear for reuse."""
+    """(file names, rltiles/ paths) the packager could not clear for reuse:
+    the flat list of names at the top of TILES_UNDER_UNKNOWN_LICENSE.md,
+    and every path under its later headings (taken from NetHack, and each
+    artist's tiles "excluded until/if we hear back")."""
     if not os.path.exists(UNKNOWN_LICENCE):
         return None
     with open(UNKNOWN_LICENCE, encoding="utf-8") as f:
-        return {m.group(1) for m in re.finditer(r"^- (\S+\.png)\s*$", f.read(), re.M)}
+        text = f.read()
+    names, paths = set(), set()
+    for m in re.finditer(r"^\s*- (\S+\.png)\s*$", text, re.M):
+        entry = m.group(1)
+        if "rltiles/" in entry:
+            paths.add(entry.split("rltiles/", 1)[1])
+        elif "/" not in entry:
+            names.add(entry)
+    return names, paths
+
+
+def licence_denied(path, denied):
+    names, paths = denied
+    return os.path.basename(path) in names or bool(rltiles_paths(path) & paths)
+
+
+def picture(path):
+    """What a sprite looks like, so that two files with the same pixels
+    count as one sprite: the releases carry several identical copies under
+    different paths. A sprite not fetched yet is known only by its path."""
+    full = os.path.join(TILESET, path)
+    if not os.path.exists(full):
+        return path
+    w, h, px = pixelscale.read_png(full)
+    return (w, h, tuple(px))
+
+
+def shared_monster_sprites(tiles, mapping):
+    """Groups of different monsters drawn with the same picture: a
+    lycanthrope and its animal, say, which NetHack tells apart on the map."""
+    by_picture, pictures = OrderedDict(), {}
+    for key, name, section, _ in tiles:
+        if section == "monsters" and key in mapping:
+            path = mapping[key][0]
+            if path not in pictures:
+                pictures[path] = picture(path)
+            group = by_picture.setdefault(pictures[path], OrderedDict())
+            group.setdefault(name.rsplit(",", 1)[0], path)
+    return [(", ".join(sorted(set(g.values()))), list(g)) for g in by_picture.values() if len(g) > 1]
 
 
 def sprite_problems(mapping):
@@ -195,10 +253,10 @@ def sprite_problems(mapping):
     denied = unknown_licence()
     if denied is None:
         bad.append("%s is missing: run tools/tilesets/fetch_dcss.py" % UNKNOWN_LICENCE)
-        denied = set()
+        denied = (set(), set())
     for key, frames in mapping.items():
         for path in frames:
-            if os.path.basename(path) in denied:
+            if licence_denied(path, denied):
                 bad.append("%s: %s is under an unknown licence" % (key, path))
             if path not in seen:
                 full = os.path.join(TILESET, path)
@@ -226,6 +284,8 @@ def main():
     problems = []
     split, shared = dl.appearance_problems(tiles, cells)
     problems += ["objects that look alike in NetHack get different sprites: %s" % a for a in split]
+    problems += ["different monsters share %s: %s" % (p, ", ".join(n))
+                 for p, n in shared_monster_sprites(tiles, mapping)]
     if cmd == "build":
         os.makedirs(TILESET, exist_ok=True)
         with open(OUT, "w", encoding="utf-8") as f:

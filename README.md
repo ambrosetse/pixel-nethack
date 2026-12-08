@@ -13,7 +13,7 @@ a GDExtension window port.
   16×16 tileset by DawnBringer and DragonDePlatino (CC BY 4.0), upscaled to 48×48 with the
   Scale3x pixel-art scaler. Also DawnLike at its own size, **Dungeon Crawl** (32×32 dungeon tiles
   from [Dungeon Crawl Stone Soup](https://github.com/crawl/tiles), CC0, with an animated fountain,
-  water, lava and vortices), and NetHack's own tiles, plain or HD.
+  water, altar flames and vortices), and NetHack's own tiles, plain or HD.
   Tiles start larger on screen (12 across the short side) and pinch or the wheel zooms both ways.
   Switch in Settings, from the title screen or the in-game menu.
 - **Animations:** creatures glide between squares, attacks lunge and flash, a new level fades in,

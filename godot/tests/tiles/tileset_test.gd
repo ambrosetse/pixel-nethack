@@ -22,17 +22,17 @@ const SETTINGS := "user://tileset_test/settings.cfg"
 const MAP := "res://tilesets/dawnlike/map.json"
 ## How many NetHack tiles Dungeon Crawl covers. Raise it when the map
 ## covers more; the test fails if it drops.
-const MIN_DCSS_MAPPED := 890
+const MIN_DCSS_MAPPED := 910
 const DCSS_MAP := "res://tilesets/dcss/map.json"
 ## One tile of each kind Dungeon Crawl draws: monster, hero, weapon, an
-## unidentified appearance, fountain, wall, floor, stairs, altar, trap.
+## unidentified appearance, fountain, wall, floor, stairs, altar, trap, zap, explosion.
 const DCSS_SAMPLES := [
 	"giant ant,male", "red dragon,female", "valkyrie,female", "long sword",
 	"ruby / gain ability", "fountain", "main walls vertical", "floor of a room",
-	"staircase down", "lawful altar", "arrow trap",
+	"staircase down", "lawful altar", "arrow trap", "fire zap 2 0", "explosion fiery middle center",
 ]
 ## Tiles Dungeon Crawl leaves to NetHack.
-const DCSS_FALLBACKS := ["egg", "fire zap 2 0", "nothing"]
+const DCSS_FALLBACKS := ["egg", "dig beam", "nothing"]
 
 ## One tile of each kind DawnLike should draw, by its key in map.json.
 const SAMPLES := [
@@ -170,7 +170,7 @@ func _check_dcss() -> void:
 	_check(_same(_pixels(t, _index("conical hat / cornuthaum")), _pixels(t, _index("conical hat / dunce cap"))),
 			"dcss: the two conical hats look alike, as in NetHack")
 	for c in [["fountain", 2, 1, "2015/dngn/blue_fountain2.png"],
-			["molten lava", 4, 3, "2010/dc-dngn/floor/lava3.png"],
+			["fire vortex,male", 4, 3, "2015/mon/nonliving/fire_vortex4.png"],
 			["chaotic altar", 8, 7, "2015/dngn/altars/makhleb_flame8.png"]]:
 		var i := _index(c[0])
 		var sprite := MapTileset._read_png(folder.path_join(c[3]))

@@ -9,7 +9,10 @@ CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/).
 The packager's statement is in README.md and 2010/README.txt, the CC0 text
 in 2010/LICENSE.txt, and the artists who gave their approval in
 ARTISTS.md. TILES_UNDER_UNKNOWN_LICENSE.md lists the tiles the packager
-could not clear; none of them is used here.
+could not clear: by file name, and per artist by path. None of them is
+used here, including the 2010 release's copies of listed paths (that
+release names mon/, dngn/ and misc/ as dc-mon/, dc-dngn/ and dc-misc/);
+tools/tilesets/dcss.py check fails if one is.
 
 Changes made: none. Every sprite is an unmodified copy of the published
 file; SOURCE.txt pins the upstream commit and each file's SHA-256 sum.

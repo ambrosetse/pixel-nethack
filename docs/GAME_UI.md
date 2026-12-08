@@ -400,7 +400,9 @@ both.
 **The art is drawn by a script, not copied.** `tools/ui/painted_art.py`
 draws every Painted picture from shapes and seeded noise, in pure Python
 (no Pillow), into `godot/assets/ui/painted/`, with `painted.json` giving
-each nine-patch's margins, which `DialogStyle.art()` reads. It uses only
+each nine-patch's margins, which `DialogStyle.art()` reads. The pictures are
+under CC BY-SA 4.0 (`LICENSE.txt` there, listed under **About**); the
+script is under the project's licence. It uses only
 arithmetic and square roots, so the pixels are the same on every machine:
 
 ```sh

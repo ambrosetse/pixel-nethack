@@ -37,8 +37,8 @@ const GROUP := "ui_style_users"
 const ART_DIR := "res://assets/ui/painted/"
 const DISPLAY_FONT := "res://assets/fonts/cinzel/Cinzel-Variable.ttf"
 
-## Classic's colours. Screens ask color() rather than use these, so the
-## Painted style's take their place.
+## Classic's colours, for the Classic theme. Screens use the themes' type
+## variations rather than these, so they follow the chosen style.
 const BG := Color("#14161c")
 const PANEL := Color("#1f232d")
 const PANEL_EDGE := Color("#3a4152")
@@ -119,11 +119,6 @@ static func reload_setting() -> void:
 		_refill(_theme, _dialog_theme_for(style_id()))
 	if _hud_theme:
 		_refill(_hud_theme, _hud_theme_for(style_id()))
-
-
-## A colour of the current style: bg, text, muted, header, accent, field_text.
-static func color(name: String) -> Color:
-	return PALETTES[style_id()].get(name, Color.MAGENTA)
 
 
 ## The theme of the title screen, Settings, About, every dialog and the

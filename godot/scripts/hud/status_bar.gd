@@ -3,11 +3,10 @@
 ## in English as NetHack sent them; only what is shown is translated. In the
 ## Painted style a framed portrait of the hero, the hero's tile in the chosen
 ## tileset, stands at the left.
-
-## The portrait's side, frame included.
 class_name StatusBar
 extends PanelContainer
 
+## The portrait's side, frame included.
 const PORTRAIT_SIZE := 64
 
 ## Where the hero's tile is read from; set by the game.

@@ -327,9 +327,7 @@ def button(state, size=48, radius=7, seed=41):
         depth = -d
         if depth < 1.2:
             return OUTLINE, a
-        c = wood(px, py, True, seed, base)
-        # Lit from the top: brighter up, darker down.
-        c = shade(c, 1.12 - 0.26 * (py / size))
+        c = shade(wood(px, py, True, seed, base), 1.12 - 0.26 * (py / size))
         n = edge_normal(px, py, size, size)
         if depth < 4.0:
             k = 0.3 * lit(n) * (-1.0 if sunk else 1.0)
@@ -457,8 +455,7 @@ def portrait_frame(size=80, frame=12, seed=81):
     img = Image(size, size)
     cham = 10.0
 
-    def sd(px, py):
-        # Square with its corners cut at 45 degrees.
+    def chamfered_square(px, py):
         qx = abs(px - size * 0.5)
         qy = abs(py - size * 0.5)
         half = size * 0.5
@@ -467,7 +464,7 @@ def portrait_frame(size=80, frame=12, seed=81):
         return max(box, cut)
 
     def fn(px, py):
-        d = sd(px, py)
+        d = chamfered_square(px, py)
         if d > 0.5:
             return None
         a = clamp(0.5 - d)
@@ -517,6 +514,82 @@ def screen_background(size=128, seed=91):
     return img
 
 
+def _sky(t):
+    """Night blue overhead to sunset amber at the horizon (t = 1)."""
+    if t < 0.55:
+        return mix((20, 18, 46), (92, 50, 78), t / 0.55)
+    return mix((92, 50, 78), (232, 150, 78), clamp((t - 0.55) / 0.45))
+
+
+def _stars(c, px, py, t, seed):
+    """Sparse stars that fade towards the horizon."""
+    if t < 0.5 and _hash(int(px), int(py), seed) > 0.9965:
+        return mix(c, (255, 246, 220), 0.8 * (1.0 - t / 0.5))
+    return c
+
+
+def _moon(c, px, py, moon, seed):
+    """A pale, mottled moon inside a soft glow."""
+    mx, my, mr = moon
+    dx, dy = px - mx, py - my
+    md = math.sqrt(dx * dx + dy * dy)
+    if md < mr * 4.0:
+        glow = 1.0 - md / (mr * 4.0)
+        c = mix(c, (250, 230, 190), 0.35 * glow * glow)
+    if md < mr + 0.5:
+        spots = fbm(px * 0.15, py * 0.15, seed + 3, 3)
+        c = mix(c, shade((244, 232, 200), 0.88 + 0.16 * spots), clamp(mr + 0.5 - md))
+    return c
+
+
+def _clouds(c, px, py, t, horizon, seed):
+    """Streaks of cloud, lit from below by the sunset."""
+    cl = fbm(px * 0.006, py * 0.03, seed + 11, 5)
+    if cl > 0.55 and py < horizon:
+        k = clamp((cl - 0.55) * 4.0) * 0.7
+        c = mix(c, mix((70, 44, 70), (240, 160, 100), clamp(t * 1.1)), k)
+    return c
+
+
+def _ridge_line(x, base, height, seed, scale):
+    return base - height * fbm(x * scale, 0.5, seed, 4)
+
+
+def _ridges(c, px, py, horizon, seed):
+    """The far ridge, hazy and light, then the darker middle one."""
+    far = _ridge_line(px, horizon + 6.0, 64.0, seed + 20, 0.008)
+    if py > far:
+        c = mix((132, 82, 98), (170, 104, 98), clamp((py - far) / 50.0))
+        haze = clamp(1.0 - (py - far) / 30.0) * 0.3
+        c = mix(c, (238, 168, 110), haze)
+    mid = _ridge_line(px, horizon + 40.0, 50.0, seed + 30, 0.012)
+    if py > mid:
+        c = mix((70, 42, 58), (54, 32, 44), clamp((py - mid) / 60.0))
+    return c
+
+
+def _battlements(px, py, tower_x, top, half):
+    """The tower's crown: wider than the shaft, with merlons every 5 px."""
+    if abs(px - tower_x) >= half + 3.0 or not top - 8.0 < py <= top + 6.0:
+        return False
+    if py > top:
+        return True
+    return int((px - tower_x + half + 3.0) // 5.0) % 2 == 0
+
+
+def _mist(c, px, py, horizon, seed):
+    """A band of mist where the far ridge meets the middle one."""
+    mist = clamp(1.0 - abs(py - (horizon + 30.0)) / 18.0) * 0.25
+    mist *= fbm(px * 0.01, py * 0.05, seed + 50, 3)
+    return mix(c, (230, 190, 170), mist)
+
+
+def _vignette(c, px, py, w, h):
+    vx = (px / w - 0.5) * 2.0
+    vy = (py / h - 0.5) * 2.0
+    return shade(c, clamp(1.0 - 0.45 * (vx * vx * 0.7 + vy * vy)))
+
+
 def title_backdrop(w=640, h=360, seed=101):
     """A dusk landscape: sky, moon, clouds, three ridges and a lone watchtower
     on the near hill, darkened at the edges."""
@@ -524,76 +597,36 @@ def title_backdrop(w=640, h=360, seed=101):
     horizon = h * 0.62
     moon = (w * 0.72, h * 0.22, 22.0)
     tower_x = w * 0.5
-
-    def ridge(x, base, height, seed2, scale):
-        return base - height * fbm(x * scale, 0.5, seed2, 4)
+    tower_half = 11.0
 
     def hill(x):
         dx = (x - tower_x) / (w * 0.5)
         return h * 0.80 + h * 0.08 * dx * dx - h * 0.02 * fbm(x * 0.02, 3.5, seed + 40, 3)
 
+    tower_top = hill(tower_x) - 96.0
+
     def tower(px, py):
-        top = hill(tower_x) - 96.0
-        half = 11.0
-        if abs(px - tower_x) < half and py > top:
+        if abs(px - tower_x) < tower_half and py > tower_top:
             return True
-        if abs(px - tower_x) < half + 3.0 and top - 8.0 < py <= top + 6.0:
-            # Battlements: three merlons on a wider crown.
-            if py > top:
-                return True
-            k = int((px - tower_x + half + 3.0) // 5.0)
-            return k % 2 == 0
-        return False
+        return _battlements(px, py, tower_x, tower_top, tower_half)
+
+    def lit_window(px, py):
+        return abs(px - tower_x) < 2.5 and tower_top + 18.0 < py < tower_top + 28.0
 
     def fn(px, py):
         t = py / horizon
-        if t < 0.55:
-            c = mix((20, 18, 46), (92, 50, 78), t / 0.55)
-        else:
-            c = mix((92, 50, 78), (232, 150, 78), clamp((t - 0.55) / 0.45))
-        # Stars, fading towards the horizon.
-        if t < 0.5 and _hash(int(px), int(py), seed) > 0.9965:
-            c = mix(c, (255, 246, 220), 0.8 * (1.0 - t / 0.5))
-        # The moon and its glow.
-        mx, my, mr = moon
-        dx, dy = px - mx, py - my
-        md = math.sqrt(dx * dx + dy * dy)
-        if md < mr * 4.0:
-            glow = 1.0 - md / (mr * 4.0)
-            c = mix(c, (250, 230, 190), 0.35 * glow * glow)
-        if md < mr + 0.5:
-            spots = fbm(px * 0.15, py * 0.15, seed + 3, 3)
-            c = mix(c, shade((244, 232, 200), 0.88 + 0.16 * spots), clamp(mr + 0.5 - md))
-        # Clouds, lit from below by the sunset.
-        cl = fbm(px * 0.006, py * 0.03, seed + 11, 5)
-        if cl > 0.55 and py < horizon:
-            k = clamp((cl - 0.55) * 4.0) * 0.7
-            c = mix(c, mix((70, 44, 70), (240, 160, 100), clamp(t * 1.1)), k)
-        # Ridges, far to near, each lighter with distance.
-        far = ridge(px, horizon + 6.0, 64.0, seed + 20, 0.008)
-        if py > far:
-            c = mix((132, 82, 98), (170, 104, 98), clamp((py - far) / 50.0))
-            haze = clamp(1.0 - (py - far) / 30.0) * 0.3
-            c = mix(c, (238, 168, 110), haze)
-        mid = ridge(px, horizon + 40.0, 50.0, seed + 30, 0.012)
-        if py > mid:
-            c = mix((70, 42, 58), (54, 32, 44), clamp((py - mid) / 60.0))
+        c = _sky(t)
+        c = _stars(c, px, py, t, seed)
+        c = _moon(c, px, py, moon, seed)
+        c = _clouds(c, px, py, t, horizon, seed)
+        c = _ridges(c, px, py, horizon, seed)
         near = hill(px)
         if py > near or tower(px, py):
             c = mix((30, 18, 24), (14, 9, 12), clamp((py - near) / 40.0))
-            # A lit window high in the tower.
-            top = hill(tower_x) - 96.0
-            if abs(px - tower_x) < 2.5 and top + 18.0 < py < top + 28.0:
+            if lit_window(px, py):
                 c = (250, 190, 90)
-        # Mist where the far ridge meets the middle one.
-        mist = clamp(1.0 - abs(py - (horizon + 30.0)) / 18.0) * 0.25
-        mist *= fbm(px * 0.01, py * 0.05, seed + 50, 3)
-        c = mix(c, (230, 190, 170), mist)
-        # Vignette.
-        vx = (px / w - 0.5) * 2.0
-        vy = (py / h - 0.5) * 2.0
-        v = clamp(1.0 - 0.45 * (vx * vx * 0.7 + vy * vy))
-        return shade(c, v), 1.0
+        c = _mist(c, px, py, horizon, seed)
+        return _vignette(c, px, py, w, h), 1.0
 
     img.paint(fn)
     return img

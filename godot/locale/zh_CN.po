@@ -70,8 +70,8 @@ msgstr "默认图块为 DragonDePlatino 和 DawnBringer 的 DawnLike（CC BY 4.0
 msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 msgstr "Dungeon Crawl 图块取自 Dungeon Crawl Stone Soup（github.com/crawl/tiles），依 CC0 1.0 贡献至公共领域。"
 
-msgid "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License; its licence follows too. Its frames, panels and pictures are original art drawn for Pixel Nethack."
-msgstr "彩绘风格的标题与按键使用 Natanael Gama 的 Cinzel 字体（SIL Open Font License），其许可声明亦附于下方。其边框、面板与图画均为 Pixel Nethack 原创绘制。"
+msgid "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License. Its frames, panels and pictures are original art for Pixel Nethack, under CC BY-SA 4.0. Both licences follow too."
+msgstr "彩绘风格的标题与按键使用 Natanael Gama 的 Cinzel 字体（SIL Open Font License）。其边框、面板与图画为 Pixel Nethack 原创美术，采用 CC BY-SA 4.0。两者的许可声明亦附于下方。"
 
 msgid "Settings"
 msgstr "设置"

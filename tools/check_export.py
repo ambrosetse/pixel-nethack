@@ -4,7 +4,7 @@ file the build stages under nethack/dat/i18n/<locale>/ (i18n_dat), present
 and not empty. Also the tiles: NetHack's atlas and its upscaled copies,
 and every tileset's map.json and each sheet it names (frame sheets and the
 built DawnLike HD sheets included). And the files the Painted UI style
-reads at run time: its art's margins and its font's licence.
+reads at run time: its art's margins and the art's and font's licences.
 
     python3 -I tools/check_export.py export/linux/PixelNethack.pck
     python3 -I tools/check_export.py export/android/PixelNethack.apk
@@ -27,7 +27,7 @@ import i18n_dat  # noqa: E402
 PCK_RESERVED_BYTES = 16 * 4
 GODOT = os.path.join(HERE, "..", "godot")
 NETHACK_TILES = ["nethack/tiles.png", "nethack/tiles.json", "nethack/tiles_x2.png", "nethack/tiles_x3.png"]
-UI_FILES = ["assets/ui/painted/painted.json", "nethack/licenses/cinzel.txt"]
+UI_FILES = ["assets/ui/painted/painted.json", "assets/ui/painted/LICENSE.txt", "nethack/licenses/cinzel.txt"]
 
 
 def tileset_files():

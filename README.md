@@ -117,4 +117,5 @@ contains Godot Engine, godot-cpp and Lua, which are MIT licensed, a subset of No
 under the SIL Open Font License 1.1 (`godot/assets/fonts/OFL.txt`), and the Cinzel font, under the
 same licence (`godot/assets/fonts/cinzel/OFL.txt`); their notices are in the app's About view and
 in each release archive's `THIRD-PARTY-NOTICES.txt`. The Painted UI style's pictures are original
-art drawn for this project by `tools/ui/painted_art.py`.
+art drawn for this project by `tools/ui/painted_art.py`, under CC BY-SA 4.0
+(`godot/assets/ui/painted/LICENSE.txt`).

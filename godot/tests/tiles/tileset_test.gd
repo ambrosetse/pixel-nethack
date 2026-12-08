@@ -38,17 +38,20 @@ const DCSS_SAMPLES := [
 const DCSS_FALLBACKS := ["egg", "dig beam", "nothing"]
 const PAINTED_MAP := "res://tilesets/painted/map.json"
 ## Kinds of tile Painted draws every one of.
-const PAINTED_FULL := ["feature", "effect", "other"]
-## One tile of each kind of feature and effect Painted draws.
+const PAINTED_FULL := ["feature", "effect", "other", "monster", "hero"]
+## One tile of each kind of feature, effect, monster and hero Painted draws.
 const PAINTED_SAMPLES := [
 	"stone", "main walls tlcorn", "gehennom walls cross wall", "floor of a room", "dark part of a room",
 	"corridor", "horizontal closed door", "staircase up", "ladder down", "lawful altar", "fountain",
 	"pool", "molten lava", "tree", "bear trap", "magic portal", "fire zap 2 3", "lightning zap 6 1",
 	"explosion frosty top left", "swallow bottom center", "warning 5", "valid position", "unexplored",
+	"giant ant,male", "jackal,female", "werewolf,male#2", "Medusa,female", "invisible monster, nogender",
+	"archeologist,male", "valkyrie,female", "wizard,female",
 ]
 ## Tiles with animation frames in Painted, and how many.
 const PAINTED_FRAMES := {"fountain": 4, "pool": 4, "water": 4, "molten lava": 4, "wall of lava": 4,
-		"sink": 2, "fire trap": 3, "magic trap": 4}
+		"sink": 2, "fire trap": 3, "magic trap": 4, "jackal,male": 2, "grid bug,female": 2,
+		"valkyrie,female": 2, "wizard,male": 2}
 
 ## One tile of each kind DawnLike should draw, by its key in map.json.
 const SAMPLES := [
@@ -257,6 +260,9 @@ func _check_painted() -> void:
 		if TerrainAnimator.is_feature(i) and TerrainAnimator.effect_kind(i) != "":
 			_check(t.frame_count(i) > 1, "painted: %s, which the animator animates, has frames" % names[i])
 	_check(t.frame_count(_index("arrow trap")) == 1, "painted: an arrow trap is still")
+	var icon := t.tile_texture(_index("jackal,male"))
+	_check(icon != null and icon.get_size() == Vector2(64, 64),
+			"painted: a monster's icon for the quick-use bar and dialogs is its 64 px picture")
 
 
 func _check_hd() -> void:

@@ -14,8 +14,8 @@ a GDExtension window port.
   Scale3x pixel-art scaler. Also DawnLike at its own size, **Dungeon Crawl** (32×32 dungeon tiles
   from [Dungeon Crawl Stone Soup](https://github.com/crawl/tiles), CC0, with an animated fountain,
   water, altar flames and vortices), **Painted** (64×64 original art for Pixel Nethack, drawn by
-  the project's own scripts, CC BY-SA 4.0: every dungeon feature and effect so far, with animated
-  water, lava, fountains, altars and magic traps), and NetHack's own tiles, plain or HD.
+  the project's own scripts, CC BY-SA 4.0: every dungeon feature and effect, every monster and the
+  hero of every role so far, with animated water, lava, fountains, altars, magic traps and creatures), and NetHack's own tiles, plain or HD.
   Tiles start larger on screen (12 across the short side) and pinch or the wheel zooms both ways.
   Switch in Settings, from the title screen or the in-game menu.
 - **Animations:** creatures walk between squares, with a step hop and DawnLike's second frame,
@@ -91,7 +91,9 @@ python3 tools/tilesets/painted/painted.py coverage   # what is drawn, per kind
 ```
 
 Its art is original: no sprite, palette or traced shape from another game is copied, fetched or
-derived, and every picture is reproducible from the scripts. More in
+derived, and every picture is reproducible from the scripts. Monsters are drawn from NetHack's own
+facts about them in `monsters.h` (class, colour, size, attacks); the hero has a design per role and
+gender. More in
 [docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
 
 ## Releasing

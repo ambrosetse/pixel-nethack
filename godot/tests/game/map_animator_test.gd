@@ -412,9 +412,14 @@ func _watch(s: Sprite2D, seen: Dictionary) -> void:
 
 
 func _test_walk() -> void:
-	Tilesets.select("dawnlike_hd")
+	for id in ["dawnlike_hd", "painted"]:
+		await _test_walk_in(id)
+
+
+func _test_walk_in(id: String) -> void:
+	Tilesets.select(id)
 	var tileset := map.tileset
-	_check(tileset.frame_count(HERO_TILE) == 2, "the hero tile has two frames in DawnLike HD")
+	_check(tileset.frame_count(HERO_TILE) == 2, "the hero tile has two frames in %s" % id)
 	for mode in ["on", "reduced"]:
 		AnimationSettings.set_mode(mode)
 		var a := Vector2i(10, 5)
@@ -426,7 +431,7 @@ func _test_walk() -> void:
 		await _watch(s, seen)
 		var base_y := map.foreground_layer().map_to_local(b).y
 		_check(tileset.frame1_texture in seen["textures"] and tileset.texture in seen["textures"],
-				"%s: a step shows frame 1 between frame 0" % mode)
+				"%s, %s: a step shows frame 1 between frame 0" % [id, mode])
 		var hopped: bool = seen["ys"].any(func(y): return y < base_y - 1.0)
 		var squashed: bool = seen["scales"].any(func(sc): return not sc.is_equal_approx(Vector2.ONE))
 		_check(hopped == (mode == "on") and squashed == (mode == "on"),
@@ -594,7 +599,7 @@ func _idle_over(cell: Vector2i, sec: float) -> Dictionary:
 func _test_idle() -> void:
 	var jackal := Vector2i(30, 8)
 	var hero := Vector2i(10, 5)
-	for id in ["dawnlike_hd", "dawnlike"]:
+	for id in ["dawnlike_hd", "dawnlike", "painted"]:
 		Tilesets.select(id)
 		AnimationSettings.set_mode("on")
 		_reset(hero)

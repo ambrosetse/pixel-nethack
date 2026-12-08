@@ -123,13 +123,15 @@ How the generator is laid out:
 
 | File | Does |
 |---|---|
-| `painted.py build` | Draws every sheet and writes `map.json` (about 5 s) |
+| `painted.py build` | Draws every sheet and writes `map.json` (about 15 s) |
 | `painted.py check` | CI: fails on a stale `map.json`; a committed sheet that differs from what the scripts draw (by more than 1 per channel), is missing, is left over or has no `.import`; a blank or non-64×64 picture; two different monsters with the same pixels; objects NetHack shows alike drawn differently; a kind of tile below its floor |
 | `painted.py coverage [KIND]` | Coverage per kind, and the tiles not drawn yet |
 | `canvas.py` | An anti-aliased raster: shapes as distance functions, tileable noise |
 | `paint.py` | The house style: drop shadow, outline, light-to-shadow shading, brush texture |
 | `ground.py` | Floors, corridors, rock and the five wall styles (main, mines, Gehennom, Fort Ludios, Sokoban), repeating every 64 px so they join across tiles |
-| `kinds/*.py` | One module per sheet, found by the build: `terrain`, `furniture`, `traps`, `effects` |
+| `kinds/*.py` | One module per sheet, found by the build: `terrain`, `furniture`, `traps`, `effects`, `monsters`, `heroes` |
+| `monsters_h.py` | NetHack's monster list read from `include/monsters.h` (class, size, colour, flags, attacks), paired with the monster tiles by position |
+| `creature.py` | The creatures' body plans: a humanoid dressed by a `Look` (head, hair, hat, clothes, weapon, wings, tail…), a four-legged `Beast`, and insects, spiders, blobs, spheres, fungi, snakes, nagas, dragons, bats and birds, vortices, worms, lights, elementals, fish, lizards, mimics and the rest; a `Pen` scales one drawing to a monster's size |
 | `floors.txt` | The coverage floor per kind, in percent |
 
 A kind module defines `sprites(tiles)`, returning `{key: [frame, ...]}`
@@ -138,16 +140,40 @@ each distinct picture once. A tile is drawn by one module only, and a
 tile no module draws falls back to NetHack's, enlarged to 64 px. Adding
 monsters or objects is a new module and a raised floor, nothing else.
 Coverage: every dungeon feature (122), effect (118) and the dark,
-unexplored and targeting squares; monsters, the hero and objects are
-NetHack's for now.
+unexplored and targeting squares; every monster (763 tiles) and the hero
+(26); objects are NetHack's for now.
 
-![A first-level room drawn with Painted; the hero, pet and items are still NetHack's tiles](images/painted_tileset.png)
+Monsters are drawn from NetHack's own facts about them, read from
+`monsters.h`: the class picks the body plan (an ant is an insect, a `d` a
+four-legged canine, an `@` a dressed humanoid), NetHack's colour paints
+it, its size scales it, and its attacks add a mark (a flame for fire,
+frost for cold, sparks for lightning). The iconic monsters of each class,
+the quest leaders and guardians and the riders have hand-set looks in
+`kinds/monsters.py`; a monster's male and female tiles share one picture.
+The hero has a hand-set design per role (the archeologist's hat and pick,
+the valkyrie's winged helm, the wizard's pointed hat and staff) in a male
+and a female version (`kinds/heroes.py`). Every monster and hero picture
+faces left, as the map animator expects, and has a second, breathing
+frame for walking and idling. `check` fails if two different monsters
+end up with the same pixels; `monsters.py` gives a picture that would
+repeat another a small mark of its own, so it never does.
+
+Statues are not drawn: NetHack gives each monster's statue a tile
+numbered past the end of its tile files (`win/share/tilemap.c`), and the
+atlas of every tileset holds only the tiles in those files, so no tileset
+has a picture for a statue.
+
+![Painted: one monster of every class, then the hero of every role, male and female](images/painted_monsters.png)
+
+![A first-level room drawn with Painted, before the monsters and the hero were painted](images/painted_tileset.png)
 
 Frames: water and the Plane of Water's water, molten lava and the wall of
 lava, the fountain and every magical trap have 4; the fire trap 3; the
 sink and every altar 2. That is every feature the terrain animator gives
 an effect to ([Animated terrain](#animated-terrain)), so the tileset test
-checks each has frames.
+checks each has frames. Every monster and hero has 2: its picture, and
+the same picture squashed a little at its feet, which the map animator
+shows mid-step and while idling.
 
 **The HD tilesets** are made by the build, not committed: SCons runs
 `tools/tilesets/pixelscale.py` (Scale2x / Scale3x, pure Python, one tile at
@@ -442,8 +468,11 @@ comes from, the HD tilesets against their sources (same tiles mapped,
 Scale3x centres, smoothed rather than enlarged), the frame calls on a
 two-frame creature and a one-frame object, map files with 32 px and 24 px
 tiles, and an open map switching tile size; for Painted, that it loads at
-64 px, draws every feature and effect from its own sheets, leaves monsters
-and objects it does not draw to NetHack, and gives frames to every feature
-the terrain animator animates. `test_painted_tileset.py` tests the
-generator's rules (blank and wrong-size pictures, look-alike objects,
-monsters sharing pixels, coverage floors) on made-up pictures.
+64 px, draws every feature, effect, monster and hero from its own sheets,
+leaves objects it does not draw to NetHack, gives frames to every feature
+the terrain animator animates and to its creatures, and gives a monster a
+64 px icon. `map_animator_test` walks and idles creatures in Painted as in
+DawnLike. `test_painted_tileset.py` tests the generator's rules (blank and
+wrong-size pictures, look-alike objects, monsters sharing pixels, coverage
+floors) on made-up pictures, the pairing of `monsters.h` with the tile
+list, and the two frames of monsters and heroes.

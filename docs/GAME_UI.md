@@ -39,7 +39,7 @@ Game (game.gd)
 
 The map draws from a tileset chosen in **Settings** (title screen, or
 **Menu › Settings** in a game), saved in `user://settings.cfg` as
-`[tiles] tileset` (`dawnlike_hd`, `dawnlike`, `dcss`, `nethack_hd` or `nethack`).
+`[tiles] tileset` (`dawnlike_hd`, `dawnlike`, `dcss`, `painted`, `nethack_hd` or `nethack`).
 A change redraws an open map at once: running animations finish first, and
 cells keep their NetHack tile. A tileset of the same tile size only swaps
 the texture; one of another size gets a new `TileSet`, every cell is placed
@@ -57,6 +57,7 @@ out for each seen cell; walls and unseen cells get none.
 | DawnLike HD (default) | 48 px | DawnLike, scaled 3x with Scale3x |
 | DawnLike | 16 px | DawnLike |
 | Dungeon Crawl | 32 px | Dungeon Crawl Stone Soup's tiles (CC0) |
+| Painted | 64 px | Original art for Pixel Nethack, drawn by its own scripts (CC BY-SA 4.0) |
 | NetHack HD | 48 px | NetHack's own tiles, scaled 3x with Scale3x |
 | NetHack | 16 px | NetHack's own tiles |
 
@@ -103,6 +104,50 @@ as something else. Coverage: 458 of 763 monster tiles, all 26 hero tiles,
 stairs, fountain, altars, traps, water, lava), 88 of 118 effects (zaps as
 Dungeon Crawl's coloured bolts, lightning as its zigzags, explosions as a
 cloud of their colour); the rest stay NetHack's.
+
+**Painted** is the project's own art: 64 px tiles in a painted style
+(soft shading, one warm light from the top left, dark outlines), every
+picture drawn by the Python scripts in `tools/tilesets/painted/`, with no
+image library and nothing fetched. The sheets and `map.json` are
+committed under `godot/tilesets/painted/` under CC BY-SA 4.0 (`LICENSE.txt`
+there; listed under **About**), and the scripts are under the project's
+licence.
+
+The **originality rule**: the set is a painted, high-fantasy look in
+general, never anyone's in particular. No sprite, frame, palette dump or
+traced shape from another game (Battle for Wesnoth included) is copied,
+fetched or derived; every picture is built from shapes and noise in the
+generator, so it is reproducible from the source alone.
+
+How the generator is laid out:
+
+| File | Does |
+|---|---|
+| `painted.py build` | Draws every sheet and writes `map.json` (about 5 s) |
+| `painted.py check` | CI: fails on a stale `map.json`; a committed sheet that differs from what the scripts draw (by more than 1 per channel), is missing, is left over or has no `.import`; a blank or non-64×64 picture; two different monsters with the same pixels; objects NetHack shows alike drawn differently; a kind of tile below its floor |
+| `painted.py coverage [KIND]` | Coverage per kind, and the tiles not drawn yet |
+| `canvas.py` | An anti-aliased raster: shapes as distance functions, tileable noise |
+| `paint.py` | The house style: drop shadow, outline, light-to-shadow shading, brush texture |
+| `ground.py` | Floors, corridors, rock and the five wall styles (main, mines, Gehennom, Fort Ludios, Sokoban), repeating every 64 px so they join across tiles |
+| `kinds/*.py` | One module per sheet, found by the build: `terrain`, `furniture`, `traps`, `effects` |
+| `floors.txt` | The coverage floor per kind, in percent |
+
+A kind module defines `sprites(tiles)`, returning `{key: [frame, ...]}`
+for the tiles it draws; it becomes `godot/tilesets/painted/<module>.png`,
+each distinct picture once. A tile is drawn by one module only, and a
+tile no module draws falls back to NetHack's, enlarged to 64 px. Adding
+monsters or objects is a new module and a raised floor, nothing else.
+Coverage: every dungeon feature (122), effect (118) and the dark,
+unexplored and targeting squares; monsters, the hero and objects are
+NetHack's for now.
+
+![A first-level room drawn with Painted; the hero, pet and items are still NetHack's tiles](images/painted_tileset.png)
+
+Frames: water and the Plane of Water's water, molten lava and the wall of
+lava, the fountain and every magical trap have 4; the fire trap 3; the
+sink and every altar 2. That is every feature the terrain animator gives
+an effect to ([Animated terrain](#animated-terrain)), so the tileset test
+checks each has frames.
 
 **The HD tilesets** are made by the build, not committed: SCons runs
 `tools/tilesets/pixelscale.py` (Scale2x / Scale3x, pure Python, one tile at
@@ -322,7 +367,9 @@ DawnLike that is the `sink`, `fountain`, `cloud` and `poison cloud`, the
 `dig beam` and `flash beam`, the four `shield` tiles, `warning 0`–`3`,
 every zap tile, the eight `swallow` tiles and the explosions (115 tiles).
 No trap, tree, altar, water or lava tile has a second DawnLike frame, and
-NetHack's own tiles have none. Frame 1 is drawn on an overlay layer
+NetHack's own tiles have none. In Painted the frames are the water, lava,
+fountain, sink, altar candles and magical and fire traps listed under
+[Tilesets](#tilesets). Frame 1 is drawn on an overlay layer
 inserted just above the cell's own layer, and the cell's tile is hidden
 meanwhile with a transparent alternative (id 4095) of the same tile; the
 cell keeps NetHack's tile throughout, and frame 0 is exactly what the map
@@ -372,7 +419,8 @@ godot --headless --path godot -s res://tests/game/terrain_animator_test.gd
 godot --headless --path godot -s res://tests/tiles/tileset_test.gd
 python3 tools/tilesets/dawnlike.py check
 python3 tools/tilesets/dcss.py check
-python3 -m unittest tools/test_pixelscale.py
+python3 tools/tilesets/painted/painted.py check
+python3 -m unittest tools/test_pixelscale.py tools/test_painted_tileset.py
 ```
 
 The first also presses dock and panel buttons in a real game and answers
@@ -393,4 +441,9 @@ fountain has three frames. `tileset_test` checks each tileset against the sheets
 comes from, the HD tilesets against their sources (same tiles mapped,
 Scale3x centres, smoothed rather than enlarged), the frame calls on a
 two-frame creature and a one-frame object, map files with 32 px and 24 px
-tiles, and an open map switching tile size.
+tiles, and an open map switching tile size; for Painted, that it loads at
+64 px, draws every feature and effect from its own sheets, leaves monsters
+and objects it does not draw to NetHack, and gives frames to every feature
+the terrain animator animates. `test_painted_tileset.py` tests the
+generator's rules (blank and wrong-size pictures, look-alike objects,
+monsters sharing pixels, coverage floors) on made-up pictures.

@@ -70,6 +70,9 @@ msgstr "默认图块为 DragonDePlatino 和 DawnBringer 的 DawnLike（CC BY 4.0
 msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 msgstr "Dungeon Crawl 图块取自 Dungeon Crawl Stone Soup（github.com/crawl/tiles），依 CC0 1.0 贡献至公共领域。"
 
+msgid "The Painted tiles are original art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."
+msgstr "Painted 图块是 Pixel Nethack 的原创美术，由其自身的脚本绘制，依 CC BY-SA 4.0 许可。"
+
 msgid "Settings"
 msgstr "设置"
 
@@ -102,6 +105,12 @@ msgstr "DawnLike，作者 DragonDePlatino 和 DawnBringer，CC BY 4.0；以 Scal
 
 msgid "NetHack's own tiles, scaled 3x with Scale3x"
 msgstr "NetHack 原有图块，以 Scale3x 放大 3 倍"
+
+msgid "Painted"
+msgstr "Painted"
+
+msgid "Original art for Pixel Nethack"
+msgstr "Pixel Nethack 原创美术"
 
 msgid "Close"
 msgstr "关闭"

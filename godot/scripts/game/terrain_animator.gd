@@ -2,7 +2,9 @@
 ## creatures: a tile with animation frames in the tileset cycles through
 ## them, and fountains, water, lava, altars, sinks and magical or fire traps
 ## get a small effect drawn over them (spray, ripple, glow), which works with
-## any tileset, NetHack's own one-frame tiles included.
+## any tileset, NetHack's own one-frame tiles included. On top of that it
+## lights the dungeon: torches on the top wall of lit rooms, and a warm
+## halo around torches, lava, altars, fire traps and fire explosions.
 ##
 ## It reads what the map draws: the NetHack tile of each cell of the
 ## MapView's background and foreground layers, told of every change by
@@ -13,8 +15,9 @@
 ## coordinates stay NetHack's tile at all times.
 ##
 ## Nothing here waits or is waited on: it runs on its own clock and input
-## never looks at it. `reduced` keeps the frames and drops the effects,
-## `off` shows every cell's first frame and draws nothing.
+## never looks at it. `reduced` keeps the frames, still torches and still
+## halos and drops everything that moves; `off` shows every cell's first
+## frame and draws nothing.
 class_name TerrainAnimator
 extends Node2D
 
@@ -39,6 +42,27 @@ const EFFECTS := {
 	"teleportation trap": "magic", "level teleporter": "magic", "magic portal": "magic",
 	"fire trap": "fire",
 }
+## Tiles whose name starts with this are a fire explosion.
+const BLAST_PREFIX := "explosion fiery "
+## Tiles whose name ends with this are a horizontal wall, in every wall style.
+const HWALL_SUFFIX := "walls horizontal"
+## The lit floor a torch needs below its wall. A dark room shows the floor
+## next to the hero with this tile too, see _check_torch().
+const LIT_FLOOR := "floor of a room"
+## Torches stand on a row's spots, one every this many cells.
+const TORCH_SPACING := 5
+## A lit floor this close to the hero may be lit only by the hero's
+## presence (the floor next to the hero in a dark room), so it does not
+## light a torch until seen from farther away.
+const HERO_REACH := 2
+## The strongest halo: the alpha of its centre, added to the floor.
+const HALO_MAX := 0.4
+## Light sources: {kind: [strength (times HALO_MAX), radius in tiles]}.
+const HALOS := {
+	"torch": [0.9, 2.0], "fire": [0.9, 1.7], "blast": [1.0, 1.8],
+	"altar": [0.6, 1.4], "lava": [0.4, 1.3],
+}
+const HALO_COLOUR := Color(1.0, 0.62, 0.28)
 ## NetHack's tiles from this one on are map features and effects; the ones
 ## before it are creatures and objects, which this animator leaves alone.
 const FIRST_FEATURE_NAME := "stone"
@@ -51,6 +75,16 @@ var mode := ""
 var _framed: Array[Dictionary] = [{}, {}]
 ## Foreground cells with an effect: {cell: kind}.
 var _effects := {}
+## {cell: "hwall" or "lit"} for horizontal walls and lit room floor, the
+## cell's terrain: its background tile, or its foreground one with none.
+var _ground := {}
+## Wall cells with a torch: {cell: true}. A torch, once lit, stays while the
+## cell is a horizontal wall, so it does not go out as the hero walks away.
+var _torches := {}
+## Torch spots held back only by the hero being near: {cell: true}.
+var _pending := {}
+var _hero := Vector2i(-1, -1)
+var _glow: Node2D
 ## Per layer: {cell: [atlas coords]} for cells this animator hid.
 var _hidden: Array[Dictionary] = [{}, {}]
 var _overlays: Array[TileMapLayer] = []
@@ -61,7 +95,9 @@ var _clock := 0.0
 var _since_draw := 0.0
 
 static var _kinds := {}
+static var _grounds := {}
 static var _first_feature := -1
+static var _halo_texture: Texture2D
 
 
 ## Animate `view`'s map. The animator must already be a child of it.
@@ -74,6 +110,13 @@ func setup(view: MapView) -> void:
 		view.add_child(over)
 		view.move_child(over, layer.get_index() + 1)
 		_overlays.append(over)
+	_glow = Node2D.new()
+	_glow.name = "Glow"
+	var additive := CanvasItemMaterial.new()
+	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow.material = additive
+	_glow.draw.connect(_draw_glow)
+	add_child(_glow)
 	mode = AnimationSettings.mode()
 	_sync_tileset()
 
@@ -90,6 +133,10 @@ func advance(seconds: float) -> void:
 	var now := AnimationSettings.mode()
 	if now != mode:
 		_set_mode(now)
+	if map_view.hero_cell() != _hero:
+		_hero = map_view.hero_cell()
+		for cell: Vector2i in _pending.keys():
+			_check_torch(cell)
 	if mode == "off":
 		return
 	_clock += seconds
@@ -98,11 +145,11 @@ func advance(seconds: float) -> void:
 		_frame_clock = fmod(_frame_clock, FRAME_SEC)
 		_frame += 1
 		_show_frames()
-	if mode == "on" and not _effects.is_empty():
+	if mode == "on" and not (_effects.is_empty() and _torches.is_empty()):
 		_since_draw += seconds
 		if _since_draw >= 1.0 / EFFECT_FPS:
 			_since_draw = 0.0
-			queue_redraw()
+			_redraw()
 
 
 # --- what the map draws -------------------------------------------------------
@@ -111,7 +158,10 @@ func advance(seconds: float) -> void:
 func note_cell(cell: Vector2i) -> void:
 	for layer_index in 2:
 		_read_cell(layer_index, cell)
-	queue_redraw()
+	_read_ground(cell)
+	_check_torch(cell)
+	_check_torch(cell + Vector2i.UP)
+	_redraw()
 
 
 ## The map was cleared: forget every cell.
@@ -122,16 +172,25 @@ func note_cleared() -> void:
 		if layer_index < _overlays.size():
 			_overlays[layer_index].clear()
 	_effects.clear()
-	queue_redraw()
+	_ground.clear()
+	_torches.clear()
+	_pending.clear()
+	_redraw()
 
 
 ## Read every cell of the map again.
 func rescan() -> void:
 	_unhide_all()
 	note_cleared()
+	var cells := {}
 	for layer_index in 2:
 		for cell in _layer(layer_index).get_used_cells():
 			_read_cell(layer_index, cell)
+			cells[cell] = true
+	for cell: Vector2i in cells:
+		_read_ground(cell)
+	for cell: Vector2i in cells:
+		_check_torch(cell)
 
 
 ## Called with every tileset change, after the MapView has redrawn with it.
@@ -170,6 +229,69 @@ func framed_count() -> int:
 
 func effect_count() -> int:
 	return _effects.size()
+
+
+## Whether `cell` carries a wall torch.
+func torch_at(cell: Vector2i) -> bool:
+	return _torches.has(cell)
+
+
+func torch_count() -> int:
+	return _torches.size()
+
+
+## Every light source on the map: {cell: kind}, kind a key of HALOS.
+func halo_sources() -> Dictionary:
+	var out := {}
+	for cell: Vector2i in _effects:
+		if HALOS.has(_effects[cell]):
+			out[cell] = _effects[cell]
+	for cell: Vector2i in _torches:
+		out[cell] = "torch"
+	return out
+
+
+## Whether halos (and torches) are drawn: in `on` and `reduced`.
+func halos_drawn() -> bool:
+	return mode != "off" and not halo_sources().is_empty()
+
+
+## The alpha of the halo of `cell` now, 0 for none: steady in `reduced`,
+## flickering in `on`, never above HALO_MAX.
+func halo_strength(cell: Vector2i) -> float:
+	var kind: String = "torch" if _torches.has(cell) else _effects.get(cell, "")
+	if mode == "off" or not HALOS.has(kind):
+		return 0.0
+	return HALO_MAX * float(HALOS[kind][0]) * _flicker(_seed(cell))
+
+
+## The height of the torch flame on `cell`, in tiles, 0 for none.
+func torch_flame(cell: Vector2i) -> float:
+	if mode == "off" or not _torches.has(cell):
+		return 0.0
+	return 0.34 * _flicker(_seed(cell))
+
+
+## Whether `cell`, a horizontal wall, is one of its row's torch spots. Fixed
+## by the position alone, one every TORCH_SPACING cells along a row, each
+## row shifted by its own amount.
+static func torch_spot(cell: Vector2i) -> bool:
+	var shift := int(_seed(Vector2i(0, cell.y)) * TORCH_SPACING)
+	return posmod(cell.x + shift, TORCH_SPACING) == 0
+
+
+## The sides of water `cell` that meet a seen cell of something else:
+## Vector2i.UP, DOWN, LEFT and RIGHT.
+func shore_sides(cell: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if _effects.get(cell, "") != "water":
+		return out
+	var fg := map_view.foreground_layer()
+	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var n := cell + side
+		if _effects.get(n, "") != "water" and fg.get_cell_source_id(n) >= 0:
+			out.append(side)
+	return out
 
 
 func overlay(layer_index: int) -> TileMapLayer:
@@ -212,6 +334,48 @@ static func _load_names() -> void:
 			_kinds[i] = EFFECTS[tile_name]
 		elif tile_name.ends_with("altar"):
 			_kinds[i] = "altar"
+		elif tile_name.begins_with(BLAST_PREFIX):
+			_kinds[i] = "blast"
+		if tile_name.ends_with(HWALL_SUFFIX):
+			_grounds[i] = "hwall"
+		elif tile_name == LIT_FLOOR:
+			_grounds[i] = "lit"
+
+
+# --- torches -----------------------------------------------------------------
+
+func _read_ground(cell: Vector2i) -> void:
+	var tile := _tile_at(BACKGROUND, cell)
+	if tile < 0:
+		tile = _tile_at(FOREGROUND, cell)
+	var kind: String = _grounds.get(tile, "")
+	if kind == "":
+		_ground.erase(cell)
+	else:
+		_ground[cell] = kind
+
+
+## Light a torch on `wall` if it is a horizontal wall on a torch spot with
+## lit room floor directly below. Doors, corners and T-junctions have tiles
+## of their own and are never a horizontal wall. A torch that is lit stays
+## until the wall is redrawn as something else or the map is cleared.
+func _check_torch(wall: Vector2i) -> void:
+	if _ground.get(wall, "") != "hwall" or not torch_spot(wall):
+		_torches.erase(wall)
+		_pending.erase(wall)
+		return
+	if _torches.has(wall):
+		return
+	var below := wall + Vector2i.DOWN
+	if _ground.get(below, "") != "lit":
+		_pending.erase(wall)
+		return
+	var hero := map_view.hero_cell()
+	if hero.x >= 0 and maxi(absi(hero.x - below.x), absi(hero.y - below.y)) <= HERO_REACH:
+		_pending[wall] = true
+		return
+	_pending.erase(wall)
+	_torches[wall] = true
 
 
 # --- frames -------------------------------------------------------------------
@@ -348,22 +512,83 @@ func _set_mode(value: String) -> void:
 	if mode == "off":
 		_frame = 0
 	_show_frames()
-	queue_redraw()
+	_redraw()
 
 
 # --- effects ------------------------------------------------------------------
 
+func _redraw() -> void:
+	queue_redraw()
+	if _glow:
+		_glow.queue_redraw()
+
+
 func _draw() -> void:
-	if mode != "on" or _effects.is_empty() or map_view == null:
+	if mode == "off" or map_view == null:
 		return
 	var ts := float(map_view.tile_size)
 	var view := _visible_cells()
-	for y in range(view.position.y, view.end.y):
-		for x in range(view.position.x, view.end.x):
-			var cell := Vector2i(x, y)
-			var kind: String = _effects.get(cell, "")
-			if kind != "":
-				_draw_effect(kind, Vector2(cell) * ts, ts, _seed(cell))
+	for cell: Vector2i in _torches:
+		if view.has_point(cell):
+			_draw_torch(cell, Vector2(cell) * ts, ts)
+	if mode != "on":
+		return
+	for cell: Vector2i in _effects:
+		if view.has_point(cell):
+			_draw_effect(_effects[cell], cell, Vector2(cell) * ts, ts, _seed(cell))
+
+
+## The halos, on the additive Glow child: a soft round light per source,
+## centred on the source (a torch's low on its wall, so it lights the wall
+## and the floor below).
+func _draw_glow() -> void:
+	if mode == "off" or map_view == null:
+		return
+	var ts := float(map_view.tile_size)
+	var view := _visible_cells().grow(2)
+	var tex := _halo()
+	for cell: Vector2i in _torches:
+		if view.has_point(cell):
+			_draw_halo(tex, cell, "torch", Vector2(cell) * ts + Vector2(0.5, 1.05) * ts, ts)
+	for cell: Vector2i in _effects:
+		var kind: String = _effects[cell]
+		if HALOS.has(kind) and view.has_point(cell):
+			_draw_halo(tex, cell, kind, (Vector2(cell) + Vector2(0.5, 0.5)) * ts, ts)
+
+
+func _draw_halo(tex: Texture2D, cell: Vector2i, kind: String, centre: Vector2, ts: float) -> void:
+	var f := _flicker(_seed(cell))
+	var r := float(HALOS[kind][1]) * ts * (0.96 + 0.04 * f)
+	var col := HALO_COLOUR
+	col.a = HALO_MAX * float(HALOS[kind][0]) * f
+	_glow.draw_texture_rect(tex, Rect2(centre - Vector2(r, r), Vector2(r, r) * 2.0), false, col)
+
+
+## A light's flicker, 1.0 when still: in `on` it wavers between about 0.75
+## and 1.0, never above, so HALO_MAX stays the cap.
+func _flicker(phase: float) -> float:
+	if mode != "on":
+		return 1.0
+	var t := _clock
+	return 0.875 + 0.08 * sin(t * 8.3 + phase * 21.0) + 0.045 * sin(t * 19.7 + phase * 5.0)
+
+
+## A soft round light, white, fading out to the rim.
+static func _halo() -> Texture2D:
+	if _halo_texture == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.55),
+				Color(1, 1, 1, 0.15), Color(1, 1, 1, 0)])
+		var tex := GradientTexture2D.new()
+		tex.gradient = g
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.5)
+		tex.fill_to = Vector2(1.0, 0.5)
+		tex.width = 64
+		tex.height = 64
+		_halo_texture = tex
+	return _halo_texture
 
 
 ## The map cells the screen shows, clamped to the map.
@@ -384,13 +609,14 @@ static func _seed(cell: Vector2i) -> float:
 	return fposmod(sin(cell.x * 12.9898 + cell.y * 78.233) * 43758.5453, 1.0)
 
 
-func _draw_effect(kind: String, origin: Vector2, ts: float, phase: float) -> void:
+func _draw_effect(kind: String, cell: Vector2i, origin: Vector2, ts: float, phase: float) -> void:
 	var px := maxf(1.0, ts / 16.0)
 	var t := _clock
 	match kind:
 		"fountain":
 			_draw_fountain(origin, ts, px, t, phase)
 		"water":
+			_draw_water(cell, origin, ts, px, t, phase)
 			_draw_ripple(origin, ts, px, t, phase)
 		"lava":
 			_draw_lava(origin, ts, px, t, phase)
@@ -401,6 +627,7 @@ func _draw_effect(kind: String, origin: Vector2, ts: float, phase: float) -> voi
 		"magic":
 			_draw_sparkles(origin, ts, px, t, phase)
 		"fire":
+			_draw_brazier(origin, ts, px, t, phase)
 			_draw_embers(origin, ts, px, t, phase)
 
 
@@ -481,3 +708,64 @@ func _draw_embers(o: Vector2, ts: float, px: float, t: float, phase: float) -> v
 		var p := o + Vector2(0.3 + 0.4 * fposmod(phase * (5.0 + i), 1.0) + 0.05 * sin(u * 9.0),
 				0.8 - 0.6 * u) * ts
 		draw_rect(Rect2(p, Vector2(px, px)), Color(1.0, 0.55 + 0.3 * (1.0 - u), 0.15, 0.9 * (1.0 - u)))
+
+
+## A wall torch: an iron bracket on the wall, a flame on it that wavers in
+## `on` and stands still in `reduced`.
+func _draw_torch(cell: Vector2i, o: Vector2, ts: float) -> void:
+	var px := maxf(1.0, ts / 16.0)
+	var x := o.x + 0.5 * ts
+	var top := o.y + 0.5 * ts
+	draw_rect(Rect2(x - px, top, px * 2.0, 0.38 * ts), Color(0.2, 0.15, 0.11))
+	draw_rect(Rect2(x - 0.1 * ts, top, 0.2 * ts, px * 1.5), Color(0.4, 0.3, 0.2))
+	draw_rect(Rect2(x - 0.07 * ts, top + 0.24 * ts, 0.14 * ts, px), Color(0.3, 0.23, 0.16))
+	var h := torch_flame(cell) * ts
+	var w := 0.1 * ts
+	var sway := 0.0
+	if mode == "on":
+		sway = 0.03 * ts * sin(_clock * 6.1 + _seed(cell) * 17.0)
+	var base := Vector2(x, top)
+	draw_colored_polygon(PackedVector2Array([base + Vector2(-w, 0), base + Vector2(w, 0),
+			base + Vector2(sway, -h)]), Color(1.0, 0.5, 0.12, 0.95))
+	draw_colored_polygon(PackedVector2Array([base + Vector2(-w * 0.5, 0), base + Vector2(w * 0.5, 0),
+			base + Vector2(sway * 0.6, -h * 0.6)]), Color(1.0, 0.88, 0.45, 0.95))
+
+
+## A brazier's fire on a fire trap: four tongues of flame of their own
+## heights, flickering, a hot core at their foot.
+func _draw_brazier(o: Vector2, ts: float, px: float, t: float, phase: float) -> void:
+	var foot := o.y + 0.78 * ts
+	for i in 4:
+		var cx := o.x + (0.3 + 0.13 * i) * ts
+		var lick := 0.5 + 0.3 * sin(t * (9.0 + i * 2.3) + phase * 11.0 + i * 1.7) \
+				+ 0.2 * sin(t * 15.1 + i * 2.9)
+		var h := (0.22 + 0.18 * lick) * ts * (1.0 if i in [1, 2] else 0.75)
+		var w := 0.08 * ts
+		var tip := Vector2(cx + 0.03 * ts * sin(t * 5.0 + i), foot - h)
+		draw_colored_polygon(PackedVector2Array([Vector2(cx - w, foot), Vector2(cx + w, foot), tip]),
+				Color(1.0, 0.42 + 0.1 * lick, 0.1, 0.85))
+		draw_colored_polygon(PackedVector2Array([Vector2(cx - w * 0.45, foot), Vector2(cx + w * 0.45, foot),
+				Vector2(tip.x, foot - h * 0.55)]), Color(1.0, 0.85, 0.35, 0.9))
+	draw_rect(Rect2(o.x + 0.25 * ts, foot - px, 0.5 * ts, px * 1.5), Color(1.0, 0.75, 0.3, 0.8))
+
+
+## Slow light bands drifting across the water, in step from cell to cell so
+## they read as one surface, and a shimmer along the shore.
+func _draw_water(cell: Vector2i, o: Vector2, ts: float, px: float, t: float, phase: float) -> void:
+	for b in 2:
+		var u := fposmod(t * 0.12 + cell.x * 0.17 + b * 0.5, 1.0)
+		var y := o.y + u * ts
+		var h := minf(0.1 * ts, o.y + ts - y)
+		draw_rect(Rect2(o.x, y, ts, h), Color(0.75, 0.9, 1.0, 0.09 if b == 0 else 0.06))
+	for side in shore_sides(cell):
+		var a := 0.25 + 0.2 * sin(t * 3.0 + phase * 17.0 + side.x * 1.3 + side.y * 2.1)
+		var col := Color(0.85, 0.97, 1.0, a)
+		match side:
+			Vector2i.UP:
+				draw_rect(Rect2(o, Vector2(ts, px)), col)
+			Vector2i.DOWN:
+				draw_rect(Rect2(o + Vector2(0, ts - px), Vector2(ts, px)), col)
+			Vector2i.LEFT:
+				draw_rect(Rect2(o, Vector2(px, ts)), col)
+			Vector2i.RIGHT:
+				draw_rect(Rect2(o + Vector2(ts - px, 0), Vector2(px, ts)), col)

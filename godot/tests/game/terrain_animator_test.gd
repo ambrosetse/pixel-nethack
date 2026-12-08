@@ -14,6 +14,8 @@ var failures: PackedStringArray = []
 var fountain := -1
 var floor_tile := -1
 var pool := -1
+var hwall := -1
+var dark_floor := -1
 
 
 func _initialize() -> void:
@@ -29,6 +31,8 @@ func _initialize() -> void:
 	fountain = TerrainAnimator.tile_named("fountain")
 	floor_tile = TerrainAnimator.tile_named("floor of a room")
 	pool = TerrainAnimator.tile_named("pool")
+	hwall = TerrainAnimator.tile_named("main walls horizontal")
+	dark_floor = TerrainAnimator.tile_named("dark part of a room")
 	_run.call_deferred()
 
 
@@ -49,6 +53,15 @@ func _run() -> void:
 	_test_nethack_tiles()
 	_test_tile_size_switch()
 	_test_three_frames()
+	_test_torch_spots()
+	_test_torches_lit_room()
+	_test_torches_dark_room()
+	_test_torches_excluded()
+	_test_torches_stable()
+	_test_torches_near_hero()
+	_test_halo_sources()
+	_test_ambience_modes()
+	_test_water_shore()
 	_finish()
 
 
@@ -63,7 +76,9 @@ func _reset() -> void:
 	AnimationSettings.set_mode("on")
 	terrain.advance(0.0)
 	map.clear_map()
+	map.set_hero(-1, -1)
 	terrain.note_cleared()
+	terrain.advance(0.0)
 	if terrain.frame() % 2 == 1:
 		_next_frame()
 
@@ -296,6 +311,244 @@ func _test_three_frames() -> void:
 	DirAccess.remove_absolute(map_path)
 	map.apply_tileset(Tilesets.get_tileset("dawnlike"))
 	terrain.advance(0.0)
+
+
+# --- ambience ---------------------------------------------------------------------
+
+## The torch spots of row `y` from x `from` to `to`, inclusive.
+func _spots(y: int, from: int, to: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for x in range(from, to + 1):
+		if TerrainAnimator.torch_spot(Vector2i(x, y)):
+			out.append(Vector2i(x, y))
+	return out
+
+
+## A room's top wall on row `y` from `from` to `to`, and its floor below.
+func _room_top(y: int, from: int, to: int, floor_below: int) -> void:
+	for x in range(from, to + 1):
+		_draw(Vector2i(x, y), hwall)
+		_draw(Vector2i(x, y + 1), floor_below)
+
+
+func _torch_set() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for y in MapView.MAP_ROWS:
+		for x in MapView.MAP_COLUMNS:
+			if terrain.torch_at(Vector2i(x, y)):
+				out.append(Vector2i(x, y))
+	return out
+
+
+func _test_torch_spots() -> void:
+	var row := _spots(3, 1, 79)
+	var spaced := row.size() >= 14
+	for i in range(1, row.size()):
+		spaced = spaced and row[i].x - row[i - 1].x == TerrainAnimator.TORCH_SPACING
+	_check(spaced, "torch spots: one every %d cells along a row" % TerrainAnimator.TORCH_SPACING)
+	var shifted := false
+	for y in range(1, 20):
+		shifted = shifted or _spots(y, 1, 5) != _spots(3, 1, 5)
+	_check(shifted, "and the rows are not all in step")
+
+
+func _test_torches_lit_room() -> void:
+	_reset()
+	map.set_hero(60, 18)
+	_room_top(3, 10, 30, floor_tile)
+	var want := _spots(3, 10, 30)
+	_check(not want.is_empty() and _torch_set() == want,
+			"a lit room's top wall gets a torch on each of its spots (%d)" % want.size())
+	var none_close := true
+	var got := _torch_set()
+	for i in got.size():
+		for j in range(i + 1, got.size()):
+			if got[i].y == got[j].y and absi(got[i].x - got[j].x) <= 3:
+				none_close = false
+	_check(none_close, "no two torches within 3 cells on a row")
+	_check(terrain.halo_sources().get(want[0], "") == "torch", "a torch is a light source")
+	# Bottom wall: the floor is above it, not below.
+	_reset()
+	map.set_hero(60, 18)
+	for x in range(10, 31):
+		_draw(Vector2i(x, 8), floor_tile)
+		_draw(Vector2i(x, 9), hwall)
+	_check(terrain.torch_count() == 0, "a bottom wall, floor above it, gets none")
+
+
+func _test_torches_dark_room() -> void:
+	_reset()
+	map.set_hero(60, 18)
+	_room_top(3, 10, 30, dark_floor)
+	_check(terrain.torch_count() == 0, "a dark room's top wall gets none")
+	# The hero walks along under the wall of a dark room: the floor next to
+	# the hero shows as lit floor, and as dark floor once the hero moves on.
+	_reset()
+	for x in range(10, 31):
+		_draw(Vector2i(x, 3), hwall)
+		_draw(Vector2i(x, 4), dark_floor)
+	for x in range(11, 30):
+		map.set_hero(x, 4)
+		terrain.advance(0.0)
+		for dx in [-1, 0, 1]:
+			_draw(Vector2i(x + dx, 4), floor_tile)
+		_draw(Vector2i(x - 2, 4), dark_floor)
+	_check(terrain.torch_count() == 0, "the floor lit next to the hero in a dark room lights none")
+
+
+func _test_torches_excluded() -> void:
+	_reset()
+	map.set_hero(60, 18)
+	var spot := _spots(3, 10, 30)[0]
+	for tile_name in ["horizontal closed door", "horizontal open door", "no door", "main walls tlcorn",
+			"main walls trcorn", "main walls tdwall", "main walls tuwall", "main walls cross wall",
+			"main walls vertical"]:
+		_draw(spot, TerrainAnimator.tile_named(tile_name))
+		_draw(spot + Vector2i.DOWN, floor_tile)
+		_check(not terrain.torch_at(spot), "no torch on a %s" % tile_name)
+	_draw(spot, hwall)
+	_check(terrain.torch_at(spot), "the same spot as a horizontal wall gets one")
+	_draw(spot, TerrainAnimator.tile_named("horizontal open door"))
+	_check(not terrain.torch_at(spot), "and loses it when it becomes a door")
+	_draw(spot, TerrainAnimator.tile_named("mines walls horizontal"))
+	_check(terrain.torch_at(spot), "any wall style's horizontal wall takes a torch (the mines')")
+	var off_spot := spot + Vector2i.RIGHT
+	_draw(off_spot, hwall)
+	_draw(off_spot + Vector2i.DOWN, floor_tile)
+	_check(not terrain.torch_at(off_spot), "a wall between spots gets none")
+
+
+func _test_torches_stable() -> void:
+	_reset()
+	map.set_hero(60, 18)
+	_room_top(3, 10, 30, floor_tile)
+	_room_top(12, 40, 70, floor_tile)
+	var first := _torch_set()
+	# Redrawn in another order: floor first, right to left.
+	map.clear_map()
+	terrain.note_cleared()
+	for x in range(70, 39, -1):
+		_draw(Vector2i(x, 13), floor_tile)
+		_draw(Vector2i(x, 12), hwall)
+	for x in range(30, 9, -1):
+		_draw(Vector2i(x, 4), floor_tile)
+		_draw(Vector2i(x, 3), hwall)
+	_check(not first.is_empty() and _torch_set() == first, "the map redrawn in another order: the same torches")
+	terrain.rescan()
+	_check(_torch_set() == first, "a rescan: the same torches")
+	map.apply_tileset(Tilesets.get_tileset("nethack_hd"))
+	terrain.advance(0.0)
+	_check(_torch_set() == first, "another tileset: the same torches")
+	map.apply_tileset(Tilesets.get_tileset("dawnlike"))
+	terrain.advance(0.0)
+	# The hero walks under a torch, a creature over the floor below.
+	var spot: Vector2i = first[0]
+	map.set_hero(spot.x, spot.y + 1)
+	_draw(spot + Vector2i.DOWN, JACKAL_TILE, floor_tile)
+	terrain.advance(0.0)
+	map.set_hero(spot.x + 1, spot.y + 1)
+	_draw(spot + Vector2i.DOWN, floor_tile)
+	terrain.advance(0.0)
+	_check(_torch_set() == first, "the hero walking under a torch: the same torches")
+	# The hero leaves; the floor is remembered as dark.
+	map.set_hero(60, 18)
+	terrain.advance(0.0)
+	for x in range(10, 31):
+		_draw(Vector2i(x, 4), dark_floor)
+	_check(_torch_set() == first, "the room remembered dark once the hero leaves: they stay")
+
+
+func _test_torches_near_hero() -> void:
+	_reset()
+	var spot := _spots(3, 10, 30)[0]
+	map.set_hero(spot.x, spot.y + 1)
+	terrain.advance(0.0)
+	_room_top(3, 10, 30, floor_tile)
+	_check(not terrain.torch_at(spot), "lit floor right by the hero does not light a torch yet")
+	map.set_hero(spot.x + 6, spot.y + 4)
+	terrain.advance(0.0)
+	_check(terrain.torch_at(spot), "it lights once the hero has moved off and it is still lit")
+
+
+func _test_halo_sources() -> void:
+	_reset()
+	var cells := {
+		Vector2i(5, 15): "molten lava", Vector2i(7, 15): "wall of lava", Vector2i(9, 15): "fire trap",
+		Vector2i(11, 15): "chaotic altar", Vector2i(13, 15): "explosion fiery middle center",
+		Vector2i(15, 15): "fountain", Vector2i(17, 15): "pool", Vector2i(19, 15): "magic trap",
+	}
+	for c: Vector2i in cells:
+		_draw(c, TerrainAnimator.tile_named(cells[c]))
+	var src := terrain.halo_sources()
+	_check(src.get(Vector2i(5, 15)) == "lava" and src.get(Vector2i(7, 15)) == "lava"
+			and src.get(Vector2i(9, 15)) == "fire" and src.get(Vector2i(11, 15)) == "altar"
+			and src.get(Vector2i(13, 15)) == "blast",
+			"halos: lava, wall of lava, fire trap, altar and a fire explosion")
+	_check(not src.has(Vector2i(15, 15)) and not src.has(Vector2i(17, 15)) and not src.has(Vector2i(19, 15)),
+			"and none on a fountain, water or a magic trap")
+	_check(TerrainAnimator.effect_kind(TerrainAnimator.tile_named("explosion frosty middle center")) == "",
+			"a frost explosion is not a light")
+	var capped := true
+	var moved := false
+	var before := terrain.halo_strength(Vector2i(9, 15))
+	for step in 30:
+		terrain.advance(0.037)
+		for c: Vector2i in src:
+			var a := terrain.halo_strength(c)
+			capped = capped and a > 0.0 and a <= TerrainAnimator.HALO_MAX + 0.0001
+		moved = moved or not is_equal_approx(terrain.halo_strength(Vector2i(9, 15)), before)
+	_check(capped, "every halo stays at or under HALO_MAX (%.2f)" % TerrainAnimator.HALO_MAX)
+	_check(moved, "on: the halos flicker")
+	_draw(Vector2i(5, 15), floor_tile)
+	_check(not terrain.halo_sources().has(Vector2i(5, 15)), "a redrawn cell drops its halo")
+
+
+func _test_ambience_modes() -> void:
+	_reset()
+	map.set_hero(60, 18)
+	_room_top(3, 10, 30, floor_tile)
+	var trap := Vector2i(20, 6)
+	_draw(trap, TerrainAnimator.tile_named("fire trap"))
+	var torch: Vector2i = _torch_set()[0]
+	var flames := {}
+	for step in 10:
+		terrain.advance(0.043)
+		flames[snappedf(terrain.torch_flame(torch), 0.0001)] = true
+	_check(terrain.halos_drawn() and terrain.effects_drawn() and flames.size() > 1,
+			"on: torches, halos and effects drawn, the flame flickering")
+	AnimationSettings.set_mode("reduced")
+	terrain.advance(0.0)
+	var flame := terrain.torch_flame(torch)
+	var halo := terrain.halo_strength(trap)
+	var still := true
+	for step in 10:
+		terrain.advance(0.043)
+		still = still and terrain.torch_flame(torch) == flame and terrain.halo_strength(trap) == halo
+	_check(terrain.halos_drawn() and terrain.torch_count() > 0 and not terrain.effects_drawn(),
+			"reduced: torches and halos drawn, no moving effects")
+	_check(still and flame > 0.0 and halo > 0.0, "reduced: torch flames and halos hold still")
+	AnimationSettings.set_mode("off")
+	terrain.advance(0.0)
+	_check(not terrain.halos_drawn() and not terrain.effects_drawn()
+			and terrain.torch_flame(torch) == 0.0 and terrain.halo_strength(trap) == 0.0,
+			"off: no torch, halo or effect drawn")
+	AnimationSettings.set_mode("on")
+	terrain.advance(0.0)
+	_check(terrain.torch_at(torch) and terrain.halos_drawn(), "on again: the torches are back")
+
+
+func _test_water_shore() -> void:
+	_reset()
+	var a := Vector2i(10, 12)
+	var b := Vector2i(11, 12)
+	_draw(a, pool)
+	_draw(b, pool)
+	_draw(Vector2i(9, 12), floor_tile)
+	_draw(Vector2i(10, 11), floor_tile)
+	var sides := terrain.shore_sides(a)
+	_check(sides.size() == 2 and sides.has(Vector2i.LEFT) and sides.has(Vector2i.UP),
+			"water shimmers on the sides that meet land")
+	_check(terrain.shore_sides(b).is_empty(), "but not beside water or an unseen cell")
 
 
 func _finish() -> void:

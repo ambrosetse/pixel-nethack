@@ -20,8 +20,10 @@ a GDExtension window port.
   facing the way they go. Every creature idles in place. Attacks wind up and lunge, with an
   original slash, claw or bite mark, sparks and a recoil on a hit, and a whiff and a sidestep on
   a miss. A new level fades in, picked-up items hop and heavy hits shake the camera. Fountains
-  spray, water ripples, lava glows, altars flicker, and features with a second DawnLike frame
-  animate. Settings turns them down or off.
+  spray, water ripples and shimmers, lava glows, altars flicker, fire traps burn like braziers,
+  and features with a second DawnLike frame animate. Lit rooms have flickering wall torches, and
+  torches, lava, altars and fire cast a warm glow, in every tileset. Settings turns them down
+  or off.
 - **Languages:** English, Traditional and Simplified Chinese, Korean and Japanese, interface and
   game text alike (pick one in Settings). The game-text translations come from
   [game-nethack-client](https://github.com/ambrosetse/game-nethack-client), see

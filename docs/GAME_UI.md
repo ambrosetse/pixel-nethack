@@ -350,13 +350,15 @@ get one, and neither does a dark room (`dark part of a room`). The spots are
 fixed by the cell's position alone, one every 5 cells along a row with each
 row shifted by its own amount, so the same walls get the same torches
 however the map is redrawn. A dark room also shows the floor around the
-hero as `floor of a room`, at most 3 cells along a row (4 for a moment as
+hero as `floor of a room`, usually 3 cells along a row (4 for a moment as
 the hero steps), so the floor below a torch must be part of a lit stretch
 of at least 5 cells along its row. That needs nothing of where the hero is,
 which the map learns only after the cells; a torch spot within 2 cells of a
 room's side wall gets one only if the floor is lit 5 cells the other way,
 and a room narrower than 5 cells gets none. A hero carrying a light that
-reaches far enough would light some in a dark room. A torch once lit stays
+reaches far enough would light some in a dark room, and so, rarely, can a
+jump or a short teleport within one, which can leave 5 cells lit for a
+moment. A torch once lit stays
 until its wall is redrawn as something else or the map is cleared (a
 tileset switch keeps it), so it does not go out as the hero leaves the
 room. Decoration only: no game state is implied.

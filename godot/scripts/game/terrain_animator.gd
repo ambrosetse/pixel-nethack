@@ -52,9 +52,11 @@ const LIT_FLOOR := "floor of a room"
 ## Torches stand on a row's spots, one every this many cells.
 const TORCH_SPACING := 5
 ## The lit floor below a torch must be part of a lit stretch of at least
-## this many cells along its row. A dark room shows at most the 3 cells
-## around the hero lit (4 for a moment while the hero steps), so it never
-## qualifies, whatever the hero's cell is known to be.
+## this many cells along its row. A dark room usually shows only the 3
+## cells around the hero lit (4 for a moment while the hero steps), so it
+## does not qualify, whatever the hero's cell is known to be. A jump or a
+## short teleport within the room can leave 5 lit for a moment, so in rare
+## cases a dark room gets a torch.
 const TORCH_RUN := 5
 ## The strongest one light gets: the alpha of its centre, added to the
 ## floor. Lights that overlap add up.

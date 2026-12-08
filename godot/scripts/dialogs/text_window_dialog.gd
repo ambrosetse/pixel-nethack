@@ -21,7 +21,7 @@ func setup(p_session: Object, p_window: int, lines: PackedStringArray) -> TextWi
 	text_view.autowrap_mode = TextServer.AUTOWRAP_OFF
 	text_view.add_theme_font_override("normal_font", DialogStyle.mono_font())
 	text_view.add_theme_font_size_override("normal_font_size", DialogStyle.SMALL_FONT_SIZE)
-	text_view.add_theme_color_override("default_color", DialogStyle.TEXT)
+	text_view.theme_type_variation = "TextWindow"
 	text_view.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	text_view.text = GameText.page(lines)
 	text_view.size_flags_vertical = Control.SIZE_EXPAND_FILL

@@ -8,7 +8,10 @@
 ## does not cover falls back to NetHack's; that objects that look alike in
 ## NetHack look alike in DawnLike; that the number of tiles DawnLike covers
 ## has not dropped; Dungeon Crawl at 32 px, its sprites, its coverage, its
-## Scale2x fallbacks and its frames (up to eight); the setting's round trip through user://settings.cfg,
+## Scale2x fallbacks and its frames (up to eight); Painted at 64 px, every
+## dungeon feature and effect drawn from its own sheets, a tile it leaves
+## out falling back to NetHack's, and the frames of the terrain the
+## animator animates; the setting's round trip through user://settings.cfg,
 ## keeping other sections; that the Settings view, the title screen and
 ## the game menu reach it and an open map redraws at once; the animation
 ## setting in the same view; and that the back button closes the view. Needs `scons`
@@ -33,6 +36,32 @@ const DCSS_SAMPLES := [
 ]
 ## Tiles Dungeon Crawl leaves to NetHack.
 const DCSS_FALLBACKS := ["egg", "dig beam", "nothing"]
+const PAINTED_MAP := "res://tilesets/painted/map.json"
+## Kinds of tile Painted draws every one of.
+const PAINTED_FULL := ["feature", "effect", "other", "object"]
+## One tile of each kind of feature and effect Painted draws.
+const PAINTED_SAMPLES := [
+	"stone", "main walls tlcorn", "gehennom walls cross wall", "floor of a room", "dark part of a room",
+	"corridor", "horizontal closed door", "staircase up", "ladder down", "lawful altar", "fountain",
+	"pool", "molten lava", "tree", "bear trap", "magic portal", "fire zap 2 3", "lightning zap 6 1",
+	"explosion frosty top left", "swallow bottom center", "warning 5", "valid position", "unexplored",
+	"long sword", "elven mithril-coat", "wooden / adornment", "circular / amulet of ESP", "large box",
+	"apple", "ruby / gain ability", "ZELGO MER / enchant armor", "parchment / dig", "glass / light",
+	"gold piece", "white / diamond", "boulder", "statue", "heavy iron ball", "iron chain",
+	"splash of venom / splash of blinding venom", "strange object", "weapon / generic weapon",
+]
+## Objects NetHack shows alike: one picture in Painted, so neither gives
+## the other away.
+const PAINTED_ALIKE := [
+	["white / diamond", "white / worthless piece of white glass"],
+	["wooden shield / small shield", "wooden shield / shield of drain resistance"],
+	["bag / sack", "bag / bag of holding"],
+	["Amulet of Yendor / Amulet of Yendor", "Amulet of Yendor / cheap plastic imitation of the Amulet of Yendor"],
+	["gray / luckstone", "gray / flint"],
+]
+## Tiles with animation frames in Painted, and how many.
+const PAINTED_FRAMES := {"fountain": 4, "pool": 4, "water": 4, "molten lava": 4, "wall of lava": 4,
+		"sink": 2, "fire trap": 3, "magic trap": 4}
 
 ## One tile of each kind DawnLike should draw, by its key in map.json.
 const SAMPLES := [
@@ -69,6 +98,7 @@ func _initialize() -> void:
 	_check_nethack()
 	_check_dawnlike()
 	_check_dcss()
+	_check_painted()
 	_check_hd()
 	_check_frames()
 	_check_other_sizes()
@@ -177,6 +207,74 @@ func _check_dcss() -> void:
 		_check(t.frame_count(i) == c[1] and sprite != null and _same(_frame_pixels(t, i, c[2]), sprite),
 				"dcss: %s has %d frames, and frame %d is %s" % [c[0], c[1], c[2], c[3]])
 	_check(t.frame_count(_index("long sword")) == 1, "dcss: a long sword has one frame")
+
+
+func _check_painted() -> void:
+	print("== Painted tileset")
+	var t := Tilesets.get_tileset("painted")
+	var n := Tilesets.get_tileset("nethack")
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PAINTED_MAP))
+	_check(t.id == "painted" and t.tile_size == 64 and t.tile_count == n.tile_count,
+			"Painted loads at 64 px, in NetHack's tile order")
+	_check(Tilesets.display_name("painted") == "Painted"
+			and Tilesets.credit("painted") == "Original art for Pixel Nethack", "Painted is credited as original art")
+	var expected := 0
+	for cls: String in info["coverage"]:
+		var cov: Array = info["coverage"][cls]
+		expected += int(cov[0])
+		if cls in PAINTED_FULL:
+			_check(int(cov[0]) == int(cov[1]), "painted: every %s tile is drawn (%d of %d)" % [cls, cov[0], cov[1]])
+	print("  Painted draws %d of %d tiles" % [t.mapped_count, t.tile_count])
+	_check(t.mapped_count == expected, "every tile in its map.json was drawn (%d of %d)" % [t.mapped_count, expected])
+	var folder := PAINTED_MAP.get_base_dir()
+	var sheets := {}
+	for key in PAINTED_SAMPLES:
+		var i := _index(key)
+		var where: Array = info["tiles"].get(key, [])
+		if where.is_empty():
+			_check(false, "painted: map.json lists %s" % key)
+			continue
+		var path: String = info["sheets"][int(where[0])]
+		if not sheets.has(path):
+			sheets[path] = MapTileset._read_png(folder.path_join(path))
+		var sprite: Image = sheets[path].get_region(
+				Rect2i(Vector2i(int(where[1]), int(where[2])) * 64, Vector2i(64, 64)))
+		_check(t.is_mapped(i) and _same(_pixels(t, i), sprite), "painted: %s is its picture on %s" % [key, path])
+	# A kind Painted does not draw yet is NetHack's, enlarged to 64 px.
+	for key in ["giant ant,male", "long sword"]:
+		if info["tiles"].has(key):
+			continue
+		var i := _index(key)
+		var nearest := _pixels(Tilesets.get_tileset("nethack_hd"), i)
+		nearest.resize(64, 64, Image.INTERPOLATE_NEAREST)
+		_check(not t.is_mapped(i) and _same(_pixels(t, i), nearest),
+				"painted: %s falls back to NetHack's tile" % key)
+	for key: String in PAINTED_FRAMES:
+		var i := _index(key)
+		var want: int = PAINTED_FRAMES[key]
+		var frames: Array = info["frames"].get(key, [])
+		_check(t.frame_count(i) == want and frames.size() == want - 1,
+				"painted: %s has %d frames (has %d)" % [key, want, t.frame_count(i)])
+		if frames.is_empty():
+			continue
+		var where: Array = frames[0]
+		var path: String = info["sheets"][int(where[0])]
+		if not sheets.has(path):
+			sheets[path] = MapTileset._read_png(folder.path_join(path))
+		_check(_same(_frame_pixels(t, i, 1), sheets[path].get_region(
+				Rect2i(Vector2i(int(where[1]), int(where[2])) * 64, Vector2i(64, 64))))
+				and not _same(_frame_pixels(t, i, 1), _pixels(t, i)),
+				"painted: frame 1 of %s is its own picture" % key)
+	# Every feature the terrain animator animates has frames in Painted.
+	for i in t.tile_count:
+		if TerrainAnimator.is_feature(i) and TerrainAnimator.effect_kind(i) != "":
+			_check(t.frame_count(i) > 1, "painted: %s, which the animator animates, has frames" % names[i])
+	_check(t.frame_count(_index("arrow trap")) == 1, "painted: an arrow trap is still")
+	for pair: Array in PAINTED_ALIKE:
+		_check(_same(_pixels(t, _index(pair[0])), _pixels(t, _index(pair[1]))),
+				"painted: %s and %s, which NetHack shows alike, are one picture" % pair)
+	_check(not _same(_pixels(t, _index("ruby / gain ability")), _pixels(t, _index("pink / restore ability"))),
+			"painted: potions of different colours look different")
 
 
 func _check_hd() -> void:
@@ -361,6 +459,19 @@ func _check_views() -> void:
 	_check(cfg.get_value("tiles", "tileset", "") == "nethack", "the Settings view saved the choice")
 	_check(DialogStyle.tile_icon(tile).atlas == Tilesets.get_tileset("nethack").texture,
 			"dialog icons follow the choice")
+	view.tileset_buttons["painted"].pressed.emit()
+	var painted := Tilesets.get_tileset("painted")
+	var saddle := CommandIcons.tile_number("saddle")
+	var sword := _index("long sword")
+	_check(painted.is_mapped(saddle) and painted.is_mapped(sword), "Painted draws the saddle and the long sword")
+	var icon := CommandIcons.texture("tile:saddle") as AtlasTexture
+	_check(icon != null and icon.atlas == painted.texture and Rect2i(icon.region) == painted.region(saddle),
+			"command icons draw objects from Painted when it is chosen")
+	_check(DialogStyle.tile_icon(sword).atlas == painted.texture
+			and Rect2i(DialogStyle.tile_icon(sword).region) == painted.region(sword),
+			"inventory menu icons draw objects from Painted")
+	_check((map.tile_texture(sword) as AtlasTexture).atlas == painted.texture,
+			"quick-bar icons (the map's tile textures) draw objects from Painted")
 	view.tileset_buttons["dawnlike"].pressed.emit()
 	_check(map.tileset.id == "dawnlike", "and back to DawnLike")
 	_check(view.animation_buttons.keys() == AnimationSettings.MODES,

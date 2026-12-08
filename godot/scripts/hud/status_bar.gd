@@ -1,9 +1,16 @@
 ## HP and Pw bars plus the bottom-line fields, updated from NetHack's status
 ## signals. Values collect as they arrive and are shown on status_flushed,
-## in English as NetHack sent them; only what is shown is translated.
+## in English as NetHack sent them; only what is shown is translated. In the
+## Painted style a framed portrait of the hero, the hero's tile in the chosen
+## tileset, stands at the left.
 class_name StatusBar
 extends PanelContainer
 
+## The portrait's side, frame included.
+const PORTRAIT_SIZE := 64
+
+## Where the hero's tile is read from; set by the game.
+var map_view: MapView
 var values := {}
 var percents := {}
 var conditions: PackedStringArray = []
@@ -14,25 +21,44 @@ var _pw_bar: ProgressBar
 var _pw_label: Label
 var _fields: Label
 var _conditions: Label
+var _portrait: PanelContainer
+var _portrait_icon: TextureRect
+var _hero_tile := -1
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0.6)
-	style.set_content_margin_all(6)
-	add_theme_stylebox_override("panel", style)
+	theme_type_variation = "HudPanel"
+	add_to_group(DialogStyle.GROUP)
+	add_to_group(Tilesets.GROUP)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(row)
+	_portrait = PanelContainer.new()
+	_portrait.name = "Portrait"
+	_portrait.theme_type_variation = "PortraitFrame"
+	_portrait.custom_minimum_size = Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_portrait)
+	_portrait_icon = TextureRect.new()
+	_portrait_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_portrait_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait.add_child(_portrait_icon)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(box)
 	var bars := HBoxContainer.new()
 	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(bars)
-	var hp := _make_bar(tr("HP"), Color(0.8, 0.15, 0.15))
+	var hp := _make_bar(tr("HP"), "HpBar")
 	_hp_bar = hp[0]
 	_hp_label = hp[1]
 	bars.add_child(hp[2])
-	var pw := _make_bar(tr("Pw"), Color(0.2, 0.4, 0.9))
+	var pw := _make_bar(tr("Pw"), "PwBar")
 	_pw_bar = pw[0]
 	_pw_label = pw[1]
 	bars.add_child(pw[2])
@@ -41,12 +67,35 @@ func _ready() -> void:
 	box.add_child(_fields)
 	_conditions = Label.new()
 	_conditions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_conditions.add_theme_color_override("font_color", Color(1, 0.75, 0.3))
+	_conditions.theme_type_variation = "ConditionLabel"
 	box.add_child(_conditions)
+	apply_ui_style()
 	refresh()
 
 
-func _make_bar(title: String, colour: Color) -> Array:
+## Called by DialogStyle.select(): the portrait is the Painted style's.
+func apply_ui_style() -> void:
+	_portrait.visible = DialogStyle.is_painted()
+
+
+## Called by Tilesets.select(): the portrait follows the tileset.
+func apply_tileset(_tileset: MapTileset) -> void:
+	show_hero.call_deferred()
+
+
+## The hero's NetHack tile, or -1 before the hero is on the map.
+func hero_tile() -> int:
+	return _hero_tile
+
+
+## Show the tile on the hero's square in the portrait.
+func show_hero() -> void:
+	if map_view:
+		_hero_tile = map_view.tile_at(map_view.hero_cell())
+	_portrait_icon.texture = DialogStyle.tile_icon(_hero_tile) if _hero_tile >= 0 else null
+
+
+func _make_bar(title: String, variation: String) -> Array:
 	var holder := Control.new()
 	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	holder.custom_minimum_size = Vector2(0, 22)
@@ -55,16 +104,12 @@ func _make_bar(title: String, colour: Color) -> Array:
 	bar.show_percentage = false
 	bar.max_value = 100
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = colour
-	bar.add_theme_stylebox_override("fill", fill)
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0.15, 0.15, 0.15)
-	bar.add_theme_stylebox_override("background", back)
+	bar.theme_type_variation = variation
 	bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	holder.add_child(bar)
 	var label := Label.new()
 	label.text = title
+	label.theme_type_variation = "BarLabel"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -103,6 +148,7 @@ func refresh() -> void:
 		flags.append(GameText.condition(c))
 	_conditions.text = " ".join(flags)
 	_conditions.visible = not flags.is_empty()
+	show_hero()
 
 
 ## Branch, NetHack's own level name, and the depth when that name does not
@@ -133,8 +179,10 @@ func _append(parts: PackedStringArray, prefix: String, key: String) -> void:
 func _set_bar(bar: ProgressBar, label: Label, title: String, key: String, max_key: String) -> void:
 	var v := str(values.get(key, "?"))
 	var m := str(values.get(max_key, "?"))
+	# NetHack sends a percentage only with its hitpointbar option on, and 0
+	# without it; work it out from the values then.
 	var pct: int = percents.get(key, -1)
-	if pct < 0 and v.is_valid_int() and m.is_valid_int() and int(m) > 0:
+	if pct <= 0 and v.is_valid_int() and m.is_valid_int() and int(m) > 0:
 		pct = int(100.0 * int(v) / int(m))
 	bar.value = clampi(pct, 0, 100)
 	label.text = "%s %s(%s)" % [title, v, m]

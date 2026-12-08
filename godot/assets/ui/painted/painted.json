@@ -1,0 +1,257 @@
+{
+ "bar_fill_hp": {
+  "content": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "file": "bar_fill_hp.png",
+  "margins": [
+   8,
+   6,
+   8,
+   6
+  ]
+ },
+ "bar_fill_pw": {
+  "content": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "file": "bar_fill_pw.png",
+  "margins": [
+   8,
+   6,
+   8,
+   6
+  ]
+ },
+ "bar_frame": {
+  "content": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "file": "bar_frame.png",
+  "margins": [
+   8,
+   6,
+   8,
+   6
+  ]
+ },
+ "button_accent": {
+  "content": [
+   14,
+   8,
+   14,
+   8
+  ],
+  "file": "button_accent.png",
+  "margins": [
+   12,
+   12,
+   12,
+   12
+  ]
+ },
+ "button_accent_hover": {
+  "content": [
+   14,
+   8,
+   14,
+   8
+  ],
+  "file": "button_accent_hover.png",
+  "margins": [
+   12,
+   12,
+   12,
+   12
+  ]
+ },
+ "button_disabled": {
+  "content": [
+   14,
+   8,
+   14,
+   8
+  ],
+  "file": "button_disabled.png",
+  "margins": [
+   12,
+   12,
+   12,
+   12
+  ]
+ },
+ "button_focus": {
+  "content": [
+   14,
+   8,
+   14,
+   8
+  ],
+  "file": "button_focus.png",
+  "margins": [
+   12,
+   12,
+   12,
+   12
+  ]
+ },
+ "button_hover": {
+  "content": [
+   14,
+   8,
+   14,
+   8
+  ],
+  "file": "button_hover.png",
+  "margins": [
+   12,
+   12,
+   12,
+   12
+  ]
+ },
+ "button_normal": {
+  "content": [
+   14,
+   8,
+   14,
+   8
+  ],
+  "file": "button_normal.png",
+  "margins": [
+   12,
+   12,
+   12,
+   12
+  ]
+ },
+ "button_pressed": {
+  "content": [
+   14,
+   9,
+   14,
+   7
+  ],
+  "file": "button_pressed.png",
+  "margins": [
+   12,
+   12,
+   12,
+   12
+  ]
+ },
+ "dock": {
+  "content": [
+   10,
+   14,
+   10,
+   6
+  ],
+  "file": "dock.png",
+  "margins": [
+   16,
+   16,
+   16,
+   16
+  ]
+ },
+ "field": {
+  "content": [
+   12,
+   6,
+   12,
+   6
+  ],
+  "file": "field.png",
+  "margins": [
+   10,
+   10,
+   10,
+   10
+  ]
+ },
+ "hud_panel": {
+  "content": [
+   8,
+   6,
+   8,
+   6
+  ],
+  "file": "hud_panel.png",
+  "margins": [
+   10,
+   10,
+   10,
+   10
+  ]
+ },
+ "panel": {
+  "content": [
+   18,
+   16,
+   18,
+   16
+  ],
+  "file": "panel.png",
+  "margins": [
+   16,
+   16,
+   16,
+   16
+  ]
+ },
+ "portrait_frame": {
+  "content": [
+   12,
+   12,
+   12,
+   12
+  ],
+  "file": "portrait_frame.png",
+  "margins": [
+   16,
+   16,
+   16,
+   16
+  ]
+ },
+ "screen_background": {
+  "content": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "file": "screen_background.png",
+  "margins": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "title_backdrop": {
+  "content": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "file": "title_backdrop.png",
+  "margins": [
+   0,
+   0,
+   0,
+   0
+  ]
+ }
+}

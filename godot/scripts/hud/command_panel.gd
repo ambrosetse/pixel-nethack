@@ -88,7 +88,7 @@ func _build() -> void:
 	column.add_child(head)
 	var title := Label.new()
 	title.text = tr("All commands")
-	title.add_theme_color_override("font_color", DialogStyle.HEADER)
+	title.theme_type_variation = "HeaderLabel"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	var close_button := PromptDialogBase.make_button(tr("Close"))

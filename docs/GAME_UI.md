@@ -26,7 +26,7 @@ Game (game.gd)
 | `scripts/game/animation_settings.gd` | The animation setting: `on`, `reduced` or `off` in `user://settings.cfg` under `[animation]`. |
 | `scripts/game/follow_camera.gd` | Follows the hero with smoothing; starts with 12 tiles across the screen's short side; zoom clamped so a tile is 12–128 screen pixels, whatever the tile size; a drag pans until the hero moves. |
 | `scripts/game/map_touch.gd` | Full-screen control under the HUD: tap, long press (0.5 s, or right click), drag, pinch, wheel and trackpad zoom. A touch that starts on a HUD control is left to that control. |
-| `scripts/hud/status_bar.gd` | HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, hunger, encumbrance and conditions, refreshed on `status_flushed`. |
+| `scripts/hud/status_bar.gd` | In the Painted style, a framed portrait of the hero (the tile on the hero's square, in the chosen tileset); HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, hunger, encumbrance and conditions, refreshed on `status_flushed`. |
 | `scripts/hud/message_log.gd` | The newest messages over the map for 4 s, letting taps through to the map; Log opens the scrollable log (300 lines). |
 | `scripts/hud/command_catalogue.gd` | `CommandCatalogue`: every NetHack command as a button (see [Commands](#commands)). |
 | `scripts/hud/command_dock.gd` | The bottom row: the most-used commands, Log and More. |
@@ -39,7 +39,7 @@ Game (game.gd)
 
 The map draws from a tileset chosen in **Settings** (title screen, or
 **Menu › Settings** in a game), saved in `user://settings.cfg` as
-`[tiles] tileset` (`dawnlike_hd`, `dawnlike`, `dcss`, `nethack_hd` or `nethack`).
+`[tiles] tileset` (`dawnlike_hd`, `dawnlike`, `dcss`, `painted`, `nethack_hd` or `nethack`).
 A change redraws an open map at once: running animations finish first, and
 cells keep their NetHack tile. A tileset of the same tile size only swaps
 the texture; one of another size gets a new `TileSet`, every cell is placed
@@ -57,6 +57,7 @@ out for each seen cell; walls and unseen cells get none.
 | DawnLike HD (default) | 48 px | DawnLike, scaled 3x with Scale3x |
 | DawnLike | 16 px | DawnLike |
 | Dungeon Crawl | 32 px | Dungeon Crawl Stone Soup's tiles (CC0) |
+| Painted | 64 px | Original art for Pixel Nethack, drawn by its own scripts (CC BY-SA 4.0) |
 | NetHack HD | 48 px | NetHack's own tiles, scaled 3x with Scale3x |
 | NetHack | 16 px | NetHack's own tiles |
 
@@ -103,6 +104,63 @@ as something else. Coverage: 458 of 763 monster tiles, all 26 hero tiles,
 stairs, fountain, altars, traps, water, lava), 88 of 118 effects (zaps as
 Dungeon Crawl's coloured bolts, lightning as its zigzags, explosions as a
 cloud of their colour); the rest stay NetHack's.
+
+**Painted** is the project's own art: 64 px tiles in a painted style
+(soft shading, one warm light from the top left, dark outlines), every
+picture drawn by the Python scripts in `tools/tilesets/painted/`, with no
+image library and nothing fetched. The sheets and `map.json` are
+committed under `godot/tilesets/painted/` under CC BY-SA 4.0 (`LICENSE.txt`
+there; listed under **About**), and the scripts are under the project's
+licence.
+
+The **originality rule**: the set is a painted, high-fantasy look in
+general, never anyone's in particular. No sprite, frame, palette dump or
+traced shape from another game (Battle for Wesnoth included) is copied,
+fetched or derived; every picture is built from shapes and noise in the
+generator, so it is reproducible from the source alone.
+
+How the generator is laid out:
+
+| File | Does |
+|---|---|
+| `painted.py build` | Draws every sheet and writes `map.json` (about 5 s) |
+| `painted.py check` | CI: fails on a stale `map.json`; a committed sheet that differs from what the scripts draw (by more than 1 per channel), is missing, is left over or has no `.import`; a blank or non-64×64 picture; two different monsters with the same pixels; objects NetHack shows alike drawn differently; a kind of tile below its floor |
+| `painted.py coverage [KIND]` | Coverage per kind, and the tiles not drawn yet |
+| `canvas.py` | An anti-aliased raster: shapes as distance functions, tileable noise |
+| `paint.py` | The house style: drop shadow, outline, light-to-shadow shading, brush texture |
+| `ground.py` | Floors, corridors, rock and the five wall styles (main, mines, Gehennom, Fort Ludios, Sokoban), repeating every 64 px so they join across tiles |
+| `items.py` | Shared by the object sheets: a turned frame for long things on the diagonal, the named colours and materials of NetHack's appearances, and `look()`, the only name an object drawer sees |
+| `kinds/*.py` | One module per sheet, found by the build: `terrain`, `furniture`, `traps`, `effects`; objects in `weapons`, `armour`, `tools`, `food`, `magic` (rings, amulets, potions, scrolls, spellbooks, wands) and `stones` (gold, gems, boulder, statue, ball, chain, venom, the strange object) |
+| `floors.txt` | The coverage floor per kind, in percent |
+
+A kind module defines `sprites(tiles)`, returning `{key: [frame, ...]}`
+for the tiles it draws; it becomes `godot/tilesets/painted/<module>.png`,
+each distinct picture once. A tile is drawn by one module only, and a
+tile no module draws falls back to NetHack's, enlarged to 64 px. Adding
+monsters or objects is a new module and a raised floor, nothing else.
+Coverage: every dungeon feature (122), effect (118) and the dark,
+unexplored and targeting squares, and every object (483); monsters and
+the hero are NetHack's for now.
+
+Objects are drawn from their **appearance** only, the words NetHack
+shows before an object is identified: potions by colour and glass,
+scrolls by label (each letter of the label is one rune-like mark), rings
+and wands by material, spellbooks by cover, amulets by shape, gems by
+colour. The drawing is never given the object's identity, so objects
+NetHack shows alike are one picture (`check` fails otherwise) and an
+unidentified object gives nothing away. Weapons, armour, tools and food
+are drawn one by one; the appearance families are parametric. An object
+known only by its class gets its class's shape in grey.
+
+![A first-level room drawn with Painted's terrain; the creatures and items in this picture are NetHack's tiles](images/painted_tileset.png)
+
+![Every distinct Painted object picture, one block per object class: class-only (grey), weapons, armour, rings, amulets, tools, food, potions, scrolls, spellbooks, wands, then gold, gems and stones, boulder, statue, ball, chain and venom](images/painted_objects.png)
+
+Frames: water and the Plane of Water's water, molten lava and the wall of
+lava, the fountain and every magical trap have 4; the fire trap 3; the
+sink and every altar 2. That is every feature the terrain animator gives
+an effect to ([Animated terrain](#animated-terrain)), so the tileset test
+checks each has frames.
 
 **The HD tilesets** are made by the build, not committed: SCons runs
 `tools/tilesets/pixelscale.py` (Scale2x / Scale3x, pure Python, one tile at
@@ -322,7 +380,9 @@ DawnLike that is the `sink`, `fountain`, `cloud` and `poison cloud`, the
 `dig beam` and `flash beam`, the four `shield` tiles, `warning 0`–`3`,
 every zap tile, the eight `swallow` tiles and the explosions (115 tiles).
 No trap, tree, altar, water or lava tile has a second DawnLike frame, and
-NetHack's own tiles have none. Frame 1 is drawn on an overlay layer
+NetHack's own tiles have none. In Painted the frames are the water, lava,
+fountain, sink, altar candles and magical and fire traps listed under
+[Tilesets](#tilesets). Frame 1 is drawn on an overlay layer
 inserted just above the cell's own layer, and the cell's tile is hidden
 meanwhile with a transparent alternative (id 4095) of the same tile; the
 cell keeps NetHack's tile throughout, and frame 0 is exactly what the map
@@ -404,9 +464,79 @@ mobile the margins follow the display's safe area. The camera keeps the hero
 in the middle of the map left open between the status bar and the bottom
 row, so the dock never covers the hero.
 
+## UI styles
+
+Two looks, chosen under **UI style** in Settings and saved in
+`user://settings.cfg` as `[ui] style`: **Classic** (`classic`, the default:
+flat dark panels and teal accents) and **Painted** (`painted`: carved wood
+frames and buttons with gold trim, dark leather panels, a stone dock, ornate
+HP and Pw bars, a framed hero portrait in the status bar, a dusk landscape
+behind the title, and headings and buttons in the Cinzel serif). A switch
+restyles every open screen at once (title, Settings, About, any dialog,
+the HUD and the command panel), with no restart.
+
+![The game in the Painted style](images/painted-game.png)
+
+`scripts/dialogs/dialog_style.gd` (`DialogStyle`) is the one place a look is
+defined. It builds two `Theme`s, `theme()` for the title screen, Settings,
+About, the dialogs, the dock and the panel, and `hud_theme()` for the HUD
+over the map (in Classic that one holds only the HUD's own boxes, so the rest
+of the HUD keeps Godot's default look, as before). Screens set no colour, box
+or font of their own: they name a type variation (`HeaderLabel`,
+`MutedLabel`, `AccentLabel`, `AccentButton`, `SelectedRow`,
+`CommandButton`, `ScreenBackground`, `TextWindow`; in the HUD `HudPanel`,
+`LogPanel`, `DockPanel`, `HpBar`, `PwBar`, `BarLabel`, `ConditionLabel`,
+`PortraitFrame`), which both styles define. `DialogStyle.select(id)` saves
+the choice and refills both themes in place, which redraws every control
+that uses them; nodes in the `ui_style_users` group are then called with
+`apply_ui_style()` for what a theme cannot carry (the title's backdrop, the
+portrait, a dialog or the dock fitting deeper margins). A new style is one
+more entry in `STYLES` and `PALETTES` and one more pair of fill functions.
+
+Both styles keep the same touch targets: rows and buttons 56 px high, the
+dock and quick-use bar the sizes [Layout](#layout) gives. Painted's deeper
+panel margins come off a dialog's scrolling area and the dock's width, not
+off its controls. NetHack's text windows stay in the fixed-width font in
+both.
+
+**The art is drawn by a script, not copied.** `tools/ui/painted_art.py`
+draws every Painted picture from shapes and seeded noise, in pure Python
+(no Pillow), into `godot/assets/ui/painted/`, with `painted.json` giving
+each nine-patch's margins, which `DialogStyle.art()` reads. The pictures are
+under CC BY-SA 4.0 (`LICENSE.txt` there, listed under **About**); the
+script is under the project's licence. It uses only
+arithmetic and square roots, so the pixels are the same on every machine:
+
+```sh
+python3 tools/ui/painted_art.py build   # after changing the script
+python3 tools/ui/painted_art.py check   # CI: fails if a committed picture differs
+```
+
+Battle for Wesnoth was the reference for the genre and mood only (painted,
+warm, framed). No file, sprite, frame, font, palette or traced shape from it
+or any other game is in this project, and a change to the Painted art goes
+through the generator, never a pasted or edited image.
+
+**The display font** is [Cinzel](https://github.com/NDISCOVER/Cinzel) by
+Natanael Gama (SIL Open Font License 1.1), used for Painted headings and
+buttons, with the interface font and the CJK font behind it for what it
+lacks. `tools/ui/fetch_font.py` downloads it from the Google Fonts
+repository at a pinned commit, checks its SHA-256, and writes it with its
+`OFL.txt` to `godot/assets/fonts/cinzel/`; `--check` (CI) compares the
+committed files with the pins. The licence is staged by SCons to
+`nethack/licenses/cinzel.txt` for About and `THIRD-PARTY-NOTICES.txt`.
+
+**Screenshots** (`docs/images/painted-*.png`) are rendered by a script that
+needs a display, so it is not in CI:
+
+```sh
+godot --path godot --resolution 1280x720 -s res://tests/ui/ui_screenshots.gd
+```
+
 ## Test
 
 ```sh
+godot --headless --path godot -s res://tests/ui/ui_style_test.gd
 godot --headless --path godot -s res://tests/game/game_scene_test.gd
 godot --headless --path godot -s res://tests/hud/command_catalogue_test.gd
 godot --headless --path godot -s res://tests/game/map_animator_test.gd
@@ -414,8 +544,21 @@ godot --headless --path godot -s res://tests/game/terrain_animator_test.gd
 godot --headless --path godot -s res://tests/tiles/tileset_test.gd
 python3 tools/tilesets/dawnlike.py check
 python3 tools/tilesets/dcss.py check
-python3 -m unittest tools/test_pixelscale.py
+python3 tools/tilesets/painted/painted.py check
+python3 -m unittest tools/test_pixelscale.py tools/test_painted_tileset.py
+python3 tools/ui/painted_art.py check
+python3 tools/ui/fetch_font.py --check
 ```
+
+`ui_style_test` checks the `[ui] style` setting (Classic by default, saved,
+read back, an unknown value giving Classic, other sections kept), that every
+Painted picture and the display font load, with the CJK fallback, that the
+UI style buttons in Settings restyle an open title screen, Settings, menu
+dialog and HUD at once and back, and that the HUD and a 30-row menu fit
+720x1280 and 1280x720 in both styles: every control on screen, none
+overlapping another, menu rows at least 56 px, and no Painted button
+smaller than its Classic self. It also puts the hero's tile on a map and
+checks the portrait shows it, in the chosen tileset and after a switch.
 
 The first also presses dock and panel buttons in a real game and answers
 what they ask by mouse: a direction (kick), an item (eat), a prefix's
@@ -435,4 +578,12 @@ fountain has three frames. `tileset_test` checks each tileset against the sheets
 comes from, the HD tilesets against their sources (same tiles mapped,
 Scale3x centres, smoothed rather than enlarged), the frame calls on a
 two-frame creature and a one-frame object, map files with 32 px and 24 px
-tiles, and an open map switching tile size.
+tiles, and an open map switching tile size; for Painted, that it loads at
+64 px, draws every feature, effect and object from its own sheets, leaves
+monsters it does not draw to NetHack, gives frames to every feature the
+terrain animator animates, draws objects NetHack shows alike as one
+picture, and that the command icons, menu icons and quick bar draw objects
+from it once chosen. `test_painted_tileset.py` tests the generator's rules
+(blank and wrong-size pictures, look-alike objects, monsters sharing
+pixels, coverage floors) on made-up pictures, and that an object's picture
+comes from its appearance alone.

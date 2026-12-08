@@ -5,10 +5,6 @@ class_name CommandButton
 extends Button
 
 const LABEL_FONT_SIZE := 13
-## Narrow side margins, so a short label fits a small button.
-const MARGIN := 2
-
-static var _styles := {}
 
 var entry: Dictionary
 var _badge: TextureRect
@@ -29,8 +25,7 @@ func setup(p_entry: Dictionary, box: Vector2) -> CommandButton:
 	expand_icon = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_theme_font_size_override("font_size", LABEL_FONT_SIZE)
-	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-		add_theme_stylebox_override(state, _style(state))
+	theme_type_variation = "CommandButton"
 	add_theme_constant_override("icon_max_width", int(minf(box.x, box.y) * 0.5))
 	_badge = TextureRect.new()
 	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -42,17 +37,6 @@ func setup(p_entry: Dictionary, box: Vector2) -> CommandButton:
 	_refresh_icon()
 	resized.connect(_place_badge)
 	return self
-
-
-static func _style(state: String) -> StyleBox:
-	if not _styles.has(state):
-		var box := DialogStyle.theme().get_stylebox(state, "Button").duplicate() as StyleBox
-		box.content_margin_left = MARGIN
-		box.content_margin_right = MARGIN
-		box.content_margin_top = 4
-		box.content_margin_bottom = 3
-		_styles[state] = box
-	return _styles[state]
 
 
 ## Icon alone in a `side` square (the label stays in the tooltip), or icon

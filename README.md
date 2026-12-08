@@ -13,7 +13,9 @@ a GDExtension window port.
   16×16 tileset by DawnBringer and DragonDePlatino (CC BY 4.0), upscaled to 48×48 with the
   Scale3x pixel-art scaler. Also DawnLike at its own size, **Dungeon Crawl** (32×32 dungeon tiles
   from [Dungeon Crawl Stone Soup](https://github.com/crawl/tiles), CC0, with an animated fountain,
-  water, altar flames and vortices), and NetHack's own tiles, plain or HD.
+  water, altar flames and vortices), **Painted** (64×64 original art for Pixel Nethack, drawn by
+  the project's own scripts, CC BY-SA 4.0: every dungeon feature, effect and object so far, with animated
+  water, lava, fountains, altars and magic traps), and NetHack's own tiles, plain or HD.
   Tiles start larger on screen (12 across the short side) and pinch or the wheel zooms both ways.
   Switch in Settings, from the title screen or the in-game menu.
 - **Animations:** creatures walk between squares, with a step hop and DawnLike's second frame,
@@ -24,6 +26,13 @@ a GDExtension window port.
   and features with a second DawnLike frame animate. Lit rooms have flickering wall torches, and
   torches, lava, altars and fire cast a warm glow, in every tileset. Settings turns them down
   or off.
+- **Two UI styles:** **Classic**, flat and dark, and **Painted**: carved wood, leather and gold
+  trim, ornate HP and Pw bars, a framed portrait of the hero and a painted title backdrop, with
+  headings in the Cinzel serif. Switch in Settings; every open screen restyles at once. The Painted
+  art is this project's own, drawn by a script (`tools/ui/painted_art.py`), see
+  [docs/GAME_UI.md](docs/GAME_UI.md#ui-styles).
+
+  ![The title screen in the Painted style](docs/images/painted-title.png)
 - **Languages:** English, Traditional and Simplified Chinese, Korean and Japanese, interface and
   game text alike (pick one in Settings). The game-text translations come from
   [game-nethack-client](https://github.com/ambrosetse/game-nethack-client), see
@@ -79,6 +88,21 @@ Then export with a preset from `godot/export_presets.cfg`, for example
 The Android export needs a keystore in the `GODOT_ANDROID_KEYSTORE_*` environment variables, and the
 iOS export a team id; never commit either.
 
+## The Painted tileset
+
+Painted is drawn entirely by `tools/tilesets/painted/` (pure Python, no image library). After
+changing a script there, redraw the sheets and `map.json` and commit them:
+
+```sh
+python3 tools/tilesets/painted/painted.py build      # redraw
+python3 tools/tilesets/painted/painted.py check      # what CI runs
+python3 tools/tilesets/painted/painted.py coverage   # what is drawn, per kind
+```
+
+Its art is original: no sprite, palette or traced shape from another game is copied, fetched or
+derived, and every picture is reproducible from the scripts. More in
+[docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
+
 ## Releasing
 
 Push a tag `vX.Y.Z` on `main`: the Release workflow builds every platform and publishes a
@@ -108,6 +132,10 @@ How the bridge works, and its API: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Licence
 
 NetHack is distributed under the NetHack General Public License; see `LICENSE`. The app also
-contains Godot Engine, godot-cpp and Lua, which are MIT licensed, and a subset of Noto Sans CJK,
-under the SIL Open Font License 1.1 (`godot/assets/fonts/OFL.txt`); their notices are in the
-app's About view and in each release archive's `THIRD-PARTY-NOTICES.txt`.
+contains Godot Engine, godot-cpp and Lua, which are MIT licensed, a subset of Noto Sans CJK,
+under the SIL Open Font License 1.1 (`godot/assets/fonts/OFL.txt`), and the Cinzel font, under the
+same licence (`godot/assets/fonts/cinzel/OFL.txt`); their notices are in the app's About view and
+in each release archive's `THIRD-PARTY-NOTICES.txt`. The Painted tileset's sheets are under
+CC BY-SA 4.0 (`godot/tilesets/painted/LICENSE.txt`). The Painted UI style's pictures are original
+art drawn for this project by `tools/ui/painted_art.py`, under CC BY-SA 4.0
+(`godot/assets/ui/painted/LICENSE.txt`).

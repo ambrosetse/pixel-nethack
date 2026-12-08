@@ -70,6 +70,9 @@ msgstr "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY
 msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 msgstr "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 
+msgid "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License; its licence follows too. Its frames, panels and pictures are original art drawn for Pixel Nethack."
+msgstr "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License; its licence follows too. Its frames, panels and pictures are original art drawn for Pixel Nethack."
+
 msgid "Settings"
 msgstr "Settings"
 
@@ -78,6 +81,15 @@ msgstr "Tiles"
 
 msgid "Animations"
 msgstr "Animations"
+
+msgid "UI style"
+msgstr "UI style"
+
+msgid "Classic style"
+msgstr "Classic style"
+
+msgid "Painted style"
+msgstr "Painted style"
 
 msgid "DawnLike"
 msgstr "DawnLike"

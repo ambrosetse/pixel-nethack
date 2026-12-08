@@ -9,8 +9,8 @@ const SOURCE_URL := "https://github.com/ambrosetse/pixel-nethack/releases/latest
 func _ready() -> void:
 	theme = DialogStyle.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = DialogStyle.BG
+	var bg := Panel.new()
+	bg.theme_type_variation = "ScreenBackground"
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var margin := MarginContainer.new()
@@ -25,7 +25,7 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = tr("About Pixel Nethack")
 	title.add_theme_font_size_override("font_size", 30)
-	title.add_theme_color_override("font_color", DialogStyle.HEADER)
+	title.theme_type_variation = "HeaderLabel"
 	col.add_child(title)
 	var intro := Label.new()
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -37,10 +37,11 @@ func _ready() -> void:
 	col.add_child(link)
 	var notices := Label.new()
 	notices.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notices.text = "%s %s %s %s" % [
+	notices.text = "%s %s %s %s %s" % [
 		tr("It is built with Godot Engine, godot-cpp and Lua, which are MIT licensed, and shows Chinese, Korean and Japanese in Noto Sans CJK, under the SIL Open Font License; their notices follow NetHack's licence."),
 		tr("Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too."),
 		tr("The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."),
+		tr("The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License; its licence follows too. Its frames, panels and pictures are original art drawn for Pixel Nethack."),
 		tr("Game text translations: ambrosetse/game-nethack-client."),
 	]
 	col.add_child(notices)

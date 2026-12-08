@@ -40,13 +40,14 @@ func _init() -> void:
 	panel.add_child(body)
 	title_label = Label.new()
 	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title_label.add_theme_color_override("font_color", DialogStyle.HEADER)
+	title_label.theme_type_variation = "HeaderLabel"
 	body.add_child(title_label)
 	footer = HBoxContainer.new()
 	footer.alignment = BoxContainer.ALIGNMENT_END
 
 
 func _ready() -> void:
+	add_to_group(DialogStyle.GROUP)
 	body.add_child(footer)
 	title_label.visible = title_label.text != ""
 	get_viewport().size_changed.connect(_fit)
@@ -59,7 +60,20 @@ func _fit() -> void:
 	var w := minf(max_width, vp.x - 24.0)
 	panel.custom_minimum_size.x = w
 	title_label.custom_minimum_size.x = w - 40.0
-	_fit_height(vp.y - 24.0)
+	# Subclasses budget for Classic's panel margins; a style with deeper
+	# ones takes the difference off the scrolling area.
+	var margins := panel.get_theme_stylebox("panel").get_minimum_size().y
+	_fit_height(vp.y - 24.0 - maxf(0.0, margins - CLASSIC_PANEL_MARGINS))
+
+
+## The panel's top and bottom content margins in the Classic style.
+const CLASSIC_PANEL_MARGINS := 12.0
+
+
+## Called by DialogStyle.select(): the panel's margins may have changed.
+func apply_ui_style() -> void:
+	if is_inside_tree():
+		_fit.call_deferred()
 
 
 ## Subclasses with a scrolling area size it here.
@@ -159,8 +173,7 @@ static func make_button(text: String, highlight := false) -> Button:
 	b.text = text
 	b.custom_minimum_size = Vector2(110, DialogStyle.BUTTON_HEIGHT)
 	if highlight:
-		b.add_theme_stylebox_override("normal", DialogStyle.box(DialogStyle.ACCENT_DARK, DialogStyle.ACCENT, 2))
-		b.add_theme_stylebox_override("hover", DialogStyle.box(DialogStyle.ACCENT_DARK.lightened(0.15), DialogStyle.ACCENT, 2))
+		b.theme_type_variation = "AccentButton"
 	return b
 
 

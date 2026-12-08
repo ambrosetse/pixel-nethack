@@ -113,13 +113,18 @@ class Arrow extends Control:
 		set_anchors_preset(Control.PRESET_FULL_RECT)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_THEME_CHANGED:
+			queue_redraw()
+
 	func _draw() -> void:
+		var colour := get_theme_color("font_color", "Label")
 		var c := size / 2.0
 		var r := minf(size.x, size.y) * 0.3
 		var side := Vector2(-dir.y, dir.x)
 		var tip := c + dir * r
 		var base := c - dir * r
-		draw_line(base, tip - dir * r * 0.4, DialogStyle.TEXT, 5.0, true)
+		draw_line(base, tip - dir * r * 0.4, colour, 5.0, true)
 		draw_colored_polygon(PackedVector2Array([
 			tip, tip - dir * r * 0.8 + side * r * 0.55, tip - dir * r * 0.8 - side * r * 0.55,
-		]), DialogStyle.TEXT)
+		]), colour)

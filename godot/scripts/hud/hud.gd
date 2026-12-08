@@ -29,6 +29,7 @@ var _bottom: Control
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	theme = DialogStyle.hud_theme()
 	map_touch = MapTouch.new()
 	map_touch.name = "MapTouch"
 	add_child(map_touch)
@@ -62,12 +63,18 @@ func _ready() -> void:
 	pick_banner = _make_pick_banner()
 	column.add_child(pick_banner)
 
+	# The dock's background: nothing in Classic, a stone slab in Painted.
+	var dock_panel := PanelContainer.new()
+	dock_panel.name = "DockPanel"
+	dock_panel.theme_type_variation = "DockPanel"
+	dock_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(dock_panel)
 	var bottom := HFlowContainer.new()
 	bottom.name = "Bottom"
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.alignment = FlowContainer.ALIGNMENT_CENTER
-	column.add_child(bottom)
-	_bottom = bottom
+	dock_panel.add_child(bottom)
+	_bottom = dock_panel
 	command_dock = CommandDock.new()
 	command_dock.name = "CommandDock"
 	command_dock.chosen.connect(func(id): command_pressed.emit(id))
@@ -81,7 +88,7 @@ func _ready() -> void:
 	add_child(command_panel)
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
-	bottom.resized.connect(func(): map_area_changed.emit())
+	dock_panel.resized.connect(func(): map_area_changed.emit())
 	status_bar.resized.connect(func(): map_area_changed.emit())
 
 

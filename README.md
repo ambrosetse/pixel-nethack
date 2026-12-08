@@ -22,6 +22,13 @@ a GDExtension window port.
   a miss. A new level fades in, picked-up items hop and heavy hits shake the camera. Fountains
   spray, water ripples, lava glows, altars flicker, and features with a second DawnLike frame
   animate. Settings turns them down or off.
+- **Two UI styles:** **Classic**, flat and dark, and **Painted**: carved wood, leather and gold
+  trim, ornate HP and Pw bars, a framed portrait of the hero and a painted title backdrop, with
+  headings in the Cinzel serif. Switch in Settings; every open screen restyles at once. The Painted
+  art is this project's own, drawn by a script (`tools/ui/painted_art.py`), see
+  [docs/GAME_UI.md](docs/GAME_UI.md#ui-styles).
+
+  ![The title screen in the Painted style](docs/images/painted-title.png)
 - **Languages:** English, Traditional and Simplified Chinese, Korean and Japanese, interface and
   game text alike (pick one in Settings). The game-text translations come from
   [game-nethack-client](https://github.com/ambrosetse/game-nethack-client), see
@@ -106,6 +113,8 @@ How the bridge works, and its API: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Licence
 
 NetHack is distributed under the NetHack General Public License; see `LICENSE`. The app also
-contains Godot Engine, godot-cpp and Lua, which are MIT licensed, and a subset of Noto Sans CJK,
-under the SIL Open Font License 1.1 (`godot/assets/fonts/OFL.txt`); their notices are in the
-app's About view and in each release archive's `THIRD-PARTY-NOTICES.txt`.
+contains Godot Engine, godot-cpp and Lua, which are MIT licensed, a subset of Noto Sans CJK,
+under the SIL Open Font License 1.1 (`godot/assets/fonts/OFL.txt`), and the Cinzel font, under the
+same licence (`godot/assets/fonts/cinzel/OFL.txt`); their notices are in the app's About view and
+in each release archive's `THIRD-PARTY-NOTICES.txt`. The Painted UI style's pictures are original
+art drawn for this project by `tools/ui/painted_art.py`.

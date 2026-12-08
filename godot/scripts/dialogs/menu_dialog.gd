@@ -87,7 +87,7 @@ func _add_row(item: Dictionary) -> void:
 		l.text = GameText.t(text)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if int(item.get("attr", 0)) != 0:
-			l.add_theme_color_override("font_color", DialogStyle.HEADER)
+			l.theme_type_variation = "HeaderLabel"
 			l.custom_minimum_size.y = 40
 			l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		_list.add_child(l)
@@ -105,7 +105,7 @@ func _add_row(item: Dictionary) -> void:
 	var letter := Label.new()
 	letter.text = item["_letter"]
 	letter.custom_minimum_size.x = 26
-	letter.add_theme_color_override("font_color", DialogStyle.ACCENT)
+	letter.theme_type_variation = "AccentLabel"
 	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hb.add_child(letter)
 	var icon := TextureRect.new()
@@ -152,7 +152,7 @@ func _build_footer() -> void:
 	if how == PICK_ANY:
 		_status = Label.new()
 		_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_status.add_theme_color_override("font_color", DialogStyle.MUTED)
+		_status.theme_type_variation = "MutedLabel"
 		_status.add_theme_font_size_override("font_size", DialogStyle.SMALL_FONT_SIZE)
 		footer.add_child(_status)
 		add_footer_button(tr("All"), select_all)
@@ -225,12 +225,7 @@ func _refresh() -> void:
 	for idx in _rows:
 		var on := selected.has(idx)
 		var row: Button = _rows[idx]
-		if on:
-			row.add_theme_stylebox_override("normal", DialogStyle.box(DialogStyle.ACCENT_DARK, DialogStyle.ACCENT, 2))
-			row.add_theme_stylebox_override("hover", DialogStyle.box(DialogStyle.ACCENT_DARK.lightened(0.1), DialogStyle.ACCENT, 2))
-		else:
-			row.remove_theme_stylebox_override("normal")
-			row.remove_theme_stylebox_override("hover")
+		row.theme_type_variation = "SelectedRow" if on else &""
 		if _count_boxes.has(idx):
 			_count_boxes[idx].visible = on
 	if _status:

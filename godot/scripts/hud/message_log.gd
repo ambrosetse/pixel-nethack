@@ -25,10 +25,7 @@ func _ready() -> void:
 	add_child(_overlay)
 
 	_panel = PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0.85)
-	style.set_content_margin_all(8)
-	_panel.add_theme_stylebox_override("panel", style)
+	_panel.theme_type_variation = "LogPanel"
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel.visible = false
 	add_child(_panel)

@@ -3,7 +3,8 @@
 file the build stages under nethack/dat/i18n/<locale>/ (i18n_dat), present
 and not empty. Also the tiles: NetHack's atlas and its upscaled copies,
 and every tileset's map.json and each sheet it names (frame sheets and the
-built DawnLike HD sheets included).
+built DawnLike HD sheets included). And the files the Painted UI style
+reads at run time: its art's margins and its font's licence.
 
     python3 -I tools/check_export.py export/linux/PixelNethack.pck
     python3 -I tools/check_export.py export/android/PixelNethack.apk
@@ -26,6 +27,7 @@ import i18n_dat  # noqa: E402
 PCK_RESERVED_BYTES = 16 * 4
 GODOT = os.path.join(HERE, "..", "godot")
 NETHACK_TILES = ["nethack/tiles.png", "nethack/tiles.json", "nethack/tiles_x2.png", "nethack/tiles_x3.png"]
+UI_FILES = ["assets/ui/painted/painted.json", "nethack/licenses/cinzel.txt"]
 
 
 def tileset_files():
@@ -90,7 +92,7 @@ def main(argv):
             else:
                 found += 1
     tiles = 0
-    for res in tileset_files():
+    for res in tileset_files() + UI_FILES:
         size = files.get(res)
         if size is None:
             problems.append("missing: " + res)
@@ -98,7 +100,7 @@ def main(argv):
             problems.append("empty: " + res)
         else:
             tiles += 1
-    print("%s: %d files, %d translated data files, %d tileset files" % (path, len(files), found, tiles))
+    print("%s: %d files, %d translated data files, %d tileset and UI files" % (path, len(files), found, tiles))
     for p in problems:
         print("  " + p)
     return 1 if problems else 0

@@ -114,6 +114,14 @@ func tile_coords(tile: int) -> Vector2i:
 	return tileset.region(tile).position / tile_size
 
 
+## The NetHack tile drawn at `cell` (the foreground's), or -1.
+func tile_at(cell: Vector2i) -> int:
+	if _fg == null or cell.x < 0:
+		return -1
+	var at := _fg.get_cell_atlas_coords(cell)
+	return -1 if at.x < 0 else at.y * columns + at.x
+
+
 ## A texture of one tile, for icons outside the map (the quick-use bar).
 func tile_texture(tile: int) -> Texture2D:
 	return tileset.tile_texture(tile) if tileset else null

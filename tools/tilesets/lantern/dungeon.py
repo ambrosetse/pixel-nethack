@@ -134,6 +134,31 @@ def floor_detail(s, lit, variant, ramp="stone"):
         s.set(27, 21, c(ramp, tone["dark"]))
 
 
+def plinth(s):
+    """One broad slab filling the square, in a tone between the lit and the
+    dark floor, bevelled and set in grout: the ground furniture stands on,
+    so it sits as well in a dark room as in a lit one."""
+    for y in range(TILE):
+        for x in range(TILE):
+            if x == 0 or y == 0:
+                lv = 1
+            elif x == TILE - 1 or y == TILE - 1:
+                lv = 2
+            elif x == 1 or y == 1:
+                lv = 4
+            elif x == TILE - 2 or y == TILE - 2:
+                lv = 2
+            else:
+                lv = 3
+            s.set(x, y, c("stone", lv))
+    for y in range(3, TILE - 3):
+        for x in range(3, TILE - 3):
+            if hash2(x, y, 19) < 0.018:
+                s.set(x, y, c("stone", 2))
+                s.set(x + 1, y + 1, c("stone", 4))
+    return s
+
+
 # --- corridors and rock ---------------------------------------------------------
 
 def corridor(s, lit=False, variant=0):
@@ -208,8 +233,8 @@ class Style:
         self.extra = extra
 
 
-# A face is TILE - CAP = 20 rows: a shadow row under the lip, courses,
-# and a dark foot row.
+# A face is the TILE - CAP rows below the cap: a shadow row under the lip,
+# the courses, and a dark foot row; each style's course heights fill it.
 _MAIN_COURSES = [(5, [0, 11, 22]), (5, [6, 17, 27]), (6, [2, 13, 24])]
 _BIG_COURSES = [(8, [0, 16]), (8, [8, 24])]
 _MINES_COURSES = [(6, [0, 9, 21]), (4, [4, 15, 26]), (6, [1, 12, 20, 28])]
@@ -346,28 +371,42 @@ def wall(s, style, joins, variant=0):
     return s
 
 
+def _crack(seed, x0, y0, steps):
+    """A short crack wandering down from (x0, y0): [(x, y), ...]."""
+    pts, x = [], x0
+    for i in range(steps):
+        pts.append((x, y0 + i))
+        turn = hashi(seed, i, 3) % 5
+        x += -1 if turn == 0 else (1 if turn == 1 else 0)
+    return pts
+
+
 def _wall_detail(s, st, joins, variant, stones):
-    """A crack, a missing stone, or moss (embers in Gehennom, a glint of
-    ore in the Mines): one subtle thing per variant."""
+    """A crack, a sunken stone or hollow, or moss (embers in Gehennom, a
+    glint of ore in the Mines): one subtle thing per variant, its place
+    and shape drawn from the style, join and variant, so neighbouring
+    walls do not show the same mark."""
     r = st.face if stones else st.cap
-    if variant == 1:            # a crack
+    code = sum(bit for side, bit in ((N, 1), (S, 2), (E, 4), (W, 8)) if side in joins)
+    k = hashi(st.seed, code, variant)
+    if variant == 1:            # a short crack
         if stones:
-            pts = [(19, CAP + 2), (17, CAP + 6), (18, CAP + 9), (15, CAP + 13)]
+            x0, y0, n = 4 + k % 22, CAP + 2 + (k >> 5) % 4, 4 + (k >> 9) % 4
         else:
-            pts = [(9, 6), (12, 10), (11, 14), (15, 19), (14, 23)]
-        crack = sorted(polyline(pts))
+            x0, y0, n = 5 + k % 20, 4 + (k >> 5) % 16, 4 + (k >> 9) % 5
+        crack = _crack(k, x0, y0, n)
         for x, y in crack:
             s.set(x, y, c(r, 0))
         if st.name == "gehennom":
-            for x, y in crack[::3]:
+            for x, y in crack[1::2]:
                 s.set(x, y, c("fire", 3))
         else:
             for x, y in crack:
-                if (x + 1, y) not in crack:
+                if (x + 1, y) not in crack and s.get(x + 1, y) is not None:
                     s.set(x + 1, y, shift(s.get(x + 1, y), 1))
     elif variant == 2:          # a sunken, chipped stone, or a hollow in the cap
         if stones:
-            ci, x0, x1, y0, y1 = sorted(stones, key=lambda t: (t[0] != 1, t[1]))[1]
+            ci, x0, x1, y0, y1 = stones[k % len(stones)]
             for yy in range(y0, y1):
                 for xx in range(x0 + 1, x1):
                     v = s.get_wrap(xx, yy)
@@ -375,26 +414,30 @@ def _wall_detail(s, st, joins, variant, stones):
             for xx, yy in ((x1 - 2, y1 - 1), (x1 - 3, y1 - 1), (x1 - 2, y1 - 2)):
                 s.set_wrap(xx, yy, c(r, 0))
         else:
-            for x, y in ((20, 21), (21, 21), (20, 22), (21, 22), (22, 22)):
-                s.set(x, y, c(r, max(0, st.cap_level - 2)))
-            s.set(21, 23, c(r, st.cap_level + 1))
-            s.set(22, 23, c(r, st.cap_level + 1))
+            hx, hy = 5 + k % 20, 5 + (k >> 6) % 18
+            for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 1))[:3 + (k >> 11) % 3]:
+                s.set(hx + dx, hy + dy, c(r, max(0, st.cap_level - 2)))
+            s.set(hx + 1, hy + 2, c(r, st.cap_level + 1))
     elif variant == 3:
+        if stones:
+            fx, fy = 3 + k % 24, CAP + 3 + (k >> 5) % 14
+        else:
+            fx, fy = 4 + k % 22, 4 + (k >> 5) % 22
         if st.name == "mines":  # a glint of ore
-            for x, y, lv in ((22, 22, 2), (23, 22, 3), (22, 23, 1)) if stones else ((8, 24, 2), (9, 24, 3), (8, 25, 1)):
-                s.set(x, y, c("gold", lv))
+            for dx, dy, lv in ((0, 0, 2), (1, 0, 3), (0, 1, 1)):
+                s.set(fx + dx, fy + dy, c("gold", lv))
         elif st.name == "gehennom":
-            for x, y in ((6, 26), (7, 27), (25, 20)) if stones else ((6, 9), (20, 24)):
-                s.set(x, y, c("fire", 4))
-        else:                   # moss creeping along the foot
-            ys = (TILE - 2, TILE - 3, TILE - 4) if stones else (14, 15, 16)
-            for i in range(10):
-                x = 3 + i * 2 + int(hash2(i, 0, 61) * 2)
-                depth = int(hash2(i, 1, 61) * 3)
+            for dx, dy in ((0, 0), (1, 1), (5 - (k >> 8) % 3, -2)):
+                s.set(fx + dx, fy + dy, c("fire", 4))
+        else:                   # a patch of moss: at the foot of a face, or on the cap
+            fy = TILE - 2 if stones else fy
+            width = 3 + (k >> 12) % 4
+            for i in range(width):
+                depth = hashi(k, i, 61) % 3 if 0 < i < width - 1 else 0
                 for d in range(depth + 1):
-                    s.set(x, ys[d], c("moss", 2 - (d > 0)))
+                    s.set(fx + i, fy - d, c("moss", 2 - (d > 0)))
                 if depth == 2:
-                    s.set(x + 1, ys[0], c("moss", 3))
+                    s.set(fx + i, fy - 3, c("moss", 3))
 
 
 def new_tile(fill=None):

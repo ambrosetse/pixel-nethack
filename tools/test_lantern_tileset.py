@@ -5,8 +5,9 @@ tools/tilesets/lantern/.
     python3 -m unittest discover -s tools -p "test_*.py"
 
 The generator's own `check` compares the committed sheets with what it
-draws; these test the framework S3 and S4 build on, and the rules check
-applies, on made-up pictures.
+draws; these test the framework every sheet is drawn with (palette,
+sprites, shapes, bodies, the ground), the rules check applies, on
+made-up pictures, and the terrain the build draws.
 """
 
 import os

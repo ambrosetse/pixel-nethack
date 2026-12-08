@@ -36,7 +36,7 @@ direction dialog, a position pick: nodes in the `closes_on_back` group, by
 
 A **Menu** button in the top-right corner (also opened by the Android back
 button) opens Inventory, Help, Discoveries, **Settings** (the Settings view, over
-the game: tileset and animations; see [GAME_UI.md](GAME_UI.md#tilesets)) and
+the game: tileset, animations and UI style; see [GAME_UI.md](GAME_UI.md#tilesets)) and
 **Save and quit**. **Save and
 quit** sends NetHack's own save command, `S`.
 
@@ -89,6 +89,22 @@ closing and reopening the app.
 
 If the OS kills the app while it is paused, the save is already on disk and
 the title screen offers Continue.
+
+## Look
+
+Every dialog, the title screen, Settings and About take their look from
+`DialogStyle` (`scripts/dialogs/dialog_style.gd`): the theme it builds for
+the chosen UI style, Classic or Painted (see
+[GAME_UI.md](GAME_UI.md#ui-styles)). A dialog names a type variation where
+it needs a particular look (`HeaderLabel` for its title, `AccentButton` for
+the highlighted button, `SelectedRow` for a chosen menu row) and never a
+colour of its own, so switching the style in Settings restyles a dialog
+that is open. `PromptDialogBase` joins the `ui_style_users` group and fits
+itself again after a switch, since Painted's framed panel has deeper
+margins: they come off the scrolling list, never off the 56 px rows and
+buttons.
+
+![A menu in the Painted style](images/painted-menu.png)
 
 ## Test
 

@@ -27,11 +27,15 @@ Game text translations: ambrosetse/game-nethack-client.|遊戲文字翻譯：amb
 Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too.|預設圖塊為 DragonDePlatino 與 DawnBringer 的 DawnLike（CC BY 4.0，opengameart.org），其授權聲明亦附於後。|默认图块为 DragonDePlatino 和 DawnBringer 的 DawnLike（CC BY 4.0，opengameart.org），其许可声明也附在后面。|기본 타일은 DragonDePlatino와 DawnBringer의 DawnLike(CC BY 4.0, opengameart.org)이며, 그 라이선스도 뒤에 있습니다.|標準のタイルは DragonDePlatino と DawnBringer による DawnLike（CC BY 4.0、opengameart.org）で、そのライセンスも後に続きます。
 The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0.|Dungeon Crawl 圖塊取自 Dungeon Crawl Stone Soup（github.com/crawl/tiles），依 CC0 1.0 貢獻至公有領域。|Dungeon Crawl 图块取自 Dungeon Crawl Stone Soup（github.com/crawl/tiles），依 CC0 1.0 贡献至公共领域。|Dungeon Crawl 타일은 Dungeon Crawl Stone Soup(github.com/crawl/tiles)에서 가져왔으며, CC0 1.0에 따라 퍼블릭 도메인으로 공개되었습니다.|Dungeon Crawl のタイルは Dungeon Crawl Stone Soup（github.com/crawl/tiles）のもので、CC0 1.0 によりパブリックドメインとして提供されています。
 The Painted tiles are original art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0.|Painted 圖塊是 Pixel Nethack 的原創美術，由其自身的腳本繪製，依 CC BY-SA 4.0 授權。|Painted 图块是 Pixel Nethack 的原创美术，由其自身的脚本绘制，依 CC BY-SA 4.0 许可。|Painted 타일은 Pixel Nethack의 자체 스크립트로 그린 오리지널 아트이며, CC BY-SA 4.0을 따릅니다.|Painted のタイルは Pixel Nethack 独自のスクリプトで描かれたオリジナルアートで、CC BY-SA 4.0 で提供されています。
+The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License. Its frames, panels and pictures are original art for Pixel Nethack, under CC BY-SA 4.0. Both licences follow too.|彩繪風格的標題與按鍵使用 Natanael Gama 的 Cinzel 字型（SIL Open Font License）。其邊框、面板與圖畫為 Pixel Nethack 原創美術，採用 CC BY-SA 4.0。兩者的授權聲明亦附於下方。|彩绘风格的标题与按键使用 Natanael Gama 的 Cinzel 字体（SIL Open Font License）。其边框、面板与图画为 Pixel Nethack 原创美术，采用 CC BY-SA 4.0。两者的许可声明亦附于下方。|페인티드 스타일의 제목과 버튼에는 Natanael Gama의 Cinzel 글꼴(SIL Open Font License)을 사용합니다. 테두리, 패널, 그림은 Pixel Nethack의 오리지널 아트로 CC BY-SA 4.0을 따릅니다. 두 라이선스 모두 아래에 있습니다.|ペイント調スタイルの見出しとボタンには Natanael Gama の Cinzel（SIL Open Font License）を使っています。枠、パネル、絵は Pixel Nethack のオリジナルで、CC BY-SA 4.0 です。どちらのライセンスも下に続きます。
 
 # --- settings ---
 Settings|設定|设置|설정|設定
 Tiles|圖塊|图块|타일|タイル
 Animations|動畫|动画|애니메이션|アニメーション
+UI style|介面風格|界面风格|UI 스타일|UI スタイル
+Classic style|經典風格|经典风格|클래식 스타일|クラシック
+Painted style|彩繪風格|彩绘风格|페인티드 스타일|ペイント調
 DawnLike|DawnLike|DawnLike|DawnLike|DawnLike
 NetHack|NetHack|NetHack|NetHack|NetHack
 DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0|DawnLike，作者 DragonDePlatino 與 DawnBringer，CC BY 4.0|DawnLike，作者 DragonDePlatino 和 DawnBringer，CC BY 4.0|DawnLike, 제작 DragonDePlatino 및 DawnBringer, CC BY 4.0|DawnLike（作：DragonDePlatino、DawnBringer、CC BY 4.0）

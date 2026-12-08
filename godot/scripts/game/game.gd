@@ -96,6 +96,7 @@ func _ready() -> void:
 	session.game_ended.connect(_on_game_ended)
 
 	hud.quick_bar.map_view = map_view
+	hud.status_bar.map_view = map_view
 	hud.quick_bar.use_requested.connect(func(keys): _send("item", keys))
 	hud.command_pressed.connect(run_command)
 	hud.pick_cancelled.connect(cancel_pick)
@@ -175,6 +176,8 @@ func _on_map_glyph(x: int, y: int, _glyph: int, tile: int, _ch: int, _color: int
 		_flags: int, _bg_glyph: int, bg_tile: int) -> void:
 	map_view.set_glyph(x, y, tile, bg_tile)
 	terrain.note_cell(Vector2i(x, y))
+	if Vector2i(x, y) == map_view.hero_cell():
+		hud.status_bar.show_hero.call_deferred()
 
 
 func _on_map_cleared() -> void:
@@ -193,6 +196,7 @@ func _update_view_shift() -> void:
 
 func _on_player_moved(x: int, y: int) -> void:
 	map_view.set_hero(x, y)
+	hud.status_bar.show_hero.call_deferred()
 	camera.follow(map_view.cell_center(Vector2i(x, y)), _snap_camera)
 	_snap_camera = false
 

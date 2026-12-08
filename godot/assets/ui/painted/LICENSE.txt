@@ -1,0 +1,16 @@
+Painted UI style - frames, panels, buttons, bars and backdrop for Pixel Nethack
+Original art for Pixel Nethack, by the Pixel Nethack contributors.
+
+The pictures in this folder (*.png) and painted.json are licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License
+(CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+
+Attribution: "Painted UI art, original art for Pixel Nethack
+(https://github.com/ambrosetse/pixel-nethack), CC BY-SA 4.0".
+
+Every picture here is drawn by tools/ui/painted_art.py of the Pixel Nethack
+source, deterministically: `painted_art.py build` writes these files and
+`painted_art.py check` proves the committed ones are what the script draws.
+No file, frame, palette or traced shape from another game is in them. The
+script itself is part of Pixel Nethack's source and is under its licence
+(the NetHack General Public License).

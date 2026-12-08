@@ -74,6 +74,8 @@ licences = [
                 Copy("$TARGET", "$SOURCE")),
     env.Command("godot/nethack/licenses/lua.txt", "thirdparty/NetHack/submodules/lua/lua.h",
                 lua_notice),
+    env.Command("godot/nethack/licenses/cinzel.txt", "godot/assets/fonts/cinzel/OFL.txt",
+                Copy("$TARGET", "$SOURCE")),
     env.Command("godot/nethack/licenses/noto-sans-cjk.txt", "godot/assets/fonts/OFL.txt",
                 Copy("$TARGET", "$SOURCE")),
     env.Command("godot/nethack/licenses/translations.txt", "i18n/NOTICE.txt",

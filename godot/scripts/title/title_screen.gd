@@ -11,9 +11,12 @@ var new_button: Button
 var status_label: Label
 var _profile := {}
 var _confirm: Control
+## The painted landscape behind the title, shown in the Painted style.
+var backdrop: TextureRect
 
 
 func _ready() -> void:
+	add_to_group(DialogStyle.GROUP)
 	theme = DialogStyle.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build()
@@ -24,10 +27,18 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var bg := ColorRect.new()
-	bg.color = DialogStyle.BG
+	var bg := Panel.new()
+	bg.theme_type_variation = "ScreenBackground"
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	backdrop = TextureRect.new()
+	backdrop.name = "Backdrop"
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(backdrop)
+	apply_ui_style()
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
@@ -40,12 +51,12 @@ func _build() -> void:
 	title.text = tr("Pixel Nethack")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 52)
-	title.add_theme_color_override("font_color", DialogStyle.HEADER)
+	title.theme_type_variation = "HeaderLabel"
 	col.add_child(title)
 	var sub := Label.new()
 	sub.text = tr("NetHack 5.0, by touch")
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_color_override("font_color", DialogStyle.MUTED)
+	sub.theme_type_variation = "MutedLabel"
 	col.add_child(sub)
 	col.add_child(HSeparator.new())
 
@@ -85,7 +96,7 @@ func _build() -> void:
 	status_label = Label.new()
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.add_theme_color_override("font_color", DialogStyle.MUTED)
+	status_label.theme_type_variation = "MutedLabel"
 	status_label.add_theme_font_size_override("font_size", DialogStyle.SMALL_FONT_SIZE)
 	col.add_child(status_label)
 
@@ -115,6 +126,12 @@ func relayout() -> void:
 	random_check.button_pressed = random
 	status_label.text = status
 	_refresh()
+
+
+## Called by DialogStyle.select(): the theme restyles the rest by itself.
+func apply_ui_style() -> void:
+	backdrop.texture = DialogStyle.art_texture("title_backdrop") if DialogStyle.is_painted() else null
+	backdrop.visible = backdrop.texture != null
 
 
 ## Strip what a player name may not use as it is typed or pasted, and say why.

@@ -1,7 +1,7 @@
 ## Settings, over the title screen or the game: the language (see Language),
 ## the tileset the map is drawn with, saved in user://settings.cfg [tiles] and
 ## applied at once to an open map (see Tilesets), and the animations (see
-## AnimationSettings). Closes itself.
+## AnimationSettings), and the UI style (see DialogStyle). Closes itself.
 ##
 ## Other settings add a section with add_section().
 class_name SettingsView
@@ -21,6 +21,7 @@ const GROUP := "settings_views"
 
 var tileset_buttons := {}
 var animation_buttons := {}
+var ui_style_buttons := {}
 var language_picker: OptionButton
 var _col: VBoxContainer
 
@@ -37,8 +38,8 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var bg := ColorRect.new()
-	bg.color = DialogStyle.BG
+	var bg := Panel.new()
+	bg.theme_type_variation = "ScreenBackground"
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var margin := MarginContainer.new()
@@ -52,7 +53,7 @@ func _build() -> void:
 	var title := Label.new()
 	title.text = tr("Settings")
 	title.add_theme_font_size_override("font_size", 30)
-	title.add_theme_color_override("font_color", DialogStyle.HEADER)
+	title.theme_type_variation = "HeaderLabel"
 	outer.add_child(title)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -66,6 +67,7 @@ func _build() -> void:
 	_add_language_section()
 	_add_tileset_section()
 	_add_animation_section()
+	_add_ui_style_section()
 
 	var close := PromptDialogBase.make_button(tr("Close"), true)
 	close.pressed.connect(close_view)
@@ -76,7 +78,7 @@ func _build() -> void:
 func add_section(heading: String) -> VBoxContainer:
 	var label := Label.new()
 	label.text = heading
-	label.add_theme_color_override("font_color", DialogStyle.HEADER)
+	label.theme_type_variation = "HeaderLabel"
 	_col.add_child(label)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
@@ -146,7 +148,7 @@ func _add_tileset_section() -> void:
 		var credit := Label.new()
 		credit.text = tr(Tilesets.credit(id))
 		credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		credit.add_theme_color_override("font_color", DialogStyle.MUTED)
+		credit.theme_type_variation = "MutedLabel"
 		credit.add_theme_font_size_override("font_size", DialogStyle.SMALL_FONT_SIZE)
 		text.add_child(credit)
 		var tileset := Tilesets.get_tileset(id)
@@ -187,6 +189,26 @@ static func _mode_label(mode: String) -> String:
 		"reduced": return TranslationServer.translate("Reduced")
 		"off": return TranslationServer.translate("Off")
 	return TranslationServer.translate("On")
+
+
+## Classic or Painted: saved, and every open screen restyled at once.
+func _add_ui_style_section() -> void:
+	ui_style_buttons = {}
+	var box := add_section(tr("UI style"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	box.add_child(row)
+	var group := ButtonGroup.new()
+	for id in DialogStyle.STYLES:
+		var b := PromptDialogBase.make_button(tr("Painted style") if id == "painted" else tr("Classic style"))
+		b.name = "UiStyle_" + id
+		b.toggle_mode = true
+		b.button_group = group
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.button_pressed = id == DialogStyle.style_id()
+		b.pressed.connect(DialogStyle.select.bind(id, get_tree()))
+		row.add_child(b)
+		ui_style_buttons[id] = b
 
 
 ## Close the most recently opened Settings view, if one is open.

@@ -73,6 +73,9 @@ msgstr "Dungeon Crawl のタイルは Dungeon Crawl Stone Soup（github.com/craw
 msgid "The Painted tiles are original art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."
 msgstr "Painted のタイルは Pixel Nethack 独自のスクリプトで描かれたオリジナルアートで、CC BY-SA 4.0 で提供されています。"
 
+msgid "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License. Its frames, panels and pictures are original art for Pixel Nethack, under CC BY-SA 4.0. Both licences follow too."
+msgstr "ペイント調スタイルの見出しとボタンには Natanael Gama の Cinzel（SIL Open Font License）を使っています。枠、パネル、絵は Pixel Nethack のオリジナルで、CC BY-SA 4.0 です。どちらのライセンスも下に続きます。"
+
 msgid "Settings"
 msgstr "設定"
 
@@ -81,6 +84,15 @@ msgstr "タイル"
 
 msgid "Animations"
 msgstr "アニメーション"
+
+msgid "UI style"
+msgstr "UI スタイル"
+
+msgid "Classic style"
+msgstr "クラシック"
+
+msgid "Painted style"
+msgstr "ペイント調"
 
 msgid "DawnLike"
 msgstr "DawnLike"

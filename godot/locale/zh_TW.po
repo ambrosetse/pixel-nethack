@@ -73,6 +73,9 @@ msgstr "Dungeon Crawl 圖塊取自 Dungeon Crawl Stone Soup（github.com/crawl/t
 msgid "The Painted tiles are original art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."
 msgstr "Painted 圖塊是 Pixel Nethack 的原創美術，由其自身的腳本繪製，依 CC BY-SA 4.0 授權。"
 
+msgid "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License. Its frames, panels and pictures are original art for Pixel Nethack, under CC BY-SA 4.0. Both licences follow too."
+msgstr "彩繪風格的標題與按鍵使用 Natanael Gama 的 Cinzel 字型（SIL Open Font License）。其邊框、面板與圖畫為 Pixel Nethack 原創美術，採用 CC BY-SA 4.0。兩者的授權聲明亦附於下方。"
+
 msgid "Settings"
 msgstr "設定"
 
@@ -81,6 +84,15 @@ msgstr "圖塊"
 
 msgid "Animations"
 msgstr "動畫"
+
+msgid "UI style"
+msgstr "介面風格"
+
+msgid "Classic style"
+msgstr "經典風格"
+
+msgid "Painted style"
+msgstr "彩繪風格"
 
 msgid "DawnLike"
 msgstr "DawnLike"

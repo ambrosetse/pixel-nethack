@@ -31,6 +31,7 @@ func _ready() -> void:
 	add_theme_constant_override("h_separation", SEPARATION)
 	add_theme_constant_override("v_separation", SEPARATION)
 	alignment = FlowContainer.ALIGNMENT_CENTER
+	add_to_group(DialogStyle.GROUP)
 	_build()
 	get_viewport().size_changed.connect(_fit)
 
@@ -76,8 +77,21 @@ func window_scale() -> float:
 	return minf(window.x / canvas.x, window.y / canvas.y)
 
 
+## Called by DialogStyle.select(): the dock's background may take more room.
+func apply_ui_style() -> void:
+	_fit.call_deferred()
+
+
+## The width the panel behind the dock (the HUD's DockPanel) takes for its
+## margins.
+func _panel_margins() -> float:
+	var holder := get_parent()
+	var panel := holder.get_parent() as PanelContainer if holder else null
+	return panel.get_theme_stylebox("panel").get_minimum_size().x if panel else 0.0
+
+
 func _fit() -> void:
-	var width := get_viewport_rect().size.x - 24.0
+	var width := get_viewport_rect().size.x - 24.0 - _panel_margins()
 	var scale := window_scale()
 	var count := _buttons.size()
 	var one_row := count * BUTTON_SIZE.x + SEPARATION * (count - 1) <= width

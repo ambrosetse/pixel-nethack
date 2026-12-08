@@ -72,6 +72,9 @@ msgstr ""
 msgid "The Painted tiles are original art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."
 msgstr ""
 
+msgid "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License. Its frames, panels and pictures are original art for Pixel Nethack, under CC BY-SA 4.0. Both licences follow too."
+msgstr ""
+
 msgid "Settings"
 msgstr ""
 
@@ -79,6 +82,15 @@ msgid "Tiles"
 msgstr ""
 
 msgid "Animations"
+msgstr ""
+
+msgid "UI style"
+msgstr ""
+
+msgid "Classic style"
+msgstr ""
+
+msgid "Painted style"
 msgstr ""
 
 msgid "DawnLike"

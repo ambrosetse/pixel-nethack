@@ -26,7 +26,7 @@ Game (game.gd)
 | `scripts/game/animation_settings.gd` | The animation setting: `on`, `reduced` or `off` in `user://settings.cfg` under `[animation]`. |
 | `scripts/game/follow_camera.gd` | Follows the hero with smoothing; starts with 12 tiles across the screen's short side; zoom clamped so a tile is 12–128 screen pixels, whatever the tile size; a drag pans until the hero moves. |
 | `scripts/game/map_touch.gd` | Full-screen control under the HUD: tap, long press (0.5 s, or right click), drag, pinch, wheel and trackpad zoom. A touch that starts on a HUD control is left to that control. |
-| `scripts/hud/status_bar.gd` | HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, hunger, encumbrance and conditions, refreshed on `status_flushed`. |
+| `scripts/hud/status_bar.gd` | In the Painted style, a framed portrait of the hero (the tile on the hero's square, in the chosen tileset); HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, hunger, encumbrance and conditions, refreshed on `status_flushed`. |
 | `scripts/hud/message_log.gd` | The newest messages over the map for 4 s, letting taps through to the map; Log opens the scrollable log (300 lines). |
 | `scripts/hud/command_catalogue.gd` | `CommandCatalogue`: every NetHack command as a button (see [Commands](#commands)). |
 | `scripts/hud/command_dock.gd` | The bottom row: the most-used commands, Log and More. |
@@ -422,9 +422,79 @@ mobile the margins follow the display's safe area. The camera keeps the hero
 in the middle of the map left open between the status bar and the bottom
 row, so the dock never covers the hero.
 
+## UI styles
+
+Two looks, chosen under **UI style** in Settings and saved in
+`user://settings.cfg` as `[ui] style`: **Classic** (`classic`, the default:
+flat dark panels and teal accents) and **Painted** (`painted`: carved wood
+frames and buttons with gold trim, dark leather panels, a stone dock, ornate
+HP and Pw bars, a framed hero portrait in the status bar, a dusk landscape
+behind the title, and headings and buttons in the Cinzel serif). A switch
+restyles every open screen at once (title, Settings, About, any dialog,
+the HUD and the command panel), with no restart.
+
+![The game in the Painted style](images/painted-game.png)
+
+`scripts/dialogs/dialog_style.gd` (`DialogStyle`) is the one place a look is
+defined. It builds two `Theme`s, `theme()` for the title screen, Settings,
+About, the dialogs, the dock and the panel, and `hud_theme()` for the HUD
+over the map (in Classic that one holds only the HUD's own boxes, so the rest
+of the HUD keeps Godot's default look, as before). Screens set no colour, box
+or font of their own: they name a type variation (`HeaderLabel`,
+`MutedLabel`, `AccentLabel`, `AccentButton`, `SelectedRow`,
+`CommandButton`, `ScreenBackground`, `TextWindow`; in the HUD `HudPanel`,
+`LogPanel`, `DockPanel`, `HpBar`, `PwBar`, `BarLabel`, `ConditionLabel`,
+`PortraitFrame`), which both styles define. `DialogStyle.select(id)` saves
+the choice and refills both themes in place, which redraws every control
+that uses them; nodes in the `ui_style_users` group are then called with
+`apply_ui_style()` for what a theme cannot carry (the title's backdrop, the
+portrait, a dialog or the dock fitting deeper margins). A new style is one
+more entry in `STYLES` and `PALETTES` and one more pair of fill functions.
+
+Both styles keep the same touch targets: rows and buttons 56 px high, the
+dock and quick-use bar the sizes [Layout](#layout) gives. Painted's deeper
+panel margins come off a dialog's scrolling area and the dock's width, not
+off its controls. NetHack's text windows stay in the fixed-width font in
+both.
+
+**The art is drawn by a script, not copied.** `tools/ui/painted_art.py`
+draws every Painted picture from shapes and seeded noise, in pure Python
+(no Pillow), into `godot/assets/ui/painted/`, with `painted.json` giving
+each nine-patch's margins, which `DialogStyle.art()` reads. The pictures are
+under CC BY-SA 4.0 (`LICENSE.txt` there, listed under **About**); the
+script is under the project's licence. It uses only
+arithmetic and square roots, so the pixels are the same on every machine:
+
+```sh
+python3 tools/ui/painted_art.py build   # after changing the script
+python3 tools/ui/painted_art.py check   # CI: fails if a committed picture differs
+```
+
+Battle for Wesnoth was the reference for the genre and mood only (painted,
+warm, framed). No file, sprite, frame, font, palette or traced shape from it
+or any other game is in this project, and a change to the Painted art goes
+through the generator, never a pasted or edited image.
+
+**The display font** is [Cinzel](https://github.com/NDISCOVER/Cinzel) by
+Natanael Gama (SIL Open Font License 1.1), used for Painted headings and
+buttons, with the interface font and the CJK font behind it for what it
+lacks. `tools/ui/fetch_font.py` downloads it from the Google Fonts
+repository at a pinned commit, checks its SHA-256, and writes it with its
+`OFL.txt` to `godot/assets/fonts/cinzel/`; `--check` (CI) compares the
+committed files with the pins. The licence is staged by SCons to
+`nethack/licenses/cinzel.txt` for About and `THIRD-PARTY-NOTICES.txt`.
+
+**Screenshots** (`docs/images/painted-*.png`) are rendered by a script that
+needs a display, so it is not in CI:
+
+```sh
+godot --path godot --resolution 1280x720 -s res://tests/ui/ui_screenshots.gd
+```
+
 ## Test
 
 ```sh
+godot --headless --path godot -s res://tests/ui/ui_style_test.gd
 godot --headless --path godot -s res://tests/game/game_scene_test.gd
 godot --headless --path godot -s res://tests/hud/command_catalogue_test.gd
 godot --headless --path godot -s res://tests/game/map_animator_test.gd
@@ -434,7 +504,19 @@ python3 tools/tilesets/dawnlike.py check
 python3 tools/tilesets/dcss.py check
 python3 tools/tilesets/painted/painted.py check
 python3 -m unittest tools/test_pixelscale.py tools/test_painted_tileset.py
+python3 tools/ui/painted_art.py check
+python3 tools/ui/fetch_font.py --check
 ```
+
+`ui_style_test` checks the `[ui] style` setting (Classic by default, saved,
+read back, an unknown value giving Classic, other sections kept), that every
+Painted picture and the display font load, with the CJK fallback, that the
+UI style buttons in Settings restyle an open title screen, Settings, menu
+dialog and HUD at once and back, and that the HUD and a 30-row menu fit
+720x1280 and 1280x720 in both styles: every control on screen, none
+overlapping another, menu rows at least 56 px, and no Painted button
+smaller than its Classic self. It also puts the hero's tile on a map and
+checks the portrait shows it, in the chosen tileset and after a switch.
 
 The first also presses dock and panel buttons in a real game and answers
 what they ask by mouse: a direction (kick), an item (eat), a prefix's

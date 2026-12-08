@@ -17,11 +17,11 @@ N, S, E, W = "N", "S", "E", "W"
 # --- room floor --------------------------------------------------------------
 
 LIT_FLOOR = (152, 128, 98)
-DARK_FLOOR = (58, 60, 76)
+DARK_FLOOR = (38, 40, 52)
 JOINT = (52, 40, 32)
 
 
-def _flagstone(x, y, base, joint, seed, var=0.10, tex=None):
+def _flagstone(x, y, base, joint, seed, var=0.10, tex=None, bevel=0.32):
     """Running-bond flagstones, 32x16, rounded and bevelled."""
     row = int(y) // 16
     sx = (x + (16 if row % 2 else 0)) % TILE
@@ -35,7 +35,7 @@ def _flagstone(x, y, base, joint, seed, var=0.10, tex=None):
     k = 1.0 + var * (hash2(row % 4, col, seed) - 0.5) * 2
     depth = -dist
     if depth < 2.5:
-        edge = (1 - depth / 2.5) * 0.32
+        edge = (1 - depth / 2.5) * bevel
         if qy > qx:
             k += edge if v < 8 else -edge
         else:
@@ -51,9 +51,13 @@ def _flagstone(x, y, base, joint, seed, var=0.10, tex=None):
 def floor(c, lit=True, area=None):
     """A room floor over all of `c` (or the box `area`)."""
     tex = noise(11, 16)
-    base = LIT_FLOOR if lit else DARK_FLOOR
-    joint = JOINT if lit else (26, 26, 34)
-    c.shade(lambda x, y: _flagstone(x, y, base, joint, 3, tex=tex) + (1.0,), area)
+    if lit:
+        c.shade(lambda x, y: _flagstone(x, y, LIT_FLOOR, JOINT, 3, tex=tex) + (1.0,), area)
+        return
+    # Remembered, unlit floor: darker and nearly flat, the joints only a
+    # hint, so it never reads as the brick of a wall beside it.
+    joint = tone(DARK_FLOOR, 0.82)
+    c.shade(lambda x, y: _flagstone(x, y, DARK_FLOOR, joint, 3, var=0.04, tex=tex, bevel=0.06) + (1.0,), area)
 
 
 # --- corridor ----------------------------------------------------------------

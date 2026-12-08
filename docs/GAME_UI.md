@@ -9,6 +9,7 @@ Game (game.gd)
 ├── Session      NetHackSession
 ├── World
 │   ├── Map      map_view.gd     two TileMapLayers: background under foreground
+│   │   ├── Terrain   terrain_animator.gd  frames and effects on map features (added by game.gd)
 │   │   └── Animator  map_animator.gd  sprites over the map (added by game.gd)
 │   └── Camera   follow_camera.gd
 ├── Hud/Root     hud.gd          status, messages, command dock and panel, quick-use bar, MapTouch
@@ -21,6 +22,7 @@ Game (game.gd)
 | `scripts/tiles/map_tileset.gd` | `MapTileset`: a picture for every NetHack tile, in NetHack's tile order, at the tileset's own tile size. `region(tile)` and `tile_texture(tile)` are all the map, the quick-use bar and the dialogs ask of it; `frame_count()`, `frame_region()` and `frame_texture()` give animation frames (see [Tilesets](#tilesets)). |
 | `scripts/tiles/tilesets.gd` | `Tilesets`: the choices (DawnLike HD, the default, DawnLike, NetHack HD and NetHack's own), the saved choice, and `select()`, which redraws every open map. |
 | `scripts/game/map_animator.gd` | The animations (below). |
+| `scripts/game/terrain_animator.gd` | `TerrainAnimator`: fountains, water, lava and other features animated (see [Animated terrain](#animated-terrain)). |
 | `scripts/game/animation_settings.gd` | The animation setting: `on`, `reduced` or `off` in `user://settings.cfg` under `[animation]`. |
 | `scripts/game/follow_camera.gd` | Follows the hero with smoothing; starts with 12 tiles across the screen's short side; zoom clamped so a tile is 12–128 screen pixels, whatever the tile size; a drag pans until the hero moves. |
 | `scripts/game/map_touch.gd` | Full-screen control under the HUD: tap, long press (0.5 s, or right click), drag, pinch, wheel and trackpad zoom. A touch that starts on a HUD control is left to that control. |
@@ -124,7 +126,8 @@ callers through:
 | `frame1_texture` | One texture holding every tile's second frame, at the tileset's tile size (Scale3x in DawnLike HD), packed in its own layout: always go through `frame_region`. Null if no tile has one. |
 
 Frame 0 is exactly what the map draws, so a caller that ignores frames
-sees no change. Nothing animates with frames yet.
+sees no change. Map features with frames animate as
+[Animated terrain](#animated-terrain) describes.
 
 ## Languages
 
@@ -242,6 +245,50 @@ The setting, under **Animations** in **Settings**: **On** is all of the
 above; **Reduced** keeps glides and the fade (shorter) and hit flashes, with no
 lunge, hop or shake; **Off** starts no tween at all.
 
+### Animated terrain
+
+`TerrainAnimator` animates what is not a creature or an object: NetHack's
+tiles from `stone` on (map features, traps, zaps, explosions and the like).
+`game.gd` tells it of every cell it draws (`note_cell`) and of a cleared map
+(`note_cleared`); it reads the tile of the cell's background and foreground
+layers from the map itself.
+
+**Frames.** A feature whose tile has more than one frame in the tileset
+(`frame_count(tile) > 1`) alternates them every 0.5 s, all in step. In
+DawnLike that is the `sink`, `fountain`, `cloud` and `poison cloud`, the
+`dig beam` and `flash beam`, the four `shield` tiles, `warning 0`–`3`,
+every zap tile, the eight `swallow` tiles and the explosions (115 tiles).
+No trap, tree, altar, water or lava tile has a second DawnLike frame, and
+NetHack's own tiles have none. Frame 1 is drawn on an overlay layer
+inserted just above the cell's own layer, and the cell's tile is hidden
+meanwhile with a transparent alternative (id 4095) of the same tile; the
+cell keeps NetHack's tile throughout, and frame 0 is exactly what the map
+draws.
+
+**Effects.** Drawn over the cell, scaled to the tile size, in any tileset,
+on features that are the top of their cell (a fountain under a monster
+keeps its frames but no spray):
+
+| Tiles | Effect |
+|---|---|
+| `fountain` | A shimmer on the basin and droplets thrown up from the spout |
+| `pool` (pools and moat), `water` | A ring spreading out and fading, and a glint now and then |
+| `molten lava`, `wall of lava` | A slow glow pulse and a bubble that rises and pops |
+| every `altar` | A warm flicker and a wavering candle flame |
+| `sink` | A drop falling from the tap and a small splash |
+| `magic trap`, `anti-magic field`, `polymorph trap`, `teleportation trap`, `level teleporter`, `magic portal` | Three twinkling sparkles |
+| `fire trap` | Sparks rising and fading |
+
+**Setting.** **On**: frames and effects. **Reduced**: frames only.
+**Off**: every cell back on frame 0 at once, nothing drawn.
+
+**Cost.** Nothing waits on it, and input never looks at it. A drawn cell
+costs two layer reads. The frame swap touches only the cells with frames,
+twice a second. Effects are redrawn at most 20 times a second, and only
+for cells inside the camera's view. On a large lit level, such as a
+water level, that is the few hundred cells on screen, each a handful of
+rectangles or one arc. A level with no effect cell draws nothing.
+
 ## Layout
 
 The project stretches with `canvas_items` / `expand` from a 720×720 base (a
@@ -258,6 +305,7 @@ row, so the dock never covers the hero.
 godot --headless --path godot -s res://tests/game/game_scene_test.gd
 godot --headless --path godot -s res://tests/hud/command_catalogue_test.gd
 godot --headless --path godot -s res://tests/game/map_animator_test.gd
+godot --headless --path godot -s res://tests/game/terrain_animator_test.gd
 godot --headless --path godot -s res://tests/tiles/tileset_test.gd
 python3 tools/tilesets/dawnlike.py check
 python3 -m unittest tools/test_pixelscale.py
@@ -273,7 +321,11 @@ and checks every label and description in each language, every icon in
 every tileset, a tileset switch, and the panel opening and closing. The
 third feeds the animator events without a game: glide target, the snap
 on a long jump, completion on a new update, attacks, fade, hop, and that
-`off` starts no tween. The fourth checks each tileset against the sheets it
+`off` starts no tween. `terrain_animator_test` finds a fountain on the
+map, swaps it to its own frame 1 and back, follows a cell that changes, a
+fountain under a creature and a cleared map, checks `reduced` and `off`,
+NetHack's one-frame tiles, a tile-size switch, and a map file whose
+fountain has three frames. `tileset_test` checks each tileset against the sheets it
 comes from, the HD tilesets against their sources (same tiles mapped,
 Scale3x centres, smoothed rather than enlarged), the frame calls on a
 two-frame creature and a one-frame object, map files with 32 px and 24 px

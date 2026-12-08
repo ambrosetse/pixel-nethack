@@ -72,6 +72,8 @@ var _snap_camera := true
 var _picking_by_touch := false
 ## Animates the map from what the session reports; it never sends input.
 var animator: MapAnimator
+## Animates the map's features (fountains, water, lava...) from what it draws.
+var terrain: TerrainAnimator
 
 
 func _ready() -> void:
@@ -104,6 +106,10 @@ func _ready() -> void:
 	hud.map_touch.long_pressed.connect(func(p): farlook_cell(screen_to_cell(p)))
 	hud.map_touch.dragged.connect(camera.pan_by)
 	hud.map_touch.zoomed.connect(camera.zoom_by)
+	terrain = TerrainAnimator.new()
+	terrain.name = "Terrain"
+	map_view.add_child(terrain)
+	terrain.setup(map_view)
 	animator = MapAnimator.new()
 	animator.name = "Animator"
 	map_view.add_child(animator)
@@ -168,10 +174,12 @@ static func is_getpos_instruction(text: String) -> bool:
 func _on_map_glyph(x: int, y: int, _glyph: int, tile: int, _ch: int, _color: int,
 		_flags: int, _bg_glyph: int, bg_tile: int) -> void:
 	map_view.set_glyph(x, y, tile, bg_tile)
+	terrain.note_cell(Vector2i(x, y))
 
 
 func _on_map_cleared() -> void:
 	map_view.clear_map()
+	terrain.note_cleared()
 	_snap_camera = true
 
 

@@ -1,6 +1,8 @@
-## Animations over the dungeon map: creatures glide between squares, an
-## attacker lunges and its target flashes, a new level fades in, a picked-up
-## item hops over the hero, and the camera shakes on a heavy hit.
+## Animations over the dungeon map: creatures walk between squares, an
+## attacker winds up and lunges with a slash, claw or bite drawn on its target
+## (sparks and a recoil on a hit, a whiff and a sidestep on a miss), every
+## creature idles in place, a new level fades in, a picked-up item hops over
+## the hero, and the camera shakes on a heavy hit.
 ##
 ## Everything is read from what NetHackSession already reports: map cells,
 ## the hero's position, messages, status and inventory. The animator draws
@@ -8,6 +10,12 @@
 ## works with any tileset, and never changes which tile a cell shows: while a
 ## sprite stands in for a cell, the cell is drawn with a transparent
 ## alternative of its own tile.
+##
+## Idle motion needs no sprites: a creature's cell is switched between the
+## map's own atlas and an atlas of second frames laid out the same way (so
+## its atlas coordinates, and the tile it reports, never change), and a
+## single-frame tile breathes through an alternative tile drawn a pixel or
+## so higher. Facing is the cell's horizontal flip.
 ##
 ## Nothing waits on an animation. Every one is fire-and-forget, and the first
 ## event of the next update (anything after NetHack asked for input) finishes
@@ -18,12 +26,29 @@ extends Node2D
 ## An animation started: glide, lunge, flash, fade, bounce or shake.
 signal animation_started(kind: String)
 
-const GLIDE_SEC := 0.1
-const REDUCED_GLIDE_SEC := 0.06
-const LUNGE_SEC := 0.14
+const GLIDE_SEC := 0.14
+const REDUCED_GLIDE_SEC := 0.1
+## How high a walking step hops, in tiles.
+const STEP_HOP := 0.12
+## How far a step squashes and stretches (share of the tile's height).
+const STEP_SQUASH := 0.12
+## The share of a step that shows the second frame, around its middle.
+const STEP_FRAME_SHARE := 0.5
+const LUNGE_SEC := 0.16
+## The pull-back before a lunge, and how far back it goes, in tiles.
+const WINDUP_SEC := 0.07
+const WINDUP_REACH := 0.12
+const EFFECT_SEC := 0.24
+const BURST_SEC := 0.22
+## A hit target is knocked back this far (tiles); a missed one steps aside.
+const RECOIL_REACH := 0.14
+const RECOIL_SEC := 0.16
+const SIDESTEP_REACH := 0.18
+## Effects for a second and later attack in one update start this much later.
+const ATTACK_STAGGER_SEC := 0.1
 ## How far a lunge reaches toward its target, in tiles.
 const LUNGE_REACH := 0.35
-const FLASH_SEC := 0.2
+const FLASH_SEC := 0.28
 const FADE_SEC := 0.3
 const REDUCED_FADE_SEC := 0.15
 const BOUNCE_SEC := 0.32
@@ -36,8 +61,25 @@ const SHAKE_AMPLITUDE := 0.2
 const BIG_HIT_FRACTION := 0.2
 ## A move farther than this (in squares, either axis) snaps instead of gliding.
 const MAX_GLIDE_CELLS := 2
-## The alternative tile id that draws a cell's tile fully transparent.
-const HIDDEN_ALT := 4096
+## The alternative tile id that draws a cell's tile fully transparent. It
+## must stay under 4096: from TileSetAtlasSource.TRANSFORM_FLIP_H (4096) up,
+## an id's high bits are transforms, so 4096 itself is alternative 0
+## flipped, and hiding it would hide the tile everywhere.
+const HIDDEN_ALT := 4094
+## The alternative tile id drawn a breath higher, for idling; under 4096 too.
+const BOB_ALT := 4093
+## The first atlas source id the animator adds to the foreground layer's
+## tile set: the map's second frames, in the map atlas's layout.
+const FRAME_SOURCE := 1
+## How long each idle frame shows; every creature's runs up to a fifth
+## faster or slower, and starts at its own point, so they do not march in step.
+const IDLE_FRAME_SEC := 0.55
+const BOB_SEC := 1.3
+## How often idle cells are looked at.
+const IDLE_TICK_SEC := 0.05
+## DawnLike (and most of NetHack's tiles) draw creatures facing left, so a
+## creature is flipped when it walks or attacks to the right.
+const ART_FACES_LEFT := true
 const FLASH_COLOR := Color(1.0, 0.45, 0.35, 0.9)
 
 ## NetHack's MG_* glyph flags.
@@ -64,6 +106,9 @@ var _hero_attack := RegEx.create_from_string(
 	"^You (miss|hit|smite|kill|destroy|bite|kick|strike|bash|butt|sting|touch|slash|stab|whack|thrust|pummel)\\b")
 var _monster_attack := RegEx.create_from_string(
 	"^(?!You\\b|Your\\b).+ (bites|hits|misses|stings|butts|kicks|claws|touches|scratches|strikes|lashes|smites|whips|bashes|headbutts|gores)( you)?[!.]")
+## Attack verbs that draw a bite or claw mark; any other blow is a slash.
+const BITE_VERBS := ["bite", "bites", "sting", "stings"]
+const CLAW_VERBS := ["claws", "scratches"]
 var _pickup := RegEx.create_from_string("^([a-zA-Z$]) - ")
 
 ## Creature glyphs on the map (not the hero), by cell.
@@ -86,9 +131,9 @@ var _dungeon := ""
 var _hp := -1
 var _hp_max := -1
 var _hp_lost := 0
-## Hero attacks seen this update: true for a hit, false for a miss.
-var _hero_attacks: Array[bool] = []
-var _monster_attacked := false
+## Attacks seen this update: {hit: bool, mark: CreatureEffect kind}.
+var _hero_attacks: Array[Dictionary] = []
+var _monster_attacks: Array[Dictionary] = []
 var _pickups: Array[String] = []
 var _inventory_tiles := {}
 var _inventory_counts := {}
@@ -104,6 +149,16 @@ var _direction_keys_move := false
 var _active: Array[Dictionary] = []
 ## Sprites standing in for hidden cells.
 var _stand_ins := {}
+## Cells the hero is drawn on.
+var _hero_cells := {}
+## Creatures facing right, by cell (ART_FACES_LEFT: drawn flipped).
+var _facing_right := {}
+## Cells idle has changed from how NetHack drew them.
+var _idled := {}
+var _idle_clock := 0.0
+var _idle_wait := 0.0
+## Second-frame atlases built for a tileset: [tileset, [frame 1 texture, ...]].
+var _frame_atlases: Array = []
 
 
 ## Connect to a session. The animator must be a child of the MapView.
@@ -147,6 +202,11 @@ func note_glyph(x: int, y: int, glyph: int, ch: int, flags: int) -> void:
 	var cell := Vector2i(x, y)
 	if _stand_ins.has(cell):
 		_finish_cell(cell)
+	_idled.erase(cell)
+	if flags & MG_HERO and is_creature(glyph, ch, flags):
+		_hero_cells[cell] = true
+	else:
+		_hero_cells.erase(cell)
 	var was: int = _creatures.get(cell, -1)
 	var now := glyph if is_creature(glyph, ch, flags) and flags & MG_HERO == 0 else -1
 	if was == now:
@@ -175,6 +235,9 @@ func note_cleared() -> void:
 	_pets.clear()
 	_vacated.clear()
 	_arrived.clear()
+	_hero_cells.clear()
+	_facing_right.clear()
+	_idled.clear()
 	_cleared_in_update = true
 
 
@@ -211,9 +274,11 @@ func note_message(text: String) -> void:
 	_begin_update()
 	var m := _hero_attack.search(text)
 	if m != null:
-		_hero_attacks.append(m.get_string(1) != "miss")
-	elif _monster_attack.search(text) != null:
-		_monster_attacked = true
+		_hero_attacks.append(_attack_of(m.get_string(1), "miss"))
+	else:
+		m = _monster_attack.search(text)
+		if m != null:
+			_monster_attacks.append(_attack_of(m.get_string(1), "misses"))
 	var p := _pickup.search(text)
 	if p != null:
 		_pickups.append(p.get_string(1))
@@ -256,10 +321,12 @@ func commit() -> void:
 
 
 ## Finish every running animation now, leaving the map as NetHack drew it.
+## Idle motion stops too, and picks up again on the next tick.
 func finish_all() -> void:
 	for i in range(_active.size() - 1, -1, -1):
 		if i < _active.size():
 			_end(_active[i])
+	_rest_all()
 
 
 func active_count(kind := "") -> int:
@@ -303,7 +370,7 @@ func _begin_update() -> void:
 	_faded_in_update = false
 	_hero_moved = false
 	_hero_attacks.clear()
-	_monster_attacked = false
+	_monster_attacks.clear()
 	_pickups.clear()
 	_gained.clear()
 	_hp_lost = 0
@@ -329,22 +396,36 @@ func _commit_moves() -> void:
 			_glide(best, cell)
 	_arrived.clear()
 	_vacated.clear()
+	for cell in _facing_right.keys():
+		if not _creatures.has(cell) and not _hero_cells.has(cell):
+			_facing_right.erase(cell)
 
 
 func _commit_attacks() -> void:
-	for hit in _hero_attacks:
+	var n := 0
+	for attack in _hero_attacks:
 		var target := _hero + _last_dir if _last_dir != Vector2i.ZERO else _single_adjacent(false)
 		if _hero.x < 0 or target.x < 0:
 			continue
-		_lunge(_hero, target)
-		if hit:
-			_flash(target, LUNGE_SEC * 0.5)
+		_attack(_hero, target, attack, n * ATTACK_STAGGER_SEC)
+		n += 1
 	_hero_attacks.clear()
-	if _monster_attacked:
-		_monster_attacked = false
+	if not _monster_attacks.is_empty():
 		var attacker := _single_adjacent(true)
 		if attacker.x >= 0:
-			_lunge(attacker, _hero)
+			for i in _monster_attacks.size():
+				_attack(attacker, _hero, _monster_attacks[i], i * ATTACK_STAGGER_SEC)
+		_monster_attacks.clear()
+
+
+## {hit, mark} for an attack verb; `miss_verb` is the one that means a miss.
+func _attack_of(verb: String, miss_verb: String) -> Dictionary:
+	var mark := CreatureEffect.SLASH
+	if verb in BITE_VERBS:
+		mark = CreatureEffect.BITE
+	elif verb in CLAW_VERBS:
+		mark = CreatureEffect.CLAW
+	return {"hit": verb != miss_verb, "mark": mark}
 
 
 func _commit_hits() -> void:
@@ -400,10 +481,12 @@ func _sprite_of(cell: Vector2i) -> Sprite2D:
 
 
 ## Hide `cell`'s foreground tile behind a sprite of it; returns the sprite,
-## or null when the cell is empty or already stood in for.
+## or null when the cell is empty or already stood in for. Idle motion on
+## the cell stops while the sprite is there; the sprite faces the same way.
 func _stand_in_for(cell: Vector2i) -> Sprite2D:
 	if _stand_ins.has(cell):
 		return null
+	_rest(cell)
 	var layer := _layer()
 	var s := _sprite_of(cell)
 	if s == null:
@@ -417,7 +500,9 @@ func _stand_in_for(cell: Vector2i) -> Sprite2D:
 		source.get_tile_data(coords, HIDDEN_ALT).modulate = Color(1, 1, 1, 0)
 	layer.set_cell(cell, src, coords, HIDDEN_ALT)
 	s.set_meta("restore", [src, coords, alt])
+	s.set_meta("tile", coords.y * map_view.tileset.columns + coords.x)
 	s.position = _cell_position(cell)
+	s.flip_h = _flipped(cell)
 	add_child(s)
 	_stand_ins[cell] = s
 	return s
@@ -434,6 +519,7 @@ func _release(cell: Vector2i) -> void:
 	if layer.get_cell_source_id(cell) == r[0] and layer.get_cell_atlas_coords(cell) == r[1] \
 			and layer.get_cell_alternative_tile(cell) == HIDDEN_ALT:
 		layer.set_cell(cell, r[0], r[1], r[2])
+		_idle_cell(cell)
 	# A flash riding on the sprite stays where it is and runs to its end.
 	for child in s.get_children():
 		child.reparent(self)
@@ -465,36 +551,159 @@ func _finish_cell(cell: Vector2i) -> void:
 	_release(cell)
 
 
+func _tile_px() -> float:
+	return float(_layer().tile_set.tile_size.x)
+
+
+## Turn the creature on `cell` toward a horizontal step `dx` (none: as it was).
+func _face(cell: Vector2i, dx: int) -> void:
+	if dx > 0:
+		_facing_right[cell] = true
+	elif dx < 0:
+		_facing_right.erase(cell)
+
+
+func _flipped(cell: Vector2i) -> bool:
+	return _facing_right.has(cell) == ART_FACES_LEFT
+
+
+## A walking step: the sprite slides from `from` to `to`, hopping and
+## squashing as it goes (on), showing its second frame mid-step (on and
+## reduced), turned the way it walks.
 func _glide(from: Vector2i, to: Vector2i) -> void:
 	var mode := _mode()
 	if mode == "off" or from == to:
 		return
+	if _facing_right.has(from):
+		_facing_right.erase(from)
+		_facing_right[to] = true
+	_face(to, to.x - from.x)
 	var s := _stand_in_for(to)
 	if s == null:
 		return
 	s.position = _cell_position(from)
 	var tween := create_tween()
-	tween.tween_property(s, "position", _cell_position(to),
-			REDUCED_GLIDE_SEC if mode == "reduced" else GLIDE_SEC) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_method(_step.bind(s, _cell_position(from), _cell_position(to), mode == "on"),
+			0.0, 1.0, REDUCED_GLIDE_SEC if mode == "reduced" else GLIDE_SEC)
 	_run("glide", tween, [to], _release.bind(to))
 
 
-func _lunge(from: Vector2i, toward: Vector2i) -> void:
-	if _mode() != "on" or from == toward:
+## One moment of a step, `t` from 0 to 1.
+func _step(t: float, s: Sprite2D, from: Vector2, to: Vector2, bounce: bool) -> void:
+	if not is_instance_valid(s):
 		return
+	var pos := from.lerp(to, ease(t, 0.6))
+	var scale_y := 1.0
+	if bounce:
+		var ts := _tile_px()
+		pos.y -= sin(PI * t) * STEP_HOP * ts
+		# Squash on push-off and landing, stretch in the air, back to 1 at the ends.
+		scale_y = 1.0 - STEP_SQUASH * sin(3.0 * PI * t)
+		# Keep the feet on the ground while the height changes.
+		pos.y += (1.0 - scale_y) * ts * 0.5
+	s.position = pos
+	s.scale = Vector2(1.0 / scale_y, scale_y)
+	_show_frame(s, 1 if absf(t - 0.5) < STEP_FRAME_SHARE * 0.5 else 0)
+
+
+## Show frame `frame` of the sprite's tile (nothing to do for a still tile).
+func _show_frame(s: Sprite2D, frame: int) -> void:
+	var tile: int = s.get_meta("tile", -1)
+	var tileset := map_view.tileset
+	if tile < 0 or tileset.frame_count(tile) < 2:
+		return
+	s.texture = tileset.frame_texture(tile, frame)
+	s.region_rect = Rect2(tileset.frame_region(tile, frame))
+
+
+## An attack from `from` on `target`. On: a wind-up and lunge, the attack's
+## mark on the target, then sparks and a recoil on a hit, or a whiff, a
+## puff and a sidestep on a miss. Reduced: the mark (a whiff on a miss) and
+## the hit flash only.
+func _attack(from: Vector2i, target: Vector2i, attack: Dictionary, delay := 0.0) -> void:
+	var mode := _mode()
+	if mode == "off" or from == target:
+		return
+	var hit: bool = attack.hit
+	var dir := Vector2(target - from).normalized()
+	var contact := delay
+	if mode == "on":
+		_face(from, target.x - from.x)
+		if _lunge(from, target):
+			contact += WINDUP_SEC + LUNGE_SEC * 0.4
+	var mark: String = attack.mark if hit else CreatureEffect.SLASH
+	_effect(mark, target, dir, contact, EFFECT_SEC, not hit)
+	# After a killing blow the square holds a corpse, an object or nothing:
+	# sparks still fly, but nothing there recoils or flashes.
+	var standing := target == _hero or _creatures.has(target)
+	if mode == "on":
+		if hit:
+			_effect(CreatureEffect.BURST, target, dir, contact, BURST_SEC)
+			if standing:
+				_nudge(target, dir * RECOIL_REACH, contact, "recoil")
+		else:
+			_effect(CreatureEffect.PUFF, target, dir, contact, BURST_SEC)
+			_nudge(target, dir.orthogonal() * SIDESTEP_REACH, contact, "sidestep")
+	# After the recoil, so the flash rides on the sprite that moves. The
+	# hero's own flash comes from the HP it loses (_commit_hits).
+	if hit and standing and target != _hero:
+		_flash(target, contact)
+
+
+## Pull back, lunge toward `toward` and come home; false if `from` could
+## not be stood in for (it is already moving).
+func _lunge(from: Vector2i, toward: Vector2i) -> bool:
 	var s := _stand_in_for(from)
 	if s == null:
-		return
+		return false
 	var home := _cell_position(from)
-	var reach := home + (_cell_position(toward) - home).normalized() \
-			* LUNGE_REACH * _layer().tile_set.tile_size.x
+	var dir := (_cell_position(toward) - home).normalized()
+	var ts := _tile_px()
 	var tween := create_tween()
-	tween.tween_property(s, "position", reach, LUNGE_SEC * 0.4) \
+	tween.tween_property(s, "position", home - dir * WINDUP_REACH * ts, WINDUP_SEC) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(s, "position", home + dir * LUNGE_REACH * ts, LUNGE_SEC * 0.4) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(s, "position", home, LUNGE_SEC * 0.6) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	_run("lunge", tween, [from], _release.bind(from))
+	return true
+
+
+## Push the creature on `cell` by `offset` tiles and back, after `delay`
+## seconds: a recoil or a sidestep.
+func _nudge(cell: Vector2i, offset: Vector2, delay: float, kind: String) -> void:
+	var s := _stand_in_for(cell)
+	if s == null:
+		return
+	var home := _cell_position(cell)
+	var tween := create_tween()
+	if delay > 0.0:
+		tween.tween_interval(delay)
+	tween.tween_property(s, "position", home + offset * _tile_px(), RECOIL_SEC * 0.35) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(s, "position", home, RECOIL_SEC * 0.65) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	_run(kind, tween, [cell], _release.bind(cell))
+
+
+## A CreatureEffect over `cell`, from `delay` seconds on, for `sec` seconds.
+## Runs as kind "effect" for a slash, claw or bite, else as its own kind.
+func _effect(kind: String, cell: Vector2i, dir: Vector2, delay: float, sec: float,
+		missed := false) -> void:
+	var e := CreatureEffect.new(kind, int(_tile_px()), dir, missed)
+	e.position = _cell_position(cell)
+	e.visible = delay <= 0.0
+	add_child(e)
+	var tween := create_tween()
+	if delay > 0.0:
+		tween.tween_interval(delay)
+		tween.tween_callback(e.show)
+	tween.tween_property(e, "progress", 1.0, sec)
+	var run_kind := kind if kind in [CreatureEffect.BURST, CreatureEffect.PUFF] else "effect"
+	_run(run_kind, tween, [], func():
+		if is_instance_valid(e):
+			e.queue_free())
 
 
 ## Brighten `cell`'s tile for a moment, after `delay` seconds.
@@ -508,6 +717,8 @@ func _flash(cell: Vector2i, delay := 0.0) -> void:
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	s.material = mat
 	s.modulate = Color(FLASH_COLOR, 0.0)
+	# A child does not inherit its parent's flip.
+	s.flip_h = _flipped(cell)
 	var holder: Sprite2D = _stand_ins.get(cell)
 	if holder != null:
 		holder.add_child(s)
@@ -583,3 +794,154 @@ func _shake() -> void:
 ## A decaying wobble: two sines at different rates, fading out linearly.
 func _shake_step(t: float, amplitude: float) -> void:
 	camera.offset = Vector2(sin(t * 47.0), cos(t * 61.0)) * amplitude * (1.0 - t)
+
+
+# --- idle ---------------------------------------------------------------------
+
+const _TRANSFORMS := TileSetAtlasSource.TRANSFORM_FLIP_H | TileSetAtlasSource.TRANSFORM_FLIP_V \
+		| TileSetAtlasSource.TRANSFORM_TRANSPOSE
+
+
+func _process(delta: float) -> void:
+	_idle_wait += delta
+	if _idle_wait < IDLE_TICK_SEC:
+		return
+	update_idle(_idle_wait)
+	_idle_wait = 0.0
+
+
+## Advance idle motion by `elapsed` seconds and redraw the creatures that
+## change. Off: every creature is put back as NetHack drew it.
+func update_idle(elapsed: float) -> void:
+	if map_view == null or _layer() == null or map_view.tileset == null:
+		return
+	_idle_clock += elapsed
+	if _mode() == "off":
+		_rest_all()
+		return
+	for cell in _creatures:
+		_idle_cell(cell)
+	for cell in _hero_cells:
+		_idle_cell(cell)
+
+
+## How many cells idle motion has changed from how NetHack drew them.
+func idle_count() -> int:
+	return _idled.size()
+
+
+## Draw `cell`'s creature as idle motion has it now: its frame (two-frame
+## tiles), its breath (still tiles, on only) and its facing.
+func _idle_cell(cell: Vector2i) -> void:
+	if _stand_ins.has(cell):
+		return
+	var layer := _layer()
+	var src := layer.get_cell_source_id(cell)
+	var alt := layer.get_cell_alternative_tile(cell)
+	if src < 0 or src >= FRAME_SOURCE + 8 or alt & ~_TRANSFORMS == HIDDEN_ALT:
+		return
+	var coords := layer.get_cell_atlas_coords(cell)
+	var mode := _mode()
+	var want_src := 0
+	var want_alt := 0
+	if mode != "off":
+		var tileset := map_view.tileset
+		var n := tileset.frame_count(coords.y * tileset.columns + coords.x)
+		var h := _jitter(cell)
+		if n > 1:
+			var f := posmod(floori(_idle_clock / (IDLE_FRAME_SEC * (0.8 + 0.4 * h)) + h * n), n)
+			if f > 0 and _frame_source(f):
+				want_src = FRAME_SOURCE + f - 1
+		elif mode == "on" and fposmod(_idle_clock / (BOB_SEC * (0.8 + 0.4 * h)) + h, 1.0) < 0.5:
+			want_alt = BOB_ALT
+		if _flipped(cell):
+			want_alt |= TileSetAtlasSource.TRANSFORM_FLIP_H
+	if src == want_src and alt == want_alt:
+		return
+	var source := layer.tile_set.get_source(want_src) as TileSetAtlasSource
+	if not source.has_tile(coords):
+		source.create_tile(coords)
+	if want_alt & ~_TRANSFORMS == BOB_ALT and not source.has_alternative_tile(coords, BOB_ALT):
+		source.create_alternative_tile(coords, BOB_ALT)
+		source.get_tile_data(coords, BOB_ALT).texture_origin = \
+				Vector2i(0, maxi(1, roundi(_tile_px() / 16.0)))
+	layer.set_cell(cell, want_src, coords, want_alt)
+	if want_src == 0 and want_alt == 0:
+		_idled.erase(cell)
+	else:
+		_idled[cell] = true
+
+
+## Put `cell` back as NetHack drew it, if idle motion changed it.
+func _rest(cell: Vector2i) -> void:
+	if not _idled.has(cell):
+		return
+	_idled.erase(cell)
+	var layer := _layer()
+	if layer == null or layer.get_cell_source_id(cell) < 0:
+		return
+	layer.set_cell(cell, 0, layer.get_cell_atlas_coords(cell), 0)
+
+
+func _rest_all() -> void:
+	for cell in _idled.keys():
+		_rest(cell)
+
+
+## A fixed share in [0, 1) for each cell, so creatures idle out of step.
+func _jitter(cell: Vector2i) -> float:
+	return posmod(cell.x * 7919 + cell.y * 104729, 997) / 997.0
+
+
+## Make sure the foreground tile set has the source for idle frame `f`, on
+## the current tileset's atlas of that frame; false if no tile has it.
+func _frame_source(f: int) -> bool:
+	var textures := _frame_atlases_of(map_view.tileset)
+	if f < 1 or f > textures.size():
+		return false
+	var tiles := _layer().tile_set
+	var id := FRAME_SOURCE + f - 1
+	var source: TileSetAtlasSource
+	if tiles.has_source(id):
+		source = tiles.get_source(id) as TileSetAtlasSource
+	else:
+		source = TileSetAtlasSource.new()
+		source.texture_region_size = tiles.tile_size
+		tiles.add_source(source, id)
+	if source.texture != textures[f - 1]:
+		source.texture = textures[f - 1]
+	return true
+
+
+## One texture per frame after the first, each laid out like the tileset's
+## own atlas with the tile's frame where the tile is (empty elsewhere), so a
+## cell keeps its atlas coordinates whichever frame it shows. Built once
+## per tileset, the first time one of its creatures idles.
+func _frame_atlases_of(tileset: MapTileset) -> Array:
+	for entry in _frame_atlases:
+		if entry[0] == tileset:
+			return entry[1]
+	var animated: Array[int] = []
+	var most := 1
+	for tile in tileset.tile_count:
+		var n := tileset.frame_count(tile)
+		if n > 1:
+			animated.append(tile)
+			most = maxi(most, n)
+	var textures: Array[Texture2D] = []
+	var images := {}
+	var size := Vector2i(tileset.texture.get_size())
+	for f in range(1, most):
+		var atlas := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+		for tile in animated:
+			if tileset.frame_count(tile) <= f:
+				continue
+			var tex := tileset.frame_texture(tile, f)
+			if not images.has(tex):
+				var image := tex.get_image()
+				image.convert(Image.FORMAT_RGBA8)
+				images[tex] = image
+			atlas.blit_rect(images[tex], tileset.frame_region(tile, f), tileset.region(tile).position)
+		textures.append(ImageTexture.create_from_image(atlas))
+	_frame_atlases.append([tileset, textures])
+	return textures

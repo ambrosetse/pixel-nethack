@@ -126,8 +126,8 @@ callers through:
 | `frame1_texture` | One texture holding every tile's second frame, at the tileset's tile size (Scale3x in DawnLike HD), packed in its own layout: always go through `frame_region`. Null if no tile has one. |
 
 Frame 0 is exactly what the map draws, so a caller that ignores frames
-sees no change. Map features with frames animate as
-[Animated terrain](#animated-terrain) describes.
+sees no change. `MapAnimator` animates creatures with them (see [Animations](#animations)), and
+map features with frames animate as [Animated terrain](#animated-terrain) describes.
 
 ## Languages
 
@@ -221,29 +221,56 @@ its own.
 
 `MapAnimator` reads only what the session already reports and draws sprites
 over the map, cut from whatever atlas texture a cell's tile resolves to, so
-it works with any tileset. It never changes which tile a cell shows: while a
-sprite stands in for a cell, the cell is drawn with a transparent alternative
-of its own tile.
+it works with any tileset and tile size. It never changes which tile a cell
+shows: while a sprite stands in for a cell, the cell is drawn with a
+transparent alternative of its own tile. Attack effects are original, drawn
+in code by `CreatureEffect` in square pixels a sixteenth of a tile wide, so
+they scale with the tiles.
 
 | Event | Animation | From |
 |---|---|---|
-| Hero or monster moves up to 2 squares | Glides there (0.1 s) | `player_moved`; a creature glyph leaving one cell and the same glyph arriving near it |
+| Hero or monster moves up to 2 squares | Walks there (0.14 s): a hop with squash and stretch, the tile's second frame mid-step where it has one, and it turns to face the way it walks and keeps facing that way | `player_moved`; a creature glyph leaving one cell and the same glyph arriving near it |
 | Farther move, or any move onto a new level | Snaps | |
-| Hero attacks | Lunges toward the target and back; the target flashes on a hit | `You hit …` / `You miss …` messages; the target is the square the last move pointed at |
-| A monster attacks | Lunges at the hero, when exactly one hostile creature is next to the hero | `The jackal bites!`-style messages |
+| Hero attacks | Pulls back, lunges toward the target and back. A hit draws a slash (a bite for `You bite`) on the target, with sparks, a flash and a recoil (only sparks on a kill, as the corpse does not move). A miss draws a grey whiff with a puff, and the target sidesteps | `You hit …` / `You miss …` messages; the target is the square the last move pointed at |
+| A monster attacks | The same at the hero, when exactly one hostile creature is next to the hero: a claw mark for `claws`/`scratches`, a bite mark for `bites`/`stings`, a slash for any other blow, and a whiff for `misses` | `The jackal bites!`-style messages |
 | HP drops | The hero flashes; a loss over a fifth of max HP shakes the camera | `status_changed` `hp` |
+| Idle | Every creature on the map, pets and the hero included, alternates its two frames (0.55 s each, give or take a fifth). Each creature runs on its own timer. A tile with one frame (all of NetHack's own tiles) breathes instead, a pixel or so up and down | creature glyphs on the map |
 | New level | The map fades in (0.3 s) | `map_cleared` with a change of `depth` or `dungeon` |
 | Pickup | The item hops over the hero | `f - a dagger.` for a letter that `inventory_changed` shows as new or grown (the same line on wield or identify does not count) |
 
 Messages are read as NetHack sends them, before any translation.
 
+**Idle uses no sprites**, so a screen full of monsters costs one look at each
+creature's cell every 0.05 s, plus a `set_cell` when its picture changes.
+The animator adds atlas sources to the foreground layer's tile set from id 1
+(`FRAME_SOURCE`) up, one per frame after the first. Each is an atlas built
+once per tileset from `frame_region()`, laid out like the map's own atlas, so
+a cell shows frame 1 by switching source and keeps its atlas coordinates. A
+breath is the alternative tile `BOB_ALT`, which has a raised
+`texture_origin`. Facing is the cell's `TRANSFORM_FLIP_H` bit: DawnLike, like
+most of NetHack's tiles, draws creatures facing left (`ART_FACES_LEFT`), so a
+creature that walks or attacks to the right is flipped. Idle only touches
+cells holding a creature glyph. It leaves alone a cell a sprite stands in
+for, and a cell NetHack has just redrawn, until the next tick. A new level
+forgets every creature. `finish_all()`, which every tileset switch calls
+first, puts every idling cell back as NetHack drew it.
+
+The animator's alternative ids (`HIDDEN_ALT` 4094, `BOB_ALT` 4093) stay
+under 4096. From `TileSetAtlasSource.TRANSFORM_FLIP_H` (4096) up, an id's
+high bits are transforms, so 4096 is alternative 0 flipped. `TerrainAnimator`
+uses 4095.
+
 Animations never hold anything up: input and answers go to NetHack as
 before, and the first event after NetHack next asks for input (or redraws a
 cell under a running animation) finishes every running animation at once.
+Idle motion picks up again on its next tick.
 
 The setting, under **Animations** in **Settings**: **On** is all of the
-above; **Reduced** keeps glides and the fade (shorter) and hit flashes, with no
-lunge, hop or shake; **Off** starts no tween at all.
+above. **Reduced** keeps walking (shorter, with frames and facing but no
+hop or squash), the attack's mark and the hit flashes, idle frame
+alternation and the fade (shorter). It drops the wind-up and lunge, sparks,
+recoil, sidestep and puff, the breathing bob, hops and the shake. **Off**
+starts no tween at all and stops idle: every cell shows frame 0.
 
 ### Animated terrain
 

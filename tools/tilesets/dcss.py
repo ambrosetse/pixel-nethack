@@ -33,13 +33,18 @@ same way: objects that look alike in NetHack get the same sprite, objects
 that look different get different sprites (listed), an object is matched
 by appearance only, never by what it really is. Different monsters get
 different sprites too. `check` also refuses a sprite the packager lists
-as under an unknown licence, by name or by path.
+as under an unknown licence, by name or by path, and any sprite with the
+same pixels as one it lists (tools/tilesets/dcss_excluded.txt), so a copy
+under another name cannot slip through.
 """
 
+import hashlib
 import json
 import os
 import re
+import struct
 import sys
+import zlib
 from collections import OrderedDict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,6 +54,7 @@ RULES = os.path.join(HERE, "dcss.map")
 TILESET = os.path.join(ROOT, "godot", "tilesets", "dcss")
 OUT = os.path.join(TILESET, "map.json")
 UNKNOWN_LICENCE = os.path.join(TILESET, "TILES_UNDER_UNKNOWN_LICENSE.md")
+EXCLUDED = os.path.join(HERE, "dcss_excluded.txt")
 TILE = 32
 
 sys.path.insert(0, HERE)
@@ -223,6 +229,90 @@ def licence_denied(path, denied):
     return os.path.basename(path) in names or bool(rltiles_paths(path) & paths)
 
 
+ADAM7 = ((0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4),
+         (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2))
+
+
+def read_interlaced_rgba(data):
+    """(width, height, pixels) of an interlaced 8-bit RGBA PNG, packed as
+    pixelscale.read_png packs them. Some of the listed upstream files are
+    interlaced, which read_png does not read; None for any other kind."""
+    pos, idat, w = 8, b"", None
+    while pos < len(data):
+        ln = struct.unpack(">I", data[pos:pos + 4])[0]
+        kind, body = data[pos + 4:pos + 8], data[pos + 8:pos + 8 + ln]
+        if kind == b"IHDR":
+            w, h, bd, ct, _c, _f, interlace = struct.unpack(">IIBBBBB", body)
+            if (bd, ct, interlace) != (8, 6, 1):
+                return None
+        elif kind == b"IDAT":
+            idat += body
+        pos += 12 + ln
+    if w is None:
+        return None
+    raw, i, px = zlib.decompress(idat), 0, [0] * (w * h)
+    for x0, y0, dx, dy in ADAM7:
+        pw, ph = (w - x0 + dx - 1) // dx, (h - y0 + dy - 1) // dy
+        if pw <= 0 or ph <= 0:
+            continue
+        stride, prev = pw * 4, bytearray(pw * 4)
+        for row in range(ph):
+            f, line = raw[i], bytearray(raw[i + 1:i + 1 + stride])
+            i += 1 + stride
+            for x in range(stride):
+                a = line[x - 4] if x >= 4 else 0
+                b, c = prev[x], (prev[x - 4] if x >= 4 else 0)
+                if f == 1:
+                    line[x] = (line[x] + a) & 255
+                elif f == 2:
+                    line[x] = (line[x] + b) & 255
+                elif f == 3:
+                    line[x] = (line[x] + (a + b) // 2) & 255
+                elif f == 4:
+                    pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                    pred = a if pa <= pb and pa <= pc else (b if pb <= pc else c)
+                    line[x] = (line[x] + pred) & 255
+            prev = line
+            for col in range(pw):
+                r, g, bl, al = line[col * 4:col * 4 + 4]
+                px[(y0 + row * dy) * w + x0 + col * dx] = (r << 24 | g << 16 | bl << 8 | al) if al else 0
+    return w, h, px
+
+
+def digests(full):
+    """(pixel digest, file digest) of a PNG: the pixel digest is the same
+    for two files that draw the same picture however they are encoded, and
+    is None for a PNG neither reader decodes."""
+    with open(full, "rb") as f:
+        data = f.read()
+    try:
+        w, h, px = pixelscale.read_png(full)
+    except ValueError:
+        decoded = read_interlaced_rgba(data)
+        if decoded is None:
+            return None, hashlib.sha256(data).hexdigest()
+        w, h, px = decoded
+    pixels = hashlib.sha256(struct.pack(">II", w, h) + struct.pack(">%dI" % len(px), *px))
+    return pixels.hexdigest(), hashlib.sha256(data).hexdigest()
+
+
+def read_excluded():
+    """{digest: upstream path} for every upstream sprite the packager could
+    not clear, by pixels and by file (tools/tilesets/fetch_dcss.py
+    --excluded writes the list). None if the list is missing."""
+    if not os.path.exists(EXCLUDED):
+        return None
+    out = {}
+    with open(EXCLUDED, encoding="utf-8") as f:
+        for line in f:
+            if line.strip() and not line.startswith("#"):
+                pixels, data, path = line.split(None, 2)
+                if pixels != "-":
+                    out[pixels] = path.strip()
+                out[data] = path.strip()
+    return out
+
+
 def picture(path):
     """What a sprite looks like, so that two files with the same pixels
     count as one sprite: the releases carry several identical copies under
@@ -254,6 +344,10 @@ def sprite_problems(mapping):
     if denied is None:
         bad.append("%s is missing: run tools/tilesets/fetch_dcss.py" % UNKNOWN_LICENCE)
         denied = (set(), set())
+    excluded = read_excluded()
+    if excluded is None:
+        bad.append("%s is missing: run tools/tilesets/fetch_dcss.py --excluded" % EXCLUDED)
+        excluded = {}
     for key, frames in mapping.items():
         for path in frames:
             if licence_denied(path, denied):
@@ -269,7 +363,9 @@ def sprite_problems(mapping):
                     elif not any(px):
                         seen[path] = "%s is blank" % path
                     else:
-                        seen[path] = None
+                        copy = [excluded.get(d) for d in digests(full) if d in excluded]
+                        seen[path] = ("%s is a copy of %s, which is under an unknown licence"
+                                      % (path, copy[0]) if copy else None)
             if seen[path]:
                 bad.append("%s: %s" % (key, seen[path]))
     return bad

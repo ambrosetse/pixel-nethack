@@ -11,8 +11,10 @@ in 2010/LICENSE.txt, and the artists who gave their approval in
 ARTISTS.md. TILES_UNDER_UNKNOWN_LICENSE.md lists the tiles the packager
 could not clear: by file name, and per artist by path. None of them is
 used here, including the 2010 release's copies of listed paths (that
-release names mon/, dngn/ and misc/ as dc-mon/, dc-dngn/ and dc-misc/);
-tools/tilesets/dcss.py check fails if one is.
+release names mon/, dngn/ and misc/ as dc-mon/, dc-dngn/ and dc-misc/)
+and any file elsewhere with the same pixels as a listed one.
+tools/tilesets/dcss.py check fails if one is, using the listed files'
+digests pinned in tools/tilesets/dcss_excluded.txt.
 
 Changes made: none. Every sprite is an unmodified copy of the published
 file; SOURCE.txt pins the upstream commit and each file's SHA-256 sum.

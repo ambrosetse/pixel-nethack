@@ -11,6 +11,10 @@ and so that the committed set follows the map:
     tools/tilesets/fetch_dcss.py           # fetch what map.json names, pin it,
                                            # and remove sprites it no longer names
     tools/tilesets/fetch_dcss.py --index   # rewrite tools/tilesets/dcss_files.txt
+    tools/tilesets/fetch_dcss.py --excluded
+        # rewrite tools/tilesets/dcss_excluded.txt: the pixel and file
+        # digests of every upstream sprite the packager could not clear,
+        # so dcss.py check also refuses a copy of one under another name
 
 Source: the Dungeon Crawl Stone Soup tiles as packaged by
 https://github.com/crawl/tiles, which releases them under CC0 1.0 (see
@@ -26,6 +30,7 @@ import hashlib
 import json
 import os
 import sys
+import tempfile
 import urllib.parse
 import urllib.request
 
@@ -104,7 +109,8 @@ def wanted():
         return set(json.load(f)["sheets"]) | set(NOTES)
 
 
-def write_index(commit):
+def upstream_sprites(commit):
+    """Every PNG in the two releases, by local path."""
     url = "https://api.github.com/repos/%s/git/trees/%s?recursive=1" % (REPO, commit)
     with urllib.request.urlopen(url, timeout=60) as r:
         tree = json.load(r)
@@ -115,9 +121,36 @@ def write_index(commit):
         if item["type"] != "blob" or not item["path"].endswith(".png"):
             continue
         for prefix, path in RELEASES.items():
-            rest = item["path"][len(path):]
-            if item["path"].startswith(path) and rest.startswith(INDEXED):
-                out.append(prefix + rest)
+            if item["path"].startswith(path):
+                out.append(prefix + item["path"][len(path):])
+    return out
+
+
+def write_excluded(commit):
+    sys.path.insert(0, HERE)
+    import dcss
+    denied = dcss.unknown_licence()
+    if denied is None:
+        raise SystemExit("%s is missing: run fetch_dcss.py first" % dcss.UNKNOWN_LICENCE)
+    paths = [p for p in upstream_sprites(commit) if dcss.licence_denied(p, denied)]
+    lines = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for path in sorted(paths):
+            full = os.path.join(tmp, "sprite.png")
+            with open(full, "wb") as f:
+                f.write(download(commit, path))
+            pixels, data = dcss.digests(full)
+            lines.append("%s %s %s" % (pixels or "-", data, path))
+    with open(dcss.EXCLUDED, "w", encoding="utf-8") as f:
+        f.write("# Pixel and file SHA-256 of every sprite of https://github.com/%s at %s\n" % (REPO, commit))
+        f.write("# that TILES_UNDER_UNKNOWN_LICENSE.md excludes (\"-\": not decodable).\n")
+        f.write("# Written by tools/tilesets/fetch_dcss.py --excluded; read by dcss.py check.\n")
+        f.write("\n".join(lines) + "\n")
+    print("pinned %d excluded sprites" % len(lines))
+
+
+def write_index(commit):
+    out = [p for p in upstream_sprites(commit) if p.split("/", 1)[1].startswith(INDEXED)]
     with open(INDEX, "w", encoding="utf-8") as f:
         f.write("# Every sprite of https://github.com/%s at %s that the map may use.\n" % (REPO, commit))
         f.write("# Written by tools/tilesets/fetch_dcss.py --index; read by dcss.py.\n")
@@ -129,10 +162,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="compare only; write nothing")
     ap.add_argument("--index", action="store_true", help="rewrite the list of upstream sprites")
+    ap.add_argument("--excluded", action="store_true",
+                    help="rewrite the digests of the sprites under an unknown licence")
     args = ap.parse_args()
     commit, sums = read_source()
     if args.index:
         write_index(commit)
+        return 0
+    if args.excluded:
+        write_excluded(commit)
         return 0
     need = wanted()
     bad = 0

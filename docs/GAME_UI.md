@@ -80,7 +80,9 @@ artists who signed off are committed beside the sprites;
 `TILES_UNDER_UNKNOWN_LICENSE.md` lists the tiles it could not clear, by
 name and, per artist, by path, and `dcss.py check` refuses any of them; the
 2010 release predates that list, so its `dc-mon/`, `dc-dngn/` and
-`dc-misc/` paths are also checked under their later names). Each sprite is its own 32×32 file,
+`dc-misc/` paths are also checked under their later names, and a sprite
+with the same pixels as a listed one is refused too, by the digests
+`fetch_dcss.py --excluded` pins in `tools/tilesets/dcss_excluded.txt`). Each sprite is its own 32×32 file,
 committed unmodified under `godot/tilesets/dcss/` (`2015/` from the Nov-2015
 release, `2010/` from the Oct-5-2010 one, which has the RLTiles-era
 monsters NetHack needs), so a map cell is always `[sheet, 0, 0]`.
@@ -95,7 +97,7 @@ different monsters drawn with the same picture (compared by pixels, since
 the releases carry identical copies under different paths). A monster
 Dungeon Crawl has nothing like is left to NetHack's tile rather than drawn
 as something else. Coverage: 458 of 763 monster tiles, all 26 hero tiles,
-249 of 483 objects, 93 of 122 dungeon features (walls, floors, doors,
+248 of 483 objects, 93 of 122 dungeon features (walls, floors, doors,
 stairs, fountain, altars, traps, water, lava), 88 of 118 effects (zaps as
 Dungeon Crawl's coloured bolts, lightning as its zigzags, explosions as a
 cloud of their colour); the rest stay NetHack's.

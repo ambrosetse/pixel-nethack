@@ -9,12 +9,13 @@ import dungeon
 from dungeon import CAP, E, N, S, W
 from palette import INK, c, shift
 from shapes import bevel, disc, ellipse, polygon, polyline, rect, shade_round, wave
-from sprite import TILE, Sprite, hash2, outline
+from sprite import TILE, Sprite, hash2, hashi, outline
 
 WATER_FRAMES = 4
 LAVA_FRAMES = 4
 FLOOR_VARIANTS = 5          # room floor: the tile and 5 more
 CORRIDOR_VARIANTS = 3
+LIQUID_VARIANTS = 3         # still pictures of water and lava laid out differently
 WALL_VARIANTS = 3
 
 
@@ -34,9 +35,13 @@ def corridor_tile(lit=False, variant=0):
 
 def engraving(s, lit=True):
     """Runes cut into the ground: a dark cut with a lit lower lip."""
-    strokes = [[(7, 9), (7, 17), (10, 14)], [(12, 10), (15, 17), (17, 10)],
-               [(20, 9), (20, 17)], [(20, 13), (24, 10)], [(20, 13), (24, 17)],
-               [(9, 22), (23, 22)], [(11, 24), (14, 22)], [(18, 24), (21, 22)]]
+    strokes = [
+        [(6, 8), (6, 16)], [(6, 9), (9, 11), (6, 13)],                 # a thorn
+        [(13, 8), (13, 16)], [(11, 10), (15, 14)], [(15, 10), (11, 14)],  # a staff crossed
+        [(20, 16), (20, 8), (22, 10), (24, 8), (24, 16)],              # a fork
+        [(8, 21), (11, 24), (14, 21), (17, 24)], [(20, 21), (23, 24)],   # a scratched line
+        [(23, 21), (26, 21)],
+    ]
     cut = c("stone", 1 if lit else 0)
     lip = c("stone", 5 if lit else 3)
     pts = set()
@@ -135,10 +140,10 @@ def _arch(s):
             s.set(x, y, full.get(x, y))
 
 
-def doorway(state="none"):
+def doorway():
     """A doorway through a horizontal wall: the cap overhead, jambs of wall
-    face either side, and the floor going through. A broken door leaves
-    splinters on the threshold."""
+    face either side, and the floor going through. NetHack shows a broken
+    door as this too."""
     s = floor_tile(True)
     _arch(s)
     _jamb_face(s, 0, 5)
@@ -271,34 +276,39 @@ def tree():
 
 # --- liquids, ice, air -----------------------------------------------------------
 
-def _wavelets(seed, n):
-    """Short wave crests on water: (x, y, length) each, placed by a hash
-    and spread so no two share a row closely."""
+def _dashes(seed, n, lo, hi):
+    """Short horizontal strokes anywhere in a tile: (x, y, length) each,
+    scattered by a hash. A stroke running off an edge is cut there, not
+    wrapped, so it never has to meet a neighbour's: every cell joins
+    every other whatever its layout, and no empty margin outlines the
+    cells."""
     out = []
     for i in range(n):
-        x = int(hash2(i, 0, seed) * TILE)
-        y = (i * TILE) // n + int(hash2(i, 1, seed) * 3)
-        out.append((x, y, 4 + int(hash2(i, 2, seed) * 4)))
+        length = lo + hashi(i, 2, seed) % (hi - lo + 1)
+        x = hashi(i, 0, seed) % TILE - length // 3
+        y = (i * TILE) // n + hashi(i, 1, seed) % max(1, TILE // n)
+        out.append((x, y % TILE, length))
     return out
 
 
-def water(frame, frames, deep=False):
-    """Water: a dark body with lighter swells, and short crests that drift
-    right through the frames and wrap, so tiles join and the loop is
-    seamless."""
-    s = _new()
+def water(frame, frames, deep=False, layout=0):
+    """Water: a calm body with ripples on it -- long, faint swell lines and
+    short bright crests -- placed by `layout` (the variants differ only
+    there, so any cell joins any other). The crests rise and fall through
+    the frames."""
+    s = _new(c("water", 1 if deep else 2))
     base = 1 if deep else 2
-    shift_x = frame * TILE // frames
-    for y in range(TILE):
-        for x in range(TILE):
-            lv = base
-            s.set(x, y, c("water", lv))
-    hi = base + 2
-    for x, y, n in _wavelets(85 if deep else 81, 7):
-        x += shift_x
+    seed = (85 if deep else 81) + 7 * layout
+    for x, y, n in _dashes(seed, 8, 4, 11):
         for k in range(n):
-            lift = 1 if 0 < k < n - 1 else 0
-            s.set_wrap(x + k, y - lift, c("water", hi + (1 if lift and not deep and k == 1 else 0)))
+            s.set(x + k, y, c("water", base + 1))
+        for k in range(1, n - 1):
+            s.set(x + k, y + 1, c("water", base - 1))
+    for i, (x, y, n) in enumerate(_dashes(seed + 3, 5, 2, 4)):
+        up = (i + frame) % frames < frames // 2
+        for k in range(n):
+            lift = 1 if (0 < k < n - 1 and up) else 0
+            s.set(x + k, y - lift, c("water", base + 2 + (1 if lift and not deep else 0)))
     return s
 
 
@@ -324,19 +334,33 @@ def ice():
     return s
 
 
-# Crust plates floating on the lava, wrapped round the tile's edges.
-_LAVA_PLATES = [
-    [(2, 4), (9, 2), (15, 5), (14, 11), (7, 13), (1, 10)],
-    [(19, 16), (27, 14), (33, 19), (30, 25), (22, 26), (18, 21)],
-    [(22, 3), (26, 2), (28, 6), (24, 8)],
-    [(6, 21), (10, 20), (11, 24), (7, 26), (4, 24)],
-]
+def _plates(layout):
+    """Crust plates for one lava layout: four or five irregular polygons
+    of different sizes, placed by a hash and kept inside the tile so any
+    cell joins any other."""
+    out = []
+    count = 4 + hashi(layout, 9, 7) % 2
+    for i in range(count):
+        r = (3 + hashi(layout, i, 3) % 3) if i == 0 else (1 + hashi(layout, i, 3) % 3)
+        cx = r + 2 + hashi(layout, i, 1) % (TILE - 2 * r - 4)
+        band = TILE // count
+        cy = min(TILE - r - 2, max(r + 2, i * band + band // 2 + hashi(layout, i, 2) % 7 - 3))
+        corners = 5 + hashi(layout, i, 4) % 3
+        pts = []
+        for k in range(corners):
+            ang = k / float(corners)
+            reach = r * (0.7 + 0.5 * hash2(layout * 31 + i, k, 5))
+            pts.append((cx + reach * wave(ang + 0.25) * 1.4, cy + reach * wave(ang)))
+        out.append(pts)
+    return out
 
 
-def lava(frame, frames, wall=False):
-    """Molten lava: plates of dark crust floating on it, the glow in the
-    cracks between them hottest at their middles and pulsing through the
-    frames. The wall of lava pours down between ribs of rock."""
+def lava(frame, frames, wall=False, layout=0):
+    """Molten lava: rolling bands of melt, plates of cooling crust of
+    every size floating on it, and the hottest melt hugging each plate;
+    the glow pulses through the frames. `layout` places the plates
+    differently, for the variants. The wall of lava pours down between
+    ribs of rock."""
     s = _new()
     ph = frame / float(frames)
     if wall:
@@ -352,30 +376,29 @@ def lava(frame, frames, wall=False):
                 s.set(x0, y, c("fire", 1))
                 s.set(x0 + 6, y, c("fire", 2))
         return s
-    for y in range(TILE):
-        for x in range(TILE):
-            flow = wave(x / 32.0 + 0.25 * wave(y / 32.0) - ph) + wave(y / 32.0 * 2 + x / 32.0 + ph)
-            lv = 3 + (1 if flow > 0.6 else 0) + (1 if flow > 1.5 else 0) - (1 if flow < -1.4 else 0)
-            s.set(x, y, c("fire", lv))
+    s.fill([(x, y) for y in range(TILE) for x in range(TILE)], c("fire", 3))
+    seed = 61 + 5 * layout
+    for i, (x, y, n) in enumerate(_dashes(seed, 16, 3, 10)):
+        hot = wave(ph + i / 6.0) > 0
+        lv = 4 if i % 3 else 2
+        for k in range(n):
+            s.set(x + k, y, c("fire", lv))
+        if hot and lv == 4:
+            s.set(x + n // 2, y, c("fire", 5))
     crust = set()
-    for shape in _LAVA_PLATES:
+    for shape in _plates(layout):
         crust |= polygon(shape)
-    crust = {(x % TILE, y % TILE) for x, y in crust}
     for x, y in crust:
-        s.set(x, y, c("stone", 1 if hash2(x, y, 95) > 0.12 else 0))
+        s.set(x, y, c("fire", 1) if hash2(x, y, 95 + layout) > 0.12 else c("stone", 2))
     for x, y in crust:
-        if (x, (y - 1) % TILE) not in crust:
+        if (x, y - 1) not in crust or (x - 1, y) not in crust:
             s.set(x, y, c("stone", 3))
-        elif (x, (y + 1) % TILE) not in crust:
-            s.set(x, y, c("fire", 1))
-        elif ((x - 1) % TILE, y) not in crust:
-            s.set(x, y, c("stone", 2))
-    # the hottest melt hugs each plate
-    for x, y in crust:
+        elif (x, y + 1) not in crust or (x + 1, y) not in crust:
+            s.set(x, y, c("fire", 0))
+    for x, y in crust:          # the hottest melt hugs each plate
         for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
-            p = ((x + dx) % TILE, (y + dy) % TILE)
-            if p not in crust:
-                s.set(p[0], p[1], c("fire", 5 if wave(ph + (x + y) / 24.0) > -0.2 else 4))
+            if (x + dx, y + dy) not in crust:
+                s.set(x + dx, y + dy, c("fire", 5 if wave(ph + (x + y) / 24.0) > -0.2 else 4))
     return s
 
 
@@ -495,6 +518,9 @@ def _variant_table():
         "dark part of a room": lambda: [floor_tile(False, v) for v in range(1, FLOOR_VARIANTS + 1)],
         "corridor": lambda: [corridor_tile(False, v) for v in range(1, CORRIDOR_VARIANTS + 1)],
         "lit corridor": lambda: [corridor_tile(True, v) for v in range(1, CORRIDOR_VARIANTS + 1)],
+        "pool": lambda: [water(0, WATER_FRAMES, layout=v) for v in range(1, LIQUID_VARIANTS + 1)],
+        "water": lambda: [water(0, WATER_FRAMES, True, v) for v in range(1, LIQUID_VARIANTS + 1)],
+        "molten lava": lambda: [lava(0, LAVA_FRAMES, layout=v) for v in range(1, LIQUID_VARIANTS + 1)],
     }
     for style in dungeon.STYLES:
         for join in dungeon.JOINS:

@@ -1,4 +1,5 @@
-"""Dungeon furniture, each standing on a lit room floor: stairs and ladders
+"""Dungeon furniture, each standing on a plinth (a slab between the lit
+and the dark floor's tones, so it suits either room): stairs and ladders
 (plain and branch), altars of each alignment, the grave, the throne, the
 sink and the fountain. Altars, the sink and the fountain have animation
 frames.
@@ -20,7 +21,7 @@ FOUNTAIN_FRAMES = 4
 
 
 def _floor():
-    return dungeon.floor(dungeon.new_tile(), True)
+    return dungeon.plinth(dungeon.new_tile())
 
 
 def _shadow(s, cx, cy, rx, ry):

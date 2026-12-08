@@ -22,8 +22,10 @@ a GDExtension window port.
   facing the way they go. Every creature idles in place. Attacks wind up and lunge, with an
   original slash, claw or bite mark, sparks and a recoil on a hit, and a whiff and a sidestep on
   a miss. A new level fades in, picked-up items hop and heavy hits shake the camera. Fountains
-  spray, water ripples, lava glows, altars flicker, and features with a second DawnLike frame
-  animate. Settings turns them down or off.
+  spray, water ripples and shimmers, lava glows, altars flicker, fire traps burn like braziers,
+  and features with a second DawnLike frame animate. Lit rooms have flickering wall torches, and
+  torches, lava, altars and fire cast a warm glow, in every tileset. Settings turns them down
+  or off.
 - **Two UI styles:** **Classic**, flat and dark, and **Painted**: carved wood, leather and gold
   trim, ornate HP and Pw bars, a framed portrait of the hero and a painted title backdrop, with
   headings in the Cinzel serif. Switch in Settings; every open screen restyles at once. The Painted

@@ -268,9 +268,10 @@ func _check_painted() -> void:
 				Rect2i(Vector2i(int(where[1]), int(where[2])) * 64, Vector2i(64, 64))))
 				and not _same(_frame_pixels(t, i, 1), _pixels(t, i)),
 				"painted: frame 1 of %s is its own picture" % key)
-	# Every feature the terrain animator animates has frames in Painted.
+	# Every feature the terrain animator animates has frames in Painted. A
+	# fire explosion ("blast") only casts a halo, nothing over its picture.
 	for i in t.tile_count:
-		if TerrainAnimator.is_feature(i) and TerrainAnimator.effect_kind(i) != "":
+		if TerrainAnimator.is_feature(i) and not TerrainAnimator.effect_kind(i) in ["", "blast"]:
 			_check(t.frame_count(i) > 1, "painted: %s, which the animator animates, has frames" % names[i])
 	_check(t.frame_count(_index("arrow trap")) == 1, "painted: an arrow trap is still")
 	for pair: Array in PAINTED_ALIKE:

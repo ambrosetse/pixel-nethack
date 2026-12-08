@@ -22,7 +22,7 @@ Game (game.gd)
 | `scripts/tiles/map_tileset.gd` | `MapTileset`: a picture for every NetHack tile, in NetHack's tile order, at the tileset's own tile size. `region(tile)` and `tile_texture(tile)` are all the map, the quick-use bar and the dialogs ask of it; `frame_count()`, `frame_region()` and `frame_texture()` give animation frames (see [Tilesets](#tilesets)). |
 | `scripts/tiles/tilesets.gd` | `Tilesets`: the choices (DawnLike HD, the default, DawnLike, Dungeon Crawl, NetHack HD and NetHack's own), the saved choice, and `select()`, which redraws every open map. |
 | `scripts/game/map_animator.gd` | The animations (below). |
-| `scripts/game/terrain_animator.gd` | `TerrainAnimator`: fountains, water, lava and other features animated (see [Animated terrain](#animated-terrain)). |
+| `scripts/game/terrain_animator.gd` | `TerrainAnimator`: fountains, water, lava and other features animated, wall torches and light halos (see [Animated terrain](#animated-terrain)). |
 | `scripts/game/animation_settings.gd` | The animation setting: `on`, `reduced` or `off` in `user://settings.cfg` under `[animation]`. |
 | `scripts/game/follow_camera.gd` | Follows the hero with smoothing; starts with 12 tiles across the screen's short side; zoom clamped so a tile is 12–128 screen pixels, whatever the tile size; a drag pans until the hero moves. |
 | `scripts/game/map_touch.gd` | Full-screen control under the HUD: tap, long press (0.5 s, or right click), drag, pinch, wheel and trackpad zoom. A touch that starts on a HUD control is left to that control. |
@@ -421,22 +421,64 @@ keeps its frames but no spray):
 | Tiles | Effect |
 |---|---|
 | `fountain` | A shimmer on the basin and droplets thrown up from the spout |
-| `pool` (pools and moat), `water` | A ring spreading out and fading, and a glint now and then |
+| `pool` (pools and moat), `water` | A ring spreading out and fading, a glint now and then, two slow light bands drifting across the water in step from cell to cell, and a shimmer along each side that meets a seen cell of something else |
 | `molten lava`, `wall of lava` | A slow glow pulse and a bubble that rises and pops |
 | every `altar` | A warm flicker and a wavering candle flame |
 | `sink` | A drop falling from the tap and a small splash |
 | `magic trap`, `anti-magic field`, `polymorph trap`, `teleportation trap`, `level teleporter`, `magic portal` | Three twinkling sparkles |
-| `fire trap` | Sparks rising and fading |
+| `fire trap` | A brazier: four tongues of flame of their own heights, flickering over a hot core, and sparks rising and fading |
 
-**Setting.** **On**: frames and effects. **Reduced**: frames only.
+**Wall torches.** A torch (an iron bracket and a flame) stands on the top
+wall of a lit room: a cell whose terrain is a horizontal wall
+(`… walls horizontal`, any wall style) with `floor of a room` directly
+below. Doors, corners and T-junctions have tiles of their own, so they never
+get one, and neither does a dark room (`dark part of a room`). The spots are
+fixed by the cell's position alone, one every 5 cells along a row with each
+row shifted by its own amount, so the same walls get the same torches
+however the map is redrawn. A dark room also shows the floor around the
+hero as `floor of a room`, usually 3 cells along a row (4 for a moment as
+the hero steps), so the floor below a torch must be part of a lit stretch
+of at least 5 cells along its row. That needs nothing of where the hero is,
+which the map learns only after the cells; a torch spot within 2 cells of a
+room's side wall gets one only if the floor is lit 5 cells the other way,
+and a room narrower than 5 cells gets none. A hero carrying a light that
+reaches far enough would light some in a dark room, and so, rarely, can a
+jump or a short teleport within one, which can leave 5 cells lit for a
+moment. A torch once lit stays
+until its wall is redrawn as something else or the map is cleared (a
+tileset switch keeps it), so it does not go out as the hero leaves the
+room. Decoration only: no game state is implied.
+
+**Light halos.** A soft round glow, added to the colours under it (additive
+blending, on the animator's `Glow` child), around every torch (centred on
+the foot of its wall and cut off at the wall's top, so it lights the wall
+and the floor but nothing beyond), the shore cells of `molten lava` and
+`wall of lava` (those beside a seen cell of something else), `fire trap`,
+every `altar` and the `explosion fiery` tiles. One light's centre is at
+most `HALO_MAX` (0.4) bright, each kind a fraction of it; where lights
+overlap they add, so a fire explosion's nine cells are each dim. Halos
+draw under the HUD. In **On** they flicker a little, never above the cap.
+
+![Torches, halos, lava, water and a fire trap in DawnLike HD](images/ambience-dawnlike_hd.png)
+![The same room in Dungeon Crawl](images/ambience-dcss.png)
+
+`godot --path godot --resolution 1280x720 -s res://tests/game/ambience_screenshots.gd`
+renders these (it needs a display).
+
+**Setting.** **On**: frames, effects, flickering torches and halos.
+**Reduced**: frames, and torches and halos held still; nothing else moves,
+and they are drawn again only when a cell changes or the camera shows
+other cells.
 **Off**: every cell back on frame 0 at once, nothing drawn.
 
 **Cost.** Nothing waits on it, and input never looks at it. A drawn cell
 costs two layer reads. The frame swap touches only the cells with frames,
 twice a second. Effects are redrawn at most 20 times a second, and only
-for cells inside the camera's view. On a large lit level, such as a
-water level, that is the few hundred cells on screen, each a handful of
-rectangles or one arc. A level with no effect cell draws nothing.
+for cells inside the camera's view (two cells more for halos, which
+spill over). On a large lit level, such as a water level, that is the few
+hundred cells on screen, each a handful of rectangles or one arc; a halo
+is one textured rectangle. In **Reduced** nothing is redrawn until a cell
+changes or the camera shows other cells. A level with no effect cell or torch draws nothing.
 
 ## Layout
 

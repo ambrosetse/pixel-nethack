@@ -341,6 +341,12 @@ func stand_in(cell: Vector2i) -> Sprite2D:
 	return _stand_ins.get(cell)
 
 
+## Every sprite standing in for a cell now: {cell: Sprite2D}. A walking
+## one carries its point on the ground, under any hop, as meta "ground".
+func stand_ins() -> Dictionary:
+	return _stand_ins
+
+
 ## A creature on the map in NetHack's glyph flags and default symbols: a
 ## monster, pet or the hero, not a statue, corpse, remembered "I" or warning.
 static func is_creature(glyph: int, ch: int, flags: int) -> bool:
@@ -500,7 +506,7 @@ func _stand_in_for(cell: Vector2i) -> Sprite2D:
 		source.get_tile_data(coords, HIDDEN_ALT).modulate = Color(1, 1, 1, 0)
 	layer.set_cell(cell, src, coords, HIDDEN_ALT)
 	s.set_meta("restore", [src, coords, alt])
-	s.set_meta("tile", coords.y * map_view.tileset.columns + coords.x)
+	s.set_meta("tile", map_view.tileset.tile_at_coords(coords))
 	s.position = _cell_position(cell)
 	s.flip_h = _flipped(cell)
 	add_child(s)
@@ -593,6 +599,7 @@ func _step(t: float, s: Sprite2D, from: Vector2, to: Vector2, bounce: bool) -> v
 	if not is_instance_valid(s):
 		return
 	var pos := from.lerp(to, ease(t, 0.6))
+	s.set_meta("ground", pos)
 	var scale_y := 1.0
 	if bounce:
 		var ts := _tile_px()
@@ -846,7 +853,7 @@ func _idle_cell(cell: Vector2i) -> void:
 	var want_alt := 0
 	if mode != "off":
 		var tileset := map_view.tileset
-		var n := tileset.frame_count(coords.y * tileset.columns + coords.x)
+		var n := tileset.frame_count(tileset.tile_at_coords(coords))
 		var h := _jitter(cell)
 		if n > 1:
 			var f := posmod(floori(_idle_clock / (IDLE_FRAME_SEC * (0.8 + 0.4 * h)) + h * n), n)

@@ -18,13 +18,14 @@ Game (game.gd)
 
 | Script | What it does |
 |---|---|
-| `scripts/game/map_view.gd` | Sets one cell per `map_glyph` signal, with the region the chosen tileset gives for the glyph's tile; `map_cleared` clears it. |
+| `scripts/game/map_view.gd` | Sets one cell per `map_glyph` signal, with the region the chosen tileset gives for the glyph's tile (or the cell's variant of it, see [Tilesets](#tilesets)); `map_cleared` clears it. |
+| `scripts/game/map_shadows.gd` | `MapShadows`: soft shadows under walls, creatures and objects, for a tileset that asks for them. |
 | `scripts/tiles/map_tileset.gd` | `MapTileset`: a picture for every NetHack tile, in NetHack's tile order, at the tileset's own tile size. `region(tile)` and `tile_texture(tile)` are all the map, the quick-use bar and the dialogs ask of it; `frame_count()`, `frame_region()` and `frame_texture()` give animation frames (see [Tilesets](#tilesets)). |
 | `scripts/tiles/tilesets.gd` | `Tilesets`: the choices (DawnLike HD, the default, DawnLike, Dungeon Crawl, NetHack HD and NetHack's own), the saved choice, and `select()`, which redraws every open map. |
 | `scripts/game/map_animator.gd` | The animations (below). |
 | `scripts/game/terrain_animator.gd` | `TerrainAnimator`: fountains, water, lava and other features animated, wall torches and light halos (see [Animated terrain](#animated-terrain)). |
 | `scripts/game/animation_settings.gd` | The animation setting: `on`, `reduced` or `off` in `user://settings.cfg` under `[animation]`. |
-| `scripts/game/follow_camera.gd` | Follows the hero with smoothing; starts with 12 tiles across the screen's short side; zoom clamped so a tile is 12–128 screen pixels, whatever the tile size; a drag pans until the hero moves. |
+| `scripts/game/follow_camera.gd` | Follows the hero with smoothing; starts with 12 tiles across the screen's short side; zoom clamped so a tile is 12–128 screen pixels, whatever the tile size, in whole steps for a 32 px tileset; a drag pans until the hero moves. |
 | `scripts/game/map_touch.gd` | Full-screen control under the HUD: tap, long press (0.5 s, or right click), drag, pinch, wheel and trackpad zoom. A touch that starts on a HUD control is left to that control. |
 | `scripts/hud/status_bar.gd` | In the Painted style, a framed portrait of the hero (the tile on the hero's square, in the chosen tileset); HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, hunger, encumbrance and conditions, refreshed on `status_flushed`. |
 | `scripts/hud/message_log.gd` | The newest messages over the map for 4 s, letting taps through to the map; Log opens the scrollable log (300 lines). |
@@ -248,6 +249,45 @@ is in its own texture: `frame_texture(tile, frame)` gives it.
 Frame 0 is exactly what the map draws, so a caller that ignores frames
 sees no change. `MapAnimator` animates creatures with them (see [Animations](#animations)), and
 map features with frames animate as [Animated terrain](#animated-terrain) describes.
+
+**Variants.** A map file may give a tile more still pictures than its
+`"tiles"` entry, under `"variants"`, each `[sheet, col, row]` like a tile:
+
+```json
+"variants": {"floor of a room": [[2, 1, 0], [2, 2, 0], [2, 3, 0]]}
+```
+
+Absent, a tile has none. On each cell the map shows variant
+`MapView.cell_hash(cell, level) % (1 + count)`, 0 being the `"tiles"`
+picture: a fixed integer hash (FNV-1a, then mixed) of the cell and the
+level, named by NetHack's branch and depth. So a cell shows the same
+picture through redraws, camera moves, saves and tileset switches, and a
+level looks the same each visit. A tile with animation frames ignores its
+variants, and icons outside the map (dialogs, quick bar, portrait) always
+show variant 0. `MapTileset` keeps the variants in `texture` after the
+tiles; a cell holding one has that slot's atlas coordinates, so read a
+cell's tile with `MapView.tile_at()` or `MapTileset.tile_at_coords()`,
+never from its coordinates.
+
+| Call | Gives |
+|---|---|
+| `variant_count(tile) -> int` | How many variants `tile` has besides its own picture; 0 for most. |
+| `variant_region(tile, variant) -> Rect2i` | The variant's region in `texture`; 0 (or out of range) is `region(tile)`. |
+| `tile_at_coords(coords) -> int` | The tile drawn from atlas coordinates `coords`, its own picture or a variant; -1 for neither. |
+
+**Shadows.** `"shadows": true` in a map file has the map draw soft
+shadows (`MapShadows`): a darkening band along the top of a floor,
+corridor or doorway cell whose north neighbour is a wall, and a small
+dark ellipse under each creature and object, beneath the sprite and above
+the floor. An ellipse follows its creature's glide and hop, staying on the
+ground. Only the cells in view are drawn, at most 20 times a second, as
+the terrain effects are. Absent or `false` (the default), nothing is drawn.
+
+**Crisp 32 px.** A 32 px tileset zooms in whole steps: the camera shows a
+tile at 32, 64, 96 or 128 screen pixels, counting the window's stretch,
+so with the map's nearest filtering every source pixel is the same width.
+A zoom asked for between two steps shows the nearest one. Other tile sizes
+zoom freely, as before.
 
 ## Languages
 
@@ -493,11 +533,12 @@ row, so the dock never covers the hero.
 ## UI styles
 
 Two looks, chosen under **UI style** in Settings and saved in
-`user://settings.cfg` as `[ui] style`: **Classic** (`classic`, the default:
-flat dark panels and teal accents) and **Painted** (`painted`: carved wood
+`user://settings.cfg` as `[ui] style`: **Classic** (`classic`: flat dark
+panels and teal accents) and **Painted** (`painted`, the default: carved wood
 frames and buttons with gold trim, dark leather panels, a stone dock, ornate
 HP and Pw bars, a framed hero portrait in the status bar, a dusk landscape
-behind the title, and headings and buttons in the Cinzel serif). A switch
+behind the title, and headings and buttons in the Cinzel serif). A saved
+choice of either is kept. A switch
 restyles every open screen at once (title, Settings, About, any dialog,
 the HUD and the command panel), with no restart.
 
@@ -567,6 +608,7 @@ godot --headless --path godot -s res://tests/game/game_scene_test.gd
 godot --headless --path godot -s res://tests/hud/command_catalogue_test.gd
 godot --headless --path godot -s res://tests/game/map_animator_test.gd
 godot --headless --path godot -s res://tests/game/terrain_animator_test.gd
+godot --headless --path godot -s res://tests/game/map_look_test.gd
 godot --headless --path godot -s res://tests/tiles/tileset_test.gd
 python3 tools/tilesets/dawnlike.py check
 python3 tools/tilesets/dcss.py check
@@ -576,8 +618,9 @@ python3 tools/ui/painted_art.py check
 python3 tools/ui/fetch_font.py --check
 ```
 
-`ui_style_test` checks the `[ui] style` setting (Classic by default, saved,
-read back, an unknown value giving Classic, other sections kept), that every
+`ui_style_test` checks the `[ui] style` setting (Painted by default, a saved
+Classic kept, saved, read back, an unknown value giving Painted, other
+sections kept), that every
 Painted picture and the display font load, with the CJK fallback, that the
 UI style buttons in Settings restyle an open title screen, Settings, menu
 dialog and HUD at once and back, and that the HUD and a 30-row menu fit
@@ -600,7 +643,13 @@ on a long jump, completion on a new update, attacks, fade, hop, and that
 map, swaps it to its own frame 1 and back, follows a cell that changes, a
 fountain under a creature and a cleared map, checks `reduced` and `off`,
 NetHack's one-frame tiles, a tile-size switch, and a map file whose
-fountain has three frames. `tileset_test` checks each tileset against the sheets it
+fountain has three frames. `map_look_test` loads the small map files in
+`godot/tests/tiles/fixtures/` and checks variants (the hash against values
+worked out by hand, at least 3 pictures over a 20x20 floor, the same picture
+after a redraw, a level change and back, and tileset switches, none on an
+animated tile or an icon), shadow bands only below walls and ellipses only
+under creatures and objects, a set without the keys drawing as before, and
+whole-step zoom at 32 px. `tileset_test` checks each tileset against the sheets it
 comes from, the HD tilesets against their sources (same tiles mapped,
 Scale3x centres, smoothed rather than enlarged), the frame calls on a
 two-frame creature and a one-frame object, map files with 32 px and 24 px

@@ -29,7 +29,7 @@ const SMALL_FONT_SIZE := 17
 const ICON_SIZE := 32
 
 const STYLES := ["classic", "painted"]
-const DEFAULT_STYLE := "classic"
+const DEFAULT_STYLE := "painted"
 const SECTION := "ui"
 const KEY := "style"
 ## Nodes with an apply_ui_style() method, called after a switch.
@@ -72,7 +72,7 @@ static var _body: Font
 static var _art := {}
 
 
-## The chosen style: the saved one, or Classic.
+## The chosen style: the saved one, or Painted.
 static func style_id() -> String:
 	if _style == "":
 		var cfg := ConfigFile.new()

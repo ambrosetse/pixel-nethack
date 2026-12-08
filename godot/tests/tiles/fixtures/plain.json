@@ -1,0 +1,42 @@
+{
+ "tile_size": 32,
+ "sheets": [
+  "sheet.png"
+ ],
+ "tiles": {
+  "floor of a room": [
+   0,
+   0,
+   0
+  ],
+  "main walls horizontal": [
+   0,
+   4,
+   0
+  ],
+  "main walls tlcorn": [
+   0,
+   4,
+   0
+  ],
+  "corridor": [
+   0,
+   5,
+   0
+  ],
+  "fountain": [
+   0,
+   6,
+   0
+  ]
+ },
+ "frames": {
+  "fountain": [
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ }
+}

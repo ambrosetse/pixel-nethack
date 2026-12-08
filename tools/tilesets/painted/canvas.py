@@ -318,8 +318,7 @@ class Canvas:
                     self.r[i], self.g[i], self.b[i], self.a[i], i % w, i // w)
 
     def packed(self):
-        """Pixels as 0xRRGGBBAA ints, fully transparent ones as 0 (the
-        format of tools/tilesets/pixelscale.py)."""
+        """Pixels as 0xRRGGBBAA ints, fully transparent ones as 0."""
         out = []
         for r, g, b, a in zip(self.r, self.g, self.b, self.a):
             al = int(clamp(a) * 255 + 0.5)

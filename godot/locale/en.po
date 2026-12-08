@@ -70,6 +70,9 @@ msgstr "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY
 msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 msgstr "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 
+msgid "The Painted tiles are original art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."
+msgstr "The Painted tiles are original art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."
+
 msgid "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License. Its frames, panels and pictures are original art for Pixel Nethack, under CC BY-SA 4.0. Both licences follow too."
 msgstr "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License. Its frames, panels and pictures are original art for Pixel Nethack, under CC BY-SA 4.0. Both licences follow too."
 
@@ -114,6 +117,12 @@ msgstr "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0; scaled 3x with S
 
 msgid "NetHack's own tiles, scaled 3x with Scale3x"
 msgstr "NetHack's own tiles, scaled 3x with Scale3x"
+
+msgid "Painted"
+msgstr "Painted"
+
+msgid "Original art for Pixel Nethack"
+msgstr "Original art for Pixel Nethack"
 
 msgid "Close"
 msgstr "Close"

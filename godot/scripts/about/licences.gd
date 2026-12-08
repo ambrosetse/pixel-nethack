@@ -15,6 +15,7 @@ const STAGED_NOTICES := [
 	["DawnLike tileset (CC BY 4.0)", "res://tilesets/dawnlike/LICENSE.txt"],
 	["DawnLike HD tileset (an adaptation of DawnLike, CC BY 4.0)", "res://tilesets/dawnlike_hd/README.txt"],
 	["Dungeon Crawl tileset (Dungeon Crawl Stone Soup tiles, CC0 1.0)", "res://tilesets/dcss/README.txt"],
+	["Painted tileset (original art for Pixel Nethack, CC BY-SA 4.0)", "res://tilesets/painted/LICENSE.txt"],
 ]
 
 

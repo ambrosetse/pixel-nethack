@@ -70,6 +70,9 @@ msgstr "기본 타일은 DragonDePlatino와 DawnBringer의 DawnLike(CC BY 4.0, o
 msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 msgstr "Dungeon Crawl 타일은 Dungeon Crawl Stone Soup(github.com/crawl/tiles)에서 가져왔으며, CC0 1.0에 따라 퍼블릭 도메인으로 공개되었습니다."
 
+msgid "The Painted tiles are original art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."
+msgstr "Painted 타일은 Pixel Nethack의 자체 스크립트로 그린 오리지널 아트이며, CC BY-SA 4.0을 따릅니다."
+
 msgid "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License. Its frames, panels and pictures are original art for Pixel Nethack, under CC BY-SA 4.0. Both licences follow too."
 msgstr "페인티드 스타일의 제목과 버튼에는 Natanael Gama의 Cinzel 글꼴(SIL Open Font License)을 사용합니다. 테두리, 패널, 그림은 Pixel Nethack의 오리지널 아트로 CC BY-SA 4.0을 따릅니다. 두 라이선스 모두 아래에 있습니다."
 
@@ -114,6 +117,12 @@ msgstr "DawnLike, 제작 DragonDePlatino 및 DawnBringer, CC BY 4.0; Scale3x로 
 
 msgid "NetHack's own tiles, scaled 3x with Scale3x"
 msgstr "NetHack 기본 타일, Scale3x로 3배 확대"
+
+msgid "Painted"
+msgstr "Painted"
+
+msgid "Original art for Pixel Nethack"
+msgstr "Pixel Nethack 오리지널 아트"
 
 msgid "Close"
 msgstr "닫기"

@@ -4,7 +4,7 @@
 # role tiles) is a kind of its own, apart from "monster".
 feature 100
 other 100
-effect 0
+effect 100
 monster 0
 hero 0
-object 0
+object 100

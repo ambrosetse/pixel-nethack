@@ -11,9 +11,10 @@
 ## Scale2x fallbacks and its frames (up to eight); Painted at 64 px, every
 ## dungeon feature and effect drawn from its own sheets, a tile it leaves
 ## out falling back to NetHack's, and the frames of the terrain the
-## animator animates; Lantern at 32 px, every dungeon feature and "other"
-## tile drawn from its own sheets, its variants and frames on its sheets,
-## and frames for the terrain the animator animates; the setting's round trip through user://settings.cfg,
+## animator animates; Lantern at 32 px, every dungeon feature, "other" tile,
+## object and effect drawn from its own sheets, look-alike objects alike
+## and others apart, its variants and frames on its sheets, and frames for
+## the terrain the animator animates; the setting's round trip through user://settings.cfg,
 ## keeping other sections; that the Settings view, the title screen and
 ## the game menu reach it and an open map redraws at once; the animation
 ## setting in the same view; and that the back button closes the view. Needs `scons`
@@ -70,8 +71,8 @@ const PAINTED_FRAMES := {"fountain": 4, "pool": 4, "water": 4, "molten lava": 4,
 
 const LANTERN_MAP := "res://tilesets/lantern/map.json"
 ## Kinds of tile Lantern draws every one of.
-const LANTERN_FULL := ["feature", "other"]
-## One tile of each kind of feature and "other" tile Lantern draws.
+const LANTERN_FULL := ["feature", "other", "object", "effect"]
+## One tile of each kind Lantern draws: features, "other", objects, effects.
 const LANTERN_SAMPLES := [
 	"stone", "main walls horizontal", "main walls tlcorn", "mines walls tuwall", "gehennom walls cross wall",
 	"knox walls vertical", "sokoban walls brcorn", "floor of a room", "dark part of a room", "corridor",
@@ -79,7 +80,17 @@ const LANTERN_SAMPLES := [
 	"branch staircase down", "lawful altar", "fountain", "sink", "throne", "grave", "tree", "iron bars",
 	"pool", "water", "molten lava", "ice", "air", "cloud", "horizontal open drawbridge", "bear trap",
 	"land mine#2", "magic portal", "vibrating square", "valid position", "unexplored", "nothing",
+	"long sword", "plate mail", "apple", "chest", "ruby / gain ability", "ZELGO MER / enchant armor",
+	"glass / light", "wooden / adornment", "white / diamond", "boulder", "statue", "weapon / generic weapon",
+	"fire zap 2 0", "lightning zap 6 3", "explosion fiery middle center", "explosion wet top left",
+	"swallow top left", "warning 5", "poison cloud",
 ]
+## Objects NetHack shows alike (Lantern draws each pair as one picture),
+## and objects it shows differently (each its own picture).
+const LANTERN_ALIKE := [["bag / sack", "bag / bag of holding"], ["red / ruby", "red / worthless piece of red glass"],
+		["conical hat / cornuthaum", "conical hat / dunce cap"], ["lamp / oil lamp", "lamp / magic lamp"]]
+const LANTERN_APART := [["ruby / gain ability", "pink / restore ability"], ["oak / nothing", "ebony / striking"],
+		["plumed helmet / helmet", "etched helmet / helm of caution"], ["red / ruby", "blue / sapphire"]]
 ## Tiles with animation frames in Lantern, and how many.
 const LANTERN_FRAMES := {"fountain": 4, "pool": 4, "water": 4, "molten lava": 4, "wall of lava": 4,
 		"sink": 2, "lawful altar": 2, "fire trap": 3, "magic trap": 4}
@@ -365,6 +376,12 @@ func _check_lantern() -> void:
 			_check(pic.get_size() == Vector2i(32, 32) and not pic.is_invisible() and not pic.get_data() in seen,
 					"lantern: a variant of %s is a picture of its own" % key)
 			seen.append(pic.get_data())
+	for pair: Array in LANTERN_ALIKE:
+		_check(_same(_pixels(t, _index(pair[0])), _pixels(t, _index(pair[1]))),
+				"lantern: %s and %s look alike, as in NetHack" % pair)
+	for pair: Array in LANTERN_APART:
+		_check(not _same(_pixels(t, _index(pair[0])), _pixels(t, _index(pair[1]))),
+				"lantern: %s and %s look different, as in NetHack" % pair)
 	var icon := t.tile_texture(_index("fountain"))
 	_check(icon != null and icon.get_size() == Vector2(32, 32), "lantern: a tile's icon is its 32 px picture")
 

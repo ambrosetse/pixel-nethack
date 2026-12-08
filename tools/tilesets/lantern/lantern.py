@@ -5,7 +5,7 @@ for Pixel Nethack, made entirely by the scripts in this folder.
     tools/tilesets/lantern/lantern.py build      # draw the sheets, write map.json
     tools/tilesets/lantern/lantern.py check      # fail if anything is stale or wrong (CI)
     tools/tilesets/lantern/lantern.py coverage [KIND]   # coverage per kind; tiles not drawn
-    tools/tilesets/lantern/lantern.py preview    # docs/images/lantern_terrain.png
+    tools/tilesets/lantern/lantern.py preview    # docs/images/lantern_terrain.png, lantern_objects.png
 
 Originality: every picture comes from code here, deterministically. No
 image is read except NetHack's tile list (to know which tiles there are)
@@ -24,7 +24,10 @@ How it is organized:
   bodies.py   per-class parametric creature bodies.
   dungeon.py  floors, corridors, rock and three-quarter walls, shared by
               the sheets that stand things on a floor.
-  preview.py  the terrain preview image (the preview command).
+  preview.py  the preview images (the preview command).
+  wares.py    shared by the object sheets: the character legend objects
+              are drawn in, placing an object on the tile, and the words
+              of NetHack's appearances (an object is drawn from those only).
   kinds/*.py  one module per sheet, found by the build; each draws
               godot/tilesets/lantern/<module>.png. A module defines
                 sprites(tiles) -> {key: Sprite or [Sprite, ...]}
@@ -66,6 +69,7 @@ FLOORS = os.path.join(HERE, "floors.txt")
 OUT_DIR = os.path.join(ROOT, "godot", "tilesets", "lantern")
 MAP = os.path.join(OUT_DIR, "map.json")
 PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_terrain.png")
+PREVIEW_OBJECTS = os.path.join(ROOT, "docs", "images", "lantern_objects.png")
 COLUMNS = 16
 IMPORT = '[remap]\n\nimporter="keep"\n'
 
@@ -363,6 +367,8 @@ def main(argv):
         import preview
         preview.write(PREVIEW, drawn, variants)
         print("wrote %s" % os.path.relpath(PREVIEW, ROOT))
+        preview.write_objects(PREVIEW_OBJECTS, drawn, variants)
+        print("wrote %s" % os.path.relpath(PREVIEW_OBJECTS, ROOT))
         return 1 if problems else 0
     if cmd == "coverage":
         print_coverage(coverage, floors)

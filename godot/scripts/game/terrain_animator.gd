@@ -1,10 +1,8 @@
 ## Ambient animation of the map's features, the things that are not
-## creatures: a tile with animation frames in the tileset (a DawnLike
-## fountain, sink, cloud, zap or explosion) alternates between them, and
-## fountains, water, lava, altars, sinks and magical or fire traps get a
-## small effect drawn over them (spray, ripple, glow), which works with any
-## tileset, NetHack's own one-frame tiles included. docs/GAME_UI.md lists
-## the tiles.
+## creatures: a tile with animation frames in the tileset cycles through
+## them, and fountains, water, lava, altars, sinks and magical or fire traps
+## get a small effect drawn over them (spray, ripple, glow), which works with
+## any tileset, NetHack's own one-frame tiles included.
 ##
 ## It reads what the map draws: the NetHack tile of each cell of the
 ## MapView's background and foreground layers, told of every change by

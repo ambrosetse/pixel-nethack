@@ -324,7 +324,8 @@ on a long jump, completion on a new update, attacks, fade, hop, and that
 `off` starts no tween. `terrain_animator_test` finds a fountain on the
 map, swaps it to its own frame 1 and back, follows a cell that changes, a
 fountain under a creature and a cleared map, checks `reduced` and `off`,
-NetHack's one-frame tiles and a tile-size switch. The fourth checks each tileset against the sheets it
+NetHack's one-frame tiles, a tile-size switch, and a map file whose
+fountain has three frames. `tileset_test` checks each tileset against the sheets it
 comes from, the HD tilesets against their sources (same tiles mapped,
 Scale3x centres, smoothed rather than enlarged), the frame calls on a
 two-frame creature and a one-frame object, map files with 32 px and 24 px

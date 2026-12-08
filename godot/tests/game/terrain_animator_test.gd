@@ -48,6 +48,7 @@ func _run() -> void:
 	_test_modes()
 	_test_nethack_tiles()
 	_test_tile_size_switch()
+	_test_three_frames()
 	_finish()
 
 
@@ -238,6 +239,61 @@ func _test_tile_size_switch() -> void:
 			and terrain.shown_frame(c) == 1
 			and over.get_cell_atlas_coords(c) == hd.frame_region(fountain, 1).position / hd.tile_size,
 			"the fountain keeps its tile and frame at the new size")
+	map.apply_tileset(Tilesets.get_tileset("dawnlike"))
+	terrain.advance(0.0)
+
+
+## A map file whose fountain has three frames and whose sink has two, so
+## frames past 1 and their wrap are shown, each tile on its own count.
+func _test_three_frames() -> void:
+	_reset()
+	var size := 16
+	var colours := [Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.CYAN]
+	var sheet := Image.create(size * colours.size(), size, false, Image.FORMAT_RGBA8)
+	for i in colours.size():
+		sheet.fill_rect(Rect2i(i * size, 0, size, size), colours[i])
+	sheet.save_png(DIR.path_join("sheet.png"))
+	var map_path := DIR.path_join("map.json")
+	var f := FileAccess.open(map_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"tile_size": size, "sheets": ["sheet.png"],
+			"tiles": {"fountain": [0, 0, 0], "sink": [0, 3, 0]},
+			"frames": {"fountain": [[0, 1, 0], [0, 2, 0]], "sink": [[0, 4, 0]]}}))
+	f.close()
+	var t := MapTileset.from_map("three", "Test", "", map_path)
+	var sink := TerrainAnimator.tile_named("sink")
+	_check(t != null and t.frame_count(fountain) == 3 and t.frame_count(sink) == 2,
+			"the test map gives the fountain three frames and the sink two")
+	if t == null:
+		return
+	map.apply_tileset(t)
+	terrain.advance(0.0)
+	var c := Vector2i(10, 5)
+	var s := Vector2i(12, 5)
+	_draw(c, fountain)
+	_draw(s, sink)
+	var over := terrain.overlay(TerrainAnimator.FOREGROUND)
+	var seen: Array[int] = []
+	var all_match := true
+	for step in 6:
+		var want := posmod(terrain.frame(), 3)
+		seen.append(terrain.shown_frame(c))
+		if want == 0:
+			all_match = all_match and _alt(c) == 0 and over.get_cell_source_id(c) < 0
+		else:
+			var src := over.tile_set.get_source(over.get_cell_source_id(c)) as TileSetAtlasSource
+			var at := over.get_cell_atlas_coords(c)
+			all_match = all_match and _alt(c) == TerrainAnimator.HIDE_ALT \
+					and over.get_cell_source_id(c) == want \
+					and at == t.frame_region(fountain, want).position / size \
+					and src.texture == t.frame_texture(fountain, want)
+			var px := src.texture.get_image().get_pixelv(at * size)
+			all_match = all_match and px.is_equal_approx(colours[want])
+		all_match = all_match and terrain.shown_frame(s) == posmod(terrain.frame(), 2)
+		_next_frame()
+	_check(seen.has(2), "the fountain reaches frame 2")
+	_check(all_match, "each frame shows its own picture on its own source, the fountain wrapping at 3 and the sink at 2")
+	DirAccess.remove_absolute(DIR.path_join("sheet.png"))
+	DirAccess.remove_absolute(map_path)
 	map.apply_tileset(Tilesets.get_tileset("dawnlike"))
 	terrain.advance(0.0)
 

@@ -148,15 +148,6 @@ def shiny(base):
     return f
 
 
-def rough(base, seed_value, amp=0.18):
-    """A colour function: `base` with a blotchy grain."""
-    def f(x, y, depth):
-        from canvas import hash2
-        n = hash2(int(x) // 2, int(y) // 2, seed_value)
-        return tone(base, 1.0 + (n - 0.5) * amp * 2)
-    return f
-
-
 def grey(c):
     """The picture NetHack shows for an object known only by its class:
     the class's shape, drained of colour."""
@@ -167,12 +158,6 @@ def grey(c):
     return c
 
 
-def fade(c, alpha):
-    """Make what is painted more transparent."""
-    for i in range(len(c.a)):
-        c.a[i] *= alpha
-
-
 __all__ = ["look", "seed", "new", "turn", "Turned", "shadow", "sparkle", "highlight",
-           "COLOURS", "MATERIALS", "METALS", "colour", "shiny", "rough", "grey", "fade",
+           "COLOURS", "MATERIALS", "METALS", "colour", "shiny", "grey",
            "clamp", "mix", "tone", "draw"]

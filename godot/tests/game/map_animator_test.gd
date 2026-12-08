@@ -412,9 +412,23 @@ func _watch(s: Sprite2D, seen: Dictionary) -> void:
 
 
 func _test_walk() -> void:
-	Tilesets.select("dawnlike_hd")
+	for id in ["dawnlike_hd", "painted"]:
+		await _test_walk_in(id)
+
+
+func _test_walk_in(id: String) -> void:
+	Tilesets.select(id)
 	var tileset := map.tileset
-	_check(tileset.frame_count(HERO_TILE) == 2, "the hero tile has two frames in DawnLike HD")
+	_check(tileset.frame_count(HERO_TILE) == 2, "the hero tile has two frames in %s" % id)
+	# A first step and idle on a new tileset build its textures; one frame
+	# of that would swallow the whole glide being watched.
+	AnimationSettings.set_mode("on")
+	_reset(Vector2i(10, 5))
+	_move_hero(Vector2i(10, 5), Vector2i(11, 5))
+	anim.update_idle(0.0)
+	anim.finish_all()
+	for i in 3:
+		await process_frame
 	for mode in ["on", "reduced"]:
 		AnimationSettings.set_mode(mode)
 		var a := Vector2i(10, 5)
@@ -426,7 +440,7 @@ func _test_walk() -> void:
 		await _watch(s, seen)
 		var base_y := map.foreground_layer().map_to_local(b).y
 		_check(tileset.frame1_texture in seen["textures"] and tileset.texture in seen["textures"],
-				"%s: a step shows frame 1 between frame 0" % mode)
+				"%s, %s: a step shows frame 1 between frame 0" % [id, mode])
 		var hopped: bool = seen["ys"].any(func(y): return y < base_y - 1.0)
 		var squashed: bool = seen["scales"].any(func(sc): return not sc.is_equal_approx(Vector2.ONE))
 		_check(hopped == (mode == "on") and squashed == (mode == "on"),
@@ -594,7 +608,7 @@ func _idle_over(cell: Vector2i, sec: float) -> Dictionary:
 func _test_idle() -> void:
 	var jackal := Vector2i(30, 8)
 	var hero := Vector2i(10, 5)
-	for id in ["dawnlike_hd", "dawnlike"]:
+	for id in ["dawnlike_hd", "dawnlike", "painted"]:
 		Tilesets.select(id)
 		AnimationSettings.set_mode("on")
 		_reset(hero)
@@ -664,8 +678,13 @@ func _test_idle() -> void:
 	_check(anim.idle_count() == 0 and off["sources"].keys() == [0] and off["alts"].keys() == [0],
 			"off: idle stops, frame 0 at rest")
 	AnimationSettings.set_mode("on")
-	_idle_over(jackal, 2.0)
-	_check(anim.idle_count() > 0, "idle starts again when animations are back on")
+	# Watched over two seconds, not at one instant: a jackal on frame 0 and
+	# unflipped counts as at rest, wherever the idle clock happens to be.
+	var restarted := false
+	for i in ceili(2.0 / MapAnimator.IDLE_TICK_SEC):
+		anim.update_idle(MapAnimator.IDLE_TICK_SEC)
+		restarted = restarted or anim.idle_count() > 0
+	_check(restarted, "idle starts again when animations are back on")
 	# A level change forgets every creature.
 	anim.note_waiting()
 	anim.note_cleared()

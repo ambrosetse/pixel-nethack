@@ -102,7 +102,7 @@ class Rules(unittest.TestCase):
 
     def test_shipped_floors(self):
         floors = painted.read_floors()
-        for kind in ("feature", "effect", "other", "object"):
+        for kind in ("feature", "effect", "other", "object", "monster", "hero"):
             self.assertEqual(floors[kind], 100, kind)
 
 
@@ -114,6 +114,34 @@ class Drawing(unittest.TestCase):
         again = [f.packed() for f in dict(painted.kind_modules())["furniture"].sprites(tiles)["fountain"]]
         self.assertEqual(first, again)
         self.assertGreater(len(first), 1, "the fountain is animated")
+
+    def test_monsters_pair_with_their_tiles(self):
+        import monsters_h
+        tiles = painted.nethack_tiles()
+        mons = monsters_h.by_tile_name()
+        drawn = [t for t in tiles if t.section == "monsters"]
+        self.assertEqual(len(mons), len(drawn) - 1, "every monster tile but the invisible one has a monster")
+        self.assertEqual(mons["giant ant,female"].cls, "S_ANT")
+        self.assertEqual(mons["werewolf,male"].cls, "S_DOG")
+        self.assertEqual(mons["werewolf,male#2"].cls, "S_HUMAN", "the second werewolf is the @")
+        self.assertEqual(mons["dwarf leader,female"].names, ["dwarf lord", "dwarf lady", "dwarf leader"])
+        self.assertTrue(mons["red dragon,male"].attacks_with("AD_FIRE"))
+        self.assertEqual(mons["newt,male"].size, 0)
+
+    def test_monsters_and_heroes_are_animated_and_distinct(self):
+        mods = dict(painted.kind_modules())
+        tiles = [t for t in painted.nethack_tiles()
+                 if t.name.rsplit(",", 1)[0] in ("jackal", "valkyrie", "wizard", "invisible monster")]
+        monsters = mods["monsters"].sprites(tiles)
+        heroes = mods["heroes"].sprites(tiles)
+        self.assertEqual(set(monsters), {"jackal,male", "jackal,female", "invisible monster, nogender"})
+        self.assertEqual(set(heroes), {"valkyrie,male", "valkyrie,female", "wizard,male", "wizard,female"})
+        for key, frames in list(monsters.items()) + list(heroes.items()):
+            self.assertEqual(len(frames), 2, key)
+            self.assertNotEqual(frames[0].packed(), frames[1].packed(), key)
+        self.assertEqual(monsters["jackal,male"][0].packed(), monsters["jackal,female"][0].packed())
+        self.assertNotEqual(heroes["wizard,male"][0].packed(), heroes["wizard,female"][0].packed(),
+                            "a hero's female version is drawn on its own")
 
     def test_objects_are_drawn_from_their_appearance_only(self):
         """An object with a made-up identity behind a real appearance is

@@ -211,7 +211,7 @@ def floor_problems(coverage, floors):
 
 def monster_base(t):
     """A monster's identity: its name without ",male"/",female", keeping
-    any "#n" (werewolf,male#2 is the animal, not the @)."""
+    any "#n" (werewolf,male#2 is the @, not the animal)."""
     base = t.name.rsplit(",", 1)[0]
     return base + t.key[len(t.name):]
 

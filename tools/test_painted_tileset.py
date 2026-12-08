@@ -102,7 +102,7 @@ class Rules(unittest.TestCase):
 
     def test_shipped_floors(self):
         floors = painted.read_floors()
-        for kind in ("feature", "effect", "other"):
+        for kind in ("feature", "effect", "other", "object"):
             self.assertEqual(floors[kind], 100, kind)
 
 
@@ -114,6 +114,26 @@ class Drawing(unittest.TestCase):
         again = [f.packed() for f in dict(painted.kind_modules())["furniture"].sprites(tiles)["fountain"]]
         self.assertEqual(first, again)
         self.assertGreater(len(first), 1, "the fountain is animated")
+
+    def test_objects_are_drawn_from_their_appearance_only(self):
+        """An object with a made-up identity behind a real appearance is
+        drawn exactly as the real one: the drawing never reads the
+        identity, so an unidentified object gives nothing away."""
+        real = [t for t in painted.nethack_tiles() if t.section == "objects"]
+        samples = {}
+        for t in real:
+            if " / " in t.name and t.oclass not in samples:
+                samples[t.oclass] = t
+        self.assertGreaterEqual(len(samples), 10)
+        mods = painted.kind_modules()
+        for oclass, t in sorted(samples.items()):
+            look = t.name.split(" / ", 1)[0]
+            fake = painted.Tile(look + " / no such object", look + " / no such object", "objects", oclass)
+            drawn = {}
+            for _, mod in mods:
+                drawn.update(mod.sprites([t, fake]))
+            self.assertIn(t.key, drawn, t.key)
+            self.assertEqual(drawn[t.key][0].packed(), drawn[fake.key][0].packed(), oclass)
 
     def test_map_json_format(self):
         tiles = [tile("fountain"), tile("sink"), tile("pool")]

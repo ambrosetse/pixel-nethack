@@ -129,7 +129,8 @@ How the generator is laid out:
 | `canvas.py` | An anti-aliased raster: shapes as distance functions, tileable noise |
 | `paint.py` | The house style: drop shadow, outline, light-to-shadow shading, brush texture |
 | `ground.py` | Floors, corridors, rock and the five wall styles (main, mines, Gehennom, Fort Ludios, Sokoban), repeating every 64 px so they join across tiles |
-| `kinds/*.py` | One module per sheet, found by the build: `terrain`, `furniture`, `traps`, `effects` |
+| `items.py` | Shared by the object sheets: a turned frame for long things on the diagonal, the named colours and materials of NetHack's appearances, and `look()`, the only name an object drawer sees |
+| `kinds/*.py` | One module per sheet, found by the build: `terrain`, `furniture`, `traps`, `effects`; objects in `weapons`, `armour`, `tools`, `food`, `magic` (rings, amulets, potions, scrolls, spellbooks, wands) and `stones` (gold, gems, boulder, statue, ball, chain, venom, the strange object) |
 | `floors.txt` | The coverage floor per kind, in percent |
 
 A kind module defines `sprites(tiles)`, returning `{key: [frame, ...]}`
@@ -138,10 +139,22 @@ each distinct picture once. A tile is drawn by one module only, and a
 tile no module draws falls back to NetHack's, enlarged to 64 px. Adding
 monsters or objects is a new module and a raised floor, nothing else.
 Coverage: every dungeon feature (122), effect (118) and the dark,
-unexplored and targeting squares; monsters, the hero and objects are
-NetHack's for now.
+unexplored and targeting squares, and every object (483); monsters and
+the hero are NetHack's for now.
 
-![A first-level room drawn with Painted; the hero, pet and items are still NetHack's tiles](images/painted_tileset.png)
+Objects are drawn from their **appearance** only, the words NetHack
+shows before an object is identified: potions by colour and glass,
+scrolls by label (each letter of the label is one rune-like mark), rings
+and wands by material, spellbooks by cover, amulets by shape, gems by
+colour. The drawing is never given the object's identity, so objects
+NetHack shows alike are one picture (`check` fails otherwise) and an
+unidentified object gives nothing away. Weapons, armour, tools and food
+are drawn one by one; the appearance families are parametric. An object
+known only by its class gets its class's shape in grey.
+
+![A first-level room drawn with Painted's terrain; the creatures and items in this picture are NetHack's tiles](images/painted_tileset.png)
+
+![Every distinct Painted object picture, one block per object class: class-only (grey), weapons, armour, rings, amulets, tools, food, potions, scrolls, spellbooks, wands, then gold, gems and stones, boulder, statue, ball, chain and venom](images/painted_objects.png)
 
 Frames: water and the Plane of Water's water, molten lava and the wall of
 lava, the fountain and every magical trap have 4; the fire trap 3; the
@@ -442,8 +455,11 @@ comes from, the HD tilesets against their sources (same tiles mapped,
 Scale3x centres, smoothed rather than enlarged), the frame calls on a
 two-frame creature and a one-frame object, map files with 32 px and 24 px
 tiles, and an open map switching tile size; for Painted, that it loads at
-64 px, draws every feature and effect from its own sheets, leaves monsters
-and objects it does not draw to NetHack, and gives frames to every feature
-the terrain animator animates. `test_painted_tileset.py` tests the
-generator's rules (blank and wrong-size pictures, look-alike objects,
-monsters sharing pixels, coverage floors) on made-up pictures.
+64 px, draws every feature, effect and object from its own sheets, leaves
+monsters it does not draw to NetHack, gives frames to every feature the
+terrain animator animates, draws objects NetHack shows alike as one
+picture, and that the command icons, menu icons and quick bar draw objects
+from it once chosen. `test_painted_tileset.py` tests the generator's rules
+(blank and wrong-size pictures, look-alike objects, monsters sharing
+pixels, coverage floors) on made-up pictures, and that an object's picture
+comes from its appearance alone.

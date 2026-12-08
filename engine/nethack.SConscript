@@ -5,6 +5,7 @@
 #
 # Returns {"objects": [...], "data": [...]}.
 
+import json
 import os
 import sys
 import SCons.Errors
@@ -20,7 +21,9 @@ TARGET_OBJ = "#build/obj/{}.{}.{}/".format(env["platform"], env["target"], env["
 DATA_OUT = "#godot/nethack/"
 
 sys.path.insert(0, Dir("#engine/tools").abspath)
+sys.path.insert(0, Dir("#tools/tilesets").abspath)
 import nhtiles  # noqa: E402
+import pixelscale  # noqa: E402
 
 
 def nh(path):
@@ -294,6 +297,23 @@ def build_tiles(target, source, env):
 data += env.Command([DATA_OUT + "tiles.png", DATA_OUT + "tiles.json", DATA_OUT + "tiles.png.import"],
                     [nh("win/share/monsters.txt"), nh("win/share/objects.txt"),
                      nh("win/share/other.txt")], build_tiles)
+
+
+# NetHack's atlas upscaled with Scale2x and Scale3x (tools/tilesets/pixelscale.py):
+# "NetHack HD", and the fallback tiles of a tileset with 32 or 48 px tiles.
+def build_scaled_tiles(target, source, env):
+    with open(source[1].abspath) as f:
+        cell = int(json.load(f)["tile_size"])
+    pixelscale.scale_png(source[0].abspath, target[0].abspath, env["FACTOR"], cell)
+    with open(target[1].abspath, "w") as f:
+        f.write('[remap]\n\nimporter="keep"\n')
+
+
+for factor in (2, 3):
+    data += env.Command([DATA_OUT + "tiles_x%d.png" % factor, DATA_OUT + "tiles_x%d.png.import" % factor],
+                        [DATA_OUT + "tiles.png", DATA_OUT + "tiles.json",
+                         File("#tools/tilesets/pixelscale.py")],
+                        build_scaled_tiles, FACTOR=factor)
 
 result = {"objects": objects, "data": data}
 Return("result")

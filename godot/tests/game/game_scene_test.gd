@@ -35,6 +35,8 @@ func _initialize() -> void:
 	_remove_dir(PLAYGROUND)
 	AnimationSettings.settings_path = PLAYGROUND.path_join("settings.cfg")
 	AnimationSettings.set_mode("on")
+	Tilesets.settings_path = PLAYGROUND.path_join("settings.cfg")
+	Tilesets.reload_setting()
 	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.autostart = false
 	game.ready.connect(_begin)
@@ -123,12 +125,48 @@ func _check_map_and_status() -> void:
 	_check(cam.position.distance_to(map.cell_center(map.hero_cell())) < 1.0, "camera follows the hero")
 	var before := cam.zoom_level()
 	cam.zoom_by(1000.0)
-	_check(cam.zoom_level() == FollowCamera.MAX_ZOOM, "zoom is clamped")
+	_check(is_equal_approx(cam.zoom_level() * map.tile_size, FollowCamera.MAX_TILE_PIXELS),
+			"zoom is clamped")
+	cam.zoom_by(0.0001)
+	_check(is_equal_approx(cam.zoom_level() * map.tile_size, FollowCamera.MIN_TILE_PIXELS),
+			"both ways")
 	cam.set_zoom_level(before)
+	_check_tile_size_switch()
 	# Prove the tap below arrives through the screen-to-cell conversion.
 	game.hud.map_touch.tapped.emit(Vector2(-10000, -10000))
 	_check(sent.is_empty(), "a tap off the map sends nothing")
 	_next_turn()
+
+
+## Switch to a tileset of another tile size on the open map and back: the
+## map is placed again, tiles keep their size on screen and the camera
+## stays on the hero.
+func _check_tile_size_switch() -> void:
+	var map: MapView = game.map_view
+	var cam: FollowCamera = game.camera
+	var short_side := minf(game.get_viewport().get_visible_rect().size.x,
+			game.get_viewport().get_visible_rect().size.y)
+	var on_screen := cam.zoom_level() * map.tile_size
+	cam.fit_to_screen(map.tile_size)
+	_check(is_equal_approx(short_side / (cam.zoom_level() * map.tile_size), FollowCamera.START_TILES_ACROSS),
+			"the game starts with %d tiles across the screen's short side" % FollowCamera.START_TILES_ACROSS)
+	cam.set_zoom_level(on_screen / map.tile_size)
+	var first := Tilesets.current_id()
+	var hero := map.hero_cell()
+	var cell: Vector2i = last_glyph["cell"]
+	var tile: int = last_glyph["tile"]
+	for id in ["nethack", "dawnlike_hd", first]:
+		Tilesets.select(id, self)
+		var size := Tilesets.get_tileset(id).tile_size
+		_check(map.tile_size == size and map.foreground_layer().tile_set.tile_size == Vector2i(size, size),
+				"%s: the map draws %d px tiles" % [id, size])
+		_check(map.foreground_layer().get_cell_atlas_coords(cell) == map.tile_coords(tile),
+				"%s: a cell keeps its tile" % id)
+		_check(is_equal_approx(cam.zoom_level() * map.tile_size, on_screen),
+				"%s: tiles keep their size on screen" % id)
+		_check(cam.position.distance_to(map.cell_center(hero)) < 1.0, "%s: the camera stays on the hero" % id)
+		_check(map.world_to_cell(map.to_global(map.cell_center(hero))) == hero,
+				"%s: a point on the hero's square is that square" % id)
 
 
 func _tap_far() -> void:

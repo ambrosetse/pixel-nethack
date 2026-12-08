@@ -1,13 +1,17 @@
 ## Follows the hero smoothly. Zoom is clamped; a drag pans away from the hero
-## until the hero next moves.
+## until the hero next moves. The zoom limits are on-screen sizes of one
+## tile, so they hold for any tileset's tile size.
 class_name FollowCamera
 extends Camera2D
 
-const MIN_ZOOM := 0.75
-const MAX_ZOOM := 8.0
+## Smallest and largest a tile is drawn on screen, in screen pixels.
+const MIN_TILE_PIXELS := 12.0
+const MAX_TILE_PIXELS := 128.0
 ## Tiles visible across the screen's short side when the game starts.
-const START_TILES_ACROSS := 18.0
+const START_TILES_ACROSS := 12.0
 
+## Size of one map tile in world units (the tileset's tile size).
+var tile_size := 1
 var _target := Vector2.ZERO
 var _pan := Vector2.ZERO
 ## Where the hero is kept, in screen pixels from the screen's centre.
@@ -20,10 +24,27 @@ func _ready() -> void:
 
 
 ## Sets the starting zoom for this screen and the given tile size.
-func fit_to_screen(tile_size: int) -> void:
+func fit_to_screen(size: int) -> void:
+	tile_size = maxi(1, size)
 	var view := get_viewport_rect().size
 	var short_side := minf(view.x, view.y)
 	set_zoom_level(short_side / (START_TILES_ACROSS * tile_size))
+
+
+## The map's tiles are now `size` world units: keep them the same size on
+## screen. The caller moves the camera, since every world position moved.
+func set_tile_size(size: int) -> void:
+	var old := tile_size
+	tile_size = maxi(1, size)
+	set_zoom_level(zoom.x * old / tile_size)
+
+
+func min_zoom() -> float:
+	return MIN_TILE_PIXELS / tile_size
+
+
+func max_zoom() -> float:
+	return MAX_TILE_PIXELS / tile_size
 
 
 func follow(world_pos: Vector2, snap := false) -> void:
@@ -51,7 +72,7 @@ func zoom_level() -> float:
 
 
 func set_zoom_level(level: float) -> void:
-	var z := clampf(level, MIN_ZOOM, MAX_ZOOM)
+	var z := clampf(level, min_zoom(), max_zoom())
 	zoom = Vector2(z, z)
 	offset = -_view_shift / z
 

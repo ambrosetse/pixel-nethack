@@ -10,3 +10,7 @@ export/
 godot/nethack/
 __pycache__/
 .scons-cache/
+# DawnLike HD sheets are built from godot/tilesets/dawnlike/ by SConstruct.
+godot/tilesets/dawnlike_hd/*
+!godot/tilesets/dawnlike_hd/map.json
+!godot/tilesets/dawnlike_hd/README.txt

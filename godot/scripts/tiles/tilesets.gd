@@ -8,14 +8,19 @@ extends RefCounted
 const SETTINGS_PATH := "user://settings.cfg"
 const SECTION := "tiles"
 const KEY := "tileset"
-const DEFAULT := "dawnlike"
+const DEFAULT := "dawnlike_hd"
 const GROUP := "tileset_users"
 
-## id -> [name, credit, map file]; an empty map file is NetHack's own tiles.
+## id -> [name, credit, source]. The source is a map file, or "nethack:N"
+## for NetHack's own tiles scaled N times (1: at their own size).
 const CHOICES := {
+	"dawnlike_hd": ["DawnLike HD",
+			"DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0; scaled 3x with Scale3x",
+			"res://tilesets/dawnlike_hd/map.json"],
 	"dawnlike": ["DawnLike", "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0",
 			"res://tilesets/dawnlike/map.json"],
-	"nethack": ["NetHack", "NetHack's own tiles", ""],
+	"nethack_hd": ["NetHack HD", "NetHack's own tiles, scaled 3x with Scale3x", "nethack:3"],
+	"nethack": ["NetHack", "NetHack's own tiles", "nethack:1"],
 }
 
 static var settings_path := SETTINGS_PATH
@@ -42,9 +47,17 @@ static func get_tileset(tileset_id: String) -> MapTileset:
 	if _loaded.has(tileset_id):
 		return _loaded[tileset_id]
 	var t: MapTileset = null
-	if CHOICES.has(tileset_id) and CHOICES[tileset_id][2] != "":
+	if CHOICES.has(tileset_id):
 		var c: Array = CHOICES[tileset_id]
-		t = MapTileset.from_map(tileset_id, c[0], c[1], c[2])
+		var source: String = c[2]
+		if source.begins_with("nethack:"):
+			t = MapTileset.nethack(int(source.substr(8)))
+		else:
+			t = MapTileset.from_map(tileset_id, c[0], c[1], source)
+		if t:
+			t.id = tileset_id
+			t.display_name = c[0]
+			t.credit = c[1]
 	if t == null:
 		if tileset_id != "nethack":
 			if CHOICES.has(tileset_id):

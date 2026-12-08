@@ -88,6 +88,18 @@ msgstr "DawnLike, 제작 DragonDePlatino 및 DawnBringer, CC BY 4.0"
 msgid "NetHack's own tiles"
 msgstr "NetHack 기본 타일"
 
+msgid "DawnLike HD"
+msgstr "DawnLike HD"
+
+msgid "NetHack HD"
+msgstr "NetHack HD"
+
+msgid "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0; scaled 3x with Scale3x"
+msgstr "DawnLike, 제작 DragonDePlatino 및 DawnBringer, CC BY 4.0; Scale3x로 3배 확대"
+
+msgid "NetHack's own tiles, scaled 3x with Scale3x"
+msgstr "NetHack 기본 타일, Scale3x로 3배 확대"
+
 msgid "Close"
 msgstr "닫기"
 

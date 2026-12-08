@@ -88,6 +88,18 @@ msgstr "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0"
 msgid "NetHack's own tiles"
 msgstr "NetHack's own tiles"
 
+msgid "DawnLike HD"
+msgstr "DawnLike HD"
+
+msgid "NetHack HD"
+msgstr "NetHack HD"
+
+msgid "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0; scaled 3x with Scale3x"
+msgstr "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0; scaled 3x with Scale3x"
+
+msgid "NetHack's own tiles, scaled 3x with Scale3x"
+msgstr "NetHack's own tiles, scaled 3x with Scale3x"
+
 msgid "Close"
 msgstr "Close"
 

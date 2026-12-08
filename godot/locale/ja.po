@@ -88,6 +88,18 @@ msgstr "DawnLike（作：DragonDePlatino、DawnBringer、CC BY 4.0）"
 msgid "NetHack's own tiles"
 msgstr "NetHack 本来のタイル"
 
+msgid "DawnLike HD"
+msgstr "DawnLike HD"
+
+msgid "NetHack HD"
+msgstr "NetHack HD"
+
+msgid "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0; scaled 3x with Scale3x"
+msgstr "DawnLike（作：DragonDePlatino、DawnBringer、CC BY 4.0）、Scale3x で 3 倍に拡大"
+
+msgid "NetHack's own tiles, scaled 3x with Scale3x"
+msgstr "NetHack 本来のタイル、Scale3x で 3 倍に拡大"
+
 msgid "Close"
 msgstr "閉じる"
 

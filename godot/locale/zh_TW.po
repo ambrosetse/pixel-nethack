@@ -88,6 +88,18 @@ msgstr "DawnLike，作者 DragonDePlatino 與 DawnBringer，CC BY 4.0"
 msgid "NetHack's own tiles"
 msgstr "NetHack 原有圖塊"
 
+msgid "DawnLike HD"
+msgstr "DawnLike HD"
+
+msgid "NetHack HD"
+msgstr "NetHack HD"
+
+msgid "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0; scaled 3x with Scale3x"
+msgstr "DawnLike，作者 DragonDePlatino 與 DawnBringer，CC BY 4.0；以 Scale3x 放大 3 倍"
+
+msgid "NetHack's own tiles, scaled 3x with Scale3x"
+msgstr "NetHack 原有圖塊，以 Scale3x 放大 3 倍"
+
 msgid "Close"
 msgstr "關閉"
 

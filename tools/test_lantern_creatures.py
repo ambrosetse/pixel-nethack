@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the Lantern tileset's heroes and monsters,
-tools/tilesets/lantern/ (figure.py, outfits.py, creatures.py, beasts.py,
-early.py, classes.py, cast.py, monlist.py and the heroes, monsters and
-bestiary sheets).
+"""Tests for the Lantern creature generators under tools/tilesets/lantern/.
 
     python3 -m unittest discover -s tools -p "test_*.py"
 """
@@ -141,6 +138,30 @@ class ClassPlans(unittest.TestCase):
         tiles = [t for t in TILES if t.kind in ("monster", "hero")]
         drawn = {k: [v[0].packed()] for k, v in ALL.items()}
         self.assertEqual(lantern.picture_problems(tiles, drawn), [])
+
+    def test_size_reads(self):
+        """Bigger NetHack sizes cover more of the tile, and the biggest
+        monsters more than a hero."""
+        mons = monlist.by_tile_key(TILES)
+        area = {}
+        for key, mon in mons.items():
+            if key.endswith(",male"):
+                area.setdefault(mon.size, []).append(len(ALL[key][0].opaque()))
+        means = [sum(v) / len(v) for _, v in sorted(area.items())]
+        self.assertEqual(means, sorted(means), "mean area rises with size")
+        self.assertGreater(means[-1], means[2] * 1.4, "gigantic reads well above human size")
+        hero = len(ALL["valkyrie,female"][0].opaque())
+        for name in ("giant", "mastodon", "mumak", "red dragon", "umber hulk", "kraken", "titan"):
+            self.assertGreater(len(ALL[name + ",male"][0].opaque()), hero * 1.2, name)
+
+    def test_own_bodies(self):
+        """Monsters of different classes do not wear one silhouette."""
+        def outline_of(key):
+            return ALL[key][0].opaque()
+        for a, b in (("umber hulk", "xorn"), ("zruty", "troll"), ("baby long worm", "long worm tail"),
+                     ("minotaur", "troll")):
+            diff = outline_of(a + ",male") ^ outline_of(b + ",male")
+            self.assertGreater(len(diff), 120, "%s and %s share a silhouette" % (a, b))
 
     def test_genders_of_a_monster_alike(self):
         self.assertEqual(first("jackal,male"), first("jackal,female"))

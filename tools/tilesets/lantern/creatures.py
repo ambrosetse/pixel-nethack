@@ -15,7 +15,7 @@ Side views face left. A grid's bottom row stands on the ground line
     draw(shape, mats, frame=0, extra=(), dx=0, lift=0)
 """
 
-from figure import breathe, paint
+from figure import breathe, paint, scaled
 from sprite import Sprite, TILE, outline
 
 FOOT = 29
@@ -35,28 +35,43 @@ def origin(rows, float_=0, dx=0, lift=0):
     return (TILE - w) // 2 + dx, FOOT + 1 - len(rows) - float_ - lift
 
 
-def draw(name, mats, frame=0, extra=(), dx=0, lift=0, flip=False, finish=None):
+def fit(name, scale):
+    """The largest factor up to `scale` at which drawing `name` still fits
+    the tile with room for its outline (and its float)."""
+    d = S[name]
+    w = max(len(r) for r in d["rows"])
+    h = len(d["rows"])
+    room_w, room_h = TILE - 2, FOOT - d["float"]
+    return max(1.0, min(scale, room_w / w, room_h / h))
+
+
+def draw(name, mats, frame=0, extra=(), dx=0, lift=0, flip=False, finish=None, scale=1.0):
     """Creature `name` in materials `mats`. `extra`: more layers, each
     (rows, x, y) relative to the drawing's top left, drawn over it (or
     under it when the tuple has a fourth item "under"). `finish(s, ox, oy)`
-    may touch the sprite up before the outline."""
+    may touch the sprite up before the outline. `scale` draws it larger,
+    as far as the tile allows (fit), extras and all."""
     d = S[name]
-    rows = d["alt"] if (frame and d["alt"]) else d["rows"]
-    ox, oy = origin(d["rows"], d["float"], dx, lift)
+    f = fit(name, scale)
+    base = scaled(d["rows"], f)
+    rows = scaled(d["alt"], f) if (frame and d["alt"]) else base
+    ox, oy = origin(base, d["float"], dx, lift)
     if frame and d["float"] and not d["alt"]:
         oy += 1
+    layers = [(scaled(e[0], f), int(e[1] * f + 0.5), int(e[2] * f + 0.5), e[3] if len(e) > 3 else None)
+              for e in extra]
     s = Sprite(TILE, TILE)
-    for e in extra:
-        if len(e) > 3 and e[3] == "under":
-            paint(s, e[0], mats, ox + e[1], oy + e[2])
+    for rws, x, y, where in layers:
+        if where == "under":
+            paint(s, rws, mats, ox + x, oy + y)
     paint(s, rows, mats, ox, oy, flip)
-    for e in extra:
-        if not (len(e) > 3 and e[3] == "under"):
-            paint(s, e[0], mats, ox + e[1], oy + e[2])
+    for rws, x, y, where in layers:
+        if where != "under":
+            paint(s, rws, mats, ox + x, oy + y)
     if finish:
         finish(s, ox, oy)
     if frame and d["hip"] is not None and not d["alt"] and not d["float"]:
-        s = breathe(s, oy + d["hip"])
+        s = breathe(s, oy + int(d["hip"] * f + 0.5))
     return outline(s)
 
 

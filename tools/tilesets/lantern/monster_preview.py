@@ -1,6 +1,6 @@
 """The creature preview, docs/images/lantern_monsters.png, at 2x: every
-hero role (male above, female below), then the hand-drawn early
-monsters, then one monster of each class the class plans draw, each
+hero role (male above, female below), then a hero beside the biggest
+monsters (SIZE_ROW) to show size reads, then the hand-drawn early monsters, then one monster of each class the class plans draw, each
 standing on a lit room floor (each cell the variant its position picks)
 inside a wall, with a soft shadow at its feet as the client drops one.
 """
@@ -14,6 +14,8 @@ import pixelscale
 
 SCALE = 2
 COLS = 13
+SIZE_ROW = ["valkyrie,female", "giant,male", "mastodon,male", "red dragon,male", "umber hulk,male",
+            "kraken,male", "giant eel,male", "titan,male", "newt,male"]
 
 
 def _pick(tiles, drawn):
@@ -32,7 +34,7 @@ def _pick(tiles, drawn):
         if mon.cls not in seen:
             seen.add(mon.cls)
             classes.append(t.key)
-    rows = [male[:COLS], female[:COLS]]
+    rows = [male[:COLS], female[:COLS], SIZE_ROW]
     for group in (early, classes):
         for i in range(0, len(group), COLS):
             rows.append(group[i:i + COLS])

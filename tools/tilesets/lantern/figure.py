@@ -23,6 +23,8 @@ move along the same ramp, clamped to its ends (palette.c). So the light,
 which comes from the top left, is drawn into the grid as + steps on the
 upper-left of each form and - steps on the lower right.
 
+`scaled(rows, f)` draws a grid larger for a bigger monster.
+
 `figure` composes layers in order (later on top), then:
   frame 1   the breath: every pixel above the `hip` row moves down one,
             so the body settles while the feet stay planted;
@@ -84,6 +86,20 @@ def paint(s, rows, mats, x=0, y=0, flip=False):
             px = x + (w - 1 - gx if flip else gx)
             s.set(px, y + gy, colour_of(ch, mats))
     return s
+
+
+def scaled(rows, f):
+    """Grid `rows` drawn `f` times larger (f >= 1), each new cell taking
+    the letter under its centre: a larger body of the same drawing, its
+    shading steps kept, for a monster of a larger size."""
+    if f == 1:
+        return rows
+    h = len(rows)
+    w = max(len(r) for r in rows)
+    rows = [r.ljust(w, ".") for r in rows]
+    nw, nh = int(w * f + 0.5), int(h * f + 0.5)
+    return ["".join(rows[min(h - 1, int((y + 0.5) / f))][min(w - 1, int((x + 0.5) / f))]
+                    for x in range(nw)) for y in range(nh)]
 
 
 def breathe(s, hip):

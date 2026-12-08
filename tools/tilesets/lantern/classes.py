@@ -87,8 +87,16 @@ def markings(n, pattern=None):
     return finish
 
 
-def creature(name, m, frame, bump, extra=(), **kw):
-    return draw(name, m, frame, extra, finish=markings(bump), **kw)
+# How much larger a body is drawn for each NetHack size (MZ_TINY..MZ_GIGANTIC),
+# as far as the tile allows, so a huge monster reads as huge beside a hero.
+SIZE_SCALE = {0: 1.0, 1: 1.0, 2: 1.0, 3: 1.2, 4: 1.45, 5: 1.7}
+_size = [2]     # the size of the monster draw_monster is drawing
+
+
+def creature(name, m, frame, bump, extra=(), scale=None, **kw):
+    if scale is None:
+        scale = SIZE_SCALE[_size[0]]
+    return draw(name, m, frame, extra, finish=markings(bump), scale=scale, **kw)
 
 
 # --- feature grids --------------------------------------------------------------
@@ -512,7 +520,7 @@ def piercers(mon, frame, bump):
 def quadrupeds(mon, frame, bump):
     m = mats(mon, accent=("stone", 6), eye=("ink", 0))
     if mon.name in ("mumak", "mastodon"):
-        return creature("elephant", m, frame, bump)
+        return creature("mastodon", m, frame, bump)
     extra = []
     if mon.name == "titanothere":
         extra.append(([".A", "AA", "A."], 1, 2))
@@ -579,7 +587,7 @@ def worms(mon, frame, bump):
     m = mats(mon, accent=("blood", 1))
     if mon.size >= 5:
         return creature("worm", m, frame, bump)
-    return creature("worm_tail", m, frame, bump, [(["..aaa", ".akaa", "..aaa"], 2, 2)])
+    return creature("baby_worm", m, frame, bump)
 
 
 @plan("S_WORM_TAIL")
@@ -601,7 +609,7 @@ def lights(mon, frame, bump):
 
 @plan("S_ZRUTY")
 def zruties(mon, frame, bump):
-    return creature("hunched", mats(mon, hair=("earth", 1), bottom=("earth", 2), eye=("gold", 3)), frame, bump)
+    return creature("zruty", mats(mon, accent=("earth", 4), eye=("blood", 3)), frame, bump)
 
 
 @plan("S_ANGEL")
@@ -645,13 +653,13 @@ def dragons(mon, frame, bump):
     extra = []
     if mon.name == "Chromatic Dragon":
         m = {"body": ("magic", 2), "accent": ("fire", 3), "eye": ("gold", 3)}
-        extra.append((["AaA", "aAa"], 1, 4))
+        extra.append((["AaA", "aAa"], 1, 9))
     if mon.name == "Ixoth":
         m["accent"] = ("fire", 3)
-        extra.append((SMALL_CROWN, 1, -2))
+        extra.append((SMALL_CROWN, 1, 3))
     if "shimmering" in mon.name:
-        extra.append((["*...*...*", "...*...*."], 8, 10))
-    return creature("dragon", m, frame, bump, extra)
+        extra.append((["*...*...*", "...*...*."], 8, 15))
+    return creature("great_dragon", m, frame, bump, extra)
 
 
 @plan("S_ELEMENTAL")
@@ -696,12 +704,16 @@ def giants(mon, frame, bump):
          "feet": ("earth", 1), "accent": ("earth", 1), "glow": ("fire", 4)}
     extra = []
     if name == "minotaur":
-        return creature("hunched", mats(mon, hair=("earth", 1), bottom=("earth", 1), eye=("blood", 3)),
-                        frame, bump, [(["A........A", "AA......AA"], 3, 0)])
+        bull = {"skin": ("earth", 3), "hair": ("earth", 1), "top": ("earth", 3), "bottom": ("earth", 1),
+                "feet": ("earth", 0), "accent": ("stone", 2), "metal": ("stone", 5)}
+        return creature("giant", bull, frame, bump,
+                        [(["Mm............mM", ".Mm..........mM.", "..Mm........mM.."], 4, 1),
+                         (["zSSSSz", "zkSSkz", ".zzzz."], 9, 8),
+                         ([".W.", "WWw", "Wwu", ".w.", ".w.", ".u.", ".u.", ".u.", ".u."], -1, 11)])
     if name == "ettin":
-        extra.append((["..jhhj..", ".hSSSSh.", ".hSkSkh.", ".hSSSSh.", "..zssz.."], 14, 1, "under"))
+        extra.append((["..jhhj..", ".hSSSSh.", ".hSkSkh.", ".hSSSSh.", "..zssz.."], 16, 1, "under"))
     if name == "Cyclops":
-        extra.append(([".**.", ".kk."], 8, 3))
+        extra.append((["SSS*kSSSS"], 6, 6))
         m["hair"] = ("stone", 2)
     if name == "stone giant":
         m["skin"] = ("stone", 4)
@@ -710,17 +722,17 @@ def giants(mon, frame, bump):
         m["hair"] = ("stone", 6)
     if name in ("fire giant", "Lord Surtur"):
         m["hair"] = ("fire", 3)
-        extra.append((FLAME_CREST, 7, -3))
+        extra.append((FLAME_CREST, 9, -2))
     if name == "storm giant":
-        extra.append((["G.G", ".G.", "G.."], 17, 1))
+        extra.append((["G.G", ".G.", "G.."], 20, 1))
     if name == "titan":
-        extra.insert(0, (WINGS_FEATHER, -3, 8, "under"))
+        extra.insert(0, (WINGS_FEATHER, -1, 11, "under"))
         m["accent"] = ("stone", 6)
     if name == "Lord Surtur":
-        extra.append((CROWN, 5, -1))
+        extra.append((CROWN, 7, -1))
     if name in ("giant", "hill giant"):
-        extra.append(([".WW", "WWw", "Wwu", ".w.", ".w.", ".u.", ".u.", ".u."], -1, 10))
-    return creature("big", m, frame, bump, extra)
+        extra.append(([".WW", "WWw", "Wwu", ".w.", ".w.", ".u.", ".u.", ".u.", ".u."], -1, 12))
+    return creature("giant", m, frame, bump, extra)
 
 
 @plan("S_JABBERWOCK")
@@ -757,7 +769,7 @@ def liches(mon, frame, bump):
 
 
 RACE_SHAPE = {"kobold": "kobold", "gnome": "gnome", "orc": "orc", "dwarf": "dwarf", "elf": "people",
-              "human": "people", "ettin": "big", "giant": "big"}
+              "human": "people", "ettin": "giant", "giant": "giant"}
 
 
 @plan("S_MUMMY")
@@ -780,7 +792,7 @@ def nagas(mon, frame, bump):
     m = {"body": body, "hair": (body[0], body[1] - 1), "accent": ("gold", 3) if "golden" in mon.name
          else (body[0], body[1] + 1)}
     if "hatchling" in mon.name:
-        return creature("snake", m, frame, bump, [(["jhhj"], 1, -1)])
+        return creature("naga_hatchling", dict(m, skin=(body[0], body[1] + 1)), frame, bump)
     return creature("naga", m, frame, bump)
 
 
@@ -844,7 +856,7 @@ def trolls(mon, frame, bump):
 
 @plan("S_UMBER")
 def umber_hulks(mon, frame, bump):
-    return creature("xorn", mats(mon, eye=("gold", 3)), frame, bump, [(["e.e.e"], 6, 4)])
+    return creature("umber_hulk", mats(mon, accent=("stone", 1), eye=("gold", 3)), frame, bump)
 
 
 @plan("S_VAMPIRE")
@@ -953,12 +965,12 @@ def eels(mon, frame, bump):
     if name == "jellyfish":
         return creature("jellyfish", mats(mon, accent=("magic", 3)), frame, bump)
     if name == "kraken":
-        return creature("squid", m, frame, bump)
+        return creature("squid", m, frame, bump, scale=1.9)
     if name in ("piranha", "shark"):
         extra = [(["*.*.*"], 1, 6)] if name == "piranha" else [(["..BB", ".BBb", "BBbb"], 9, -3)]
         return creature("fish", m, frame, bump, extra)
-    extra = [(SPARKS, 12, -1)] if shocks(mon) else []
-    return creature("eel", m, frame, bump, extra)
+    extra = [(SPARKS, 20, 2)] if shocks(mon) else []
+    return creature("sea_serpent" if mon.size >= 4 else "eel", m, frame, bump, extra)
 
 
 @plan("S_LIZARD")
@@ -1202,7 +1214,11 @@ def plan_for(mon):
 
 
 def draw_monster(mon, frame, bump=0):
-    return PLANS[mon.cls](mon, frame, bump)
+    _size[0] = mon.size
+    try:
+        return PLANS[mon.cls](mon, frame, bump)
+    finally:
+        _size[0] = 2
 
 
 def draw_invisible(frame):

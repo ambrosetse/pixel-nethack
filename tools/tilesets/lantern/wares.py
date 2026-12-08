@@ -31,7 +31,7 @@ import os
 import zlib
 
 import dawnlike
-from palette import INK, WHITE, c, ramp
+from palette import COLOURS as COLOURS_RGB, INK, WHITE, c, ramp
 from sprite import TILE, Sprite, outline
 
 GROUND = 28        # the lowest row an object's body reaches (its outline: 29)
@@ -128,6 +128,25 @@ def greyed(s):
     return s.recoloured({r: "stone" for r in ("earth", "moss", "water", "fire", "magic", "blood", "skin", "gold")})
 
 
+SEEN = 48          # the colour distance two pixels must clear to read apart at 1x
+
+
+def visible_difference(a, b):
+    """How many pixels of two same-size sprites a player can tell apart at
+    1x: one is empty and the other not, or their colours are further apart
+    than SEEN. A shade step on a dark ramp does not count."""
+    n = 0
+    for p, q in zip(a.px, b.px):
+        if p == q:
+            continue
+        if p is None or q is None:
+            n += 1
+            continue
+        d = sum((x - y) ** 2 for x, y in zip(COLOURS_RGB[p], COLOURS_RGB[q]))
+        n += d > SEEN * SEEN
+    return n
+
+
 def stack(*sprites):
     """Paste sprites over one another into a new one."""
     out = Sprite(sprites[0].w, sprites[0].h)
@@ -154,25 +173,6 @@ COLOURS = {
     "gray": ("stone", 4), "yellowish brown": ("earth", 4), "silver": ("stone", 5),
     "bronze": ("earth", 3), "copper": ("fire", 2), "murky": ("moss", 1), "clear": ("water", 5),
 }
-
-# A material word -> (ramp, base level): rings and wands are named by what
-# they are made of.
-MATERIALS = {
-    "wooden": ("earth", 3), "granite": ("stone", 3), "opal": ("skin", 3), "clay": ("fire", 2),
-    "coral": ("blood", 3), "black onyx": ("stone", 0), "moonstone": ("water", 4),
-    "tiger eye": ("gold", 1), "jade": ("moss", 2), "bronze": ("earth", 3), "agate": ("fire", 2),
-    "topaz": ("gold", 2), "sapphire": ("water", 2), "ruby": ("blood", 2), "diamond": ("white", 0),
-    "pearl": ("stone", 6), "iron": ("stone", 3), "brass": ("gold", 1), "copper": ("fire", 2),
-    "twisted": ("stone", 4), "steel": ("water", 2), "silver": ("stone", 5), "gold": ("gold", 2),
-    "ivory": ("skin", 3), "emerald": ("moss", 3), "wire": ("stone", 4), "engagement": ("gold", 3),
-    "shiny": ("water", 4),
-    # wands
-    "glass": ("water", 5), "balsa": ("earth", 5), "crystal": ("water", 4), "maple": ("earth", 4),
-    "pine": ("gold", 1), "redwood": ("blood", 1), "oak": ("earth", 3), "ebony": ("stone", 0),
-    "marble": ("stone", 6), "tin": ("stone", 4), "platinum": ("stone", 6), "iridium": ("magic", 4),
-    "zinc": ("water", 4), "aluminum": ("water", 5), "uranium": ("moss", 4),
-}
-
 
 def ramp_level(word, table=COLOURS, default=("stone", 4)):
     return table.get(word, default)

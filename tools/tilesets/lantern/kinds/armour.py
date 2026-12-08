@@ -658,8 +658,12 @@ def _eye_emblem(w, h):
 
 # --- hands and feet -------------------------------------------------------------------
 
-def _glove(ramp, d=0, cuff=None, quilt=False, worn=False):
+def _glove(ramp, d=0, cuff=None, quilt=False, worn=False, studs=False):
     s = material(grid(GLOVE), ramp, d)
+    if studs:
+        for x in range(2, 11, 2):
+            s.set(x, 12, c("gold", 3))
+            s.set(x + 1, 14, c("gold", 2))
     if cuff:
         for x in range(1, 12):
             for y in (17, 18):
@@ -670,16 +674,22 @@ def _glove(ramp, d=0, cuff=None, quilt=False, worn=False):
             if y > 10 and (x + y) % 3 == 0:
                 s.set(x, y, shift(s.get(x, y), -1))
     if worn:
-        for x, y in ((3, 12), (6, 14), (8, 11), (4, 15)):
-            s.set(x, y, shift(s.get(x, y), 1))
+        # holed fingertips and a patch on the back
+        for x, y in ((4, 0), (5, 0), (7, 0), (2, 2)):
+            s.set(x, y, None)
+        for x in range(3, 8):
+            for y in range(11, 15):
+                s.set(x, y, c("moss", 1 if (x + y) % 2 else 2))
     return place(s)
 
 
-def _boot(shape, ramp, d=0, laces=None, buckle=False, fur=False, mud=False, spur=False, sole=None):
-    s = material(grid(shape), ramp, d)
+def _boot(shape, ramp, d=0, laces=None, buckle=False, fur=False, mud=False, spur=False, sole=None,
+          low=0, glint=False):
+    rows = shape[:2] + shape[2 + low:]
+    s = material(grid(rows), ramp, d)
     w = s.w
     if laces:
-        for y in range(2, 14, 2):
+        for y in range(2, 14 - low, 2):
             s.set(3, y, c(*laces))
             s.set(5, y + 1, c(*laces))
     if buckle:
@@ -704,7 +714,11 @@ def _boot(shape, ramp, d=0, laces=None, buckle=False, fur=False, mud=False, spur
     if sole:
         for x, y in sorted(s.opaque()):
             if y >= s.h - 2:
-                s.set(x, y, c(*sole))
+                s.set(x, y, c(*sole) if (x % 3 or y < s.h - 1) else None)
+    if glint:
+        for y in range(3, s.h - 5):
+            x = min(x for x in range(s.w) if s.get(x, y) is not None) + 1
+            s.set(x, y, c("white", 0) if y % 4 else shift(s.get(x, y), 1))
     return place(s)
 
 
@@ -766,18 +780,18 @@ def makers():
         # gloves
         "old gloves": lambda: _glove("earth", 0, worn=True),
         "padded gloves": lambda: _glove("stone", 0, quilt=True),
-        "riding gloves": lambda: _glove("earth", -1, cuff="earth"),
+        "riding gloves": lambda: _glove("blood", -1, cuff="stone", studs=True),
         "fencing gloves": lambda: _glove("stone", 1, cuff="gold"),
         # boots
         "walking shoes": lambda: _boot(SHOE, "earth", 0),
         "hard shoes": lambda: _boot(SHOE, "stone", 0, sole=("stone", 1)),
-        "jackboots": lambda: _boot(BOOT, "stone", -3),
-        "combat boots": lambda: _boot(BOOT, "earth", -1, laces=("stone", 5)),
+        "jackboots": lambda: _boot(BOOT, "stone", -3, glint=True),
+        "combat boots": lambda: _boot(BOOT, "earth", -2, laces=("stone", 5), sole=("stone", 0), low=5),
         "jungle boots": lambda: _boot(BOOT, "moss", 0, laces=("earth", 1)),
-        "hiking boots": lambda: _boot(BOOT, "earth", 0, laces=("blood", 2)),
-        "mud boots": lambda: _boot(BOOT, "earth", 1, mud=True),
-        "buckled boots": lambda: _boot(BOOT, "earth", 0, buckle=True),
-        "riding boots": lambda: _boot(BOOT, "earth", -1, spur=True),
+        "hiking boots": lambda: _boot(BOOT, "earth", 1, laces=("blood", 2), sole=("stone", 1), low=8),
+        "mud boots": lambda: _boot(BOOT, "stone", 0, mud=True),
+        "buckled boots": lambda: _boot(BOOT, "blood", -1, buckle=True, low=3),
+        "riding boots": lambda: _boot(BOOT, "earth", -1, spur=True, glint=True),
         "snow boots": lambda: _boot(BOOT, "water", 1, fur=True),
     }
     for colour in DRAGONS:

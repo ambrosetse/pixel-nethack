@@ -367,7 +367,7 @@ def main(argv):
         import preview
         preview.write(PREVIEW, drawn, variants)
         print("wrote %s" % os.path.relpath(PREVIEW, ROOT))
-        preview.write_objects(PREVIEW_OBJECTS, drawn, variants)
+        preview.write_objects(PREVIEW_OBJECTS, drawn, variants, tiles)
         print("wrote %s" % os.path.relpath(PREVIEW_OBJECTS, ROOT))
         return 1 if problems else 0
     if cmd == "coverage":

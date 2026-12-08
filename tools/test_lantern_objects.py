@@ -4,10 +4,9 @@
 
     python3 -m unittest discover -s tools -p "test_*.py"
 
-The generator's `check` already fails on a look-alike pair drawn
-differently; these add NetHack's other identification rules (objects
-that look different are drawn differently, and a drawer never sees what
-an object really is), the hand-drawn grids, and the effects' joins.
+These hold NetHack's identification rules (look-alikes are one picture,
+other appearances read apart at 1x, a drawer never sees what an object
+really is), the hand-drawn grids, and the effects' joins.
 """
 
 import os
@@ -25,7 +24,7 @@ from sprite import TILE  # noqa: E402
 
 OBJECT_SHEETS = ("weapons", "armour", "food", "tools", "magic", "stones")
 
-# The hand-drawn objects R9 names, by tile key, and the grid each is.
+# The hand-drawn objects, by tile key, and the grid each is.
 HAND_DRAWN = {
     "weapons": {"long sword": "LONG_SWORD", "short sword": "SHORT_SWORD", "dagger": "DAGGER",
                 "axe": "AXE", "mace": "MACE", "bow": "BOW"},
@@ -36,6 +35,20 @@ HAND_DRAWN = {
               "brass lantern": "LANTERN", "pick-axe": "PICK_AXE", "key / skeleton key": "KEY"},
     "stones": {"gold piece": "GOLD", "boulder": "BOULDER", "gray / luckstone": "PEBBLE", "rock": "ROCKS"},
 }
+
+# Families NetHack shuffles each game: (object class, label) -> the
+# appearances in it, or None for the whole class.
+SHUFFLED = {
+    ("potion", "potions"): None, ("ring", "rings"): None, ("wand", "wands"): None,
+    ("amulet", "amulets"): None, ("spellbook", "spellbooks"): None, ("scroll", "scrolls"): None,
+    ("armor", "helms"): {"plumed helmet", "etched helmet", "crested helmet", "visored helmet"},
+    ("armor", "cloaks"): {"tattered cape", "opera cloak", "ornamental cope", "piece of cloth"},
+    ("armor", "gloves"): {"old gloves", "padded gloves", "riding gloves", "fencing gloves"},
+    ("armor", "boots"): {"combat boots", "jungle boots", "hiking boots", "mud boots", "buckled boots",
+                         "riding boots", "snow boots"},
+}
+APART = 24
+APART_LABELS = 12
 
 
 def modules():
@@ -127,13 +140,24 @@ class Objects(unittest.TestCase):
                 want = wares.place(wares.grid(rows), ground=29 if key == "boulder" else wares.GROUND)
                 self.assertEqual(self.drawn[key][0].px, want.px, "%s is the %s grid" % (key, name))
 
-    def test_appearance_families_distinct(self):
-        for oclass in ("potion", "scroll", "spellbook", "wand", "ring", "amulet", "gem"):
+    def test_shuffled_appearances_read_apart_at_1x(self):
+        """Appearances NetHack shuffles each game are told apart by sight,
+        so every pair differs in at least APART pixels a player can see.
+        A scroll's label is its difference, so scrolls need fewer."""
+        for family, words in SHUFFLED.items():
             looks = {}
             for t in self.tiles:
-                if t.oclass == oclass:
-                    looks.setdefault(dawnlike.appearance(t.name), tuple(self.drawn[t.key][0].px))
-            self.assertEqual(len(set(looks.values())), len(looks), "%s appearances are each their own" % oclass)
+                a = dawnlike.appearance(t.name)
+                if t.section == "objects" and t.oclass == family[0] and (not words or a in words):
+                    looks.setdefault(a, self.drawn[t.key][0])
+            self.assertGreater(len(looks), 3, family)
+            need = APART_LABELS if family[0] == "scroll" else APART
+            names = sorted(looks)
+            for i, a in enumerate(names):
+                for b in names[i + 1:]:
+                    n = wares.visible_difference(looks[a], looks[b])
+                    self.assertGreaterEqual(n, need, "%s: %s and %s differ in %d visible pixels"
+                                            % (family[1], a, b, n))
 
     def test_class_only_tiles_are_grey(self):
         import palette

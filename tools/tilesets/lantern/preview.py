@@ -111,12 +111,9 @@ def write(path, drawn, variants):
 
 # --- the objects preview -------------------------------------------------------------
 
-# docs/images/lantern_objects.png: a lit room with the commonly seen objects
-# laid out on its floor -- weapons, armour and helms, food, then gold, gems,
-# stones and containers, light, tools -- and below them one object of every
-# class: ring, amulet, potion, scroll, spellbook, wand, tool, gem, the
-# boulder, statue, iron ball and chain, venom, and the class-only tiles.
-# Each object sits in a soft shadow like the one the client draws under it.
+# docs/images/lantern_objects.png: a lit room with objects laid out on its
+# floor, each in a soft shadow like the one the client draws under it:
+# OBJECT_ROWS, then every appearance of each family in SHUFFLED_ROWS.
 OBJECT_ROWS = [
     ["long sword", "short sword", "dagger", "axe", "mace", "bow", "arrow", "crossbow bolt",
      "pick-axe", "key / skeleton key", "runed dagger / elven dagger", "crude short sword / orcish short sword"],
@@ -137,16 +134,44 @@ OBJECT_ROWS = [
 ]
 
 
+# Families NetHack shuffles each game, shown whole: (class, appearances or
+# None for every appearance of the class).
+SHUFFLED_ROWS = [
+    ("wand", None), ("ring", None), ("potion", None),
+    ("armor", ("combat boots", "jungle boots", "hiking boots", "mud boots", "buckled boots",
+               "riding boots", "snow boots", "old gloves", "padded gloves", "riding gloves",
+               "fencing gloves")),
+]
+PER_ROW = 14
+
+
+def object_rows(tiles):
+    """OBJECT_ROWS, then the shuffled families PER_ROW to a row, one tile
+    per appearance in NetHack's order."""
+    import dawnlike
+    rows = [list(r) for r in OBJECT_ROWS]
+    for oclass, words in SHUFFLED_ROWS:
+        seen, keys = set(), []
+        for t in tiles:
+            a = dawnlike.appearance(t.name)
+            if t.section == "objects" and t.oclass == oclass and a not in seen and (words is None or a in words):
+                seen.add(a)
+                keys.append(t.key)
+        rows += [keys[i:i + PER_ROW] for i in range(0, len(keys), PER_ROW)]
+    return rows
+
+
 def _floor_index():
     import palette
     return {palette.rgba(i): i for i in range(len(palette.COLOURS))}
 
 
-def write_objects(path, drawn, variants):
+def write_objects(path, drawn, variants, tiles):
     """The objects preview at 2x. Keys not drawn are left as bare floor."""
     import palette
-    cols = max(len(r) for r in OBJECT_ROWS)
-    rows = ["-" * (cols + 2)] + ["-" + "." * cols + "-" for _ in OBJECT_ROWS] + ["-" * (cols + 2)]
+    layout = object_rows(tiles)
+    cols = max(len(r) for r in layout)
+    rows = ["-" * (cols + 2)] + ["-" + "." * cols + "-" for _ in layout] + ["-" * (cols + 2)]
     w, h = len(rows[0]), len(rows)
     W, H = w * TILE * SCALE, h * TILE * SCALE
     out = [0] * (W * H)
@@ -169,7 +194,7 @@ def write_objects(path, drawn, variants):
             pics = [drawn[key][0]] + variants.get(key, [])
             floor = list(pics[hashi(x, y, 1) % len(pics)])
             if 0 < y < h - 1 and 0 < x < w - 1:
-                obj = OBJECT_ROWS[y - 1][x - 1] if x - 1 < len(OBJECT_ROWS[y - 1]) else None
+                obj = layout[y - 1][x - 1] if x - 1 < len(layout[y - 1]) else None
                 if obj in drawn:
                     # the client's contact shadow: the floor a level darker
                     # in an ellipse at the object's foot

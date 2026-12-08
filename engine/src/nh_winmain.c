@@ -18,6 +18,7 @@
 #include "hack.h"
 #include "dlb.h"
 
+#include <fcntl.h>
 #include <io.h>
 #include <process.h>
 #include <sys/stat.h>
@@ -211,7 +212,10 @@ getlock(void)
     error("%s", "");
 
  gotlock:
-    fd = creat(fq_lock, FCMASK);
+    /* Binary: creat() opens in text mode on Windows, which turns a 0x0A
+       byte of the pid into 0x0D 0x0A, and the checkpoint's pid check
+       then ends the game as "a trickery". */
+    fd = open(fq_lock, O_WRONLY | O_CREAT | O_TRUNC | O_BINARY, FCMASK);
     unlock_file(HLOCK);
     if (fd == -1)
         error("cannot creat lock file (%s).", fq_lock);

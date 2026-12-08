@@ -159,7 +159,9 @@ class ClassPlans(unittest.TestCase):
         def outline_of(key):
             return ALL[key][0].opaque()
         for a, b in (("umber hulk", "xorn"), ("zruty", "troll"), ("baby long worm", "long worm tail"),
-                     ("minotaur", "troll")):
+                     ("minotaur", "troll"), ("zruty", "umber hulk"),
+                     ("zruty", "troll"), ("zruty", "owlbear"), ("zruty", "bugbear"), ("zruty", "ape"),
+                     ("zruty", "sasquatch"), ("zruty", "minotaur"), ("zruty", "ogre")):
             diff = outline_of(a + ",male") ^ outline_of(b + ",male")
             self.assertGreater(len(diff), 120, "%s and %s share a silhouette" % (a, b))
 

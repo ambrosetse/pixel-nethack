@@ -17,8 +17,9 @@ a GDExtension window port.
 - **Animations:** creatures walk between squares, with a step hop and DawnLike's second frame,
   facing the way they go. Every creature idles in place. Attacks wind up and lunge, with an
   original slash, claw or bite mark, sparks and a recoil on a hit, and a whiff and a sidestep on
-  a miss. A new level fades in, picked-up items hop and heavy hits shake the camera. Settings
-  turns them down or off.
+  a miss. A new level fades in, picked-up items hop and heavy hits shake the camera. Fountains
+  spray, water ripples, lava glows, altars flicker, and features with a second DawnLike frame
+  animate. Settings turns them down or off.
 - **Languages:** English, Traditional and Simplified Chinese, Korean and Japanese, interface and
   game text alike (pick one in Settings). The game-text translations come from
   [game-nethack-client](https://github.com/ambrosetse/game-nethack-client), see

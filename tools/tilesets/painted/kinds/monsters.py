@@ -12,7 +12,7 @@ Pictures face left, as map_animator.gd expects.
 import creature as cr
 import monsters_h
 from canvas import circle, ellipse, segment
-from creature import (BONE, GOLD, LEATHER, SKIN, SKIN_DARK, STEEL, WHITE, WOOD, Beast, Look,
+from creature import (BONE, GOLD, LEATHER, SKIN, STEEL, WHITE, Beast, Look,
                       Pen, color, tone)
 from paint import new
 
@@ -35,13 +35,6 @@ def ruler(m):
         or "M2_PRINCE" in m.flags
 
 
-def leader(m):
-    n = m.name.lower()
-    return any(w in n for w in ("leader", "captain", "sergeant", "lieutenant", "chieftain", "lord", "master"))
-
-
-def caster(m):
-    return m.attacks_with("AT_MAGC")
 
 
 # --- humanoid classes -----------------------------------------------------------

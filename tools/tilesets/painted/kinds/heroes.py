@@ -5,7 +5,7 @@ the valkyrie's winged helm, the wizard's pointed hat and staff), so the
 hero is told apart from the people of the dungeon at a glance."""
 
 import creature as cr
-from creature import BONE, GOLD, LEATHER, STEEL, WHITE, Look, Pen
+from creature import GOLD, LEATHER, STEEL, Look, Pen
 from paint import new
 
 SCALE = 0.9

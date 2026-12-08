@@ -12,9 +12,9 @@ the terrain.
 
 import math
 
-from canvas import (Canvas, Shape, box, circle, clamp, ellipse, mix, polygon, polyline, ring,
-                    segment, star, union)
-from paint import OUTLINE, TILE, draw, glow, ground_shadow, tone
+from canvas import (Canvas, Shape, box, circle, clamp, ellipse, polygon, polyline, ring,
+                    segment, star)
+from paint import draw, glow, ground_shadow, tone
 
 # NetHack's colours, as the Painted set paints them.
 COLORS = {
@@ -179,10 +179,6 @@ def crown(p, x, y, w=10.0, col=GOLD, gem=(200, 40, 60)):
     p.draw(polygon(pts), col, width=1.0, rim=0.7)
     p.fill(circle(x, y - 1.6, 1.1), gem)
 
-
-def spots(p, shape_fn, pts, r, col):
-    for x, y in pts:
-        p.fill(circle(x, y, r) & shape_fn, col)
 
 
 def breathe(c, sx=1.03, sy=0.95, ax=32.0, ay=58.0):
@@ -1026,7 +1022,7 @@ def fungus(p, col, kind="mold"):
         p.fill(circle(x, y, 1.1), tone(col, 1.45))
 
 
-def snake(p, col, hood=False, belly=None, marks=None, size_k=1.0):
+def snake(p, col, hood=False, belly=None, marks=None):
     p.shadow(32, 20)
     coil = [(44, 50, 12, 6), (38, 45, 10, 5.5), (32, 41, 8, 5)]
     for x, y, rx, ry in coil:

@@ -4,6 +4,12 @@
 ## rather than reading a tile sheet itself. Tilesets differ in tile size; a
 ## map cell is one tile of the current tileset, so world positions change
 ## with it (tile_size_changed).
+##
+## A tile with still variants (MapTileset.variant_count()) shows, on each
+## cell, the variant a stable hash of the cell and the level picks, so a cell
+## keeps its picture through redraws, camera moves, saves and tileset
+## switches. A cell's atlas coordinates are then the variant's: ask
+## tile_at() or MapTileset.tile_at_coords() for the tile, never compute it.
 class_name MapView
 extends Node2D
 
@@ -28,6 +34,9 @@ var _bg: TileMapLayer
 var _fg: TileMapLayer
 var _hero_marker: ColorRect
 var _hero_cell := Vector2i(-1, -1)
+## The level the map shows, as set_level() gave it.
+var _level := ""
+var _shadows: MapShadows
 
 
 func _ready() -> void:
@@ -39,10 +48,13 @@ func _ready() -> void:
 	_bg.name = "Background"
 	_bg.tile_set = tiles
 	add_child(_bg)
+	_shadows = MapShadows.new()
+	_shadows.setup(self)
 	_fg = TileMapLayer.new()
 	_fg.name = "Foreground"
 	_fg.tile_set = tiles
 	add_child(_fg)
+	_shadows.add_upper()
 	_hero_marker = ColorRect.new()
 	_hero_marker.color = Color(1, 1, 1, 0)
 	_hero_marker.size = Vector2(tile_size, tile_size)
@@ -72,9 +84,10 @@ func _new_tile_set() -> TileSet:
 
 
 ## Draw with `t` from now on. Cells keep their tiles, so an open map
-## redraws at once. Tilesets share NetHack's tile order; one with another
-## tile size gets a new TileSet, every cell is placed again, and
-## tile_size_changed tells the camera.
+## redraws at once. Tilesets share NetHack's tile order. One of the same
+## tile size, where neither has variants, only swaps the texture; otherwise
+## the map gets a new TileSet and every cell is placed again, and for
+## another tile size tile_size_changed tells the camera.
 func apply_tileset(t: MapTileset) -> void:
 	if t == null or t == tileset:
 		return
@@ -86,27 +99,88 @@ func apply_tileset(t: MapTileset) -> void:
 	for c in get_children():
 		if c is MapAnimator:
 			c.finish_all()
+	var old := tileset
 	var old_size := tile_size
-	var old_columns := columns
+	var cells := [_layer_tiles(_bg), _layer_tiles(_fg)]
 	_use_tileset(t)
-	if tile_size == old_size and columns == old_columns:
+	if tile_size == old_size and columns == old.columns \
+			and not old.has_variants() and not t.has_variants():
 		_source.texture = atlas_texture
+		_shadows.rescan()
 		return
 	var tiles := _new_tile_set()
-	for layer: TileMapLayer in [_bg, _fg]:
-		var cells := {}
-		for cell in layer.get_used_cells():
-			var at := layer.get_cell_atlas_coords(cell)
-			cells[cell] = at.y * old_columns + at.x
-		layer.clear()
-		layer.tile_set = tiles
-		for cell: Vector2i in cells:
-			_set_layer_cell(layer, cell, cells[cell])
+	var layers: Array[TileMapLayer] = [_bg, _fg]
+	for i in 2:
+		layers[i].clear()
+		layers[i].tile_set = tiles
+		for cell: Vector2i in cells[i]:
+			_set_layer_cell(layers[i], cell, cells[i][cell])
+	_shadows.rescan()
 	_hero_marker.size = Vector2(tile_size, tile_size)
 	_hero_marker.position = Vector2(_hero_cell * tile_size)
 	_hero_marker.queue_redraw()
 	if tile_size != old_size:
 		tile_size_changed.emit(old_size, tile_size)
+
+
+## {cell: NetHack tile} for every cell of `layer`, read with the tileset
+## the layer is drawn with now.
+func _layer_tiles(layer: TileMapLayer) -> Dictionary:
+	var cells := {}
+	for cell in layer.get_used_cells():
+		cells[cell] = tileset.tile_at_coords(layer.get_cell_atlas_coords(cell))
+	return cells
+
+
+## The level the map shows: any string that names it, the same each time
+## the hero is there (the branch and depth). A new one picks every cell's
+## variant again.
+func set_level(level: String) -> void:
+	if level == _level:
+		return
+	_level = level
+	if _source == null or not tileset.has_variants():
+		return
+	for c in get_children():
+		if c is MapAnimator:
+			c.finish_all()
+	for layer: TileMapLayer in [_bg, _fg]:
+		var cells := _layer_tiles(layer)
+		for cell: Vector2i in cells:
+			if tileset.variant_count(cells[cell]) > 0:
+				_set_layer_cell(layer, cell, cells[cell])
+
+
+func level() -> String:
+	return _level
+
+
+## The variant of `tile` drawn at `cell` on this level: 0 for the tile's own
+## picture, which is all a tile without variants or with animation frames
+## ever shows.
+func variant_at(cell: Vector2i, tile: int) -> int:
+	var n := tileset.variant_count(tile) if tileset else 0
+	if n == 0 or tileset.frame_count(tile) > 1:
+		return 0
+	return cell_hash(cell, _level) % (n + 1)
+
+
+## A stable, non-negative hash of a cell and a level: the same on every run
+## and platform (FNV-1a over the level's bytes and the cell, then mixed).
+static func cell_hash(cell: Vector2i, level_name: String) -> int:
+	const MASK := 0xFFFFFFFF
+	const PRIME := 16777619
+	var h := 2166136261
+	for b in level_name.to_utf8_buffer():
+		h = ((h ^ b) * PRIME) & MASK
+	for v: int in [cell.x, cell.y]:
+		h = ((h ^ (v & 0xFFFF)) * PRIME) & MASK
+	h ^= h >> 16
+	h = (h * 0x85ebca6b) & MASK
+	h ^= h >> 13
+	h = (h * 0xc2b2ae35) & MASK
+	h ^= h >> 16
+	return h
 
 
 ## Atlas coordinates of a NetHack tile index, from the tileset.
@@ -118,8 +192,14 @@ func tile_coords(tile: int) -> Vector2i:
 func tile_at(cell: Vector2i) -> int:
 	if _fg == null or cell.x < 0:
 		return -1
-	var at := _fg.get_cell_atlas_coords(cell)
-	return -1 if at.x < 0 else at.y * columns + at.x
+	return tileset.tile_at_coords(_fg.get_cell_atlas_coords(cell))
+
+
+## The NetHack tile drawn under `cell`'s (the background's), or -1.
+func background_tile_at(cell: Vector2i) -> int:
+	if _bg == null or cell.x < 0:
+		return -1
+	return tileset.tile_at_coords(_bg.get_cell_atlas_coords(cell))
 
 
 ## A texture of one tile, for icons outside the map (the quick-use bar).
@@ -131,13 +211,14 @@ func set_glyph(x: int, y: int, tile: int, bg_tile: int) -> void:
 	var cell := Vector2i(x, y)
 	_set_layer_cell(_fg, cell, tile)
 	_set_layer_cell(_bg, cell, bg_tile if bg_tile != tile else -1)
+	_shadows.note_cell(cell)
 
 
 func _set_layer_cell(layer: TileMapLayer, cell: Vector2i, tile: int) -> void:
 	if not tileset.has_tile(tile):
 		layer.erase_cell(cell)
 		return
-	var coords := tile_coords(tile)
+	var coords := tileset.variant_region(tile, variant_at(cell, tile)).position / tile_size
 	if not _source.has_tile(coords):
 		_source.create_tile(coords)
 	layer.set_cell(cell, 0, coords)
@@ -146,6 +227,7 @@ func _set_layer_cell(layer: TileMapLayer, cell: Vector2i, tile: int) -> void:
 func clear_map() -> void:
 	_fg.clear()
 	_bg.clear()
+	_shadows.note_cleared()
 
 
 func set_hero(x: int, y: int) -> void:
@@ -181,6 +263,10 @@ func foreground_layer() -> TileMapLayer:
 
 func background_layer() -> TileMapLayer:
 	return _bg
+
+
+func shadows() -> MapShadows:
+	return _shadows
 
 
 func _draw_hero_marker() -> void:

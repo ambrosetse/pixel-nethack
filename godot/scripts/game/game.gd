@@ -74,6 +74,9 @@ var _picking_by_touch := false
 var animator: MapAnimator
 ## Animates the map's features (fountains, water, lava...) from what it draws.
 var terrain: TerrainAnimator
+## The branch and depth NetHack last reported, which name the level for
+## the map's tile variants.
+var _level_fields := {"dungeon": "", "depth": ""}
 
 
 func _ready() -> void:
@@ -214,6 +217,9 @@ func _on_tile_size_changed(old_size: int, new_size: int) -> void:
 
 func _on_status_changed(field: String, value: String, _color: int, percent: int) -> void:
 	hud.status_bar.set_field(field, value, percent)
+	if _level_fields.has(field):
+		_level_fields[field] = value
+		map_view.set_level("%s/%s" % [_level_fields["dungeon"], _level_fields["depth"]])
 	if field == "title" and _player_name == "" and value.contains(" the "):
 		_player_name = value.get_slice(" the ", 0).strip_edges()
 		_load_quick_slots()

@@ -129,7 +129,8 @@ How the generator is laid out:
 | `canvas.py` | An anti-aliased raster: shapes as distance functions, tileable noise |
 | `paint.py` | The house style: drop shadow, outline, light-to-shadow shading, brush texture |
 | `ground.py` | Floors, corridors, rock and the five wall styles (main, mines, Gehennom, Fort Ludios, Sokoban), repeating every 64 px so they join across tiles |
-| `kinds/*.py` | One module per sheet, found by the build: `terrain`, `furniture`, `traps`, `effects`, `monsters`, `heroes` |
+| `items.py` | Shared by the object sheets: a turned frame for long things on the diagonal, the named colours and materials of NetHack's appearances, and `look()`, the only name an object drawer sees |
+| `kinds/*.py` | One module per sheet, found by the build: `terrain`, `furniture`, `traps`, `effects`; objects in `weapons`, `armour`, `tools`, `food`, `magic` (rings, amulets, potions, scrolls, spellbooks, wands) and `stones` (gold, gems, boulder, statue, ball, chain, venom, the strange object); `monsters` and `heroes` |
 | `monsters_h.py` | NetHack's monster list read from `include/monsters.h` (class, size, colour, flags, attacks), paired with the monster tiles by position |
 | `creature.py` | The creatures' body plans: a humanoid dressed by a `Look` (head, hair, hat, clothes, weapon, wings, tail…), a four-legged `Beast`, and insects, spiders, blobs, spheres, fungi, snakes, nagas, dragons, bats and birds, vortices, worms, lights, elementals, fish, lizards, mimics and the rest; a `Pen` scales one drawing to a monster's size |
 | `floors.txt` | The coverage floor per kind, in percent |
@@ -140,8 +141,8 @@ each distinct picture once. A tile is drawn by one module only, and a
 tile no module draws falls back to NetHack's, enlarged to 64 px. Adding
 monsters or objects is a new module and a raised floor, nothing else.
 Coverage: every dungeon feature (122), effect (118) and the dark,
-unexplored and targeting squares; every monster (763 tiles) and the hero
-(26); objects are NetHack's for now.
+unexplored and targeting squares; every object (483), every monster
+(763 tiles) and the hero (26).
 
 Monsters are drawn from NetHack's own facts about them, read from
 `monsters.h`: the class picks the body plan (an ant is an insect, a `d` a
@@ -158,14 +159,26 @@ frame for walking and idling. `check` fails if two different monsters
 end up with the same pixels; `monsters.py` gives a picture that would
 repeat another a small mark of its own, so it never does.
 
-Statues are not drawn: NetHack gives each monster's statue a tile
-numbered past the end of its tile files (`win/share/tilemap.c`), and the
-atlas of every tileset holds only the tiles in those files, so no tileset
-has a picture for a statue.
+Statues on the map have no picture: `stones` draws the one `statue`
+object tile, but NetHack gives each monster's statue a tile numbered
+past the end of its tile files (`win/share/tilemap.c`), and the atlas of
+every tileset holds only the tiles in those files.
+
+Objects are drawn from their **appearance** only, the words NetHack
+shows before an object is identified: potions by colour and glass,
+scrolls by label (each letter of the label is one rune-like mark), rings
+and wands by material, spellbooks by cover, amulets by shape, gems by
+colour. The drawing is never given the object's identity, so objects
+NetHack shows alike are one picture (`check` fails otherwise) and an
+unidentified object gives nothing away. Weapons, armour, tools and food
+are drawn one by one; the appearance families are parametric. An object
+known only by its class gets its class's shape in grey.
 
 ![Painted: one monster of every class, then the hero of every role, male and female](images/painted_monsters.png)
 
-![A first-level room drawn with Painted, before the monsters and the hero were painted](images/painted_tileset.png)
+![Every distinct Painted object picture, one block per object class: class-only (grey), weapons, armour, rings, amulets, tools, food, potions, scrolls, spellbooks, wands, then gold, gems and stones, boulder, statue, ball, chain and venom](images/painted_objects.png)
+
+![A first-level room drawn with Painted, before the monsters, the hero and the objects were painted](images/painted_tileset.png)
 
 Frames: water and the Plane of Water's water, molten lava and the wall of
 lava, the fountain and every magical trap have 4; the fire trap 3; the
@@ -468,11 +481,14 @@ comes from, the HD tilesets against their sources (same tiles mapped,
 Scale3x centres, smoothed rather than enlarged), the frame calls on a
 two-frame creature and a one-frame object, map files with 32 px and 24 px
 tiles, and an open map switching tile size; for Painted, that it loads at
-64 px, draws every feature, effect, monster and hero from its own sheets,
-leaves objects it does not draw to NetHack, gives frames to every feature
-the terrain animator animates and to its creatures, and gives a monster a
-64 px icon. `map_animator_test` walks and idles creatures in Painted as in
-DawnLike. `test_painted_tileset.py` tests the generator's rules (blank and
-wrong-size pictures, look-alike objects, monsters sharing pixels, coverage
-floors) on made-up pictures, the pairing of `monsters.h` with the tile
-list, and the two frames of monsters and heroes.
+64 px, draws every feature, effect, object, monster and hero from its own
+sheets, gives frames to every feature the terrain animator animates and
+to its creatures, gives a monster a 64 px icon, draws objects NetHack
+shows alike as one picture, and that the command icons, menu icons and
+quick bar draw objects from it once chosen. `map_animator_test` walks and
+idles creatures in Painted as in DawnLike. `test_painted_tileset.py`
+tests the generator's rules (blank and wrong-size pictures, look-alike
+objects, monsters sharing pixels, coverage floors) on made-up pictures,
+the pairing of `monsters.h` with the tile list, the two frames of
+monsters and heroes, and that an object's picture comes from its
+appearance alone.

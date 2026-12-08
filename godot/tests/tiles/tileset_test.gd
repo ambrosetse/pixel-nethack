@@ -38,8 +38,8 @@ const DCSS_SAMPLES := [
 const DCSS_FALLBACKS := ["egg", "dig beam", "nothing"]
 const PAINTED_MAP := "res://tilesets/painted/map.json"
 ## Kinds of tile Painted draws every one of.
-const PAINTED_FULL := ["feature", "effect", "other", "monster", "hero"]
-## One tile of each kind of feature, effect, monster and hero Painted draws.
+const PAINTED_FULL := ["feature", "effect", "other", "object", "monster", "hero"]
+## One tile of each kind of feature, effect, object, monster and hero Painted draws.
 const PAINTED_SAMPLES := [
 	"stone", "main walls tlcorn", "gehennom walls cross wall", "floor of a room", "dark part of a room",
 	"corridor", "horizontal closed door", "staircase up", "ladder down", "lawful altar", "fountain",
@@ -47,6 +47,19 @@ const PAINTED_SAMPLES := [
 	"explosion frosty top left", "swallow bottom center", "warning 5", "valid position", "unexplored",
 	"giant ant,male", "jackal,female", "werewolf,male#2", "Medusa,female", "invisible monster, nogender",
 	"archeologist,male", "valkyrie,female", "wizard,female",
+	"long sword", "elven mithril-coat", "wooden / adornment", "circular / amulet of ESP", "large box",
+	"apple", "ruby / gain ability", "ZELGO MER / enchant armor", "parchment / dig", "glass / light",
+	"gold piece", "white / diamond", "boulder", "statue", "heavy iron ball", "iron chain",
+	"splash of venom / splash of blinding venom", "strange object", "weapon / generic weapon",
+]
+## Objects NetHack shows alike: one picture in Painted, so neither gives
+## the other away.
+const PAINTED_ALIKE := [
+	["white / diamond", "white / worthless piece of white glass"],
+	["wooden shield / small shield", "wooden shield / shield of drain resistance"],
+	["bag / sack", "bag / bag of holding"],
+	["Amulet of Yendor / Amulet of Yendor", "Amulet of Yendor / cheap plastic imitation of the Amulet of Yendor"],
+	["gray / luckstone", "gray / flint"],
 ]
 ## Tiles with animation frames in Painted, and how many.
 const PAINTED_FRAMES := {"fountain": 4, "pool": 4, "water": 4, "molten lava": 4, "wall of lava": 4,
@@ -260,6 +273,11 @@ func _check_painted() -> void:
 		if TerrainAnimator.is_feature(i) and TerrainAnimator.effect_kind(i) != "":
 			_check(t.frame_count(i) > 1, "painted: %s, which the animator animates, has frames" % names[i])
 	_check(t.frame_count(_index("arrow trap")) == 1, "painted: an arrow trap is still")
+	for pair: Array in PAINTED_ALIKE:
+		_check(_same(_pixels(t, _index(pair[0])), _pixels(t, _index(pair[1]))),
+				"painted: %s and %s, which NetHack shows alike, are one picture" % pair)
+	_check(not _same(_pixels(t, _index("ruby / gain ability")), _pixels(t, _index("pink / restore ability"))),
+			"painted: potions of different colours look different")
 	var icon := t.tile_texture(_index("jackal,male"))
 	_check(icon != null and icon.get_size() == Vector2(64, 64),
 			"painted: a monster's icon for the quick-use bar and dialogs is its 64 px picture")
@@ -447,6 +465,19 @@ func _check_views() -> void:
 	_check(cfg.get_value("tiles", "tileset", "") == "nethack", "the Settings view saved the choice")
 	_check(DialogStyle.tile_icon(tile).atlas == Tilesets.get_tileset("nethack").texture,
 			"dialog icons follow the choice")
+	view.tileset_buttons["painted"].pressed.emit()
+	var painted := Tilesets.get_tileset("painted")
+	var saddle := CommandIcons.tile_number("saddle")
+	var sword := _index("long sword")
+	_check(painted.is_mapped(saddle) and painted.is_mapped(sword), "Painted draws the saddle and the long sword")
+	var icon := CommandIcons.texture("tile:saddle") as AtlasTexture
+	_check(icon != null and icon.atlas == painted.texture and Rect2i(icon.region) == painted.region(saddle),
+			"command icons draw objects from Painted when it is chosen")
+	_check(DialogStyle.tile_icon(sword).atlas == painted.texture
+			and Rect2i(DialogStyle.tile_icon(sword).region) == painted.region(sword),
+			"inventory menu icons draw objects from Painted")
+	_check((map.tile_texture(sword) as AtlasTexture).atlas == painted.texture,
+			"quick-bar icons (the map's tile textures) draw objects from Painted")
 	view.tileset_buttons["dawnlike"].pressed.emit()
 	_check(map.tileset.id == "dawnlike", "and back to DawnLike")
 	_check(view.animation_buttons.keys() == AnimationSettings.MODES,

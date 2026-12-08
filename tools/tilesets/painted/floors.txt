@@ -7,4 +7,4 @@ effect 100
 other 100
 monster 100
 hero 100
-object 0
+object 100

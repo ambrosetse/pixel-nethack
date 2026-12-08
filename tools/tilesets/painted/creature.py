@@ -749,7 +749,8 @@ COAT_MARKS = frozenset({None, "spots", "stripes", "rosettes"})
 class Beast:
     """A four-legged animal's body and features, facing left."""
 
-    CHOICES = {"ears": BEAST_EARS, "tail": TAILS, "horns": BEAST_HORNS, "marks": COAT_MARKS, "mark": MARKS}
+    CHOICES = {"ears": BEAST_EARS, "tail": TAILS, "horns": BEAST_HORNS, "marks": COAT_MARKS,
+               "mark": MARKS | {"foam"}}
 
     def __init__(self, **kw):
         self.col = (138, 94, 52)
@@ -933,6 +934,9 @@ def _beast_mark(p, B, s):
         frost_mark(p, s.nose_x - 1, s.hy + 4, 0.8)
     elif B.mark == "spark":
         spark_mark(p, s.nose_x - 1, s.hy + 2, 0.8)
+    elif B.mark == "foam":
+        for k, (dx, dy, r) in enumerate(((0.5, 3.5, 1.6), (2.6, 4.6, 1.3), (-1.0, 5.4, 1.1), (1.4, 6.6, 0.9))):
+            p.fill(circle(s.nose_x + dx, s.hy + dy, r), (250, 250, 244, 0.95))
 
 
 def _beast_marks(p, body, cx, cy, L, H, B):
@@ -1477,7 +1481,7 @@ def fish(p, col, kind="fish"):
             p.fill(segment(22 + k * 2.5, 34, 21 + k * 2.5, 40, 0.4), tone(col, 0.6))
 
 
-def lizard(p, col, length=1.0, belly=None, croc=False, mark=None, crest=None):
+def lizard(p, col, length=1.0, belly=None, croc=False, mark=None, crest=None, spots=None):
     p.shadow(32, 24)
     L = 16 * length
     cy = 46
@@ -1496,6 +1500,10 @@ def lizard(p, col, length=1.0, belly=None, croc=False, mark=None, crest=None):
         for k in range(5):
             x = 32 - L * 0.6 + k * L * 0.3
             p.fill(polygon([(x - 1.6, cy - 5.5), (x, cy - 10), (x + 1.6, cy - 5.5)]), crest)
+    if spots:
+        for k in range(5):
+            x = 32 - L * 0.7 + k * L * 0.35
+            p.fill(circle(x, cy - 1.5 + (k % 2) * 2.5, 1.5) & body, spots)
     for lx, fx in ((32 - L * 0.55, 32 - L * 0.75), (32 + L * 0.5, 32 + L * 0.65)):
         p.draw(polyline([(lx, cy + 1), (fx, cy + 5), (fx - 1, cy + 10)], 2.0), col)
     hx = 32 - L - 3
@@ -1572,7 +1580,7 @@ def golem(p, col, kind):
                "wood": "stripes", "paper": None, "gold": "plates", "stone": None, "glass": None, "clay": None}[kind]
     L = Look(skin=col, cloth=col, legs=tone(col, 0.85), boots=tone(col, 0.7), hair_style="none", ears="none",
              build="hulking", pattern=pattern, pattern_col=tone(col, 0.65), bare_chest=True,
-             eye_glow=(255, 200, 90) if kind in ("clay", "stone", "iron", "gold") else None)
+             eye_glow=(255, 200, 90) if kind in ("clay", "stone", "iron", "gold", "leather") else None)
     humanoid(p, L)
     if kind == "paper":
         for k in range(4):

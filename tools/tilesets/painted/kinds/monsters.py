@@ -45,8 +45,8 @@ RACE_SKIN = {"elf": (236, 214, 190), "orc": (126, 150, 84), "dwarf": (214, 160, 
 # Hand-set humans and humanoids, by name.
 PEOPLE = {
     "human": dict(cloth=(150, 120, 90)),
-    "elf": dict(skin=RACE_SKIN["elf"], ears="point", build="thin", cloth=(90, 130, 80), hair=(230, 210, 150),
-                hair_style="long", weapon="bow"),
+    "elf": dict(skin=RACE_SKIN["elf"], ears="point", build="thin", cloth=(214, 204, 170), hair=(200, 200, 210),
+                hair_style="long", weapon="sword", belt=LEATHER),
     "Woodland-elf": dict(skin=RACE_SKIN["elf"], ears="point", build="thin", cloth=(58, 110, 50), hair=(120, 80, 40),
                          hair_style="long", weapon="spear", cloak=(70, 96, 52)),
     "Green-elf": dict(skin=RACE_SKIN["elf"], ears="point", build="thin", cloth=(100, 200, 80), hair=(220, 200, 120),
@@ -105,7 +105,8 @@ PEOPLE = {
                   hair=(70, 50, 30), beard=(70, 50, 30)),
     "Master of Thieves": dict(cloth=(60, 50, 60), head="hood", hat_col=(120, 40, 120), weapon="dagger",
                               cloak=(50, 40, 50), eye_glow=(250, 220, 120)),
-    "Lord Sato": dict(cloth=(150, 30, 40), pattern="plates", hat="kabuto", hat_col=(120, 30, 40), weapon="katana"),
+    "Lord Sato": dict(cloth=(150, 30, 40), pattern="plates", hat="kabuto", hat_col=(120, 30, 40), weapon="katana",
+                      shoulders=GOLD, cloak=(40, 34, 44)),
     "Twoflower": dict(cloth=(90, 180, 220), pattern="flowers", pattern_col=(240, 110, 150), hat="sunhat",
                       hat_col=(236, 220, 170), held="camera"),
     "Norn": dict(build="hulking", robe=True, cloth=(150, 70, 160), hair=(240, 240, 240), hair_style="long",
@@ -140,7 +141,8 @@ PEOPLE = {
     "hunter": dict(cloth=(80, 110, 60), hat="hood", hat_col=(70, 100, 50), weapon="bow"),
     "thug": dict(cloth=(80, 70, 70), belt=LEATHER, weapon="club", hair_style="none", build="stocky"),
     "ninja": dict(cloth=(36, 34, 44), head="hood", hat_col=(36, 34, 44), weapon="katana", eye_glow=(240, 240, 240)),
-    "roshi": dict(cloth=(150, 40, 40), pattern="plates", hat="kabuto", weapon="katana"),
+    "roshi": dict(cloth=(56, 54, 66), legs=(40, 38, 48), belt=(170, 40, 40), hair=(30, 26, 30),
+                  hair_style="topknot", weapon="katana"),
     "guide": dict(cloth=(240, 170, 80), pattern="flowers", pattern_col=(60, 140, 200), hat="sunhat",
                   hat_col=(200, 190, 150)),
     "warrior": dict(cloth=(176, 184, 196), pattern="plates", hat="winged", weapon="sword", shield=(150, 40, 40),
@@ -266,7 +268,8 @@ def giant(m):
     kw = dict(skin=RACE_SKIN["giant"], build="hulking", cloth=col, hair=(120, 80, 40), beard=(120, 80, 40),
               hair_style="wild", weapon="club", pattern="fur", pattern_col=tone(col, 0.7))
     if n == "stone giant":
-        kw.update(skin=(170, 166, 160), weapon="club", hair_style="none", beard=None)
+        kw.update(skin=(170, 166, 160), cloth=(110, 108, 104), weapon=None, hair_style="none", beard=None,
+                  pattern="plates", pattern_col=(90, 88, 86), shoulders=(150, 146, 140))
     elif n == "hill giant":
         kw.update(weapon="club", hair_style="short", beard=None)
     elif n == "fire giant":
@@ -284,7 +287,8 @@ def giant(m):
         kw.update(head="bull", fur=(110, 70, 40), horns=BONE, hair_style="none", beard=None, weapon="axe",
                   bare_chest=True)
     elif n == "Cyclops":
-        kw.update(head="cyclops", hair_style="none", beard=None, weapon="club")
+        kw.update(head="cyclops", hair_style="wild", hair=(70, 50, 34), beard=(70, 50, 34), weapon="club",
+                  bare_chest=True, cloth=(120, 90, 60))
     elif n == "Lord Surtur":
         kw.update(skin=(170, 80, 60), hair=(255, 140, 40), beard=(255, 140, 40), weapon="sword", mark="flame",
                   hat="crown")
@@ -322,8 +326,10 @@ def yeti(m):
               ears="round")
     if n == "monkey":
         kw.update(build="thin", tail=col, fur=(150, 110, 70), skin=(150, 110, 70))
+    elif n == "ape":
+        kw.update(fur=(96, 70, 50), skin=(96, 70, 50))
     elif n == "owlbear":
-        kw.update(head="bird", fur=(140, 100, 60), ears="none")
+        kw.update(head="bird", fur=(186, 150, 104), skin=(186, 150, 104), ears="none", eye_glow=(250, 200, 70))
     elif n == "yeti":
         kw.update(fur=(236, 236, 240), mark="frost", eye_glow=(120, 200, 255))
     elif n == "carnivorous ape":
@@ -338,11 +344,11 @@ def kop(m):
     kw = dict(cloth=(50, 70, 170), hat="kop", hat_col=(40, 50, 120), weapon="club", belt=(30, 30, 30),
               emblem=GOLD)
     if m.name == "Kop Sergeant":
-        kw.update(trim=GOLD)
+        kw.update(beard=(60, 40, 30), belt=GOLD, pattern="stripes", pattern_col=(230, 220, 120))
     if m.name == "Kop Lieutenant":
-        kw.update(cloth=(50, 150, 160), trim=GOLD)
+        kw.update(cloth=(50, 150, 160), trim=GOLD, shoulders=GOLD, weapon="whip")
     if m.name == "Kop Kaptain":
-        kw.update(cloth=col, shoulders=GOLD, trim=GOLD)
+        kw.update(cloth=col, shoulders=GOLD, trim=GOLD, cloak=(170, 40, 40), weapon="sword")
     return Look(**kw)
 
 
@@ -442,7 +448,8 @@ def lich(m):
     if m.name == "master lich":
         kw.update(hat="crown", eye_glow=(200, 120, 255))
     if m.name == "arch-lich":
-        kw.update(hat="crown", eye_glow=(255, 255, 200), cloak=(40, 20, 50), mark="spark")
+        kw.update(hat="crown", eye_glow=(255, 255, 200), cloth=(50, 30, 70), cloak=(20, 14, 26), weapon=None,
+                  held="orb", mark="spark", trim=GOLD)
     return Look(**kw)
 
 
@@ -451,6 +458,11 @@ def mummy(m):
     col = color(m.color)
     build = {"kobold": "thin", "gnome": "stocky", "dwarf": "stocky", "ettin": "hulking", "giant": "hulking"}.get(race, "normal")
     wrap = mix_tone(BONE, col, 0.25)
+    if race == "orc":
+        wrap = mix_tone(BONE, RACE_SKIN["orc"], 0.45)
+        build = "stocky"
+    elif race == "elf":
+        build = "thin"
     return Look(skin=wrap, cloth=wrap, legs=wrap, boots=tone(wrap, 0.8), head="ettin" if race == "ettin" else "mummy",
                 hair_style="none", ears="point" if race in ("orc", "elf") else "none", build=build,
                 pattern="bandage", eye_glow=(250, 220, 120), tusks=race == "orc")
@@ -467,9 +479,14 @@ def zombie(m):
                     eye_glow=(200, 255, 120))
     build = {"kobold": "thin", "gnome": "stocky", "dwarf": "stocky", "ettin": "hulking", "giant": "hulking"}.get(race, "normal")
     skin = (130, 160, 110)
+    if race == "elf":
+        build = "thin"
+    elif race == "orc":
+        build = "stocky"
+        skin = (110, 140, 70)
     return Look(skin=skin, cloth=tone(col, 0.7), head="ettin" if race == "ettin" else "human", hair_style="wild",
                 hair=(70, 60, 50), build=build, ears="point" if race in ("elf", "orc") else "round",
-                eye_glow=(220, 240, 140), pattern="bandage", pattern_col=(110, 100, 80))
+                eye_glow=(220, 240, 140), pattern="bandage", pattern_col=(110, 100, 80), tusks=race == "orc")
 
 
 def mix_tone(a, b, t):
@@ -543,13 +560,14 @@ def dog(m):
     elif n == "coyote":
         kw.update(col=(170, 130, 90), length=14)
     elif n == "werejackal":
-        kw.update(col=(130, 90, 50), eye_glow=(255, 220, 90))
+        kw.update(col=(84, 62, 44), belly=(150, 120, 90), mane=(46, 34, 26), teeth=True, eye_glow=(255, 220, 90))
     elif n == "dingo":
         kw.update(col=(220, 170, 90), tail="thin")
     elif n == "wolf":
         kw.update(col=(140, 140, 140), length=17, height=8)
     elif n == "werewolf":
-        kw.update(col=(110, 110, 110), length=17, height=8, eye_glow=(255, 220, 90))
+        kw.update(col=(86, 84, 92), belly=(150, 150, 156), mane=(50, 48, 56), teeth=True, length=17, height=8,
+                  eye_glow=(255, 220, 90))
     elif n == "warg":
         kw.update(col=(60, 56, 70), length=18, height=9, teeth=True, eye_glow=(255, 80, 60))
     elif "winter wolf" in n:
@@ -591,17 +609,17 @@ def rodent(m):
     kw = dict(col=col, tail="long", ears="round", length=12, height=6, leg=8, head_r=5, snout=5, snout_w=2.6,
               teeth=True, body_y=44)
     if n == "giant rat":
-        kw.update(length=14, col=(120, 90, 70))
+        kw.update(length=15, height=7, col=(172, 134, 88))
     elif n == "rabid rat":
-        kw.update(eye_glow=(255, 80, 60), col=(110, 80, 60))
+        kw.update(eye_glow=(255, 80, 60), col=(150, 138, 120), marks="spots", mark_col=(96, 80, 64), mark="foam")
     elif n == "wererat":
-        kw.update(eye_glow=(255, 220, 90), col=(100, 80, 70))
+        kw.update(eye_glow=(255, 220, 90), col=(70, 60, 74), mane=(40, 34, 44), length=14, height=7)
     elif n == "rock mole":
         kw.update(col=(110, 106, 110), tail="stub", ears="none", snout=4, teeth=False, belly=(200, 150, 150))
     elif n == "woodchuck":
         kw.update(col=(150, 110, 60), tail="bushy", length=13, height=8, teeth=False)
     elif n == "sewer rat":
-        kw.update(col=(140, 110, 80))
+        kw.update(col=(104, 84, 70))
     return Beast(**kw)
 
 
@@ -699,6 +717,8 @@ def draw_monster(m):
         cr.insect(p, col, wing="bee" in n, stripes=(40, 30, 30) if "bee" in n else None, shell=n == "giant beetle",
                   crown_on=n == "queen bee", sting="bee" in n or n == "soldier ant",
                   mark="flame" if n == "fire ant" else None)
+        if n == "fire ant":
+            p.glow(30, 41, 22, (255, 140, 60), 0.35)
     elif cls == "S_BLOB":
         if n == "gelatinous cube":
             cr.blob(p, (120, 200, 210), "cube")
@@ -775,23 +795,27 @@ def draw_monster(m):
         kind = n.replace("baby ", "").split()[0]
         dmark = {"red": "flame", "white": "frost", "blue": "spark", "black": None, "green": "gas", "yellow": "acid",
                  "orange": "sleep", "shimmering": "shimmer", "silver": "frost", "gold": "flame", "gray": None}.get(kind)
-        dcol = {"gray": (140, 140, 140), "gold": (230, 186, 60), "silver": (200, 210, 220), "shimmering": (120, 200, 210),
-                "black": (54, 50, 64)}.get(kind, col)
+        dcol = {"gray": (140, 140, 140), "gold": (196, 142, 34), "silver": (150, 170, 200), "shimmering": (120, 200, 210),
+                "black": (54, 50, 64), "yellow": (242, 228, 96)}.get(kind, col)
         if n == "Chromatic Dragon":
             cr.dragon(p, (156, 60, 150), heads=3, crown_on=True, mark="flame")
         elif n == "Ixoth":
             cr.dragon(p, (170, 40, 30), mark="flame", crown_on=True, horn_col=GOLD)
         else:
             cr.dragon(p, dcol, baby=baby, mark=dmark if not baby else None,
-                      belly=(200, 200, 200) if kind == "black" else None)
+                      belly={"black": (200, 200, 200), "gold": (250, 226, 140), "yellow": (190, 220, 90)}.get(kind),
+                      horn_col=GOLD if kind == "gold" else BONE)
+            if baby and kind in ("gold", "silver"):
+                p.glow(34, 42, 16, (255, 240, 200), 0.3)
+                p.fill(circle(28, 38, 1.8), (255, 252, 230, 0.9))
     elif cls == "S_ELEMENTAL":
         kind = {"stalker": "stalker", "air elemental": "air", "fire elemental": "fire", "earth elemental": "earth",
                 "water elemental": "water"}[n]
         cr.elemental(p, col if kind != "earth" else (140, 110, 80), kind)
     elif cls == "S_GOLEM":
         kind = n.split()[0]
-        gcol = {"straw": (220, 190, 90), "paper": (236, 232, 220), "rope": (170, 130, 80), "gold": (230, 186, 60),
-                "leather": (130, 86, 50), "wood": (150, 104, 60), "flesh": (200, 130, 120), "clay": (176, 110, 70),
+        gcol = {"straw": (220, 190, 90), "paper": (236, 232, 220), "rope": (200, 176, 120), "gold": (230, 186, 60),
+                "leather": (104, 64, 36), "wood": (176, 132, 80), "flesh": (200, 130, 120), "clay": (164, 88, 66),
                 "stone": (150, 146, 140), "glass": (180, 230, 240), "iron": (110, 120, 130)}[kind]
         cr.golem(p, gcol, kind)
     elif cls == "S_JABBERWOCK":
@@ -805,10 +829,11 @@ def draw_monster(m):
         if n == "guardian naga":
             p.fill(segment(30, 8, 33, 2, 0.6), GOLD)
     elif cls == "S_SNAKE":
-        scol = {"garter snake": (70, 150, 60), "snake": (140, 100, 60), "water moccasin": (120, 60, 50),
-                "python": (150, 70, 150), "pit viper": (60, 80, 170), "cobra": (60, 90, 190)}[n]
-        cr.snake(p, scol, hood=n == "cobra", belly=tone(scol, 1.4),
-                 marks={"garter snake": (230, 220, 90), "python": (90, 40, 90), "pit viper": (30, 40, 90)}.get(n))
+        scol = {"garter snake": (70, 150, 60), "snake": (150, 106, 60), "water moccasin": (76, 60, 56),
+                "python": (150, 70, 150), "pit viper": (44, 60, 130), "cobra": (70, 100, 200)}[n]
+        cr.snake(p, scol, hood=n == "cobra", belly=(240, 236, 226) if n == "water moccasin" else tone(scol, 1.4),
+                 marks={"garter snake": (230, 220, 90), "python": (90, 40, 90), "pit viper": (220, 200, 90),
+                        "water moccasin": (150, 60, 50)}.get(n))
     elif cls == "S_EEL":
         kind = {"jellyfish": "jellyfish", "piranha": "fish", "shark": "shark", "giant eel": "eel", "electric eel": "eel",
                 "kraken": "kraken"}[n]
@@ -817,13 +842,14 @@ def draw_monster(m):
         if n == "electric eel":
             cr.spark_mark(p, 40, 30, 0.8)
     elif cls == "S_LIZARD":
-        lcol = {"newt": (232, 202, 64), "gecko": (100, 170, 80), "iguana": (110, 150, 80), "baby crocodile": (100, 110, 60),
-                "lizard": (70, 140, 60), "chameleon": (90, 180, 140), "crocodile": (80, 96, 50),
+        lcol = {"newt": (232, 202, 64), "gecko": (150, 190, 110), "iguana": (90, 160, 140), "baby crocodile": (100, 110, 60),
+                "lizard": (60, 120, 50), "chameleon": (170, 110, 190), "crocodile": (80, 96, 50),
                 "salamander": (230, 110, 40)}[n]
         length = {"newt": 0.75, "gecko": 0.8, "iguana": 0.95, "baby crocodile": 0.9, "lizard": 0.9, "chameleon": 0.85,
                   "crocodile": 1.25, "salamander": 1.0}[n]
         cr.lizard(p, lcol, length, belly=tone(lcol, 1.35), croc="crocodile" in n, mark=mark,
-                  crest=(200, 90, 150) if n == "chameleon" else (60, 90, 40) if n == "iguana" else None)
+                  crest=(240, 200, 90) if n == "chameleon" else (50, 90, 70) if n == "iguana" else None,
+                  spots={"gecko": (240, 170, 90), "lizard": (230, 210, 120)}.get(n))
     elif cls == "S_GHOST":
         cr.ghost(p, (220, 224, 236) if n == "ghost" else (70, 64, 90), dark=n == "shade")
     elif cls == "S_XORN":

@@ -740,7 +740,7 @@ def draw_monster(m):
         cr.piercer(p, {"rock piercer": (140, 136, 130), "iron piercer": (110, 150, 170), "glass piercer": (200, 230, 240)}[n])
     elif cls == "S_SPIDER":
         if n == "centipede":
-            cr.spider(p, (220, 180, 60), long=True)
+            cr.spider(p, (220, 180, 60), segmented=True)
         elif n in ("scorpion", "Scorpius"):
             cr.spider(p, (180, 60, 40) if n == "scorpion" else (140, 50, 140), legs=8, scorpion=True,
                       crown_on=n == "Scorpius")

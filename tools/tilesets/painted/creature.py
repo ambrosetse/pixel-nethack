@@ -218,9 +218,39 @@ def breathe(c, sx=1.03, sy=0.95, ax=32.0, ay=58.0):
 
 # --- humanoids ---------------------------------------------------------------
 
+# The values each Look field accepts, besides a colour or None.
+HAIR_STYLES = frozenset({"none", "short", "long", "braids", "wild", "bun", "topknot"})
+HEADS = frozenset({"human", "orc", "kobold", "ape", "flayer", "skull", "bull", "cyclops", "ettin", "gnome",
+                   "demon", "mummy", "hood", "insect", "dog", "bird", "rat"})
+EARS = frozenset({"round", "point", "long", "none"})
+HATS = frozenset({None, "cap", "pointed", "helmet", "horned", "winged", "crown", "hood", "mitre", "fedora",
+                  "kabuto", "kop", "plume", "turban", "sunhat"})
+BUILDS = frozenset({"thin", "normal", "stocky", "hulking"})
+WEAPONS = frozenset({None, "sword", "axe", "staff", "spear", "club", "bow", "dagger", "mace", "katana", "pick",
+                     "whip", "wand", "trident", "scythe", "lance"})
+PATTERNS = frozenset({None, "flowers", "fur", "plates", "stripes", "bandage", "bones"})
+HELD = frozenset({None, "camera", "symbol", "orb", "pouch", "flame"})
+MARKS = frozenset({None, "flame", "frost", "spark"})
+WING_KINDS = frozenset({"bat", "feather", "insect"})
+
+
+def _settle(obj, kw, choices):
+    """Apply keyword fields to `obj`, refusing an unknown field or a value
+    its `choices` set does not allow."""
+    for k, v in kw.items():
+        if not hasattr(obj, k):
+            raise AttributeError(k)
+        if k in choices and v not in choices[k]:
+            raise ValueError("%s=%r is not one of %s" % (k, v, sorted(map(str, choices[k]))))
+        setattr(obj, k, v)
+
+
 class Look:
     """What a humanoid wears and carries. Every field has a plain default,
     so a design names only what makes it itself."""
+
+    CHOICES = {"hair_style": HAIR_STYLES, "head": HEADS, "ears": EARS, "hat": HATS, "build": BUILDS,
+               "weapon": WEAPONS, "pattern": PATTERNS, "held": HELD, "mark": MARKS}
 
     def __init__(self, **kw):
         self.skin = SKIN
@@ -228,85 +258,102 @@ class Look:
         self.legs = None                  # trousers, default darker cloth
         self.boots = LEATHER
         self.hair = (88, 58, 36)
-        self.hair_style = "short"         # none, short, long, braids, wild, bun, topknot
-        self.beard = None                 # None or colour
-        self.head = "human"               # human, orc, kobold, ape, flayer, skull, bull, cyclops,
-                                          # ettin, gnome, demon, mummy, hood, insect, dog, bird, rat
-        self.ears = "round"               # round, point, long, none
-        self.hat = None                   # None, cap, pointed, helmet, horned, winged, crown,
-                                          # hood, mitre, fedora, kabuto, kop, plume, turban, sunhat
+        self.hair_style = "short"
+        self.beard = None                 # colour
+        self.head = "human"
+        self.ears = "round"
+        self.hat = None
         self.hat_col = None
-        self.build = "normal"             # thin, normal, stocky, hulking
+        self.build = "normal"
         self.robe = False
         self.robe_col = None
         self.cloak = None                 # colour
         self.belt = None
-        self.weapon = None                # sword, axe, staff, spear, club, bow, dagger, mace,
-                                          # katana, pick, whip, wand, trident, scythe, lance
+        self.weapon = None
         self.shield = None                # colour
-        self.wings = None                 # None, (colour, kind)
+        self.wings = None                 # (colour, one of WING_KINDS)
         self.tail = None                  # colour
         self.horns = None                 # colour
         self.eye_glow = None              # colour
         self.eye_iris = None
         self.trim = None                  # colour of a tunic hem/collar
-        self.pattern = None               # None, flowers, fur, plates, stripes, bandage, bones
+        self.pattern = None
         self.pattern_col = None
         self.ghostly = 0.0                # 0 solid ... 1 faint, flowing lower body
-        self.mark = None                  # None, flame, frost, spark
+        self.mark = None
         self.tusks = False
         self.bare_chest = False
         self.shoulders = None             # pauldron colour
         self.emblem = None                # colour of a chest emblem
-        self.held = None                  # a thing in the near hand: camera, symbol, orb
+        self.held = None                  # in the near hand
         self.fur = None                   # body covered in fur of this colour
-        for k, v in kw.items():
-            if not hasattr(self, k):
-                raise AttributeError(k)
-            setattr(self, k, v)
+        _settle(self, kw, self.CHOICES)
+        if self.wings is not None and self.wings[1] not in WING_KINDS:
+            raise ValueError("wings kind %r is not one of %s" % (self.wings[1], sorted(WING_KINDS)))
+
+
+class Frame:
+    """Where a humanoid's parts sit for its build: head centre (hx, hy) and
+    radius hr, shoulder line sh, hip line hip, half the torso's width."""
+
+    BY_BUILD = {"stocky": (20, 8.5, 30, 44, 11.5), "hulking": (15, 7.5, 24, 41, 13.0),
+                "thin": (13, 7.0, 23, 39, 8.0), "normal": (14, 7.5, 24, 40, 9.5)}
+
+    def __init__(self, build):
+        self.stocky = build == "stocky"
+        self.hulk = build == "hulking"
+        self.thin = build == "thin"
+        self.hy, self.hr, self.sh, self.hip, self.half = self.BY_BUILD[build]
+        self.hx = 31.0 if not self.hulk else 29.0
+        self.heavy = self.stocky or self.hulk
 
 
 def humanoid(p, L):
-    """A standing figure facing left, about 54 px tall at scale 1."""
-    stocky = L.build == "stocky"
-    hulk = L.build == "hulking"
-    thin = L.build == "thin"
-    # Proportions: head centre, shoulders, hips, feet.
-    if stocky:
-        hy, hr, sh, hip, half = 20, 8.5, 30, 44, 11.5
-    elif hulk:
-        hy, hr, sh, hip, half = 15, 7.5, 24, 41, 13.0
-    elif thin:
-        hy, hr, sh, hip, half = 13, 7.0, 23, 39, 8.0
-    else:
-        hy, hr, sh, hip, half = 14, 7.5, 24, 40, 9.5
-    hx = 31.0 if not hulk else 29.0
-    skin = L.fur or L.skin
-    cloth = L.cloth
-    legs = L.legs or tone(cloth, 0.7)
-    alpha = 1.0 - 0.45 * L.ghostly
-    p.shadow(32, 15 if not hulk else 19)
+    """A standing figure facing left, about 54 px tall at scale 1, painted
+    back to front."""
+    f = Frame(L.build)
+    p.shadow(32, 15 if not f.hulk else 19)
+    _behind_body(p, L, f)
+    _lower_body(p, L, f)
+    _torso(p, L, f)
+    near_hand, far_hand = _arms(p, L, f)
+    _head(p, f.hx, f.hy, f.hr, L)
+    _carried(p, L, near_hand, far_hand)
 
-    # Behind the body.
+
+def _alpha(L):
+    return 1.0 - 0.45 * L.ghostly
+
+
+def _behind_body(p, L, f):
+    sh, hip, half = f.sh, f.hip, f.half
     if L.wings:
-        wings(p, 32, sh + 4, 26 if not hulk else 30, L.wings[0], L.wings[1])
+        wings(p, 32, sh + 4, 26 if not f.hulk else 30, L.wings[0], L.wings[1])
     if L.tail:
         p.draw(segment(38, hip, 50, hip + 6, 2.2) | segment(50, hip + 6, 56, hip - 2, 1.6), L.tail)
         p.draw(polygon([(54, hip - 1), (59, hip - 7), (58, hip)]), tone(L.tail, 0.8), width=1.0)
     if L.cloak:
         pts = [(32 - half - 1, sh - 1), (32 + half + 1, sh - 1), (32 + half + 7, 56), (32 - half - 7, 56)]
         p.draw(polygon(pts), L.cloak, rim=0.4)
-    if L.weapon in ("bow",):
-        p.draw(segment(44, sh + 2, 52, hip + 6, 2.0), LEATHER)          # quiver strap
-        p.draw(box(44, sh - 6, 50, sh + 8, 1.5), LEATHER)
-        for k in range(3):
-            p.fill(segment(45 + k * 2, sh - 6, 45 + k * 2, sh - 10, 0.6), (220, 210, 190))
+    if L.weapon == "bow":
+        _quiver(p, sh, hip)
 
-    # Legs, or a robe, or a fading wisp.
+
+def _quiver(p, sh, hip):
+    p.draw(segment(44, sh + 2, 52, hip + 6, 2.0), LEATHER)
+    p.draw(box(44, sh - 6, 50, sh + 8, 1.5), LEATHER)
+    for k in range(3):
+        p.fill(segment(45 + k * 2, sh - 6, 45 + k * 2, sh - 10, 0.6), (220, 210, 190))
+
+
+def _lower_body(p, L, f):
+    """Legs, or a robe, or a fading wisp for a ghostly figure."""
+    sh, hip, half = f.sh, f.hip, f.half
+    cloth = L.cloth
     if L.ghostly >= 0.5:
         pts = [(32 - half, sh + 2), (32 + half, sh + 2), (32 + half + 4, 50), (38, 46), (34, 56),
                (29, 47), (24, 54), (32 - half - 3, 48)]
-        p.draw(polygon(pts), L.robe_col or cloth, alpha=alpha, rim=0.4)
+        p.draw(polygon(pts), L.robe_col or cloth, alpha=_alpha(L), rim=0.4)
     elif L.robe:
         rc = L.robe_col or cloth
         p.draw(polygon([(32 - half, sh + 2), (32 + half, sh + 2), (32 + half + 5, 56), (32 - half - 5, 56)]),
@@ -314,16 +361,20 @@ def humanoid(p, L):
         p.fill(segment(32, hip, 32, 55, 0.5), tone(rc, 0.75) + (0.7,))
         p.fill(box(32 - half - 5, 54, 32 + half + 5, 56.5), tone(rc, 0.7))
     else:
-        lw = 3.2 if not (stocky or hulk) else 4.2
+        legs = L.legs or tone(cloth, 0.7)
+        lw = 3.2 if not f.heavy else 4.2
         for lx, fx in ((32 - half * 0.45, 32 - half * 0.55 - 1), (32 + half * 0.45, 32 + half * 0.5)):
             p.draw(segment(lx, hip, fx, 53, lw), legs)
             p.draw(ellipse(fx - 1.2, 55, lw + 1.6, 2.6), L.boots, width=1.0)
 
-    # Torso.
-    tor = box(32 - half, sh, 32 + half, hip + 1, 4 if not hulk else 6)
-    body = skin if L.bare_chest else cloth
+
+def _torso(p, L, f):
+    sh, hip, half = f.sh, f.hip, f.half
+    cloth = L.cloth
+    tor = box(32 - half, sh, 32 + half, hip + 1, 4 if not f.hulk else 6)
+    body = (L.fur or L.skin) if L.bare_chest else cloth
     if not L.robe or L.ghostly >= 0.5:
-        p.draw(tor, body, alpha=alpha, rim=0.6)
+        p.draw(tor, body, alpha=_alpha(L), rim=0.6)
     else:
         p.draw(tor, L.robe_col or cloth, rim=0.6)
     if L.pattern:
@@ -340,20 +391,25 @@ def humanoid(p, L):
         for sx in (32 - half, 32 + half):
             p.draw(ellipse(sx, sh + 1.5, 4.2, 3.2), L.shoulders, rim=0.8)
 
-    # Arms: the far one (image right) holds the weapon, the near one the shield.
-    aw = 2.8 if not (stocky or hulk) else 3.8
-    reach = 15 if not hulk else 20
-    arm_col = skin if (L.bare_chest or L.fur) else cloth
+
+def _arms(p, L, f):
+    """Both arms; gives (near hand, far hand). The far hand, on the image's
+    right, holds the weapon so the blade reads against the background; the
+    near one holds the shield or a carried thing."""
+    sh, half = f.sh, f.half
+    skin = L.fur or L.skin
+    aw = 2.8 if not f.heavy else 3.8
+    reach = 15 if not f.hulk else 20
+    arm_col = skin if (L.bare_chest or L.fur) else L.cloth
     near_hand = (32 - half - 3, sh + reach)
     far_hand = (32 + half + 4, sh + reach - 1)
     for (sx, (hx2, hy2)) in ((32 - half + 1, near_hand), (32 + half - 1, far_hand)):
-        p.draw(segment(sx, sh + 2, hx2, hy2, aw), arm_col, alpha=alpha)
-        p.draw(circle(hx2, hy2 + 0.5, aw * 0.85), skin if not L.fur else L.fur, alpha=alpha, width=1.0)
+        p.draw(segment(sx, sh + 2, hx2, hy2, aw), arm_col, alpha=_alpha(L))
+        p.draw(circle(hx2, hy2 + 0.5, aw * 0.85), skin if not L.fur else L.fur, alpha=_alpha(L), width=1.0)
+    return near_hand, far_hand
 
-    # Head.
-    _head(p, hx, hy, hr, L)
 
-    # Things held.
+def _carried(p, L, near_hand, far_hand):
     if L.weapon:
         _weapon(p, L.weapon, far_hand)
     if L.shield:
@@ -407,17 +463,7 @@ def _head(p, hx, hy, hr, L):
     skin = L.fur or L.skin
     head = L.head
     alpha = 1.0 - 0.45 * L.ghostly
-    hair = L.hair
-    # Hair behind the head.
-    if L.hair_style in ("long", "braids", "wild") and L.hat not in ("helmet", "kabuto"):
-        if L.hair_style == "long":
-            p.draw(box(hx - 1, hy - 3, hx + hr + 1.5, hy + hr + 6, 3.5), hair)
-        elif L.hair_style == "braids":
-            for bx in (hx - hr + 1, hx + hr - 1):
-                p.draw(segment(bx, hy + 2, bx, hy + hr + 9, 2.0), hair)
-                p.fill(circle(bx, hy + hr + 9.5, 1.4), (200, 60, 50))
-        else:
-            p.draw(star(hx, hy - 1, hr + 5, hr + 1.5, 9, 0.2), hair)
+    _hair_behind(p, hx, hy, hr, L)
     if L.ears == "long" and head not in ("hood",):
         for side in (-1, 1):
             p.draw(polygon([(hx + side * (hr - 1), hy - 1), (hx + side * (hr + 7), hy - 7),
@@ -440,24 +486,49 @@ def _head(p, hx, hy, hr, L):
                             (hx + side * (hr - 0.5), hy + 2.5)]), skin, width=1.0)
     elif L.ears == "round" and head in ("human", "orc", "ape") and L.hair_style != "long":
         p.draw(circle(hx + hr - 0.5, hy + 1, 1.8), skin, width=0.9)
-    # Hair on top.
-    if L.hat not in ("helmet", "kabuto", "hood", "kop", "mitre", "turban", "pointed") or L.hat is None:
-        if L.hair_style in ("short", "long", "braids", "bun", "topknot"):
-            p.draw(ellipse(hx + 0.5, hy - hr * 0.55, hr * 1.02, hr * 0.62)
-                   - ellipse(hx - 2, hy + 1.5, hr * 0.85, hr * 0.55), hair, width=1.0)
-            if L.hair_style == "bun":
-                p.draw(circle(hx + 3, hy - hr - 1.5, 3), hair, width=1.0)
-            if L.hair_style == "topknot":
-                p.draw(segment(hx + 1, hy - hr, hx + 2, hy - hr - 4, 1.6), hair, width=1.0)
-        elif L.hair_style == "wild":
-            p.draw(star(hx + 0.5, hy - hr * 0.5, hr * 1.05, hr * 0.6, 7, 0.4)
-                   - ellipse(hx - 2, hy + 1.5, hr * 0.85, hr * 0.55), hair, width=1.0)
+    _hair_on_top(p, hx, hy, hr, L)
     if L.beard:
         p.draw(polygon([(hx - hr + 2, hy + 3.4), (hx - 4.5, hy + 5.4), (hx + 1.5, hy + 5.4), (hx + hr - 1, hy + 2.4),
                         (hx + hr - 2, hy + hr), (hx + 1, hy + hr + 6), (hx - 3.5, hy + hr + 5)]), L.beard, width=1.0)
     if L.horns:
         horns(p, hx, hy - hr + 2, L.horns, 0.9 * hr / 7.5, curl=head == "bull")
     _hat(p, hx, hy, hr, L)
+
+
+# Hats that cover the hair: none shows from under them.
+HAIR_HIDING_HATS = frozenset({"helmet", "kabuto", "hood", "kop", "mitre", "turban", "pointed"})
+
+
+def _hair_behind(p, hx, hy, hr, L):
+    """Long hair, braids and a wild mane fall behind the head, so they are
+    painted before it."""
+    hair = L.hair
+    if L.hair_style not in ("long", "braids", "wild") or L.hat in ("helmet", "kabuto"):
+        return
+    if L.hair_style == "long":
+        p.draw(box(hx - 1, hy - 3, hx + hr + 1.5, hy + hr + 6, 3.5), hair)
+    elif L.hair_style == "braids":
+        for bx in (hx - hr + 1, hx + hr - 1):
+            p.draw(segment(bx, hy + 2, bx, hy + hr + 9, 2.0), hair)
+            p.fill(circle(bx, hy + hr + 9.5, 1.4), (200, 60, 50))
+    else:
+        p.draw(star(hx, hy - 1, hr + 5, hr + 1.5, 9, 0.2), hair)
+
+
+def _hair_on_top(p, hx, hy, hr, L):
+    hair = L.hair
+    if L.hat in HAIR_HIDING_HATS:
+        return
+    if L.hair_style in ("short", "long", "braids", "bun", "topknot"):
+        p.draw(ellipse(hx + 0.5, hy - hr * 0.55, hr * 1.02, hr * 0.62)
+               - ellipse(hx - 2, hy + 1.5, hr * 0.85, hr * 0.55), hair, width=1.0)
+        if L.hair_style == "bun":
+            p.draw(circle(hx + 3, hy - hr - 1.5, 3), hair, width=1.0)
+        if L.hair_style == "topknot":
+            p.draw(segment(hx + 1, hy - hr, hx + 2, hy - hr - 4, 1.6), hair, width=1.0)
+    elif L.hair_style == "wild":
+        p.draw(star(hx + 0.5, hy - hr * 0.5, hr * 1.05, hr * 0.6, 7, 0.4)
+               - ellipse(hx - 2, hy + 1.5, hr * 0.85, hr * 0.55), hair, width=1.0)
 
 
 def _face(p, hx, hy, hr, L, head):
@@ -669,7 +740,17 @@ def _held(p, what, hand):
 
 # --- four-legged animals -----------------------------------------------------
 
+BEAST_EARS = frozenset({"point", "round", "long", "none", "tufts"})
+TAILS = frozenset({"thin", "bushy", "long", "stub", "tuft", "none", "plume"})
+BEAST_HORNS = frozenset({None, "one", "two", "curl", "antlers", "nose"})
+COAT_MARKS = frozenset({None, "spots", "stripes", "rosettes"})
+
+
 class Beast:
+    """A four-legged animal's body and features, facing left."""
+
+    CHOICES = {"ears": BEAST_EARS, "tail": TAILS, "horns": BEAST_HORNS, "marks": COAT_MARKS, "mark": MARKS}
+
     def __init__(self, **kw):
         self.col = (138, 94, 52)
         self.belly = None
@@ -682,43 +763,67 @@ class Beast:
         self.snout = 6.0
         self.snout_w = 3.6
         self.neck = 0.0          # how far the head rises above the body
-        self.ears = "point"      # point, round, long, none, tufts
-        self.tail = "thin"       # thin, bushy, long, stub, tuft, none, plume
-        self.horns = None        # None, one, two, curl, antlers
+        self.ears = "point"
+        self.tail = "thin"
+        self.horns = None
         self.horn_col = BONE
         self.tusks = False
         self.trunk = False
         self.mane = None
-        self.marks = None        # None, spots, stripes, rosettes
+        self.marks = None        # pattern on the coat
         self.mark_col = None
         self.hooves = None
         self.eye_glow = None
-        self.mark = None         # flame, frost, spark
-        self.tentacles = None    # displacer beast
+        self.mark = None         # attack mark at the muzzle
+        self.tentacles = None    # colour of two tentacles from the back
         self.extra_eyes = 0
         self.teeth = False
         self.wings = None
-        for k, v in kw.items():
-            if not hasattr(self, k):
-                raise AttributeError(k)
-            setattr(self, k, v)
+        _settle(self, kw, self.CHOICES)
+
+
+class _Stance:
+    """Where a beast's body, legs and head sit."""
+
+    def __init__(self, B):
+        self.cx, self.cy = 34.0, B.body_y
+        self.L, self.H = B.length, B.height
+        self.body = ellipse(self.cx, self.cy, self.L, self.H)
+        self.feet_y = min(57.0, self.cy + B.leg + 4)
+        self.legs = [(self.cx - self.L * 0.6, self.cx - self.L * 0.7 - 1),
+                     (self.cx + self.L * 0.55, self.cx + self.L * 0.6 + 1)]
+        self.hr = B.head_r
+        self.hx = self.cx - self.L - B.head_r * 0.25
+        self.hy = self.cy - self.H * 0.6 - B.neck
+        self.nose_x = self.hx - self.hr * 0.8 - B.snout * 1.3
 
 
 def beast(p, B):
-    cx, cy = 34.0, B.body_y
-    L, H = B.length, B.height
-    col = B.col
-    p.shadow(cx, L + 4)
-    body = ellipse(cx, cy, L, H)
-    # Far legs (darker), behind the body.
-    feet_y = min(57.0, cy + B.leg + 4)
-    legs = [(cx - L * 0.6, cx - L * 0.7 - 1), (cx + L * 0.55, cx + L * 0.6 + 1)]
-    for lx, fx in legs:
-        p.draw(segment(lx + 3, cy, fx + 3, feet_y - 1, B.leg_w), tone(col, 0.72))
+    """A four-legged animal facing left, painted back to front: the far
+    legs darker behind the body, the near legs over it."""
+    s = _Stance(B)
+    p.shadow(s.cx, s.L + 4)
+    for lx, fx in s.legs:
+        p.draw(segment(lx + 3, s.cy, fx + 3, s.feet_y - 1, B.leg_w), tone(B.col, 0.72))
     if B.wings:
-        wings(p, cx + 2, cy - H, 22, B.wings[0], B.wings[1])
-    # Tail.
-    tx, ty = cx + L - 1, cy - H * 0.3
+        wings(p, s.cx + 2, s.cy - s.H, 22, B.wings[0], B.wings[1])
+    _beast_tail(p, B, s)
+    _beast_body(p, B, s)
+    _beast_near_legs(p, B, s)
+    _beast_head(p, B, s)
+    _beast_ears(p, B, s)
+    _beast_horns(p, B, s)
+    if B.tentacles:
+        _beast_tentacles(p, B, s)
+    eye(p, s.hx - s.hr * 0.35, s.hy - s.hr * 0.2, 1.35 + s.hr * 0.04, glow_col=B.eye_glow)
+    for k in range(B.extra_eyes):
+        eye(p, s.hx + 2.2 + k * 2.4, s.hy - s.hr * 0.25 - (k % 2) * 1.5, 1.0, glow_col=B.eye_glow)
+    _beast_mark(p, B, s)
+
+
+def _beast_tail(p, B, s):
+    col = B.col
+    tx, ty = s.cx + s.L - 1, s.cy - s.H * 0.3
     if B.tail == "thin":
         p.draw(segment(tx, ty, tx + 8, ty - 7, 1.1) | segment(tx + 8, ty - 7, tx + 11, ty - 10, 0.9), col, width=1.0)
     elif B.tail == "long":
@@ -734,34 +839,41 @@ def beast(p, B):
                B.mane or tone(col, 0.7), rim=0.4)
     elif B.tail == "stub":
         p.draw(circle(tx + 1.5, ty - 1, 2.5), col, width=1.0)
-    # Body.
-    p.draw(body, col, rim=0.6)
+
+
+def _beast_body(p, B, s):
+    cx, cy, L, H = s.cx, s.cy, s.L, s.H
+    p.draw(s.body, B.col, rim=0.6)
     if B.belly:
-        p.fill(ellipse(cx - 1, cy + H * 0.55, L * 0.75, H * 0.38) & body, B.belly)
+        p.fill(ellipse(cx - 1, cy + H * 0.55, L * 0.75, H * 0.38) & s.body, B.belly)
     if B.marks:
-        _beast_marks(p, body, cx, cy, L, H, B)
+        _beast_marks(p, s.body, cx, cy, L, H, B)
     if B.mane:
         p.draw(polygon([(cx - L + 2, cy - H + 1), (cx - L * 0.2, cy - H - 1), (cx - L * 0.1, cy - H + 4),
                         (cx - L + 4, cy + 3)]), B.mane, width=1.0)
-    # Near legs.
-    for lx, fx in legs:
-        p.draw(segment(lx, cy + 1, fx, feet_y, B.leg_w + 0.3), col)
+
+
+def _beast_near_legs(p, B, s):
+    for lx, fx in s.legs:
+        p.draw(segment(lx, s.cy + 1, fx, s.feet_y, B.leg_w + 0.3), B.col)
         if B.hooves:
-            p.draw(box(fx - B.leg_w - 0.4, feet_y - 1, fx + B.leg_w + 0.4, feet_y + 1.6, 0.6), B.hooves, width=0.8)
+            p.draw(box(fx - B.leg_w - 0.4, s.feet_y - 1, fx + B.leg_w + 0.4, s.feet_y + 1.6, 0.6), B.hooves, width=0.8)
         else:
-            p.draw(ellipse(fx - 1, feet_y + 0.5, B.leg_w + 1.0, 1.6), tone(col, 0.85), width=0.8)
-    # Neck and head, at the front (left).
-    hx, hy = cx - L - B.head_r * 0.25, cy - H * 0.6 - B.neck
+            p.draw(ellipse(fx - 1, s.feet_y + 0.5, B.leg_w + 1.0, 1.6), tone(B.col, 0.85), width=0.8)
+
+
+def _beast_head(p, B, s):
+    """Neck, head and muzzle at the front (left), with teeth and tusks."""
+    hx, hy, hr, col = s.hx, s.hy, s.hr, B.col
     if B.neck:
-        p.draw(segment(cx - L * 0.65, cy - 2, hx + 2, hy + 2, B.head_r * 0.6), col)
-    hr = B.head_r
+        p.draw(segment(s.cx - s.L * 0.65, s.cy - 2, hx + 2, hy + 2, B.head_r * 0.6), col)
     head = circle(hx, hy, hr) | ellipse(hx - hr * 0.8 - B.snout * 0.35, hy + hr * 0.3, B.snout, B.snout_w)
     if B.trunk:
         head = head | segment(hx - hr - 2, hy + 3, hx - hr - 4, hy + hr + 9, 2.0)
     p.draw(head, col, rim=0.6)
     if B.mane:
         p.fill(ellipse(hx + hr * 0.6, hy - 1, hr * 0.6, hr * 1.0) & circle(hx, hy, hr + 0.5), B.mane)
-    nose_x = hx - hr * 0.8 - B.snout * 1.3
+    nose_x = s.nose_x
     p.fill(circle(nose_x + 1.2, hy + hr * 0.15, 1.3 + B.snout_w * 0.12), (34, 24, 26))
     if B.teeth:
         for k in range(3):
@@ -770,7 +882,10 @@ def beast(p, B):
                    BONE)
     if B.tusks:
         p.draw(polygon([(hx - hr, hy + 3), (hx - hr - 7, hy + 1), (hx - hr - 1, hy + 5)]), BONE, width=0.8)
-    # Ears.
+
+
+def _beast_ears(p, B, s):
+    hx, hy, hr, col = s.hx, s.hy, s.hr, B.col
     if B.ears == "point":
         p.draw(polygon([(hx - 1, hy - hr + 2), (hx + 1.5, hy - hr - 5), (hx + 4.5, hy - hr + 3)]), col, width=1.0)
     elif B.ears == "round":
@@ -780,7 +895,10 @@ def beast(p, B):
     elif B.ears == "tufts":
         p.draw(polygon([(hx - 1, hy - hr + 2), (hx + 1.5, hy - hr - 7), (hx + 4.5, hy - hr + 3)]), col, width=1.0)
         p.fill(segment(hx + 1.5, hy - hr - 7, hx + 1.5, hy - hr - 10, 0.6), (30, 24, 24))
-    # Horns.
+
+
+def _beast_horns(p, B, s):
+    hx, hy, hr = s.hx, s.hy, s.hr
     if B.horns == "one":
         p.draw(polygon([(hx - 2.5, hy - hr + 2), (hx - 7, hy - hr - 12), (hx + 0.5, hy - hr + 1.5)]), B.horn_col, rim=0.8)
         for k in range(3):
@@ -796,21 +914,25 @@ def beast(p, B):
         p.draw(polyline([(hx, hy - hr + 1), (hx + 2, hy - hr - 6), (hx + 6, hy - hr - 9)], 0.9)
                | segment(hx + 2, hy - hr - 6, hx - 2, hy - hr - 9, 0.8), B.horn_col, width=0.8)
     elif B.horns == "nose":
+        nose_x = s.nose_x
         p.draw(polygon([(nose_x + 2, hy - 1), (nose_x - 1, hy - 9), (nose_x + 5.5, hy - 2)]), B.horn_col, width=0.9)
-    if B.tentacles:
-        for side in (-1, 1):
-            p.draw(polyline([(cx - 4, cy - H + 1), (cx - 2 + side * 4, cy - H - 10), (cx + 6 + side * 6, cy - H - 13)], 1.1),
-                   B.tentacles, width=0.8)
-            p.fill(circle(cx + 6 + side * 6, cy - H - 13, 2.0), B.tentacles)
-    eye(p, hx - hr * 0.35, hy - hr * 0.2, 1.35 + hr * 0.04, glow_col=B.eye_glow)
-    for k in range(B.extra_eyes):
-        eye(p, hx + 2.2 + k * 2.4, hy - hr * 0.25 - (k % 2) * 1.5, 1.0, glow_col=B.eye_glow)
+
+
+def _beast_tentacles(p, B, s):
+    cx, cy, H = s.cx, s.cy, s.H
+    for side in (-1, 1):
+        p.draw(polyline([(cx - 4, cy - H + 1), (cx - 2 + side * 4, cy - H - 10), (cx + 6 + side * 6, cy - H - 13)], 1.1),
+               B.tentacles, width=0.8)
+        p.fill(circle(cx + 6 + side * 6, cy - H - 13, 2.0), B.tentacles)
+
+
+def _beast_mark(p, B, s):
     if B.mark == "flame":
-        flame_mark(p, nose_x - 1, hy + 4, 0.8)
+        flame_mark(p, s.nose_x - 1, s.hy + 4, 0.8)
     elif B.mark == "frost":
-        frost_mark(p, nose_x - 1, hy + 4, 0.8)
+        frost_mark(p, s.nose_x - 1, s.hy + 4, 0.8)
     elif B.mark == "spark":
-        spark_mark(p, nose_x - 1, hy + 2, 0.8)
+        spark_mark(p, s.nose_x - 1, s.hy + 2, 0.8)
 
 
 def _beast_marks(p, body, cx, cy, L, H, B):
@@ -872,10 +994,10 @@ def insect(p, col, legs=6, wing=False, stripes=None, shell=False, crown_on=False
         flame_mark(p, 42, 34, 0.8)
 
 
-def spider(p, col, legs=8, long=False, scorpion=False, crown_on=False):
+def spider(p, col, legs=8, segmented=False, scorpion=False, crown_on=False):
     p.shadow(32, 22)
     lc = tone(col, 0.6)
-    if long:  # centipede
+    if segmented:
         segs = [(10 + k * 6.5, 44 + math.sin(k * 0.9) * 3) for k in range(8)]
         for k, (x, y) in enumerate(segs):
             p.draw(polyline([(x, y), (x - 2, y + 6), (x - 3, y + 11)], 0.7), lc, width=0.6)
@@ -975,7 +1097,6 @@ def sphere(p, col, kind="eye"):
         for k in range(5):
             p.fill(polygon([(25 + k * 2.8, cy + 10.5), (26.4 + k * 2.8, cy + 13), (27.8 + k * 2.8, cy + 10.5)]), BONE)
         return
-    # Elemental spheres.
     glow_col = {"fire": (255, 140, 50), "cold": (180, 230, 255), "shock": (190, 200, 255)}[kind]
     p.glow(32, cy, 22, glow_col, 0.5)
     p.draw(circle(32, cy, 12), col, rim=0.8, light=0.5)
@@ -1013,7 +1134,6 @@ def fungus(p, col, kind="mold"):
                 p.draw(polyline([(32 + side * 5, 44), (32 + side * 13, 40), (32 + side * 16, 48)], 1.2), col, width=0.8)
         eyes(p, 28.5, 42, 5, 1.0)
         return
-    # Molds: a fuzzy clump of caps.
     for k, (x, y, r) in enumerate(((22, 48, 9), (38, 47, 10), (30, 39, 9), (44, 54, 6), (17, 55, 5))):
         p.draw(circle(x, y, r), tone(col, 0.85 + k * 0.05), rim=0.6, width=1.0)
     for k in range(14):
@@ -1064,7 +1184,6 @@ def dragon(p, col, baby=False, belly=None, horn_col=BONE, mark=None, crown_on=Fa
     p.shadow(34, 24 if not baby else 16)
     if not baby:
         wings(p, 38, 26, 24, tone(col, 0.9), "bat", up=1.3)
-    # Tail.
     p.draw(polyline([(46, 44), (56, 48), (60, 40), (58, 32)], 3.0 if not baby else 2.2), col, rim=0.6)
     p.draw(polygon([(57, 33), (61, 26), (60, 34)]), tone(col, 0.7), width=0.8)
     for lx, fx in ((26, 22), (42, 44)):
@@ -1237,7 +1356,7 @@ def elemental(p, col, kind):
                             (x + r * 0.3, y + r), (x - r * 0.7, y + r * 0.7)]), tone(col, 0.85 + (k % 3) * 0.12), rim=0.7)
         eyes(p, 28, 19, 7, 1.4, glow_col=(255, 200, 80))
         return
-    # stalker: an invisible shape, only its outline shimmering.
+    # Unseen: only the outline shimmers.
     shape = circle(31, 16, 7.5) | box(22, 24, 41, 42, 4) | segment(26, 42, 25, 56, 3.2) | segment(37, 42, 38, 56, 3.2) \
         | segment(23, 26, 18, 41, 2.6) | segment(40, 26, 45, 40, 2.6)
     p.fill(shape.grow(1.3) - shape, tone(col, 0.6) + (0.75,))
@@ -1344,7 +1463,6 @@ def fish(p, col, kind="fish"):
         p.draw(ellipse(34, 24, 13, 15), col, rim=0.6)
         eyes(p, 27, 28, 9, 2.0, iris=(240, 200, 60))
         return
-    # Fish and sharks.
     big = kind == "shark"
     body = ellipse(32, 38, 22 if big else 16, 9 if big else 8)
     p.draw(polygon([(50 if big else 44, 38), (60, 28), (58, 38), (60, 48)]), tone(col, 0.85))
@@ -1419,7 +1537,6 @@ def centaur(p, col, coat, skin=SKIN, hair=(80, 52, 30), weapon="bow"):
     beast(p, B)
     L = Look(skin=skin, cloth=col, hair=hair, hair_style="long", weapon=weapon, build="thin")
     sub = Pen(p.c, p.s, p.ax, p.ay)
-    # Human torso rising from the front of the horse body.
     sub.draw(box(16, 22, 30, 38, 4), skin, rim=0.6)
     sub.draw(box(16, 30, 30, 38, 3), col, rim=0.5)
     for sx, hx, hy in ((17, 12, 36), (29, 34, 34)):

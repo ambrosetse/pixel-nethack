@@ -7,7 +7,8 @@
 ## both tilesets against the sheets they come from; that a tile DawnLike
 ## does not cover falls back to NetHack's; that objects that look alike in
 ## NetHack look alike in DawnLike; that the number of tiles DawnLike covers
-## has not dropped; the setting's round trip through user://settings.cfg,
+## has not dropped; Dungeon Crawl at 32 px, its sprites, its coverage, its
+## Scale2x fallbacks and its frames (up to eight); the setting's round trip through user://settings.cfg,
 ## keeping other sections; that the Settings view, the title screen and
 ## the game menu reach it and an open map redraws at once; the animation
 ## setting in the same view; and that the back button closes the view. Needs `scons`
@@ -19,6 +20,19 @@ extends SceneTree
 const MIN_MAPPED := 1451
 const SETTINGS := "user://tileset_test/settings.cfg"
 const MAP := "res://tilesets/dawnlike/map.json"
+## How many NetHack tiles Dungeon Crawl covers. Raise it when the map
+## covers more; the test fails if it drops.
+const MIN_DCSS_MAPPED := 910
+const DCSS_MAP := "res://tilesets/dcss/map.json"
+## One tile of each kind Dungeon Crawl draws: monster, hero, weapon, an
+## unidentified appearance, fountain, wall, floor, stairs, altar, trap, zap, explosion.
+const DCSS_SAMPLES := [
+	"giant ant,male", "red dragon,female", "valkyrie,female", "long sword",
+	"ruby / gain ability", "fountain", "main walls vertical", "floor of a room",
+	"staircase down", "lawful altar", "arrow trap", "fire zap 2 0", "explosion fiery middle center",
+]
+## Tiles Dungeon Crawl leaves to NetHack.
+const DCSS_FALLBACKS := ["egg", "dig beam", "nothing"]
 
 ## One tile of each kind DawnLike should draw, by its key in map.json.
 const SAMPLES := [
@@ -54,6 +68,7 @@ func _initialize() -> void:
 	AnimationSettings.settings_path = SETTINGS
 	_check_nethack()
 	_check_dawnlike()
+	_check_dcss()
 	_check_hd()
 	_check_frames()
 	_check_other_sizes()
@@ -116,6 +131,52 @@ func _check_dawnlike() -> void:
 			"dawnlike: the two whistles look alike, as in NetHack")
 	_check(not _same(_pixels(d, _index("ruby / gain ability")), _pixels(d, _index("pink / restore ability"))),
 			"dawnlike: two potion colours look different")
+
+
+func _check_dcss() -> void:
+	print("== Dungeon Crawl tileset")
+	var t := Tilesets.get_tileset("dcss")
+	var n := Tilesets.get_tileset("nethack")
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DCSS_MAP))
+	_check(t.id == "dcss" and t.tile_size == 32 and t.tile_count == n.tile_count,
+			"Dungeon Crawl loads at 32 px, in NetHack's tile order")
+	print("  Dungeon Crawl draws %d of %d tiles" % [t.mapped_count, t.tile_count])
+	_check(t.mapped_count >= MIN_DCSS_MAPPED,
+			"Dungeon Crawl covers at least %d tiles (has %d)" % [MIN_DCSS_MAPPED, t.mapped_count])
+	var expected := 0
+	for cls: String in info["coverage"]:
+		expected += int(info["coverage"][cls][0])
+	_check(t.mapped_count == expected,
+			"every tile in its map.json was drawn (%d of %d)" % [t.mapped_count, expected])
+	var folder := DCSS_MAP.get_base_dir()
+	for key in DCSS_SAMPLES:
+		var i := _index(key)
+		var where: Array = info["tiles"].get(key, [])
+		if where.is_empty():
+			_check(false, "dcss: map.json lists %s" % key)
+			continue
+		var path: String = info["sheets"][int(where[0])]
+		var sprite := MapTileset._read_png(folder.path_join(path))
+		_check(t.is_mapped(i) and sprite != null and sprite.get_size() == Vector2i(32, 32)
+				and _same(_pixels(t, i), sprite), "dcss: %s is %s" % [key, path])
+	var x2 := MapTileset._read_png(MapTileset.NETHACK_SCALED_PNG % 2)
+	for key in DCSS_FALLBACKS:
+		var i := _index(key)
+		_check(not t.is_mapped(i) and x2 != null and _same(_pixels(t, i), x2.get_region(
+				Rect2i(t.atlas_coords(i) * 32, Vector2i(32, 32)))),
+				"dcss: %s falls back to NetHack's tile, scaled with Scale2x" % key)
+	_check(not _same(_pixels(t, _index("ruby / gain ability")), _pixels(t, _index("pink / restore ability"))),
+			"dcss: two potion colours look different")
+	_check(_same(_pixels(t, _index("conical hat / cornuthaum")), _pixels(t, _index("conical hat / dunce cap"))),
+			"dcss: the two conical hats look alike, as in NetHack")
+	for c in [["fountain", 2, 1, "2015/dngn/blue_fountain2.png"],
+			["fire vortex,male", 4, 3, "2015/mon/nonliving/fire_vortex4.png"],
+			["chaotic altar", 8, 7, "2015/dngn/altars/makhleb_flame8.png"]]:
+		var i := _index(c[0])
+		var sprite := MapTileset._read_png(folder.path_join(c[3]))
+		_check(t.frame_count(i) == c[1] and sprite != null and _same(_frame_pixels(t, i, c[2]), sprite),
+				"dcss: %s has %d frames, and frame %d is %s" % [c[0], c[1], c[2], c[3]])
+	_check(t.frame_count(_index("long sword")) == 1, "dcss: a long sword has one frame")
 
 
 func _check_hd() -> void:

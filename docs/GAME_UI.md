@@ -20,7 +20,7 @@ Game (game.gd)
 |---|---|
 | `scripts/game/map_view.gd` | Sets one cell per `map_glyph` signal, with the region the chosen tileset gives for the glyph's tile; `map_cleared` clears it. |
 | `scripts/tiles/map_tileset.gd` | `MapTileset`: a picture for every NetHack tile, in NetHack's tile order, at the tileset's own tile size. `region(tile)` and `tile_texture(tile)` are all the map, the quick-use bar and the dialogs ask of it; `frame_count()`, `frame_region()` and `frame_texture()` give animation frames (see [Tilesets](#tilesets)). |
-| `scripts/tiles/tilesets.gd` | `Tilesets`: the choices (DawnLike HD, the default, DawnLike, NetHack HD and NetHack's own), the saved choice, and `select()`, which redraws every open map. |
+| `scripts/tiles/tilesets.gd` | `Tilesets`: the choices (DawnLike HD, the default, DawnLike, Dungeon Crawl, NetHack HD and NetHack's own), the saved choice, and `select()`, which redraws every open map. |
 | `scripts/game/map_animator.gd` | The animations (below). |
 | `scripts/game/terrain_animator.gd` | `TerrainAnimator`: fountains, water, lava and other features animated (see [Animated terrain](#animated-terrain)). |
 | `scripts/game/animation_settings.gd` | The animation setting: `on`, `reduced` or `off` in `user://settings.cfg` under `[animation]`. |
@@ -39,7 +39,7 @@ Game (game.gd)
 
 The map draws from a tileset chosen in **Settings** (title screen, or
 **Menu › Settings** in a game), saved in `user://settings.cfg` as
-`[tiles] tileset` (`dawnlike_hd`, `dawnlike`, `nethack_hd` or `nethack`).
+`[tiles] tileset` (`dawnlike_hd`, `dawnlike`, `dcss`, `nethack_hd` or `nethack`).
 A change redraws an open map at once: running animations finish first, and
 cells keep their NetHack tile. A tileset of the same tile size only swaps
 the texture; one of another size gets a new `TileSet`, every cell is placed
@@ -56,6 +56,7 @@ out for each seen cell; walls and unseen cells get none.
 |---|---|---|
 | DawnLike HD (default) | 48 px | DawnLike, scaled 3x with Scale3x |
 | DawnLike | 16 px | DawnLike |
+| Dungeon Crawl | 32 px | Dungeon Crawl Stone Soup's tiles (CC0) |
 | NetHack HD | 48 px | NetHack's own tiles, scaled 3x with Scale3x |
 | NetHack | 16 px | NetHack's own tiles |
 
@@ -73,6 +74,35 @@ order from it, keeping NetHack's tile wherever the map has none.
 in NetHack would look different; it prints the coverage per kind of tile.
 Objects are matched by their appearance only, never by what they are, so an
 unidentified object gives nothing away.
+
+**Dungeon Crawl** is a 32 px dungeon-themed set: Dungeon Crawl Stone Soup's
+tiles as packaged by [crawl/tiles](https://github.com/crawl/tiles), which
+releases them under CC0 1.0 (the packager's statement, the CC0 text and the
+artists who signed off are committed beside the sprites;
+`TILES_UNDER_UNKNOWN_LICENSE.md` lists the tiles it could not clear, by
+name and, per artist, by path, and `dcss.py check` refuses any of them; the
+2010 release predates that list, so its `dc-mon/`, `dc-dngn/` and
+`dc-misc/` paths are also checked under their later names, and a sprite
+with the same pixels as a listed one is refused too, by the digests
+`fetch_dcss.py --excluded` pins in `tools/tilesets/dcss_excluded.txt`). Each sprite is its own 32×32 file,
+committed unmodified under `godot/tilesets/dcss/` (`2015/` from the Nov-2015
+release, `2010/` from the Oct-5-2010 one, which has the RLTiles-era
+monsters NetHack needs), so a map cell is always `[sheet, 0, 0]`.
+`SOURCE.txt` pins the upstream commit and every file's SHA-256;
+`tools/tilesets/fetch_dcss.py` fetches exactly the sprites `map.json` names
+and removes the rest, `--check` compares them with the published files.
+`tools/tilesets/dcss_files.txt` lists every upstream sprite the map may
+name, so `dcss.map` can use a file name (`giant newt`) or a path.
+`tools/tilesets/dcss.py build|check|unmapped` follows DawnLike's rules and
+checks; `check` also fails on a sprite that is not 32×32, and on two
+different monsters drawn with the same picture (compared by pixels, since
+the releases carry identical copies under different paths). A monster
+Dungeon Crawl has nothing like is left to NetHack's tile rather than drawn
+as something else. Coverage: 458 of 763 monster tiles, all 26 hero tiles,
+248 of 483 objects, 93 of 122 dungeon features (walls, floors, doors,
+stairs, fountain, altars, traps, water, lava), 88 of 118 effects (zaps as
+Dungeon Crawl's coloured bolts, lightning as its zigzags, explosions as a
+cloud of their colour); the rest stay NetHack's.
 
 **The HD tilesets** are made by the build, not committed: SCons runs
 `tools/tilesets/pixelscale.py` (Scale2x / Scale3x, pure Python, one tile at
@@ -109,7 +139,7 @@ gives two frames to:
 | The fountain and the sink | `Objects/Decor1.png` |
 | 113 zap, explosion and other effect tiles | `Objects/Effect1.png` |
 
-No other object or dungeon feature has one: the trap and tree cells the map
+No other DawnLike object or dungeon feature has one: the trap and tree cells the map
 uses are the same on `Trap1.png` and `Tree1.png`. Those two sheets are still
 pinned, because `dawnlike.py` compares against them. So "two frames" does
 not mean "a creature". Tell a creature from terrain or an effect by its
@@ -124,6 +154,12 @@ callers through:
 | `frame_region(tile, frame) -> Rect2i` | The frame's region in `frame_texture(tile, frame)`. `frame` wraps around `frame_count`, so a running counter can be passed as it is. Frame 0 is `region(tile)`. |
 | `frame_texture(tile, frame) -> Texture2D` | `texture` for frame 0; `frame1_texture` for frame 1. |
 | `frame1_texture` | One texture holding every tile's second frame, at the tileset's tile size (Scale3x in DawnLike HD), packed in its own layout: always go through `frame_region`. Null if no tile has one. |
+
+Dungeon Crawl's frames come from `dcss.map` (`tile = a | b | c`), from the
+numbered sprites Dungeon Crawl itself animates: the fountain (2 frames),
+pools and water (2), the chaotic altar's flames (8) and
+the dust, ice, energy and fire vortices (4 each). A frame past the second
+is in its own texture: `frame_texture(tile, frame)` gives it.
 
 Frame 0 is exactly what the map draws, so a caller that ignores frames
 sees no change. `MapAnimator` animates creatures with them (see [Animations](#animations)), and
@@ -335,6 +371,7 @@ godot --headless --path godot -s res://tests/game/map_animator_test.gd
 godot --headless --path godot -s res://tests/game/terrain_animator_test.gd
 godot --headless --path godot -s res://tests/tiles/tileset_test.gd
 python3 tools/tilesets/dawnlike.py check
+python3 tools/tilesets/dcss.py check
 python3 -m unittest tools/test_pixelscale.py
 ```
 

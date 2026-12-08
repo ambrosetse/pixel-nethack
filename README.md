@@ -11,7 +11,9 @@ a GDExtension window port.
 - **Tilesets:** the map is drawn with **DawnLike HD** by default: the
   [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181)
   16×16 tileset by DawnBringer and DragonDePlatino (CC BY 4.0), upscaled to 48×48 with the
-  Scale3x pixel-art scaler. Also DawnLike at its own size, and NetHack's own tiles, plain or HD.
+  Scale3x pixel-art scaler. Also DawnLike at its own size, **Dungeon Crawl** (32×32 dungeon tiles
+  from [Dungeon Crawl Stone Soup](https://github.com/crawl/tiles), CC0, with an animated fountain,
+  water, altar flames and vortices), and NetHack's own tiles, plain or HD.
   Tiles start larger on screen (12 across the short side) and pinch or the wheel zooms both ways.
   Switch in Settings, from the title screen or the in-game menu.
 - **Animations:** creatures walk between squares, with a step hop and DawnLike's second frame,

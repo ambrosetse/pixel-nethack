@@ -19,6 +19,8 @@ const CHOICES := {
 			"res://tilesets/dawnlike_hd/map.json"],
 	"dawnlike": ["DawnLike", "DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0",
 			"res://tilesets/dawnlike/map.json"],
+	"dcss": ["Dungeon Crawl", "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0",
+			"res://tilesets/dcss/map.json"],
 	"nethack_hd": ["NetHack HD", "NetHack's own tiles, scaled 3x with Scale3x", "nethack:3"],
 	"nethack": ["NetHack", "NetHack's own tiles", "nethack:1"],
 }

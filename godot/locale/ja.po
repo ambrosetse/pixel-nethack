@@ -67,6 +67,9 @@ msgstr "ゲームテキストの翻訳：ambrosetse/game-nethack-client。"
 msgid "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too."
 msgstr "標準のタイルは DragonDePlatino と DawnBringer による DawnLike（CC BY 4.0、opengameart.org）で、そのライセンスも後に続きます。"
 
+msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
+msgstr "Dungeon Crawl のタイルは Dungeon Crawl Stone Soup（github.com/crawl/tiles）のもので、CC0 1.0 によりパブリックドメインとして提供されています。"
+
 msgid "Settings"
 msgstr "設定"
 

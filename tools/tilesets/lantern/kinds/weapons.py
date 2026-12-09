@@ -11,7 +11,7 @@ with a cold sheen. Only the appearance is drawn, so the runed broadsword
 and the runesword are one picture, as NetHack shows them.
 """
 
-from items import lay, lean
+from items import lay
 from kit import Mat
 from shapes import disc, line
 from sprite import Sprite
@@ -1049,6 +1049,51 @@ def kit_spear(pose):
     return m, {"haft": KIT_METALS["wood"], "socket": ("steel", 2), "head": KIT_METALS["iron"]}
 
 
+def kit_lance(pose):
+    """A lance: a grip, the cone of its hand guard, a long pale haft, a
+    narrow point."""
+    n = 24
+    line = Line(pose, n)
+    m = Mat()
+    run(m, line, 0, 5, 2, "grip")
+    for t in range(5, 10):
+        half = (3, 3, 2, 2, 1)[t - 5]
+        for a in range(-half, half + 1):
+            x, y = line.at(t, a)
+            m.set(x + 1, y, ("guard", 1 if a < 0 else 0))
+            m.set(x, y, ("guard", 1 if a < 0 else 0))
+    run(m, line, 10, n - 5, 2, "haft")
+    for t in range(n - 5, n):
+        half = (1, 1, 1, 0, 0)[t - (n - 5)]
+        for a in range(-half, half + 1):
+            x, y = line.at(t, a)
+            m.set(x, y, ("head", 1 if a < 0 else 0))
+            m.set(x + 1, y, ("head", 1 if a < 0 else 0))
+    return m, {"grip": KIT_METALS["leather"], "guard": ("steel", 3), "haft": KIT_METALS["pale"],
+               "head": KIT_METALS["iron"]}
+
+
+def kit_sling(pose):
+    """A sling: two cords and the leather pouch between them, a loop at
+    one end."""
+    n = 22
+    line = Line(pose, n)
+    m = Mat()
+    run(m, line, 2, 8, 1, "cord")
+    run(m, line, 15, n, 1, "cord")
+    for t in range(8, 15):
+        half = (1, 2, 3, 3, 3, 2, 1)[t - 8]
+        for a in range(-half, half + 1):
+            x, y = line.at(t, a)
+            m.set(x, y, ("pouch", 1 if a < 0 else (-1 if a == half else 0)))
+            m.set(x + 1, y, ("pouch", 0))
+    for a in (-1, 1):
+        for t in (0, 1, 2):
+            x, y = line.at(t, a if t != 1 else a * 2)
+            m.set(x, y, ("cord", 0))
+    return m, {"cord": ("linen", 3), "pouch": KIT_METALS["leather"]}
+
+
 def kit_arrow(pose, bolt=False, metal="iron", fletch="feather", shaft="wood"):
     n = 18 if bolt else 23
     line = Line(pose, n)
@@ -1093,9 +1138,24 @@ def kit_bow(pose, wood="wood"):
     return m, {"stave": KIT_METALS[wood], "grip": KIT_METALS["leather"], "string": KIT_METALS["string"]}
 
 
+def _whip_out():
+    """The lash run out from the grip in a long slack wave."""
+    import math
+    pts = []
+    for i in range(44):
+        x = 8 + i * 0.5
+        y = 22 - i * 0.28 + math.sin(i / 5.0) * 2.2
+        p = (int(round(x)), int(round(y)))
+        if p not in pts:
+            pts.append(p)
+    return pts
+
+
 def kit_whip(pose):
+    """A bullwhip coiled (`pose` 0), coiled the other way (1), or with its
+    lash run out (2)."""
     m = Mat()
-    pts = [(8, 23), (9, 22), (10, 21), (11, 20), (12, 20), (14, 21), (16, 22), (18, 22), (20, 21), (22, 19),
+    pts = _whip_out() if pose == 2 else [(8, 23), (9, 22), (10, 21), (11, 20), (12, 20), (14, 21), (16, 22), (18, 22), (20, 21), (22, 19),
            (23, 17), (23, 15), (22, 13), (20, 12), (18, 12), (16, 13), (15, 15), (16, 17), (18, 18), (21, 18)]
     for i, (x, y) in enumerate(pts):
         m.set(x, y, ("lash", 0))
@@ -1105,8 +1165,6 @@ def kit_whip(pose):
         m.set(x, y, ("grip", 0))
     if pose == 1:
         m = m.flipped()
-    elif pose == 2:
-        m = lean(m, 5)
     return m, {"lash": KIT_METALS["leather"], "grip": ("umber", 2)}
 
 
@@ -1136,6 +1194,8 @@ KIT_WEAPONS = {
     "club": (kit_club, {}),
     "staff": (kit_staff, {}),
     "spear": (kit_spear, {}),
+    "lance": (kit_lance, {}),
+    "sling": (kit_sling, {}),
     "arrow": (kit_arrow, {}),
     "runed arrow": (kit_arrow, dict(metal="runed", fletch="redfeather", shaft="pale")),
     "crude arrow": (kit_arrow, dict(metal="crude", fletch="leather")),

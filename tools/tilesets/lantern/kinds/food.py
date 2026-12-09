@@ -4,10 +4,10 @@ Food names are its appearance (NetHack does not disguise food), so each
 gets its own picture. The four globs are one puddle in four colours.
 """
 
-from items import grid as mat_grid, lay, lean, legend
+from items import distinct, grid as mat_grid, lay, legend, pair, stacked, trio
 from kit import Mat
 from shapes import disc, ellipse, polygon
-from wares import grid, leaning, place
+from wares import grid, place
 
 APPLE = [
     "......c.....",
@@ -590,20 +590,26 @@ def kit_map(name):
     return mat_grid(rows, LEG, 16 - w // 2, 26 - len(rows)), dict(mats)
 
 
-def kit_food(name, pose=0):
-    """A food drawn in the kit; `pose` 1 and 2 are its variants: turned
-    round, and leaning."""
+def kit_food(name):
     m, mats = kit_map(name)
-    if pose == 1:
-        m = m.flipped()
-    elif pose == 2:
-        m = lean(m, 6)
     return lay(m, mats).sprite
 
 
-def _glob(ramp, d=0, pose=0):
-    s = grid(GLOB).recoloured({"stone": (ramp, d)})
-    return place(leaning(s, 3, right=pose == 1) if pose else s)
+def _glob(ramp, d=0, grow=True):
+    return place(grid(GLOB).recoloured({"stone": (ramp, d)}), grow=grow)
+
+
+def more_of(pics, pose):
+    """A food two more ways, the variants: `pose` 1 two of it side by
+    side, or stacked when two side by side would not fit; 2 three of it,
+    or a stack of three. `pics` are its picture as the tile has it, then
+    smaller (not grown), tried in turn so a big food still piles. None
+    when nothing fits."""
+    for pic in pics:
+        laid = (pair(pic) or stacked(pic)) if pose == 1 else (trio(pic) or stacked(pic, 3))
+        if laid:
+            return laid.sprite
+    return None
 
 
 GRIDS = {
@@ -627,14 +633,16 @@ GLOBS = {
 
 
 def food(name, pose=0):
-    """A food tile's picture in `pose`: 0 the tile, 1 and 2 its variants.
-    Food is never disguised, so each name is its own picture."""
+    """A food tile's picture in `pose`: 0 the tile, 1 and 2 its variants
+    (more_of), or None. Food is never disguised, so each name is its own
+    picture."""
     if name in KIT_FOODS or name in GRID_FOODS:
-        return kit_food(name, pose)
-    if name in GLOBS:
-        return _glob(*GLOBS[name], pose=pose)
-    s = grid(GRIDS[name])
-    return place(leaning(s, 4, right=pose == 1) if pose else s)
+        pics = [kit_food(name)]
+    elif name in GLOBS:
+        pics = [_glob(*GLOBS[name]), _glob(*GLOBS[name], grow=False)]
+    else:
+        pics = [place(grid(GRIDS[name])), place(grid(GRIDS[name]), grow=False)]
+    return pics[0] if pose == 0 else more_of(pics, pose)
 
 
 def sprites(tiles):
@@ -642,7 +650,12 @@ def sprites(tiles):
 
 
 def variants(tiles):
-    """Every food two more ways: the kit's turned round and leaning, the
-    rest leaning one way and the other."""
-    return {t.key: [food(t.name, 1), food(t.name, 2)] for t in tiles
-            if t.oclass == "food" and (t.name in GRIDS or t.name in GLOBS)}
+    """Every food two more ways (more_of): two of it, three of it; a pile
+    that would read as the other is left out (items.distinct)."""
+    out = {}
+    for t in tiles:
+        if t.oclass == "food" and (t.name in GRIDS or t.name in GLOBS):
+            vs = distinct(food(t.name), [food(t.name, 1), food(t.name, 2)])
+            if vs:
+                out[t.key] = vs
+    return out

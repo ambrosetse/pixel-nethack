@@ -6,7 +6,7 @@ the one "lamp", the two candles, whistles, flutes, harps and drums one
 picture each, and the four horns one horn, since NetHack shows them so.
 """
 
-from items import lay, lean
+from items import lay, pair, stacked, trio
 from kit import Mat
 from shapes import disc, ellipse, polygon, rect
 from wares import grid, look, place
@@ -570,6 +570,32 @@ TOOLS = {
 
 # --- drawn to the v0.7.0 standard (items.py) --------------------------------------------
 
+def _open_box(chest):
+    """The box with its lid thrown back: the lid standing behind, the dark
+    inside, the body and its lock in front."""
+    m = Mat()
+    m.fill(rect(6, 4, 26, 12), "wood")
+    if chest:
+        m.fill(ellipse(16, 4.5, 10, 3), "wood", 1)
+    for y in range(6, 12, 3):
+        for x in range(7, 25):
+            m.set(x, y, ("wood", -1))
+    for x in (8, 23):
+        m.fill(rect(x, 2 if chest else 4, x + 2, 12), "band")
+    m.fill(rect(6, 12, 26, 15), "inside")
+    m.fill(rect(5, 15, 27, 26), "wood")
+    for y in range(18, 26, 3):
+        for x in range(6, 26):
+            m.set(x, y, ("wood", -1))
+    m.fill(rect(5, 15, 27, 16), "band")
+    for x in (8, 23):
+        m.fill(rect(x, 15, x + 2, 26), "band")
+    m.fill(rect(14, 16, 18, 19), "lock")
+    m.set(16, 17, ("ink", 0))
+    return m, {"wood": ("umber", 3), "band": ("steel", 3) if chest else ("umber", 1), "lock": ("brass", 4),
+               "inside": ("umber", 0)}
+
+
 def _box(chest):
     """A box seen from the front and above: lid, body, bands, lock."""
     m = Mat()
@@ -666,21 +692,106 @@ def _blindfold():
     return m, {"cloth": ("ash", 3)}
 
 
+def _tinning_kit(opened=False):
+    """A tinning kit: a steel case with a handle and a latch; opened, its
+    lid stands behind and a tin and a blade lie inside."""
+    m = Mat()
+    if opened:
+        m.fill(rect(6, 4, 26, 12), "case", -1)
+        m.fill(rect(7, 12, 25, 15), "inside")
+        m.fill(disc(11.5, 12.5, 2.6), "tin")
+        m.set(10, 11, ("tin", 2))
+        for x in range(16, 24):
+            m.set(x, 13, ("blade", 0))
+        m.set(15, 13, ("handle", 0))
+        m.set(14, 13, ("handle", 0))
+        top = 15
+    else:
+        for x in range(12, 21):
+            m.set(x, 8, ("handle", 1 if x < 16 else 0))
+        for y in (9, 10):
+            m.set(12, y, ("handle", 0))
+            m.set(20, y, ("handle", 0))
+        top = 11
+        m.fill(rect(5, top, 27, top + 3), "case", 1)
+    m.fill(rect(5, top + (0 if opened else 3), 27, 26), "case")
+    m.fill(rect(15, top + 3, 18, top + 6), "latch")
+    m.fill(rect(8, 19, 12, 23), "label")
+    return m, {"case": ("steel", 3), "handle": ("ash", 2), "latch": ("brass", 4), "label": ("crimson", 3),
+               "inside": ("ash", 0), "tin": ("steel", 5), "blade": ("steel", 5)}
+
+
+def _stethoscope():
+    """A stethoscope: two earpieces, the tubes running down to join, and
+    one tube on to the chest piece."""
+    m = Mat()
+    for x, y in ((8, 4), (9, 5), (24, 4), (23, 5)):
+        m.set(x, y, ("ear", 0))
+    left = [(10, 6), (10, 7), (10, 8), (11, 9), (11, 10), (12, 11), (13, 12), (14, 13), (15, 14)]
+    right = [(22, 6), (22, 7), (22, 8), (21, 9), (21, 10), (20, 11), (19, 12), (18, 13), (17, 14)]
+    tail = [(16, 15), (16, 16), (15, 17), (14, 18), (13, 19), (13, 20), (14, 21), (15, 22), (17, 22), (19, 22)]
+    for x, y in left + right + tail:
+        m.set(x, y, ("tube", 0))
+        m.set(x + 1, y, ("tube", -1))
+    m.fill(disc(23.5, 22.5, 3.6), "piece")
+    m.fill(disc(23.5, 22.5, 1.8), "piece", 2)
+    return m, {"ear": ("steel", 5), "tube": ("ash", 2), "piece": ("steel", 4)}
+
+
+def _lock_pick():
+    """A lock pick: a ring to hold it by and a thin bent pick."""
+    m = Mat()
+    for x, y in sorted(disc(9.5, 21.5, 3.5) - disc(9.5, 21.5, 1.6)):
+        m.set(x, y, ("metal", 0))
+    for i in range(13):
+        x, y = 12 + i, 20 - (i * 2) // 3
+        m.set(x, y, ("metal", 1))
+        m.set(x, y + 1, ("metal", -1))
+    for x, y in ((25, 11), (26, 11), (26, 10), (27, 12)):
+        m.set(x, y, ("metal", 0))
+    return m, {"metal": ("steel", 4)}
+
+
 KIT_TOOLS = {"large box": lambda: _box(False), "chest": lambda: _box(True), "bag": _bag, "key": _key,
              "lamp": _lamp, "brass lantern": _lantern, "pick-axe": _pick, "expensive camera": _camera,
-             "blindfold": _blindfold}
+             "blindfold": _blindfold, "tinning kit": _tinning_kit, "stethoscope": _stethoscope,
+             "lock pick": _lock_pick}
+
+
+def _laid(word, how=None):
+    m, mats = KIT_TOOLS[word]()
+    if how == "tipped":
+        m = m.rotated(False)
+    elif how == "turned":
+        m = m.flipped()
+    return lay(m, mats)
+
+
+# Each kit tool's variants: other ways the same thing lies.
+TOOL_POSES = {
+    "large box": [lambda: lay(*_open_box(False))],
+    "chest": [lambda: lay(*_open_box(True))],
+    "bag": [lambda: _laid("bag", "tipped"), lambda: pair(_laid("bag"))],
+    "key": [lambda: pair(_laid("key")), lambda: trio(_laid("key"))],
+    "lamp": [lambda: _laid("lamp", "tipped"), lambda: pair(_laid("lamp"))],
+    "brass lantern": [lambda: _laid("brass lantern", "tipped")],
+    "pick-axe": [lambda: _laid("pick-axe", "tipped"), lambda: _laid("pick-axe", "turned")],
+    "expensive camera": [lambda: _laid("expensive camera", "tipped")],
+    "blindfold": [lambda: pair(_laid("blindfold")), lambda: stacked(_laid("blindfold"))],
+    "tinning kit": [lambda: lay(*_tinning_kit(True))],
+    "stethoscope": [lambda: _laid("stethoscope", "tipped")],
+    "lock pick": [lambda: _laid("lock pick", "tipped"), lambda: stacked(_laid("lock pick"))],
+}
 
 
 def kit_tool(word, pose=0):
-    """A tool drawn in the kit; `pose` 1 turned round, 2 leaning (the
-    variants)."""
-    m, mats = KIT_TOOLS[word]()
-    if pose == 1:
-        m = m.flipped()
-    elif pose == 2:
-        box = m.bbox()
-        m = lean(m, max(3, (box[3] - box[1]) // 3))
-    return lay(m, mats).sprite
+    """A tool drawn in the kit; `pose` 1 and 2 its variants (TOOL_POSES),
+    or None for a pose it has not got."""
+    if pose == 0:
+        return _laid(word).sprite
+    poses = TOOL_POSES.get(word, [])
+    laid = poses[pose - 1]() if pose <= len(poses) else None
+    return laid.sprite if laid else None
 
 
 def sprites(tiles):
@@ -698,12 +809,13 @@ def sprites(tiles):
 
 
 def variants(tiles):
-    """The kit's tools turned round and leaning; by appearance."""
+    """The kit's tools other ways (TOOL_POSES); by appearance."""
     cache, out = {}, {}
     for t in tiles:
         a = look(t)
         if t.oclass == "tool" and a in KIT_TOOLS:
             if a not in cache:
-                cache[a] = [kit_tool(a, 1), kit_tool(a, 2)]
-            out[t.key] = cache[a]
+                cache[a] = [v for v in (kit_tool(a, 1), kit_tool(a, 2)) if v is not None]
+            if cache[a]:
+                out[t.key] = cache[a]
     return out

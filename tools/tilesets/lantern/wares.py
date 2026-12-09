@@ -22,8 +22,9 @@ The legend (one character per pixel; `.` and ` ` are transparent):
     S-V  skin 0-3
 
 An object is drawn without its outline; `place()` sets it on the tile --
-centred, standing on the ground line -- and adds the selective outline,
-so every object follows the house style without drawing one.
+grown toward the item box (`grown()`), centred, standing on the ground
+line -- and adds the selective outline, so every object follows the house
+style without drawing one.
 """
 
 import importlib.util
@@ -83,10 +84,71 @@ def bounds(s):
     return min(xs), min(ys), max(xs) + 1, max(ys) + 1
 
 
-def place(s, cx=16, ground=GROUND, dx=0, lit=True):
+# The most a grid object's body grows to: items.ITEM_BOX less the outline
+# place() adds, so a grown object still never crowds a creature on it.
+GROW_BOX = (26, 26)
+# The most it grows by: past this a grid's pixels read as blocks.
+MOST_GROWTH = 1.5
+# Less than this and it stays as drawn.
+LEAST_GROWTH = 1.1
+
+
+def _scale2x(s):
+    """`s` at twice the size, each pixel four, its diagonal edges kept
+    smooth (Scale2x on palette indices)."""
+    w, h = s.w, s.h
+    out = Sprite(2 * w, 2 * h)
+    for y in range(h):
+        for x in range(w):
+            p = s.get(x, y)
+            a = s.get(x, y - 1) if y > 0 else p
+            b = s.get(x + 1, y) if x < w - 1 else p
+            c_ = s.get(x - 1, y) if x > 0 else p
+            d = s.get(x, y + 1) if y < h - 1 else p
+            e0 = e1 = e2 = e3 = p
+            if c_ != b and a != d:
+                e0 = c_ if c_ == a else p
+                e1 = b if a == b else p
+                e2 = c_ if c_ == d else p
+                e3 = b if d == b else p
+            for (dx, dy), v in (((0, 0), e0), ((1, 0), e1), ((0, 1), e2), ((1, 1), e3)):
+                if v is not None:
+                    out.set(2 * x + dx, 2 * y + dy, v)
+    return out
+
+
+def grown(s):
+    """A grid object grown toward GROW_BOX, by up to MOST_GROWTH: drawn at
+    twice its size (Scale2x) and sampled back down to the size it grows
+    to, so no pixel of the drawing is lost and its edges stay clean."""
+    x0, y0, x1, y1 = bounds(s)
+    w, h = x1 - x0, y1 - y0
+    if not w:
+        return s
+    f = min(MOST_GROWTH, GROW_BOX[0] / float(w), GROW_BOX[1] / float(h))
+    if f < LEAST_GROWTH:
+        return s
+    crop = Sprite(w, h)
+    crop.paste(s, -x0, -y0)
+    big = _scale2x(crop)
+    nw, nh = int(w * f), int(h * f)
+    out = Sprite(nw, nh)
+    for y in range(nh):
+        sy = min(2 * h - 1, int((y + 0.5) * 2 / f))
+        for x in range(nw):
+            v = big.get(min(2 * w - 1, int((x + 0.5) * 2 / f)), sy)
+            if v is not None:
+                out.set(x, y, v)
+    return out
+
+
+def place(s, cx=16, ground=GROUND, dx=0, lit=True, grow=True):
     """`s` on a TILE x TILE tile, centred on column `cx`, its lowest pixel
-    on `ground`, lifted to the kit's standard (lift()) and outlined. `dx`
+    on `ground`, grown toward the item box (grown(); not with `grow`
+    False), lifted to the kit's standard (lift()) and outlined. `dx`
     nudges it sideways."""
+    if grow:
+        s = grown(s)
     x0, y0, x1, y1 = bounds(s)
     out = Sprite()
     ox = cx - (x0 + x1) // 2 + dx
@@ -189,6 +251,53 @@ def visible_difference(a, b):
         d = sum((x - y) ** 2 for x, y in zip(COLOURS_RGB[p], COLOURS_RGB[q]))
         n += d > SEEN * SEEN
     return n
+
+
+def _near(s):
+    """{(x, y): colours of `s` within a pixel of (x, y)}."""
+    out = {}
+    for x, y in s.opaque():
+        v = s.get(x, y)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                out.setdefault((x + dx, y + dy), set()).add(v)
+    return out
+
+
+def _alike(p, q):
+    return sum((x - y) ** 2 for x, y in zip(COLOURS_RGB[p], COLOURS_RGB[q])) <= SEEN * SEEN
+
+
+def picture_difference(a, b, slide=3):
+    """How differently two pictures of one thing read at 1x: the pixels of
+    either that find no pixel of a like colour (closer than SEEN) within a
+    pixel of them in the other, with the two slid to where they match
+    best (up to `slide` pixels). A lean of a pixel every few rows, a
+    mirror of a symmetric thing, or a move across the tile scores near
+    nothing; another pose, another arrangement or another detail scores
+    its pixels. visible_difference() counts pixel for pixel instead, so a
+    lean scores high there."""
+    pa = [(x, y, a.get(x, y)) for x, y in a.opaque()]
+    pb = [(x, y, b.get(x, y)) for x, y in b.opaque()]
+    na, nb = _near(a), _near(b)
+    alike = {}
+
+    def unmatched(pts, near, dx, dy):
+        n = 0
+        for x, y, v in pts:
+            cols = near.get((x + dx, y + dy))
+            if not cols or not any(alike.setdefault((v, u), _alike(v, u)) for u in cols):
+                n += 1
+        return n
+    best = None
+    for dy in range(-slide, slide + 1):
+        for dx in range(-slide, slide + 1):
+            n = unmatched(pa, nb, -dx, -dy)
+            if best is not None and n >= best:
+                continue
+            n += unmatched(pb, na, dx, dy)
+            best = n if best is None else min(best, n)
+    return best
 
 
 def leaning(s, k, right=True):

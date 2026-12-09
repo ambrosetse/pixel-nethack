@@ -65,8 +65,9 @@ How it is organized:
               appearances (an object is drawn from those only).
   items.py    objects drawn to the v0.7.0 standard: lay() lights a
               material map with the kit and sets it on the ground,
-              ITEM_BOX, poses for variants, and the sparkle (glint,
-              bubbles) of gold, gems, wands, rings, amulets and potions.
+              ITEM_BOX, the poses and piles of variants, and the sparkle
+              (glint, bubbles) of gold, gems, wands, rings, amulets and
+              potions.
   kinds/*.py  one module per sheet, found by the build; each draws
               godot/tilesets/lantern/<module>.png. A module defines
                 sprites(tiles) -> {key: Sprite, [Sprite, ...] or Anim}

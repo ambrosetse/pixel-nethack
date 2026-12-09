@@ -12,7 +12,7 @@ monster are numbered past the end of its tile files (win/share/tilemap.c),
 so no tileset atlas holds a picture for them and the map shows none.
 """
 
-from items import glint, grid, hold_for, lay, lean, legend
+from items import glint, grid, hold_for, lay, legend, pair, trio
 from kit import Mat
 from shapes import ellipse
 from wares import greyed, look, place, sibling
@@ -206,13 +206,11 @@ GEM_LEG = legend(gem="aAv", crown="cCx")
 
 
 def gem_laid(word, pose=0):
+    """A gem on the tile; `pose` 1 two of it, 2 three (the variants)."""
     m = grid(GEM_ROWS, GEM_LEG, 8, 8)
-    if pose == 1:
-        m = lean(m, 5)
-    elif pose == 2:
-        m = lean(m.flipped(), 5, right=False)
     r, lv = GEM_KIT[word]
-    return lay(m, {"gem": (r, lv), "crown": (r, lv + 1)})
+    laid = lay(m, {"gem": (r, lv), "crown": (r, lv + 1)})
+    return (laid, pair(laid), trio(laid))[pose]
 
 
 def gem(word):
@@ -254,16 +252,14 @@ def gold_anim(pose=0):
 
 
 def pebble_laid(pose=0):
-    """The gray stone: one smooth pebble, lying three ways."""
+    """The gray stone: one smooth pebble; `pose` 1 two, 2 three (the
+    variants). A pale grey, so it stands out on a lit stone floor."""
     m = Mat()
-    rx, ry = ((7.5, 4.5), (6.5, 5), (8, 4))[pose]
-    m.fill(ellipse(16, 20, rx, ry), "stone")
-    for x, y in ((12 + pose, 18), (13 + pose, 18), (12 + pose, 19)):
+    m.fill(ellipse(16, 20, 7.5, 4.5), "stone")
+    for x, y in ((12, 18), (13, 18), (12, 19)):
         m.set(x, y, ("stone", 2))
-    if pose == 2:
-        for x in range(14, 19):
-            m.set(x, 21, ("stone", -1))
-    return lay(m, {"stone": ("stone", 3)})
+    laid = lay(m, {"stone": ("stone", 5)})
+    return (laid, pair(laid), trio(laid))[pose]
 
 
 # Rocks: a few stones of different sizes, three ways.
@@ -280,7 +276,8 @@ def rocks_laid(pose=0):
         for px, py in sorted(ellipse(x, y, rx, ry)):
             m.set(px, py, ("rock%d" % (i % 2), 0))
         m.set(int(x - rx / 2), int(y - ry / 2), ("rock%d" % (i % 2), 2))
-    return lay(m, {"rock0": ("stone", 3), "rock1": ("stone", 2)})
+    # paler than a lit floor, so a pile reads on it
+    return lay(m, {"rock0": ("stone", 5), "rock1": ("stone", 4)})
 
 
 GENERIC = {

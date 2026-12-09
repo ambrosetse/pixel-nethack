@@ -175,13 +175,18 @@ falls back to NetHack's.
 Objects drawn to the kit's standard are in `items.py` (`lay()` lights a
 material map and sets it on the ground; `ITEM_BOX` is the most an object
 fills, smaller than a human so a creature on a pile is never crowded); the
-rest go through `wares.place()`, which lifts them to the kit's ramps, edge
-light, rim light and outline. Gold, gems, wands, rings, amulets and potions
-glint or bubble: a still held for seconds, then three short frames under
-`"frame_ms"`, every variant with its own under `"variant_frames"`. The kit
-objects and every food, gold, rock and gem have two more variants, chosen
-from the appearance only, so look-alikes share them; the tests hold every
-variant of a shuffled appearance apart from every variant of the others.
+rest go through `wares.place()`, which grows them toward that box and lifts
+them to the kit's ramps, edge light, rim light and outline. Gold, gems,
+wands, rings, amulets and potions glint or bubble: a still held for
+seconds, then three short frames under `"frame_ms"`, every variant with its
+own under `"variant_frames"`. The kit objects and every food, gold, rock
+and gem have one to three variants: another pose (a potion on its side, a
+shield lying flat), another arrangement (two or three of it, a stack) or
+another state (a box open, a cloak folded), chosen from the appearance
+only, so look-alikes share them. The tests hold every variant apart from
+the tile's other pictures (`wares.picture_difference`, which sees through a
+lean or a mirror) and every variant of a shuffled appearance apart from
+every variant of the others.
 `lantern_objects_anim.png` (an APNG) plays the sparkle.
 
 ![The Lantern heroes, every role, male above, female below](images/lantern_heroes.png)

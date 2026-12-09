@@ -31,7 +31,7 @@ OBJECT_SHEETS = ("weapons", "armour", "food", "tools", "magic", "stones")
 # The hand-drawn objects, by tile key, and the grid each is.
 HAND_DRAWN = {
     "food": {"corpse": "CORPSE", "meatball": "MEATBALL"},
-    "tools": {"tinning kit": "TINNING_KIT", "magic marker": "MARKER"},
+    "tools": {"magic marker": "MARKER"},
     "stones": {"boulder": "BOULDER"},
 }
 
@@ -48,6 +48,7 @@ SHUFFLED = {
 }
 APART = 24
 APART_LABELS = 12
+VARIANT_APART = items.READS_APART
 
 
 def modules():
@@ -123,9 +124,29 @@ class Objects(unittest.TestCase):
                 owner[pic] = look
 
     def test_variants_are_other_pictures(self):
-        for key, vs in self.variants.items():
-            pics = [tuple(p.px) for p in self.pictures(key)]
-            self.assertEqual(len(set(pics)), len(pics), "%s has a variant the same as another picture" % key)
+        """A variant reads as another picture at 1x -- another pose, another
+        arrangement, another detail -- not a lean or a mirror of the same
+        one: every two pictures of a tile differ in VARIANT_APART pixels by
+        wares.picture_difference."""
+        seen = set()
+        for key in sorted(self.variants):
+            pics = self.pictures(key)
+            sig = tuple(tuple(p.px) for p in pics)
+            if sig in seen:
+                continue
+            seen.add(sig)
+            for i in range(len(pics)):
+                for j in range(i + 1, len(pics)):
+                    n = wares.picture_difference(pics[i], pics[j])
+                    self.assertGreaterEqual(n, VARIANT_APART, "%s: pictures %d and %d read alike (%d pixels)"
+                                            % (key, i, j, n))
+
+    def test_picture_difference_sees_through_a_lean(self):
+        a = wares.place(wares.grid(["0123", "4560", "0123", "4560", "0123", "4560", "0123"]))
+        self.assertLess(wares.picture_difference(a, wares.place(wares.leaning(wares.grid(
+            ["0123", "4560", "0123", "4560", "0123", "4560", "0123"]), 4))), VARIANT_APART)
+        self.assertGreaterEqual(wares.picture_difference(a, wares.place(wares.grid(["0123456012345601"]))),
+                                VARIANT_APART)
 
     def test_unidentified_gives_nothing_away(self):
         """A drawer sees only the appearance: renaming what an object really
@@ -189,16 +210,16 @@ class Objects(unittest.TestCase):
 
 def kit_appearances(mods, tiles):
     """{(object class, appearance): tile key} of every object drawn to the
-    v0.7.0 standard: the magic families but spellbooks, gold and gems,
-    and the kit tables of the other sheets."""
+    v0.7.0 standard: the magic families, gold and gems, and the kit
+    tables of the other sheets."""
     out = {}
     for t in tiles:
         if t.section != "objects":
             continue
         a = dawnlike.appearance(t.name)
-        if ((t.oclass in ("ring", "amulet", "potion", "wand", "scroll", "coin", "gem"))
+        if ((t.oclass in ("ring", "amulet", "potion", "wand", "scroll", "spellbook", "coin", "gem"))
                 or (t.oclass == "weapon" and a in mods["weapons"].KIT_WEAPONS)
-                or (t.oclass == "armor" and a in mods["armour"].KIT_ARMOUR)
+                or (t.oclass == "armor" and (a in mods["armour"].KIT_ARMOUR or a in mods["armour"].KIT_WEAR))
                 or (t.oclass == "tool" and a in mods["tools"].KIT_TOOLS)
                 or (t.oclass == "food" and (t.name in mods["food"].KIT_FOODS or t.name in mods["food"].GRID_FOODS))):
             out.setdefault((t.oclass, a), t.key)
@@ -256,9 +277,25 @@ class KitItems(unittest.TestCase):
         self.assertGreaterEqual(sum(ratios) / len(ratios), 1.25)
         self.assertLess(items.ITEM_BOX[1], kit.BOX[2][1])
 
+    def test_every_object_grows(self):
+        """Not only the kit: every object, wares.place() growing the rest
+        toward the item box, fills clearly more than in v0.6.0, and every
+        one fits the box or was already past it."""
+        old = v060_sizes()
+        ratios = []
+        for t in self.tiles:
+            if t.section != "objects" or t.key not in old:
+                continue
+            x0, y0, x1, y1 = wares.bounds(self.drawn[t.key][0])
+            ow, oh = old[t.key]
+            ratios.append((x1 - x0) * (y1 - y0) / float(ow * oh))
+            if ow <= items.ITEM_BOX[0] and oh <= items.ITEM_BOX[1]:
+                self.assertTrue(items.fits(self.drawn[t.key][0]), "%s is bigger than the item box" % t.key)
+        self.assertGreaterEqual(sum(ratios) / len(ratios), 1.4)
+
     def test_variants(self):
         """The kit objects and every food, gold, rock and gem have 2-4
-        variants (spec R10)."""
+        pictures: their own and 1-3 variants (spec R10)."""
         keys = set(self.kit.values()) | {t.key for t in self.tiles if t.oclass in ("food", "coin", "gem")}
         for key in sorted(keys):
             self.assertIn(len(self.variants.get(key, [])), (1, 2, 3), "%s has no variants" % key)

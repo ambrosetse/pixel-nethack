@@ -26,7 +26,7 @@ Nothing here sees what the object really is, so two objects NetHack shows
 alike can only be drawn alike, and an unidentified one gives nothing away.
 """
 
-from items import bright_spot, bubbles, glint, hold_for, lay, lean
+from items import bright_spot, bubbles, glint, hold_for, lay, pair, stacked
 from kit import LEGEND, Mat
 from palette import c, ramp
 from shapes import disc, ellipse, polygon, rect
@@ -226,13 +226,14 @@ def _stone(m, mats, ramp_name, lv, cut, mark):
 
 
 def ring_laid(word, pose=0):
-    """A ring on the tile; `pose` 1 turned round and leaning left, 2
-    leaning right (the variants)."""
+    """A ring on the tile; `pose` 1 rolled onto its edge, standing with
+    its stone to one side (the variant), or None for a pose a ring has
+    not got."""
     m, mats = ring_map(word)
     if pose == 1:
-        m = lean(m.flipped(), 6, right=False)
-    elif pose == 2:
-        m = lean(m, 6)
+        m = m.rotated(False)
+    elif pose:
+        return None
     return lay(m, mats, ground=27)
 
 
@@ -241,7 +242,8 @@ def ring(word):
 
 
 def ring_anim(word, pose=0):
-    return glint(ring_laid(word, pose), ms=hold_for(word))
+    laid = ring_laid(word, pose)
+    return glint(laid, ms=hold_for(word)) if laid else None
 
 
 # --- amulets ----------------------------------------------------------------------------
@@ -332,18 +334,51 @@ def amulet_map(word):
     return m, mats
 
 
+def _coil(m, cx, cy):
+    """A chain gathered in a coil beside the pendant at (cx, cy), and the
+    run of it to the pendant's bail."""
+    i = 0
+    for ex, ey, rx, ry in ((cx - 8.5, cy - 4.5, 6.5, 4), (cx - 7.5, cy - 5.5, 4, 2.2)):
+        ring_ = ellipse(ex, ey, rx, ry) - ellipse(ex, ey, rx - 1.2, ry - 1.2)
+        for x, y in sorted(ring_):
+            i += 1
+            m.set(x, y, ("chain", (1 if y < ey else -1) if i % 2 else 0))
+    for k, (x, y) in enumerate(((cx - 3, cy - 4), (cx - 2, cy - 5), (cx - 1, cy - 6), (cx, cy - 7))):
+        m.set(x, y, ("chain", 1 if k % 2 else -1))
+
+
+def _trail(m, bx, by):
+    """A chain run out straight from the bail at (bx, by), up and to the
+    right in a slack wave."""
+    import math
+    for i in range(0, 34):
+        t = i / 2.0
+        x = bx + t * 0.9
+        y = by - t * 0.55 + math.sin(t / 2.2) * 1.6
+        m.set(int(round(x)), int(round(y)), ("chain", (1 if i % 4 < 2 else -1)))
+
+
 def amulet_laid(word, pose=0):
-    """An amulet on the tile; `pose` 1 with its chain slack to one side,
-    2 to the other (the variants)."""
+    """An amulet on the tile; `pose` 1 with its chain run out straight
+    to one side, 2 with its chain gathered in a coil beside the pendant (the
+    variants)."""
     m, mats = amulet_map(word)
-    if pose in (1, 2):
-        # only the chain swings; the pendant hangs where it was
-        chain = Mat()
+    if pose == 1:
+        pend = Mat()
         for i, v in enumerate(m.cells):
-            if v is not None and v[0] == "chain":
-                chain.cells[i] = v
-                m.cells[i] = None
-        m = lean(chain, 3, right=pose == 1).paste(m)
+            if v is not None and v[0] != "chain":
+                pend.cells[i] = v
+        m = Mat()
+        _trail(m, 12, 14)
+        m.paste(pend, -4, 0)
+    elif pose == 2:
+        pend = Mat()
+        for i, v in enumerate(m.cells):
+            if v is not None and v[0] != "chain":
+                pend.cells[i] = v
+        m = Mat()
+        _coil(m, 20, 21)
+        m.paste(pend, 4, 0)
     return lay(m, mats, ground=27)
 
 
@@ -466,16 +501,30 @@ def _marks(word, liquid, air):
     return out
 
 
-def potion_map(word):
+def _lying(pts):
+    """Flask points (16 x 22, cork up) turned to lie on the flask's side,
+    cork to the right: 22 x 16."""
+    return {(21 - y, x) for x, y in pts}
+
+
+def potion_map(word, lying=False):
     """(material map, mats) of a potion: its flask by POTION_FLASK, the
-    liquid by POTION_LIQUID, the marks by _marks()."""
+    liquid by POTION_LIQUID, the marks by _marks(). `lying`: the flask on
+    its side, the liquid settled along it."""
     shape = POTION_FLASK.get(word, "round")
     body, neck, cork = _flask(shape)
     m = Mat()
     ox, oy = 8, 6
+    full = len({p for p in body if p[1] >= SURFACE[shape]})
+    if lying:
+        body, neck, cork = _lying(body), _lying(neck), _lying(cork)
+        ox, oy = 5, 10
     inside = {p for p in body if all((p[0] + dx, p[1] + dy) in body for dx, dy in ((1, 0), (-1, 0), (0, 1)))}
     wall = body - inside
     surface = SURFACE[shape]
+    if lying:
+        # the same liquid, settled: the row whose depth holds about as much
+        surface = min(range(0, 17), key=lambda r: abs(len([p for p in body if p[1] >= r]) - full))
     liquid = {p for p in inside if p[1] >= surface} if POTION_LIQUID.get(word) else set()
     air = inside - liquid
     for p in sorted(cork):
@@ -489,11 +538,20 @@ def potion_map(word):
     for (x, y), v in _marks(word, liquid, air).items():
         m.set(x + ox, y + oy, v)
     # the glass's glints: the bulb's lit shoulder and the neck
-    bx = min(x for x, y in body if y == surface + 1) + 1
-    for x, y in ((bx, surface + 1), (bx, surface + 2), (bx + 1, surface)):
-        if (x, y) in inside:
-            m.set(x + ox, y + oy, ("white", 0))
-    m.set(6 + ox, 4 + oy, ("white", 0))
+    if lying:
+        top = min(y for _, y in inside)
+        bx = min(x for x, y in inside if y == top) + 1
+        for x, y in ((bx, top), (bx + 1, top), (bx + 2, top)):
+            if (x, y) in inside:
+                m.set(x + ox, y + oy, ("white", 0))
+        nx, ny = 21 - 4, 6
+    else:
+        bx = min(x for x, y in body if y == surface + 1) + 1
+        for x, y in ((bx, surface + 1), (bx, surface + 2), (bx + 1, surface)):
+            if (x, y) in inside:
+                m.set(x + ox, y + oy, ("white", 0))
+        nx, ny = 6, 4
+    m.set(nx + ox, ny + oy, ("white", 0))
     mats = dict(GLASS)
     mats["liquid"] = POTION_LIQUID.get(word) or ("steel", 1)
     if word == "clear":
@@ -503,14 +561,13 @@ def potion_map(word):
 
 
 def potion_laid(word, pose=0):
-    """A potion laid on the tile; `pose` 0 upright, 1 leaning right,
-    2 leaning left (the variants)."""
-    m, mats = potion_map(word)
-    if pose == 1:
-        m = lean(m, 7)
-    elif pose == 2:
-        m = lean(m, 7, right=False)
-    return lay(m, mats)
+    """A potion laid on the tile; `pose` 0 upright, 1 lying on its side,
+    2 two of it side by side (the variants)."""
+    m, mats = potion_map(word, lying=pose == 1)
+    laid = lay(m, mats)
+    if pose == 2:
+        return pair(laid)
+    return laid
 
 
 def potion(word):
@@ -576,11 +633,11 @@ def scroll_map(word):
 
 
 def scroll_laid(word, pose=0):
-    """A scroll on the tile; `pose` 1 is the scroll turned end for end,
-    2 lying aslant (the variants)."""
+    """A scroll on the tile; `pose` 1 is the scroll lying the other way
+    across the tile, 2 lying aslant (the variants)."""
     m, mats = scroll_map(word)
     if pose == 1:
-        m = m.flipped()
+        m = m.rotated(False)
     elif pose == 2:
         m = _aslant(m)
     return lay(m, mats)
@@ -625,12 +682,13 @@ def mail_map():
 
 
 def mail(pose=0):
-    """The stamped scroll, a sealed letter; `pose` 1 and 2 lie aslant one
-    way and the other (the variants)."""
+    """The stamped scroll, a sealed letter; `pose` 1 lying the other way
+    across the tile, 2 two letters in a pile (the variants)."""
     m, mats = mail_map()
-    if pose:
-        m = lean(m, 3, right=pose == 1)
-    return lay(m, mats).sprite
+    if pose == 1:
+        m = m.rotated(False)
+    laid = lay(m, mats)
+    return (stacked(laid) if pose == 2 else laid).sprite
 
 
 # --- spellbooks -------------------------------------------------------------------------
@@ -655,7 +713,7 @@ BINDINGS = {
     "parchment": 0, "pink": 2, "magenta": 1, "violet": 2, "yellow": 0, "gold": 3, "leathery": 2,
     "thick": 1, "silver": 3, "turquoise": 1, "shining": 0, "dog eared": 0, "light brown": 2,
     "vellum": 1, "wrinkled": 2, "purple": 1, "glittering": 2, "ragged": 1, "stained": 2,
-    "dark brown": 3, "orange": 3, "light green": 2, "dark green": 1, "bronze": 3,
+    "dark brown": 3, "orange": 3, "light green": 2, "dark green": 1, "bronze": 3, "tan": 0,
 }
 
 EMBLEMS = [
@@ -667,96 +725,115 @@ EMBLEMS = [
 ]
 
 
-def spellbook(word):
-    br, bl = BOOK_COLOURS.get(word, ("magic", 2))
-    s = Sprite(20, 18)
-    # pages (the right and bottom edge seen in three-quarter view)
-    for y in range(3, 16):
-        s.set(17, y, c("skin", 3 if y % 2 else 2))
-        s.set(18, y + 1, c("skin", 2))
-    for x in range(3, 18):
-        s.set(x, 16, c("skin", 3 if x % 2 else 2))
-        s.set(x + 1, 17, c("skin", 1))
-    # the cover
-    for y in range(1, 16):
-        for x in range(1, 17):
-            d = 1 if (x < 4 or y < 3) else (-1 if (x > 14 or y > 13) else 0)
-            s.set(x, y, _lv(br, bl + d))
-    # the spine
-    for y in range(1, 16):
-        s.set(1, y, _lv(br, bl - 1))
-        s.set(2, y, _lv(br, bl + 1))
-        s.set(3, y, _lv(br, bl - 1) if y % 4 == 0 else _lv(br, bl))
-    if word in ("plaid", "checkered"):
-        for y in range(2, 15):
-            for x in range(4, 16):
-                if word == "plaid" and (x % 4 == 0 or y % 4 == 0):
-                    s.set(x, y, c("moss", 1))
-                if word == "checkered" and ((x // 2) + (y // 2)) % 2:
-                    s.set(x, y, c("stone", 1))
+def book_map(word):
+    """(material map, mats) of a closed spellbook seen from above at a
+    slant: the cover and spine, the pages' edges below and to the right,
+    the cover's colour and surface by its word, and an emblem and a
+    binding (bands, corner fittings, a clasped strap, a frame)."""
+    from items import kit_colour
+    br, bl = kit_colour(*BOOK_COLOURS.get(word, ("magic", 2)))
+    m = Mat()
+    x0, y0, x1, y1 = 3, 4, 25, 23
+    pages = 1 if word == "thin" else 3 if word == "thick" else 2
+    for y in range(y0 + 2, y1 + pages):
+        for k in range(pages):
+            m.set(x1 + k, y, ("page", 0 if y % 2 else -1))
+    for x in range(x0 + 2, x1 + pages):
+        for k in range(pages):
+            m.set(x, y1 + k, ("page", 0 if x % 2 else -1))
+    m.fill(rect(x0, y0, x1, y1), "cover")
+    for y in range(y0, y1):
+        m.set(x0, y, ("cover", -1))
+        m.set(x0 + 1, y, ("cover", 1))
+        m.set(x0 + 2, y, ("cover", -1 if y % 4 == 0 else 0))
+    mats = {"cover": (br, bl), "page": ("linen", 4), "ink": ("brass", 4)}
+    inner = [(x, y) for y in range(y0 + 2, y1 - 1) for x in range(x0 + 4, x1 - 1)]
+    if word == "plaid":
+        for x, y in inner:
+            if x % 5 == 0 or y % 5 == 0:
+                m.set(x, y, ("mark", 0))
+        mats["mark"] = ("forest", 1)
+    if word == "checkered":
+        for x, y in inner:
+            if (x // 3 + y // 3) % 2:
+                m.set(x, y, ("mark", 0))
+        mats["mark"] = ("ash", 2)
     if word in ("mottled", "stained", "dusty"):
-        for y in range(2, 15):
-            for x in range(4, 16):
-                if (x * 7 + y * 3 + seed(word)) % 9 == 0:
-                    s.set(x, y, _lv(br, bl - 2) if word != "dusty" else c("stone", 5))
+        for x, y in inner:
+            if (x * 7 + y * 3 + seed(word)) % 9 == 0:
+                m.set(x, y, ("mark", 0) if word == "dusty" else ("cover", -2))
+                if word == "stained":
+                    m.set(x + 1, y, ("cover", -2))
+        mats["mark"] = ("linen", 4)
     if word in ("ragged", "dog eared", "wrinkled"):
-        s.set(16, 1, None)
-        s.set(15, 1, None)
-        s.set(16, 2, None)
-        s.set(15, 2, c("skin", 3))
-        s.set(16, 3, c("skin", 2))
+        for x, y in ((x1 - 1, y0), (x1 - 2, y0), (x1 - 1, y0 + 1)):
+            m.set(x, y, None)
+        m.set(x1 - 2, y0 + 1, ("page", 1))
+        m.set(x1 - 1, y0 + 2, ("page", 0))
         if word == "ragged":
-            for x in (6, 10, 13):
-                s.set(x, 15, None)
+            for x in (8, 13, 19):
+                m.set(x, y1 - 1, None)
+                m.set(x + 1, y1 - 1, None)
         if word == "wrinkled":
-            for x, y in ((6, 5), (7, 6), (9, 9), (10, 10), (12, 7)):
-                s.set(x, y, _lv(br, bl - 1))
+            for x, y in ((8, 8), (9, 9), (12, 14), (13, 15), (17, 10), (18, 11), (20, 18)):
+                m.set(x, y, ("cover", -2))
     if word in ("glittering", "shining"):
-        for x, y in ((6, 4), (12, 6), (9, 11), (14, 12), (5, 13)):
-            s.set(x, y, c("white", 0))
-    if word == "thin":
-        for x in range(0, 20):
-            s.set(x, 15, None)
-            s.set(x, 16, None) if x > 1 else None
+        for x, y in ((8, 7), (17, 9), (12, 15), (21, 18), (7, 20), (22, 7)):
+            m.set(x, y, ("white", 0))
     if word == "papyrus":
-        for y in range(2, 15, 2):
-            for x in range(4, 16):
-                s.set(x, y, c("gold", 1))
+        for x, y in inner:
+            if y % 2 == 0:
+                m.set(x, y, ("cover", -2))
     if word not in ("plain", "paperback", "thin", "papyrus", "dull", "checkered", "plaid"):
         h = seed(word)
-        em = EMBLEMS[h % len(EMBLEMS)]
-        ink = c("gold", 3) if br not in ("gold",) else c("earth", 1)
-        for dx, dy in em:
-            s.set(10 + dx, 8 + dy, ink)
+        if br == "brass":
+            mats["ink"] = ("umber", 1)
+        cx, cy = 15, 13
+        for dx, dy in EMBLEMS[h % len(EMBLEMS)]:
+            m.set(cx + dx, cy + dy, ("ink", 0))
         band = BINDINGS.get(word, (h >> 4) % 4)
         if band == 0:
-            for x in range(4, 17):
-                s.set(x, 3, ink)
-                s.set(x, 13, ink)
+            for x in range(x0 + 3, x1):
+                m.set(x, y0 + 3, ("ink", 0))
+                m.set(x, y1 - 4, ("ink", 0))
         elif band == 1:
-            for x, y in ((15, 1), (16, 1), (16, 2), (15, 15), (16, 15), (16, 14),
-                         (14, 1), (16, 3), (14, 15), (16, 13)):
-                s.set(x, y, ink)
+            for x, y in ((x1 - 1, y0), (x1 - 2, y0), (x1 - 3, y0), (x1 - 1, y0 + 1), (x1 - 1, y0 + 2),
+                         (x1 - 1, y1 - 1), (x1 - 2, y1 - 1), (x1 - 3, y1 - 1), (x1 - 1, y1 - 2), (x1 - 1, y1 - 3)):
+                m.set(x, y, ("ink", 0))
         elif band == 2:
-            for x in range(12, 19):
-                for y in (7, 8, 9):
-                    s.set(x, y, c("earth", 1 if y != 7 else 2))
-            for x, y in ((13, 7), (14, 7), (13, 9), (14, 9), (13, 8)):
-                s.set(x, y, c("gold", 3))
+            m.fill(rect(19, 11, x1 + 3, 16), "strap")
+            m.fill(rect(20, 12, 23, 15), "ink")
+            mats["strap"] = ("umber", 1)
         else:
-            for x in range(4, 16):
-                s.set(x, 2, ink)
-                s.set(x, 14, ink)
-            for y in range(2, 15):
-                s.set(4, y, ink)
-                s.set(15, y, ink)
+            for x in range(x0 + 4, x1 - 1):
+                m.set(x, y0 + 2, ("ink", 0))
+                m.set(x, y1 - 2, ("ink", 0))
+            for y in range(y0 + 2, y1 - 1):
+                m.set(x0 + 4, y, ("ink", 0))
+                m.set(x1 - 2, y, ("ink", 0))
     if word == "paperback":
-        for x in range(5, 15):
-            s.set(x, 5, c("white", 0))
-            s.set(x, 7, c("stone", 5))
-        for x in range(6, 13):
-            s.set(x, 11, c("blood", 2))
-    return place(s)
+        for x in range(8, 21):
+            m.set(x, 8, ("white", 0))
+            m.set(x, 10, ("cover", 2))
+        for x in range(9, 18):
+            m.set(x, 17, ("mark", 0))
+        mats["mark"] = ("crimson", 3)
+    return m, mats
+
+
+def book_laid(word, pose=0):
+    """A spellbook on the tile; `pose` 1 lying the other way round (the
+    variant), or None."""
+    m, mats = book_map(word)
+    if pose == 1:
+        m = m.rotated(False)
+    elif pose:
+        return None
+    return lay(m, mats)
+
+
+def spellbook(word):
+    return book_laid(word).sprite
 
 
 # --- wands ------------------------------------------------------------------------------
@@ -941,7 +1018,7 @@ def wand_anim(word, pose=0):
 # Families with their variants (two more poses of the same appearance) and
 # their sparkle: word -> Anim of a pose.
 ANIMATED = {"ring": ring_anim, "amulet": amulet_anim, "potion": potion_anim, "wand": wand_anim}
-POSED = {"scroll": scroll_laid}
+POSED = {"scroll": scroll_laid, "spellbook": book_laid}
 POSES = (1, 2)
 
 
@@ -958,7 +1035,8 @@ def _pic(oclass, a, pose=0):
     if oclass == "scroll" and a == "stamped":
         return mail(pose)
     if oclass in POSED:
-        return POSED[oclass](a, pose).sprite
+        laid = POSED[oclass](a, pose)
+        return laid.sprite if laid else None
     return _still(oclass, a) if pose == 0 else None
 
 
@@ -983,4 +1061,5 @@ def variants(tiles):
     """The other poses of rings, amulets, potions, wands and scrolls, each
     animated like its tile; by appearance, so look-alikes share them."""
     per = [_each(tiles, p) for p in POSES]
-    return {k: [d[k] for d in per] for k in per[0]}
+    out = {k: [d[k] for d in per if k in d] for k in per[0]}
+    return {k: v for k, v in out.items() if v}

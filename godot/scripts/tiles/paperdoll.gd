@@ -20,6 +20,8 @@ const DRAWN_SLOTS: Array[String] = ["boots", "body", "shirt", "gloves", "cloak",
 	"helmet", "weapon"]
 ## A layer drawn from another slot's item: the back of the cloak.
 const LAYER_SLOT := {"cloak_back": "cloak"}
+## The entry of "order" where the body is drawn; without it, the body is first.
+const BASE := "base"
 ## Looks kept at most; the cache starts again past this.
 const CACHE_MAX := 64
 
@@ -108,7 +110,8 @@ func hero_texture(tileset: MapTileset, hero_tile: int) -> Texture2D:
 
 ## The layers the outfit draws, back to front, as "layer:family": one per
 ## entry of the paperdoll's order whose slot holds an item with a family
-## and a set for it. A two-handed weapon draws no shield; a shirt shows
+## and a set for it, and BASE where the body is drawn (first, where the
+## order does not place it). A two-handed weapon draws no shield; a shirt shows
 ## only without body armour or a cloak over it.
 func outfit_layers(tileset: MapTileset) -> PackedStringArray:
 	var families := {}
@@ -124,7 +127,13 @@ func outfit_layers(tileset: MapTileset) -> PackedStringArray:
 	if families.has("body") or families.has("cloak"):
 		families.erase("shirt")
 	var out := PackedStringArray()
-	for layer in tileset.paperdoll_order():
+	var order := tileset.paperdoll_order()
+	if not BASE in order:
+		out.append(BASE)
+	for layer in order:
+		if layer == BASE:
+			out.append(BASE)
+			continue
 		var slot: String = LAYER_SLOT.get(layer, layer)
 		if not families.has(slot):
 			continue
@@ -134,13 +143,16 @@ func outfit_layers(tileset: MapTileset) -> PackedStringArray:
 	return out
 
 
-## One strip holding every body frame with frame k of each layer drawn over
-## frame k of the body, in order.
+## One strip holding every body frame: frame k of the body and of each
+## layer, drawn in the order `layers` gives.
 func _compose(tileset: MapTileset, hero_tile: int, layers: PackedStringArray,
 		key: String) -> PaperdollLook:
 	var body := tileset.paperdoll_body(hero_tile)
 	var sets: Array[Dictionary] = []
 	for entry in layers:
+		if entry == BASE:
+			sets.append(body)
+			continue
 		var parts := entry.split(":", true, 1)
 		sets.append(tileset.paperdoll_layer(parts[0], parts[1]))
 	var size := tileset.tile_size
@@ -155,7 +167,6 @@ func _compose(tileset: MapTileset, hero_tile: int, layers: PackedStringArray,
 		var cells: Array = body.get(action, [])
 		for i in cells.size():
 			var at := Vector2i((int(spans[action][0]) + i) * size, 0)
-			tileset.paperdoll_draw(strip, cells[i], at, false)
 			for set in sets:
 				var own: Array = set.get(action, [])
 				if i < own.size():

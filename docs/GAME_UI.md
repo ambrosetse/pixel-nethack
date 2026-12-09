@@ -381,7 +381,7 @@ otherwise the hero is its own tile, as before.
 
 ```json
 "paperdoll": {
-  "order": ["cloak_back", "boots", "body", "gloves", "cloak", "shield", "helmet", "weapon"],
+  "order": ["cloak_back", "base", "shirt", "boots", "body", "gloves", "cloak", "shield", "helmet", "weapon"],
   "bodies": {"valkyrie,female": {"idle": [[7, 0, 0], ...], "walk": [...], "attack": [...],
                                  "hurt": [...], "death": [...], "frame_ms": [800, 520, 130, 520]}},
   "layers": {"body": {"plate": {...}}, "cloak": {"cloak": {...}}, "cloak_back": {"cloak": {...}}},
@@ -390,9 +390,11 @@ otherwise the hero is its own tile, as before.
 }
 ```
 
-- `"order"`: the layers, back to front. `"cloak_back"` is the part of the
-  cloak drawn behind the body, from the cloak slot's item; a `"shirt"` entry
-  draws only with no body armour or cloak worn.
+- `"order"`: the layers, back to front. `"base"` marks where the body is
+  drawn; without it the body is drawn first. `"cloak_back"` is the part of
+  the cloak drawn behind the body (so it goes before `"base"`), from the
+  cloak slot's item; a `"shirt"` entry draws only with no body armour or
+  cloak worn.
 - `"bodies"`: `{hero tile key: set}`, one per role and gender.
 - `"layers"`: `{layer: {family: set}}`, a layer being a slot or `"cloak_back"`.
 - `"families"`: `{slot: {object tile key: family}}`, by the item's appearance
@@ -404,7 +406,7 @@ otherwise the hero is its own tile, as before.
   counts (4, 4, 2, 1, 3), and an optional `"frame_ms"` for the idle frames
   (without it, the hero tile's own timing applies). A layer frame is a whole
   cell, lined up with the body frame of the same index; frame k of the
-  composed hero is frame k of the body with frame k of each layer over it.
+  composed hero is frame k of the body and of each layer, drawn in order.
 
 The slots drawn are `boots`, `body`, `shirt`, `gloves`, `cloak`, `shield`,
 `helmet` and `weapon`. They come from the engine: each item of
@@ -832,7 +834,8 @@ when tracking is lost, items keeping per-cell variants, objects sparkling
 out of step, icons on variant 0 frame 0, `reduced` and `off`, and the cost
 of a full map. `paperdoll_test` loads `godot/tests/tiles/fixtures/paperdoll.json`
 with a sheet it paints so each pixel names its layer and frame, and checks
-the reader, the drawing order and frame alignment, a two-handed weapon
+the reader, the drawing order and frame alignment, `"base"` placing the
+body among the layers, a two-handed weapon
 hiding the shield, an item with no family drawing nothing, the polymorph
 and no-paperdoll fallbacks, the portrait, the cache (an outfit composed
 once), the slots, and the hero on the map idling, acting, changing gear

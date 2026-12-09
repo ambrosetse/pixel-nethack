@@ -308,15 +308,27 @@ func _check_portrait() -> void:
 	await _frames()
 	var icon: TextureRect = bar.find_child("Portrait", true, false).get_child(0)
 	_check(bar.hero_tile() == hero, "the portrait shows the hero's tile")
-	_check(_same_tile(icon.texture, Tilesets.current().tile_texture(hero)),
-			"in the chosen tileset (%s)" % Tilesets.current_id())
+	var chosen := Tilesets.current()
+	_check(_same_tile(icon.texture, _expected_portrait(game, chosen, hero)),
+			"in the chosen tileset (%s, %s)" % [Tilesets.current_id(),
+			"composed" if chosen.has_paperdoll_body(hero) else "own tile"])
 	Tilesets.select("nethack", self)
 	await _frames()
-	_check(_same_tile(icon.texture, Tilesets.get_tileset("nethack").tile_texture(hero)),
-			"and follows a tileset change")
+	var plain := Tilesets.get_tileset("nethack")
+	_check(not plain.has_paperdoll_body(hero)
+			and _same_tile(icon.texture, plain.tile_texture(hero)),
+			"and follows a tileset change, to a set without a paperdoll: the hero's own tile")
 	Tilesets.select(Tilesets.DEFAULT, self)
 	game.queue_free()
 	await _frames()
+
+
+## What the portrait should show: the hero composed in the game's paperdoll
+## where the tileset has a body for the hero's tile, else the hero's own tile.
+func _expected_portrait(game: Node, tileset: MapTileset, hero: int) -> Texture2D:
+	var doll: Paperdoll = game.paperdoll
+	return doll.hero_texture(tileset, hero) if tileset.has_paperdoll_body(hero) \
+			else tileset.tile_texture(hero)
 
 
 func _same_tile(a: Texture2D, b: Texture2D) -> bool:

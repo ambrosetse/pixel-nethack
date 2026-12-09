@@ -235,6 +235,11 @@ func _on_game_menu_choice(command: String) -> void:
 	if command == GameMenuDialog.SETTINGS:
 		open_settings()
 		return
+	if command == GameMenuDialog.EQUIPMENT:
+		var game := session.get_parent() if session else null
+		if game and game.has_method("open_equipment"):
+			game.open_equipment()
+		return
 	if session and _awaiting_command and session.is_running():
 		_awaiting_command = false
 		session.send_keys(command)

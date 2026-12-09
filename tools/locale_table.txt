@@ -74,6 +74,23 @@ Help|說明|帮助|도움말|ヘルプ
 Discoveries|已發現物品|已发现物品|발견한 물건|発見済みのアイテム
 Save and quit|存檔並離開|保存并退出|저장 후 종료|セーブして終了
 Resume|繼續遊戲|继续游戏|계속하기|再開
+Equipment|裝備|装备|장비|装備
+Back|返回|返回|뒤로|戻る
+empty|空|空|비어 있음|なし
+Tap a slot to read its item.|點一下欄位即可查看物品。|点一下栏位即可查看物品。|칸을 누르면 물건 설명을 볼 수 있습니다.|枠をタップするとアイテムの説明が見られます。
+Helmet|頭盔|头盔|투구|兜
+Cloak|斗篷|斗篷|망토|クローク
+Body armour|身體護甲|身体护甲|갑옷|鎧
+Shirt|襯衫|衬衫|셔츠|シャツ
+Second weapon|副手武器|副手武器|보조 무기|副武器
+Shield|盾牌|盾牌|방패|盾
+Alternate weapon|備用武器|备用武器|예비 무기|予備の武器
+Gloves|手套|手套|장갑|小手
+Left ring|左手戒指|左手戒指|왼손 반지|左手の指輪
+Right ring|右手戒指|右手戒指|오른손 반지|右手の指輪
+Boots|靴子|靴子|장화|靴
+Blindfold|眼罩|眼罩|눈가리개|目隠し
+Saddle|鞍|鞍|안장|鞍
 On|開|开|켜짐|オン
 Reduced|減少|减少|줄임|控えめ
 Off|關|关|꺼짐|オフ
@@ -300,7 +317,7 @@ name a monster, specific object, or type of object|為怪物、特定物品或�
 same as call; name a monster or object or object type|與 call 相同；為怪物、物品或物品種類命名|与 call 相同；为怪物、物品或物品种类命名|call과 같음; 괴물, 물건, 물건 종류에 이름 붙이기|call と同じ。怪物、物体、物体の種類に名前を付ける
 show all equipment in use|顯示所有使用中的裝備|显示所有使用中的装备|사용 중인 모든 장비 보기|使用中の装備をすべて表示
 show the weapon currently wielded|顯示目前揮舞的武器|显示当前挥舞的武器|장비 중인 무기 보기|装備中の武器を表示
-show the armor currently worn|顯示目前穿著的防具|显示当前穿着的防具|착용 중인 방어구 보기|着ている防具を表示
+show your equipment: the hero in their gear, and every slot|顯示裝備：身穿裝備的角色與每個欄位|显示装备：身穿装备的角色与每个栏位|장비 보기: 장비를 갖춘 영웅과 모든 칸|装備を表示：装備した姿とすべての枠
 show the ring(s) currently worn|顯示目前戴著的戒指|显示当前戴着的戒指|끼고 있는 반지 보기|はめている指輪を表示
 show the amulet currently worn|顯示目前配戴的護身符|显示当前佩戴的护身符|착용 중인 부적 보기|着けている魔除けを表示
 show the tools currently in use|顯示目前使用中的工具|显示当前使用中的工具|사용 중인 도구 보기|使用中の道具を表示

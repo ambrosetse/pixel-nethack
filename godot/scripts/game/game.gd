@@ -66,6 +66,8 @@ var picking_position := false
 var _position_next := false
 var catalogue := CommandCatalogue.new()
 var _local_dialog: PromptDialogBase
+## The Equipment view while it is open.
+var equipment: EquipmentDialog
 var _player_name := ""
 var _playground := DEFAULT_PLAYGROUND
 var _snap_camera := true
@@ -317,6 +319,8 @@ func run_command(id: String) -> void:
 	if e["kind"] == "local":
 		if id == "log":
 			hud.message_log.toggle_log()
+		elif id == "seearmor":
+			open_equipment()
 		return
 	if not awaiting_command or not session.is_running() or is_instance_valid(_local_dialog):
 		return
@@ -371,9 +375,26 @@ func _send_direction(d: Vector3i, e: Dictionary) -> void:
 	_send(str(e["id"]), str(e["keys"]) + key, cell)
 
 
-## Close what this scene shows over the map (a direction asked here, the
-## command panel, a position pick); false when there was nothing.
+## Open the Equipment view over the game. It sends NetHack nothing, so the
+## game waits underneath as it was.
+func open_equipment() -> void:
+	if is_instance_valid(equipment) and not equipment.is_finished():
+		return
+	hud.close_panel()
+	var tile := map_view.tile_at(map_view.hero_cell())
+	equipment = EquipmentDialog.new().setup(paperdoll, map_view.tileset, tile)
+	equipment.name = "Equipment"
+	dialogs.add_child(equipment)
+
+
+## Close what this scene shows over the map (the Equipment view, a direction
+## asked here, the command panel, a position pick); false when there was
+## nothing.
 func close_overlay() -> bool:
+	if is_instance_valid(equipment) and not equipment.is_finished():
+		equipment.cancel()
+		equipment = null
+		return true
 	if is_instance_valid(_local_dialog) and not _local_dialog.is_finished():
 		_local_dialog.cancel()
 		_local_dialog = null
@@ -507,6 +528,9 @@ func _on_game_ended(_status: int, game_over: bool, saved: bool) -> void:
 	if is_instance_valid(_local_dialog):
 		_local_dialog.dismiss()
 	_local_dialog = null
+	if is_instance_valid(equipment):
+		equipment.dismiss()
+	equipment = null
 	hud.close_panel()
 	if game_over:
 		hud.quick_bar.forget_game()

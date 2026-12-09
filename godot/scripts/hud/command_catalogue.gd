@@ -136,7 +136,8 @@ func entries() -> Array:
 		_x("name", ITEMS, "call", tr("Name"), tr("same as call; name a monster or object or object type"), "pen"),
 		_k("seeall", "*", ITEMS, "equipment", tr("In use"), tr("show all equipment in use")),
 		_k("seeweapon", ")", ITEMS, "tile:long sword", tr("Weapon"), tr("show the weapon currently wielded"), "eye"),
-		_k("seearmor", "[", ITEMS, "tile:leather armor", tr("Armour"), tr("show the armor currently worn"), "eye"),
+		_local("seearmor", "", ITEMS, "tile:leather armor", tr("Armour"),
+				tr("show your equipment: the hero in their gear, and every slot"), ["seearmor"], "eye"),
 		_k("seerings", "=", ITEMS, "tile:wooden / adornment", tr("Rings"), tr("show the ring(s) currently worn"), "eye"),
 		_k("seeamulet", "\"", ITEMS, "tile:circular / amulet of ESP", tr("Amulet"), tr("show the amulet currently worn"), "eye"),
 		_k("seetools", "(", ITEMS, "tile:pick-axe", tr("Tools"), tr("show the tools currently in use"), "eye"),
@@ -223,8 +224,8 @@ func _dir(id: String, prefix: String, group: String, icon: String, label: String
 
 ## Handled by the interface, not sent to NetHack.
 func _local(id: String, keys: String, group: String, icon: String, label: String, desc: String,
-		nh: Array = []) -> Dictionary:
-	return _entry(id, "local", keys, "", group, icon, label, desc, "", nh, keys)
+		nh: Array = [], badge := "") -> Dictionary:
+	return _entry(id, "local", keys, "", group, icon, label, desc, badge, nh, keys)
 
 
 func _entry(id: String, kind: String, keys: String, ext: String, group: String, icon: String,

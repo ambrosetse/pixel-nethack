@@ -31,11 +31,13 @@ handling. On desktop, letters choose menu items, Enter accepts and Esc
 cancels. `PromptRouter.is_dialog_open()` tells the rest of the interface
 whether a dialog is open. The Android back button first closes a dialog,
 then what the game scene shows over the map (the command panel, its own
-direction dialog, a position pick: nodes in the `closes_on_back` group, by
+direction dialog, the Equipment view, a position pick: nodes in the
+`closes_on_back` group, by
 `close_overlay()`), and only then opens the game menu.
 
 A **Menu** button in the top-right corner (also opened by the Android back
-button) opens Inventory, Help, Discoveries, **Settings** (the Settings view, over
+button) opens Inventory, **Equipment** (the Equipment view, over the game; see
+[GAME_UI.md](GAME_UI.md#equipment-view)), Help, Discoveries, **Settings** (the Settings view, over
 the game: tileset, animations and UI style; see [GAME_UI.md](GAME_UI.md#tilesets)) and
 **Save and quit**. **Save and
 quit** sends NetHack's own save command, `S`.

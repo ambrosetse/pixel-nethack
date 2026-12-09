@@ -435,6 +435,31 @@ shows at once.
 | `PaperdollLook.texture`, `count(action)`, `region(action, i)`, `icon(action, i)` | The strip, how many frames an action has, a frame's region, a frame as a texture. |
 | `MapTileset.has_paperdoll()`, `paperdoll_order()`, `paperdoll_body(tile)`, `paperdoll_layer(layer, family)`, `paperdoll_family(slot, tile)`, `paperdoll_two_handed(family)` | The map file's paperdoll, read. |
 
+### Equipment view
+
+`scripts/dialogs/equipment_dialog.gd` (`EquipmentDialog`) shows what the
+hero wears. It opens from **Equipment** in the game menu and from the
+**Armour** command (`seearmor`, a `local` command: the button opens the view
+instead of sending `[`; the `[` key still goes to NetHack). Back, Esc or the
+Android back button closes it.
+
+- **The hero**, large: the composed hero (`Paperdoll.look()`) at the largest
+  whole-number scale up to 192 px (at least 96 px), drawn with nearest
+  filtering, playing its idle frames by the body's `frame_ms`, else the hero
+  tile's timing, else 0.55 s a frame. With animation `off` it stands on idle
+  frame 0; `reduced` idles as every creature does. With no paperdoll in the
+  tileset, or a polymorphed hero, it is the hero's own tile.
+- **Every slot** in `Paperdoll.SLOTS` order, rings and amulet included: the
+  slot's name, the item's icon from the chosen tileset and its inventory
+  text, or "empty". It follows `Paperdoll.changed`, so a change shows while
+  it is open.
+- **Tapping a slot** shows the item's full inventory line (`a - a +1 long
+  sword (weapon in hand)`) below the list. The view has no actions and
+  sends NetHack nothing; the game waits underneath.
+
+The hero sits beside the list on a screen wider than tall, and above it on
+a phone held upright; the list scrolls.
+
 ## Languages
 
 NetHack's text is translated where it is shown, never in the session's
@@ -771,6 +796,7 @@ godot --headless --path godot -s res://tests/game/terrain_animator_test.gd
 godot --headless --path godot -s res://tests/game/map_look_test.gd
 godot --headless --path godot -s res://tests/tiles/tileset_test.gd
 godot --headless --path godot -s res://tests/tiles/paperdoll_test.gd
+godot --headless --path godot -s res://tests/dialogs/equipment_view_test.gd
 python3 tools/tilesets/dawnlike.py check
 python3 tools/tilesets/dcss.py check
 python3 tools/tilesets/lantern/lantern.py check
@@ -844,3 +870,12 @@ and standing still with animation `off`. The smoke test checks the engine's
 `test_lantern_creatures.py` and `test_lantern_objects.py` test the
 generator: its palette and check rules, its walls, variants and frames,
 its creatures and its objects.
+
+`equipment_view_test` opens the Equipment view on the paperdoll test's
+fixture map and checks every slot in order with its item or "empty", a
+tapped slot's full line, Back and Esc, the live update on an equipment
+change, the composed hero at a whole-number scale idling (still with
+animation off), the hero's own tile with no paperdoll and while
+polymorphed, the view on screen at 720x1280, 1280x720 and 1920x1080 in both
+styles, the slot names in all five languages, and that the game menu and
+the Armour command open it without sending NetHack anything.

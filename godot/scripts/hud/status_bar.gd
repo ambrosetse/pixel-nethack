@@ -2,9 +2,17 @@
 ## signals. Values collect as they arrive and are shown on status_flushed,
 ## in English as NetHack sent them; only what is shown is translated. In the
 ## Painted style a framed portrait of the hero, the hero's tile in the chosen
-## tileset, stands at the left.
+## tileset, stands at the left. Beside the bars, a food icon shows NetHack's
+## hunger state; tapping it asks for help.
 class_name StatusBar
 extends PanelContainer
+
+## The hunger indicator was tapped.
+signal hunger_pressed
+## The hero became Hungry, Weak or Fainting from a lesser state: the toast's text.
+signal hunger_alert(text: String)
+## The hunger state shown changed; "" is not hungry.
+signal hunger_changed(state: String)
 
 ## The portrait's side, frame included.
 const PORTRAIT_SIZE := 64
@@ -24,6 +32,17 @@ var _conditions: Label
 var _portrait: PanelContainer
 var _portrait_icon: TextureRect
 var _hero_tile := -1
+var _hunger: Button
+var _hunger_tween: Tween
+var _hunger_state := ""
+var _hunger_seen := false
+var _hunger_pulse := 0.0
+
+## The hunger states that raise a toast when the hero gets worse into them.
+const HUNGER_ALERTS := ["Hungry", "Weak", "Fainting"]
+## How bad each hunger state is; waking from a faint is no worse.
+const HUNGER_SEVERITY := {"Satiated": 0, "": 1, "Hungry": 2, "Weak": 3, "Fainting": 4,
+		"Fainted": 4, "Starved": 5}
 
 
 func _ready() -> void:
@@ -62,6 +81,17 @@ func _ready() -> void:
 	_pw_bar = pw[0]
 	_pw_label = pw[1]
 	bars.add_child(pw[2])
+	_hunger = Button.new()
+	_hunger.name = "Hunger"
+	_hunger.flat = true
+	_hunger.focus_mode = Control.FOCUS_NONE
+	_hunger.custom_minimum_size = Vector2(48, 28)
+	var food := CommandIcons.texture("food").get_image()
+	food.resize(CommandIcons.SIZE * 2, CommandIcons.SIZE * 2, Image.INTERPOLATE_NEAREST)
+	_hunger.icon = ImageTexture.create_from_image(food)
+	_hunger.add_theme_constant_override("h_separation", 4)
+	_hunger.pressed.connect(func(): hunger_pressed.emit())
+	bars.add_child(_hunger)
 	_fields = Label.new()
 	_fields.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_fields)
@@ -140,15 +170,86 @@ func refresh() -> void:
 	_append(parts, "$", "gold")
 	_append(parts, tr("T:"), "time")
 	_fields.text = "   ".join(parts)
+	_show_hunger()
 	var flags: PackedStringArray = []
-	for key in ["hunger", "cap"]:
-		if str(values.get(key, "")) != "":
-			flags.append(GameText.t(str(values[key])))
+	if str(values.get("cap", "")) != "":
+		flags.append(GameText.t(str(values["cap"])))
 	for c in conditions:
 		flags.append(GameText.condition(c))
 	_conditions.text = " ".join(flags)
 	_conditions.visible = not flags.is_empty()
 	show_hero()
+
+
+## How a hunger state looks under an animation mode: its colour, the word
+## shown beside the icon ("" when not hungry), and the pulse's period in
+## seconds (0 for none). `state` is NetHack's hunger field: "" is not hungry.
+static func hunger_look(state: String, mode: String) -> Dictionary:
+	var colour := Color(DialogStyle.MUTED, 0.75)
+	var pulse := 0.0
+	match state:
+		"Satiated":
+			colour = Color("#7cc47a")
+		"Hungry":
+			colour = Color("#e8b33c")
+		"Weak":
+			colour = Color("#f07c2c")
+			pulse = 1.6
+		"Fainting", "Fainted":
+			colour = Color("#e8423a")
+			pulse = 0.6
+		"Starved":
+			colour = Color("#e8423a")
+	if mode == "off":
+		pulse = 0.0
+	elif mode == "reduced":
+		pulse *= 2.0
+	return {"colour": colour, "word": GameText.t(state) if state != "" else "", "pulse": pulse}
+
+
+## The hunger state shown: NetHack's field, "" when not hungry.
+func hunger_state() -> String:
+	return _hunger_state
+
+
+## The indicator, for tests.
+func hunger_button() -> Button:
+	return _hunger
+
+
+## The indicator's pulse period in seconds, 0 when it does not pulse.
+func hunger_pulse() -> float:
+	return _hunger_pulse
+
+
+func _show_hunger() -> void:
+	var state := str(values.get("hunger", ""))
+	var worse: bool = HUNGER_SEVERITY.get(state, 1) > HUNGER_SEVERITY.get(_hunger_state, 1)
+	if worse and _hunger_seen and state in HUNGER_ALERTS:
+		hunger_alert.emit(tr("Hunger: %s") % GameText.t(state))
+	var changed := state != _hunger_state
+	_hunger_state = state
+	_hunger_seen = _hunger_seen or values.has("hunger")
+	if changed:
+		hunger_changed.emit(state)
+	var look := hunger_look(state, AnimationSettings.mode())
+	_hunger.text = look["word"]
+	_hunger.tooltip_text = tr("Hunger")
+	var colour: Color = look["colour"]
+	for item in ["icon_normal_color", "icon_hover_color", "icon_pressed_color",
+			"icon_hover_pressed_color", "icon_focus_color", "font_color", "font_hover_color",
+			"font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		_hunger.add_theme_color_override(item, colour)
+	if look["pulse"] != _hunger_pulse:
+		_hunger_pulse = look["pulse"]
+		if _hunger_tween:
+			_hunger_tween.kill()
+			_hunger_tween = null
+		_hunger.modulate.a = 1.0
+		if _hunger_pulse > 0.0:
+			_hunger_tween = _hunger.create_tween().set_loops()
+			_hunger_tween.tween_property(_hunger, "modulate:a", 0.4, _hunger_pulse / 2.0)
+			_hunger_tween.tween_property(_hunger, "modulate:a", 1.0, _hunger_pulse / 2.0)
 
 
 ## Branch, NetHack's own level name, and the depth when that name does not

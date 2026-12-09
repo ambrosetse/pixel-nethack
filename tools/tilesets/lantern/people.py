@@ -393,9 +393,10 @@ def _perp(d):
     return (1, 0) if dx * dy < 0 else (-1, 0)
 
 
-def weapon(m, kind, hand, d):
-    """Draw weapon `kind` held at `hand`, pointing along `d`."""
-    spec = WEAPONS[kind]
+def weapon(m, kind, hand, d, spec=None):
+    """Draw weapon `kind` held at `hand`, pointing along `d`; `spec`, if
+    given, is the weapon's own segments instead of WEAPONS[kind]."""
+    spec = spec or WEAPONS[kind]
     hx, hy = hand
     dx, dy = d
     px, py = _perp(d)
@@ -781,7 +782,7 @@ def _arms(m, look, p, arm_slot, hands):
         if side == "l":
             ex = 31 - ex - 1
         dx, dy = p["rhand"] if side == "r" else p["lhand"]
-        if kind in ("down", "slack"):
+        if kind in ("down", "slack") and not look.get("doll"):
             ex += (1 if female else 0) * (1 if side == "r" else -1)
         ex, ey = ex + dx + lean, ey + dy + drop
         if kind == "struck" and side == "r":

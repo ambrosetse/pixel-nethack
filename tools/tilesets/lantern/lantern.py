@@ -71,6 +71,14 @@ How it is organized:
   monster_preview.py  the monster previews: a still with every variant,
               and an animation;
   hero_preview.py     the heroes: a still, a frame sheet and an animation.
+  paperdoll.py  the heroes taken apart (spec R5 to R9): 26 bodies in plain
+              underclothes and the gear families, every frame lined up
+              with the bodies, drawn to godot/tilesets/lantern/paperdoll.png;
+              which object tile wears which family; each role's starting
+              kit; a compositor for the previews and tests; the checks on
+              map.json's "paperdoll" section.
+  paperdoll_preview.py  docs/images/lantern_paperdoll.png: every role in
+              its starting kit and three other outfits.
   apng.py     animated PNG writing and reading, pure Python.
   wares.py    shared by the object sheets: the character legend objects
               are drawn in, placing an object on the tile (lifted to the
@@ -107,6 +115,12 @@ tools/tilesets/dawnlike.py), so MapTileset.from_map() loads it, plus
   "variants": {key: [cell, ...]}          extra pictures, picked per cell
   "variant_frames": {key: [[cell, ...], ...]}       aligned with "variants"
   "variant_actions": {key: [{"walk": [...], ...}, ...]}  aligned with "variants"
+  "paperdoll": {"order": [slot, ...], "bodies": {hero key: set},
+                "layers": {slot: {family: set}}, "families": {slot:
+                {object tile key: family}}, "two_handed": [family, ...]}
+      a set is {"idle": [4 cells], "walk": [4], "attack": [2], "hurt": [1],
+      "death": [3]} (bodies add "frame_ms"); "cloak_back" is a slot of
+      "layers" keyed by the cloak's family (spec R5, paperdoll.py)
 A tile no module draws falls back to NetHack's own.
 
 `check` fails on: a stale map.json; a committed sheet whose pixels differ
@@ -124,7 +138,11 @@ its floor; a hero, or a monster not on actions_exempt.txt, without a
 name on actions_exempt.txt that is not a monster or is already drawn to
 the rules; frame times not one per frame; an unknown or empty action;
 variant frames or actions not aligned with the tile's variants
-(contract_problems()).
+(contract_problems()); and in the "paperdoll" section a hero without a
+body, a set without all its frames, a layer frame that does not line up
+with the bodies, an object tile mapped to an unknown family or an armour
+or weapon tile neither mapped nor on paperdoll.NO_LAYER, or a colour
+outside the palette (paperdoll.problems()).
 """
 
 import importlib.util
@@ -149,12 +167,15 @@ PREVIEW_OBJECTS_ANIM = os.path.join(ROOT, "docs", "images", "lantern_objects_ani
 PREVIEW_HEROES = os.path.join(ROOT, "docs", "images", "lantern_heroes.png")
 PREVIEW_HEROES_ANIM = os.path.join(ROOT, "docs", "images", "lantern_heroes_anim.png")
 PREVIEW_HEROES_FRAMES = os.path.join(ROOT, "docs", "images", "lantern_heroes_frames.png")
+PREVIEW_PAPERDOLL = os.path.join(ROOT, "docs", "images", "lantern_paperdoll.png")
+PAPERDOLL_SHEET = "paperdoll.png"
 COLUMNS = 16
 IMPORT = '[remap]\n\nimporter="keep"\n'
 
 sys.path.insert(0, HERE)
 sys.path.insert(0, TOOLS)
 import anim  # noqa: E402
+import paperdoll  # noqa: E402
 import dawnlike  # noqa: E402  NetHack's tile list and kinds, shared with the other sets
 import palette  # noqa: E402
 import pixelscale  # noqa: E402  PNG reading and writing
@@ -356,10 +377,12 @@ class Spots(OrderedDict):
 
 # --- map.json ----------------------------------------------------------------
 
-def render(tiles, placed, vplaced=None):
+def render(tiles, placed, vplaced=None, doll=None):
     """map.json's text and the coverage per kind. `placed` is
     {sheet file: Spots (or a plain {key: [(col, row), ...]})} for the
-    tiles, `vplaced` the same for variants (see layout())."""
+    tiles, `vplaced` the same for variants (see layout()); `doll`, if
+    given, is (sheet file, pictures, {id(sprite): (col, row)}) for the
+    "paperdoll" section (paperdoll.pictures())."""
     sheets = sorted(placed)
     index = {s: i for i, s in enumerate(sheets)}
     cell, vcell, ms, acts, vframes, vacts = {}, {}, {}, {}, {}, {}
@@ -409,9 +432,74 @@ def render(tiles, placed, vplaced=None):
     lines += block("variant_frames", ["%s: [%s]" % (json.dumps(k), ", ".join(spots(v) for v in vframes[k]))
                                       for k in order if k in vframes])
     lines += block("variant_actions", ["%s: [%s]" % (json.dumps(k), ", ".join(named(v) for v in vacts[k]))
-                                       for k in order if k in vacts], last=True)
+                                       for k in order if k in vacts], last=doll is None)
+    if doll is not None:
+        sheet, pics, spot = doll
+        lines += paperdoll_lines(paperdoll.section(pics, lambda s: [index[sheet]] + list(spot[id(s)])))
     lines.append("}")
     return "\n".join(lines) + "\n", coverage
+
+
+def paperdoll_lines(doc):
+    """map.json's "paperdoll" section, one set or family map to a line."""
+    def obj(name, d, inner):
+        return ['%s: {' % json.dumps(name), ",\n".join(inner(k, v) for k, v in d.items()), "}"]
+
+    def one(k, v):
+        return "%s: %s" % (json.dumps(k), json.dumps(v))
+    out = ['"paperdoll": {', '"order": %s,' % json.dumps(doc["order"])]
+    out += obj("bodies", doc["bodies"], one)
+    out[-1] += ","
+    out.append('"layers": {')
+    slots = list(doc["layers"].items())
+    for i, (slot, fams) in enumerate(slots):
+        out += obj(slot, fams, one)
+        if i < len(slots) - 1:
+            out[-1] += ","
+    out.append("},")
+    out += obj("families", doc["families"], one)
+    out[-1] += ","
+    out.append('"two_handed": %s' % json.dumps(doc["two_handed"]))
+    out.append("}")
+    return out
+
+
+def draw_paperdoll(tiles):
+    """(sheet (w, h, packed pixels), pictures, {id(sprite): (col, row)}):
+    the paperdoll's bodies and layers, each distinct cell once."""
+    pics = paperdoll.pictures(tiles)
+    cells, spot = OrderedDict(), {}
+    for _kind, _key, _slot, _fam, frames in pics:
+        for s in frames:
+            t = tuple(s.packed())
+            if t not in cells:
+                cells[t] = len(cells)
+            n = cells[t]
+            spot[id(s)] = (n % COLUMNS, n // COLUMNS)
+    rows = max(1, (len(cells) + COLUMNS - 1) // COLUMNS)
+    w, h = COLUMNS * TILE, rows * TILE
+    out = [0] * (w * h)
+    for t, n in cells.items():
+        ox, oy = (n % COLUMNS) * TILE, (n // COLUMNS) * TILE
+        for y in range(TILE):
+            out[(oy + y) * w + ox:(oy + y) * w + ox + TILE] = t[y * TILE:(y + 1) * TILE]
+    return (w, h, out), pics, spot
+
+
+def cell_pixels(doc, images):
+    """A function from a map.json cell [sheet, col, row] to its packed
+    TILE x TILE pixels, from `images` ({file: (w, h, px)}); None off a sheet."""
+    sheets = doc.get("sheets", [])
+
+    def get(cell):
+        s, col, row = cell
+        if not (isinstance(s, int) and 0 <= s < len(sheets)) or sheets[s] not in images:
+            return None
+        w, h, px = images[sheets[s]]
+        if not (0 <= col < w // TILE and 0 <= row < h // TILE):
+            return None
+        return [px[(row * TILE + y) * w + col * TILE + x] for y in range(TILE) for x in range(TILE)]
+    return get
 
 
 def contract_problems(doc, sheet_rows=None):
@@ -713,13 +801,19 @@ def generate(tiles, modules=None):
         drawn.update(sprites)
         variants.update(extras.get(sheet, {}))
         problems += palette_problems(sheet + ".png (generated)", w, px)
-    text, coverage = render(tiles, placed, vplaced)
+    doll_px, doll_pics, doll_spot = draw_paperdoll(tiles)
+    images[PAPERDOLL_SHEET] = doll_px
+    placed[PAPERDOLL_SHEET] = Spots()
+    problems += palette_problems(PAPERDOLL_SHEET + " (generated)", doll_px[0], doll_px[2])
+    text, coverage = render(tiles, placed, vplaced, (PAPERDOLL_SHEET, doll_pics, doll_spot))
     problems += picture_problems(tiles, drawn, variants)
     problems += silhouette_problems(tiles, drawn, variants, None if modules is None else set())
     problems += variant_colour_problems(tiles, drawn, variants, None if modules is None else set())
     problems += animation_problems(tiles, drawn, read_exempt() if modules is None else set())
     rows = {i: images[s][1] // TILE for i, s in enumerate(sorted(placed))}
-    problems += contract_problems(json.loads(text), rows)
+    doc = json.loads(text)
+    problems += contract_problems(doc, rows)
+    problems += paperdoll.problems(doc.get("paperdoll"), cell_pixels(doc, images), tiles)
     return images, placed, drawn, variants, text, coverage, problems
 
 
@@ -808,6 +902,9 @@ def main(argv):
                             (PREVIEW_HEROES_FRAMES, hero_preview.write_frames)):
             write(path, tiles, drawn, variants)
             print("wrote %s" % os.path.relpath(path, ROOT))
+        import paperdoll_preview
+        paperdoll_preview.write(PREVIEW_PAPERDOLL, paperdoll.bodies(tiles), paperdoll.layers())
+        print("wrote %s" % os.path.relpath(PREVIEW_PAPERDOLL, ROOT))
         return 1 if problems else 0
     if cmd == "coverage":
         print_coverage(coverage, floors)

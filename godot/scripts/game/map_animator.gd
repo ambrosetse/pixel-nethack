@@ -31,9 +31,10 @@
 ## acts like any creature, and its atlas coordinates never change.
 ##
 ## While the hero rides (MapView.set_rider()), the hero's cell shows the
-## steed and the rider is a sprite above the steed's back: the composed hero
-## where the tileset has a paperdoll body for the hero's tile, else the hero's
-## own tile, playing its idle. It follows the steed's sprite through a walk or
+## steed and the rider is a sprite above the steed's back, toward its rear
+## so the steed's head shows: the composed hero where the tileset has a
+## paperdoll body for the hero's tile, else the hero's own tile, playing its
+## idle. It follows the steed's sprite through a walk or
 ## a lunge, faces its way, and flashes with it.
 ##
 ## Nothing waits on an animation. Every one is fire-and-forget, and the first
@@ -114,6 +115,9 @@ const ART_FACES_LEFT := true
 const FLASH_COLOR := Color(1.0, 0.45, 0.35, 0.9)
 ## How far the rider sits above the steed's cell, in tiles.
 const RIDER_LIFT := 0.38
+## How far the rider sits toward the steed's rear, in tiles, so the steed's
+## head and neck show.
+const RIDER_BACK := 0.12
 
 ## NetHack's MG_* glyph flags.
 const MG_HERO := 0x1
@@ -1318,12 +1322,13 @@ func _update_rider() -> void:
 	var steed: Sprite2D = _stand_ins.get(_hero)
 	var at := steed.position if steed != null and is_instance_valid(steed) \
 			else _cell_position(_hero)
-	var lift := RIDER_LIFT * _tile_px()
-	_rider.position = at - Vector2(0, lift)
-	_rider.scale = Vector2.ONE * (_tile_px() / _rider.region_rect.size.x) \
-			if _rider.region_rect.size.x > 0 else Vector2.ONE
 	_rider.flip_h = steed.flip_h if steed != null and is_instance_valid(steed) \
 			else _flipped(_hero)
+	# The art faces left unflipped, so the steed's rear is to the right.
+	var back := RIDER_BACK * _tile_px() * (-1.0 if _rider.flip_h == ART_FACES_LEFT else 1.0)
+	_rider.position = at + Vector2(roundf(back), -RIDER_LIFT * _tile_px())
+	_rider.scale = Vector2.ONE * (_tile_px() / _rider.region_rect.size.x) \
+			if _rider.region_rect.size.x > 0 else Vector2.ONE
 	_rider.visible = true
 
 

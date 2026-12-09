@@ -112,22 +112,40 @@ func _test_under() -> void:
 	_check(map.under_tile_at(hero) == dagger and map.tile_at(hero) == _hero()
 			and map.background_tile_at(hero) == floor_tile,
 			"an object under the hero is drawn under it, over the floor")
+	var badge := map.under_badge(hero)
+	var ts := float(map.tile_size)
+	_check(badge != null and badge.get_meta("tile") == dagger
+			and badge.scale == Vector2(0.5, 0.5)
+			and badge.position == Vector2(hero) * ts + Vector2(ts, ts) * 0.5,
+			"the object also shows as a half-size badge in the cell's lower-right corner")
+	var top := badge.get_node("Tile") as Sprite2D if badge != null else null
+	_check(top != null and top.texture == tileset.tile_texture(dagger)
+			and badge.get_child_count() == 5,
+			"the badge is the object's tile ringed by an outline")
+	var layer := badge.get_parent() as Node2D if badge != null else null
+	_check(layer != null and layer.z_index > 1, "badges draw over creatures and the rider")
 	map.set_glyph(monster.x, monster.y, _pony(), floor_tile)
 	map.set_under(monster.x, monster.y, stairs)
 	_check(map.under_tile_at(monster) == stairs and map.tile_at(monster) == _pony(),
 			"a dungeon feature under a monster is drawn under it")
+	_check(map.under_badge(monster) != null, "a dungeon feature under a monster has a badge too")
 	# Stepping off: the engine prints the object on the cell and sends nothing under it.
 	map.set_glyph(hero.x, hero.y, dagger, floor_tile)
 	map.set_under(hero.x, hero.y, -1)
 	_check(map.under_tile_at(hero) == -1 and map.tile_at(hero) == dagger,
 			"stepping off leaves the object on the floor and nothing under")
+	_check(map.under_badge(hero) == null, "stepping off removes the badge")
 	map.set_under(monster.x, monster.y, -1)
 	_check(map.under_tile_at(monster) == -1, "a cleared under draws nothing")
 	map.set_under(monster.x, monster.y, stairs)
 	map.apply_tileset(plain)
 	_check(map.under_tile_at(monster) == stairs, "the under layer keeps its tiles through a tileset change")
+	_check(map.under_badge(monster) != null
+			and (map.under_badge(monster).get_node("Tile") as Sprite2D).texture == plain.tile_texture(stairs),
+			"the badge follows a tileset change")
 	map.clear_map()
-	_check(map.under_tile_at(monster) == -1, "a cleared map has nothing under")
+	_check(map.under_tile_at(monster) == -1 and map.under_badge(monster) == null,
+			"a cleared map has nothing under and no badge")
 	map.queue_free()
 
 
@@ -168,8 +186,12 @@ func _test_rider_map(t: MapTileset) -> void:
 				and r.region_rect == Rect2(t.frame_region(_hero(), 0)),
 				"riding, no paperdoll: the rider is the hero's own tile")
 	var at := map.foreground_layer().map_to_local(cell)
-	_check(r.position.y < at.y and r.position.y > at.y - SIZE * 0.5 and r.position.x == at.x,
-			"the rider sits above the steed's back, in its cell")
+	_check(r.position.y < at.y and r.position.y > at.y - SIZE * 0.5,
+			"the rider sits above the steed's back")
+	_check(not r.flip_h and r.position.x > at.x and r.position.x - at.x < SIZE * 0.25,
+			"the rider sits toward the rear of a left-facing steed, so its head shows")
+	_check(r.position.y - SIZE * 0.5 >= at.y + SIZE * 0.5 - SIZE * 1.5,
+			"steed and rider stay within 1.5 tiles of height")
 	_check(r.z_index > 0, "the rider is drawn over the steed")
 	var regions := {}
 	for i in 60:
@@ -198,13 +220,15 @@ func _test_rider_map(t: MapTileset) -> void:
 	await process_frame
 	anim._process(0.0)
 	if steed != null and is_instance_valid(steed):
-		_check(is_equal_approx(r.position.x, steed.position.x) and r.position.y < steed.position.y,
+		_check(absf(r.position.x - steed.position.x) < SIZE * 0.25 and r.position.y < steed.position.y,
 				"mid-walk the rider rides the steed's sprite")
 		_check(r.flip_h == steed.flip_h, "the rider faces the way the steed walks")
+		_check(r.position.x < steed.position.x, "facing right, the rider sits to the left, the steed's rear")
 	await create_timer(0.3).timeout
 	anim._process(0.0)
 	at = map.foreground_layer().map_to_local(to)
-	_check(r.position.x == at.x and r.position.y < at.y, "after the walk the rider is on the new cell")
+	_check(absf(r.position.x - at.x) < SIZE * 0.25 and r.position.y < at.y,
+			"after the walk the rider is on the new cell")
 	# A hit flashes the pair.
 	anim._flash(to)
 	var flashes := r.get_children().size()

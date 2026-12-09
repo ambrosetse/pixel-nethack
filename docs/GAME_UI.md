@@ -466,11 +466,15 @@ a phone held upright; the list scrolls.
   an object, a boulder, a trap or a dungeon feature (stairs, an altar, a
   fountain...), the engine's `map_under` names what the hero sees or
   remembers there. `MapView` draws it on its `Under` layer, between the
-  terrain and the creature, the way it lies on the floor. Stepping off or
-  picking it up sends `-1`, and the cell is drawn as before.
+  terrain and the creature, the way it lies on the floor. It also draws it
+  as a half-size badge in front of the creature, in the cell's lower-right
+  corner, with a one-pixel dark outline, so the creature never hides it.
+  Stepping off or picking it up sends `-1`, and the cell is drawn as before,
+  with no badge.
 - **Riding.** NetHack draws the steed on the hero's square. The engine's
   `hero_changed` gives the hero's own tile and the steed's. While riding,
-  `MapAnimator` draws the rider above the steed's back. Where the tileset
+  `MapAnimator` draws the rider above the steed's back, set toward its rear
+  so the steed's head shows. Where the tileset
   has a paperdoll body for the hero's tile, the rider is the composed hero.
   Otherwise it is the hero's own tile. The rider plays its idle and follows
   the steed's walk and lunge. A flash on the steed flashes the rider too.
@@ -901,9 +905,9 @@ polymorphed, the view on screen at 720x1280, 1280x720 and 1920x1080 in both
 styles, the slot names in all five languages, and that the game menu and
 the Armour command open it without sending NetHack anything.
 
-`under_rider_test` checks the `Under` layer under the hero and under a
-monster: stepping off, a tileset change and a cleared map. It also checks
+`under_rider_test` checks the `Under` layer and its badge under the hero and
+under a monster: stepping off, a tileset change and a cleared map. It also checks
 the rider with and without a paperdoll: drawn over the steed and lifted
-onto its back, idling (still with animation off), following the steed's
+onto its back and toward its rear, idling (still with animation off), following the steed's
 walk and facing, flashing with it, and gone on dismounting. The portrait and
 the Equipment view show the hero while riding.

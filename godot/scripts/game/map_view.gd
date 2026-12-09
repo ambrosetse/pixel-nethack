@@ -13,7 +13,9 @@
 ##
 ## A creature standing on an object or a dungeon feature has it drawn under
 ## it, on its own layer between the background and the foreground, from the
-## engine's map_under (set_under()), the way the object lies on the floor.
+## engine's map_under (set_under()), the way the object lies on the floor,
+## and again as a half-size badge in front of the creature, in the cell's
+## lower-right corner with a dark outline, so the creature never hides it.
 ##
 ## While the hero rides, the engine reports the hero's own tile and the
 ## steed's (set_rider()): the cell shows the steed, and hero_tile() is the
@@ -33,6 +35,9 @@ const MAP_COLUMNS := 80
 const MAP_ROWS := 21
 ## The hero marker's outline, in tiles.
 const HERO_MARKER_WIDTH := 0.06
+## An under badge's size, as a share of the tile, and its outline's colour.
+const BADGE_SCALE := 0.5
+const BADGE_OUTLINE := Color(0.05, 0.04, 0.06, 0.9)
 
 var tile_size := 0
 var columns := 40
@@ -52,6 +57,9 @@ var _level := ""
 ## Foreground cells showing a carried variant: {cell: [tile, variant]}.
 var _carried := {}
 var _shadows: MapShadows
+## The under badges, over every creature: {cell: Node2D}.
+var _badge_layer: Node2D
+var _badges := {}
 ## The hero's own tile and the steed's while the hero rides; -1 otherwise.
 var _rider_tile := -1
 var _steed_tile := -1
@@ -77,6 +85,11 @@ func _ready() -> void:
 	_fg.tile_set = tiles
 	add_child(_fg)
 	_shadows.add_upper()
+	_badge_layer = Node2D.new()
+	_badge_layer.name = "UnderBadges"
+	# Over the animator's sprites (1: the rider).
+	_badge_layer.z_index = 2
+	add_child(_badge_layer)
 	_hero_marker = ColorRect.new()
 	_hero_marker.color = Color(1, 1, 1, 0)
 	_hero_marker.size = Vector2(tile_size, tile_size)
@@ -129,6 +142,7 @@ func apply_tileset(t: MapTileset) -> void:
 			and not old.has_variants() and not t.has_variants():
 		_source.texture = atlas_texture
 		_shadows.rescan()
+		_rebuild_badges()
 		return
 	var tiles := _new_tile_set()
 	var layers: Array[TileMapLayer] = [_bg, _fg, _under]
@@ -138,6 +152,7 @@ func apply_tileset(t: MapTileset) -> void:
 		for cell: Vector2i in cells[i]:
 			_set_layer_cell(layers[i], cell, cells[i][cell], layers[i] == _fg)
 	_shadows.rescan()
+	_rebuild_badges()
 	_hero_marker.size = Vector2(tile_size, tile_size)
 	_hero_marker.position = Vector2(_hero_cell * tile_size)
 	_hero_marker.queue_redraw()
@@ -260,7 +275,52 @@ func under_tile_at(cell: Vector2i) -> int:
 
 ## What lies under the creature on (x, y): `tile`, or -1 for nothing.
 func set_under(x: int, y: int, tile: int) -> void:
-	_set_layer_cell(_under, Vector2i(x, y), tile)
+	var cell := Vector2i(x, y)
+	_set_layer_cell(_under, cell, tile)
+	_set_badge(cell, tile)
+
+
+## The badge on `cell`, or null where nothing is under a creature.
+func under_badge(cell: Vector2i) -> Node2D:
+	return _badges.get(cell)
+
+
+## Show `tile` as the half-size badge in `cell`'s lower-right corner, over
+## the creature: the tile ringed by a one-pixel dark outline. -1 removes it.
+func _set_badge(cell: Vector2i, tile: int) -> void:
+	var old: Node2D = _badges.get(cell)
+	if old != null:
+		_badges.erase(cell)
+		old.queue_free()
+	var tex := tileset.tile_texture(tile) if tileset != null and tile >= 0 else null
+	if tex == null or _badge_layer == null:
+		return
+	var badge := Node2D.new()
+	badge.set_meta("tile", tile)
+	var s := BADGE_SCALE
+	badge.position = Vector2(cell * tile_size) + Vector2(tile_size, tile_size) * (1.0 - s)
+	badge.scale = Vector2(s, s)
+	for d: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+		var o := Sprite2D.new()
+		o.texture = tex
+		o.centered = false
+		# One screen-map pixel, whatever the badge's scale.
+		o.position = d / s
+		o.modulate = BADGE_OUTLINE
+		badge.add_child(o)
+	var top := Sprite2D.new()
+	top.name = "Tile"
+	top.texture = tex
+	top.centered = false
+	badge.add_child(top)
+	_badge_layer.add_child(badge)
+	_badges[cell] = badge
+
+
+func _rebuild_badges() -> void:
+	for cell: Vector2i in _badges.keys():
+		var tile: int = _badges[cell].get_meta("tile")
+		_set_badge(cell, tile)
 
 
 ## The hero rides: `hero_tile` is the hero's own tile, `steed_tile` the
@@ -313,6 +373,8 @@ func clear_map() -> void:
 	_carried.clear()
 	_fg.clear()
 	_under.clear()
+	for cell: Vector2i in _badges.keys():
+		_set_badge(cell, -1)
 	_bg.clear()
 	_shadows.note_cleared()
 

@@ -6,7 +6,8 @@
 ## plays a few commands that exercise each kind of request (menu, extended
 ## command + yes/no, direction, text entry), answers one prompt with a queued
 ## key instead (it must close with request_closed, and a late answer to it must
-## be refused), creates a nested user:// directory mid-game, then saves. Game 2 restores that
+## be refused), checks the hero's own glyph and the stairs under the hero
+## (the hero starts on the up staircase), creates a nested user:// directory mid-game, then saves. Game 2 restores that
 ## save in the same process and quits, which ends the game. Exits 0 on pass.
 extends SceneTree
 
@@ -28,13 +29,26 @@ func _initialize() -> void:
 	_remove_dir(PLAYGROUND)
 	session = NetHackSession.new()
 	root.add_child(session)
-	session.map_glyph.connect(func(_x, _y, _g, tile, _c, _col, _f, _bg, _bt):
+	session.map_glyph.connect(func(x, y, g, tile, _c, _col, _f, _bg, _bt):
+		stats["glyph_at"][Vector2i(x, y)] = g
 		_count("glyphs")
 		if tile >= 0:
 			_count("tiled_glyphs"))
 	session.status_changed.connect(func(field, value, _c, _p):
 		stats["status_" + field] = value)
+	stats["glyph_at"] = {}
+	stats["under"] = {}
+	stats["under_tiles"] = {}
 	session.player_moved.connect(func(x, y): stats["player"] = Vector2i(x, y))
+	# By name, so the test still loads against an engine without them.
+	if session.has_signal("map_under"):
+		session.connect("map_under", func(x, y, g, tile):
+			stats["under"][Vector2i(x, y)] = [g, tile]
+			if tile >= 0:
+				stats["under_tiles"][tile] = true)
+	if session.has_signal("hero_changed"):
+		session.connect("hero_changed", func(g, tile, steed, steed_tile):
+			stats["hero"] = [g, tile, steed, steed_tile])
 	session.message.connect(func(text, _a):
 		messages.append(text)
 		print("  [msg] ", text))
@@ -93,6 +107,17 @@ func _on_input() -> void:
 		_check(stats.get("status_dungeon") == "The Dungeons of Doom", "received the dungeon name")
 		_check(stats.has("player"), "received the player position")
 		_check(stats.get("inventory", 0) > 0, "received the inventory")
+		var hero: Array = stats.get("hero", [])
+		var at: Vector2i = stats.get("player", Vector2i(-1, -1))
+		_check(hero.size() == 4 and hero[0] >= 0 and hero[1] >= 0 and hero[2] == -1 and hero[3] == -1,
+				"hero_changed gives the hero's glyph and tile, and no steed on foot: %s" % [hero])
+		_check(hero.size() == 4 and stats["glyph_at"].get(at, -2) == hero[0],
+				"the hero's own glyph is the one on the hero's cell")
+		var under: Array = stats["under"].get(at, [])
+		_check(under.size() == 2 and under[0] >= 0 and under[1] >= 0,
+				"map_under gives the up staircase under the hero: %s" % [under])
+		var terrain := _terrain_under()
+		_check(terrain.is_empty(), "nothing under a creature is terrain (floor, door, wall...): %s" % [terrain])
 		var slots: Dictionary = stats.get("slots", {})
 		_check(slots.get("ok", false), "every item's slots are R1 names, empty exactly when unworn")
 		_check(slots.get("weapon", 0) == 1 and slots.get("swap", 0) == 1
@@ -195,6 +220,23 @@ func _finish() -> bool:
 		print("SMOKE TEST FAILED:\n  - " + "\n  - ".join(failures))
 		quit(1)
 	return true
+
+
+## Tile names of what map_under sent that are terrain: floor, corridor,
+## doorway, door, wall, bars, tree or liquid, which have no badge.
+func _terrain_under() -> PackedStringArray:
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MapTileset.NETHACK_JSON))
+	var names: Array = meta["names"]
+	var terrain := ["no door", "vertical open door", "horizontal open door",
+		"vertical closed door", "horizontal closed door", "iron bars", "tree", "floor of a room",
+		"dark part of a room", "corridor", "lit corridor", "ice", "molten lava", "wall of lava",
+		"air", "cloud", "water", "stone"]
+	var out := PackedStringArray()
+	for tile: int in stats["under_tiles"]:
+		var name: String = names[tile] if tile < names.size() else "?"
+		if name in terrain or name.contains(" walls "):
+			out.append(name)
+	return out
 
 
 ## {slot name: how many items are in it, "[]": unworn items, "ok": whether

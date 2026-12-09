@@ -27,7 +27,7 @@ Game (game.gd)
 | `scripts/game/animation_settings.gd` | The animation setting: `on`, `reduced` or `off` in `user://settings.cfg` under `[animation]`. |
 | `scripts/game/follow_camera.gd` | Follows the hero with smoothing; starts with 12 tiles across the screen's short side; zoom clamped so a tile is 12–128 screen pixels, whatever the tile size, in whole steps for a 32 px tileset; a drag pans until the hero moves. |
 | `scripts/game/map_touch.gd` | Full-screen control under the HUD: tap, long press (0.5 s, or right click), drag, pinch, wheel and trackpad zoom. A touch that starts on a HUD control is left to that control. |
-| `scripts/hud/status_bar.gd` | In the Painted style, a framed portrait of the hero (the tile on the hero's square, in the chosen tileset); HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, encumbrance and conditions, refreshed on `status_flushed`; beside the bars, the hunger indicator: a drumstick drawn in `CommandIcons` (the same in every tileset) coloured by NetHack's hunger field, with its word, pulsing when Weak or Fainting (slower under reduced animations, still when off), a toast over the map on getting worse into Hungry, Weak or Fainting, and a tap opening `HungerDialog` (`scripts/dialogs/hunger_dialog.gd`), which follows the state while open and whose Eat runs the eat command (disabled while NetHack is not waiting for one). |
+| `scripts/hud/status_bar.gd` | In the Painted style, a framed portrait of the hero (the tile on the hero's square, or the hero's own tile while riding, in the chosen tileset); HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, encumbrance and conditions, refreshed on `status_flushed`; beside the bars, the hunger indicator: a drumstick drawn in `CommandIcons` (the same in every tileset) coloured by NetHack's hunger field, with its word, pulsing when Weak or Fainting (slower under reduced animations, still when off), a toast over the map on getting worse into Hungry, Weak or Fainting, and a tap opening `HungerDialog` (`scripts/dialogs/hunger_dialog.gd`), which follows the state while open and whose Eat runs the eat command (disabled while NetHack is not waiting for one). |
 | `scripts/hud/message_log.gd` | The newest messages over the map for 4 s, letting taps through to the map; Log opens the scrollable log (300 lines). |
 | `scripts/hud/command_catalogue.gd` | `CommandCatalogue`: every NetHack command as a button (see [Commands](#commands)). |
 | `scripts/hud/command_dock.gd` | The bottom row: the most-used commands, Log and More. |
@@ -460,6 +460,30 @@ Android back button closes it.
 The hero sits beside the list on a screen wider than tall, and above it on
 a phone held upright; the list scrolls.
 
+### Under the hero, and riding
+
+- **Under a creature.** When the hero, or a monster the hero sees, stands on
+  an object, a boulder, a trap or a dungeon feature (stairs, an altar, a
+  fountain...), the engine's `map_under` names what the hero sees or
+  remembers there. `MapView` draws it on its `Under` layer, between the
+  terrain and the creature, the way it lies on the floor. It also draws it
+  as a half-size badge in front of the creature, in the cell's lower-right
+  corner, with a one-pixel dark outline, so the creature never hides it.
+  Stepping off or picking it up sends `-1`, and the cell is drawn as before,
+  with no badge.
+- **Riding.** NetHack draws the steed on the hero's square. The engine's
+  `hero_changed` gives the hero's own tile and the steed's. While riding,
+  `MapAnimator` draws the rider above the steed's back, set toward its rear
+  so the steed's head shows. Where the tileset
+  has a paperdoll body for the hero's tile, the rider is the composed hero.
+  Otherwise it is the hero's own tile. The rider plays its idle and follows
+  the steed's walk and lunge. A flash on the steed flashes the rider too.
+  `MapView.hero_tile()` is the rider's tile, so the portrait and the
+  Equipment view show the hero, not the steed. On dismounting, the hero is
+  drawn alone again.
+- An engine without these signals draws nothing under creatures, and the
+  steed alone.
+
 ## Languages
 
 NetHack's text is translated where it is shown, never in the session's
@@ -791,6 +815,7 @@ godot --headless --path godot -s res://tests/ui/ui_style_test.gd
 godot --headless --path godot -s res://tests/game/game_scene_test.gd
 godot --headless --path godot -s res://tests/hud/command_catalogue_test.gd
 godot --headless --path godot -s res://tests/game/map_animator_test.gd
+godot --headless --path godot -s res://tests/game/under_rider_test.gd
 godot --headless --path godot -s res://tests/game/action_frames_test.gd
 godot --headless --path godot -s res://tests/game/terrain_animator_test.gd
 godot --headless --path godot -s res://tests/game/map_look_test.gd
@@ -879,3 +904,10 @@ animation off), the hero's own tile with no paperdoll and while
 polymorphed, the view on screen at 720x1280, 1280x720 and 1920x1080 in both
 styles, the slot names in all five languages, and that the game menu and
 the Armour command open it without sending NetHack anything.
+
+`under_rider_test` checks the `Under` layer and its badge under the hero and
+under a monster: stepping off, a tileset change and a cleared map. It also checks
+the rider with and without a paperdoll: drawn over the steed and lifted
+onto its back and toward its rear, idling (still with animation off), following the steed's
+walk and facing, flashing with it, and gone on dismounting. The portrait and
+the Equipment view show the hero while riding.

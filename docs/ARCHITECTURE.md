@@ -108,7 +108,9 @@ Each answer method returns `false`, with a warning, when the request it names
 |---|---|
 | `map_glyph(x, y, glyph, tile, ch, color, flags, bg_glyph, bg_tile)` | A map cell changed. `x` 1–79, `y` 0–20. `flags` are NetHack's `MG_*` glyph flags. `bg_glyph` is the terrain under an object, monster or the hero on a seen cell (floor, corridor, water…), otherwise unexplored. |
 | `map_cleared()` / `map_flushed()` | Map wiped (level change) / a batch of updates is complete. |
+| `map_under(x, y, glyph, tile)` | What the hero sees or remembers under the creature on a cell: an object, boulder, trap or dungeon feature from NetHack's map memory. `-1` means nothing, or no creature there. It is sent when it changes. |
 | `cursor_moved(x, y)` / `player_moved(x, y)` | Map cursor / hero position. |
+| `hero_changed(glyph, tile, steed_glyph, steed_tile)` | The hero's own glyph (role and gender, or a polymorphed form), and while riding the steed's glyph on the hero's square (`-1` on foot). Sent when either changes. |
 | `status_changed(field, value, color, percent)` | `field` is one of `title str dx co in wi ch align score cap gold energy energy_max xp_level ac hit_dice time hunger hp hp_max level_desc exp_points weapon armor terrain version`, plus `depth` (the level's depth as a number string, e.g. `"3"`) and `dungeon` (the branch name, e.g. `"The Dungeons of Doom"`, `"The Quest"`), which follow every `level_desc`; `percent` drives HP/Pw bars. |
 | `conditions_changed(conditions)` | Active conditions, e.g. `["Blind", "Conf"]`. |
 | `status_flushed()` | A batch of status updates is complete. |

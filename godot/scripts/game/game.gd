@@ -89,6 +89,12 @@ func _ready() -> void:
 	session.map_glyph.connect(_on_map_glyph)
 	session.map_cleared.connect(_on_map_cleared)
 	session.player_moved.connect(_on_player_moved)
+	# An engine built before these signals draws nothing under creatures
+	# and the steed alone while riding.
+	if session.has_signal("map_under"):
+		session.connect("map_under", _on_map_under)
+	if session.has_signal("hero_changed"):
+		session.connect("hero_changed", _on_hero_changed)
 	session.status_changed.connect(_on_status_changed)
 	session.conditions_changed.connect(hud.status_bar.set_conditions)
 	session.status_flushed.connect(hud.status_bar.refresh)
@@ -192,6 +198,16 @@ func _on_map_glyph(x: int, y: int, _glyph: int, tile: int, _ch: int, _color: int
 	terrain.note_cell(Vector2i(x, y))
 	if Vector2i(x, y) == map_view.hero_cell():
 		hud.status_bar.show_hero.call_deferred()
+
+
+func _on_map_under(x: int, y: int, _glyph: int, tile: int) -> void:
+	map_view.set_under(x, y, tile)
+
+
+func _on_hero_changed(_glyph: int, tile: int, _steed_glyph: int, steed_tile: int) -> void:
+	map_view.set_rider(tile, steed_tile)
+	animator.note_rider()
+	hud.status_bar.show_hero.call_deferred()
 
 
 func _on_map_cleared() -> void:
@@ -381,7 +397,7 @@ func open_equipment() -> void:
 	if is_instance_valid(equipment) and not equipment.is_finished():
 		return
 	hud.close_panel()
-	var tile := map_view.tile_at(map_view.hero_cell())
+	var tile := map_view.hero_tile()
 	equipment = EquipmentDialog.new().setup(paperdoll, map_view.tileset, tile)
 	equipment.name = "Equipment"
 	dialogs.add_child(equipment)

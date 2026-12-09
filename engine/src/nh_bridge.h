@@ -83,6 +83,13 @@ typedef struct pnb_host {
                      const pnb_menu_item *items, int count, int *chosen,
                      long *counts, int *nchosen);
     int (*wait_text_window)(int window, const char *const *lines, int count);
+
+    /* notifications added after the requests */
+    /* what is under the creature on a map cell: glyph -1 for nothing */
+    void (*map_under)(int x, int y, int glyph, int tile);
+    /* the hero's own glyph (role and gender, or polymorphed form), and the
+       steed's glyph shown on the hero's cell while riding (-1 otherwise) */
+    void (*hero)(int glyph, int tile, int steed_glyph, int steed_tile);
 } pnb_host;
 
 /* --- exported by the NetHack core library (nh_winport.c) ---------------- */

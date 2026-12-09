@@ -41,7 +41,7 @@ struct InventoryItem {
 enum class EventType {
     Message, MapGlyph, MapClear, MapFlush, Cursor, Player, Status, Conditions,
     StatusFlush, Inventory, Bell, InputRequest, PromptRequest,
-    DirectionRequest, TextRequest, MenuRequest, TextWindowRequest, RequestClosed, GameEnded,
+    DirectionRequest, TextRequest, MenuRequest, TextWindowRequest, RequestClosed, GameEnded, MapUnder, Hero,
 };
 
 struct Event {

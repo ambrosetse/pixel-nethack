@@ -412,7 +412,7 @@ func _watch(s: Sprite2D, seen: Dictionary) -> void:
 
 
 func _test_walk() -> void:
-	for id in ["dawnlike_hd", "painted"]:
+	for id in ["dawnlike_hd", "lantern"]:
 		await _test_walk_in(id)
 
 
@@ -608,7 +608,7 @@ func _idle_over(cell: Vector2i, sec: float) -> Dictionary:
 func _test_idle() -> void:
 	var jackal := Vector2i(30, 8)
 	var hero := Vector2i(10, 5)
-	for id in ["dawnlike_hd", "dawnlike", "painted"]:
+	for id in ["dawnlike_hd", "dawnlike", "lantern"]:
 		Tilesets.select(id)
 		AnimationSettings.set_mode("on")
 		_reset(hero)

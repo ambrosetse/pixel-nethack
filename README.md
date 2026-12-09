@@ -8,14 +8,17 @@ a GDExtension window port.
   **More** opens every NetHack command as an icon grid in tabs (Move, Actions, Items, Magic, Look,
   Game). Whatever a command asks next (an item, a direction, a spot on the map, yes or no) is
   answered by tapping too.
-- **Tilesets:** the map is drawn with **DawnLike HD** by default: the
+- **Tilesets:** the map is drawn with **Lantern** by default: 32×32 original pixel art for Pixel
+  Nethack (CC BY-SA 4.0), made entirely by the project's own scripts. It covers every NetHack
+  tile, with three-quarter walls in every wall style, several subtle variants of each floor,
+  corridor and wall picked per cell, soft shadows under walls, creatures and objects, a second
+  frame for every hero and monster, and animated water, lava, fountains, altars and traps. Also
+  **DawnLike HD** (the
   [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181)
-  16×16 tileset by DawnBringer and DragonDePlatino (CC BY 4.0), upscaled to 48×48 with the
-  Scale3x pixel-art scaler. Also DawnLike at its own size, **Dungeon Crawl** (32×32 dungeon tiles
-  from [Dungeon Crawl Stone Soup](https://github.com/crawl/tiles), CC0, with an animated fountain,
-  water, altar flames and vortices), **Painted** (64×64 original art for Pixel Nethack, drawn by
-  the project's own scripts, CC BY-SA 4.0: every dungeon feature, effect, object and monster and the
-  hero of every role, with animated water, lava, fountains, altars, magic traps and creatures), and NetHack's own tiles, plain or HD.
+  16×16 tileset by DawnBringer and DragonDePlatino, CC BY 4.0, upscaled to 48×48 with the
+  Scale3x pixel-art scaler), DawnLike at its own size, **Dungeon Crawl** (32×32 dungeon tiles
+  from [Dungeon Crawl Stone Soup](https://github.com/crawl/tiles), CC0, with an animated
+  fountain, water, altar flames and vortices), and NetHack's own tiles, plain or HD.
   Tiles start larger on screen (12 across the short side) and pinch or the wheel zooms both ways.
   Switch in Settings, from the title screen or the in-game menu.
 - **Animations:** creatures walk between squares, with a step hop and DawnLike's second frame,
@@ -88,22 +91,34 @@ Then export with a preset from `godot/export_presets.cfg`, for example
 The Android export needs a keystore in the `GODOT_ANDROID_KEYSTORE_*` environment variables, and the
 iOS export a team id; never commit either.
 
-## The Painted tileset
+## The Lantern tileset
 
-Painted is drawn entirely by `tools/tilesets/painted/` (pure Python, no image library). After
-changing a script there, redraw the sheets and `map.json` and commit them:
+Lantern is made entirely by `tools/tilesets/lantern/` (pure Python, no image library): 32 px
+pixel art in one 49-colour palette of hue-shifted ramps, lit from the top left, with selective
+outlines. Room floors, corridors and walls have variants (5, 3 and 3 pictures) the map picks
+per cell from a stable hash, so a cell always shows the same one, and the map draws soft
+shadows under walls, creatures and objects. After changing a script there, redraw the sheets
+and `map.json` and commit them:
 
 ```sh
-python3 tools/tilesets/painted/painted.py build      # redraw
-python3 tools/tilesets/painted/painted.py check      # what CI runs
-python3 tools/tilesets/painted/painted.py coverage   # what is drawn, per kind
+python3 tools/tilesets/lantern/lantern.py build      # redraw the sheets and map.json
+python3 tools/tilesets/lantern/lantern.py check      # what CI runs
+python3 tools/tilesets/lantern/lantern.py preview    # redraw the docs/images/lantern_*.png previews
+python3 tools/tilesets/lantern/lantern.py coverage   # what is drawn, per kind
 ```
 
-Its art is original: no sprite, palette or traced shape from another game is copied, fetched or
-derived, and every picture is reproducible from the scripts. Monsters are drawn from NetHack's own
-facts about them in `monsters.h` (class, colour, size, attacks); the hero has a design per role and
-gender. More in
-[docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
+Its art is original: every picture is made by committed, deterministic code, from pixel grids
+written in the source and shapes the scripts draw. Nothing is fetched, traced or copied from
+another game or asset pack; other games are a reference for the genre's standard only. The heroes
+and the monsters met first and in the Mines are drawn one by one; every other monster comes from
+its class's body plan, in NetHack's own colour and size from `monsters.h`. Objects are drawn from
+their unidentified appearance only. More in [docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
+
+![Lantern terrain](docs/images/lantern_terrain.png)
+
+![Lantern heroes and monsters](docs/images/lantern_monsters.png)
+
+![Lantern objects](docs/images/lantern_objects.png)
 
 ## Releasing
 
@@ -137,7 +152,7 @@ NetHack is distributed under the NetHack General Public License; see `LICENSE`. 
 contains Godot Engine, godot-cpp and Lua, which are MIT licensed, a subset of Noto Sans CJK,
 under the SIL Open Font License 1.1 (`godot/assets/fonts/OFL.txt`), and the Cinzel font, under the
 same licence (`godot/assets/fonts/cinzel/OFL.txt`); their notices are in the app's About view and
-in each release archive's `THIRD-PARTY-NOTICES.txt`. The Painted tileset's sheets are under
-CC BY-SA 4.0 (`godot/tilesets/painted/LICENSE.txt`). The Painted UI style's pictures are original
+in each release archive's `THIRD-PARTY-NOTICES.txt`. The Lantern tileset's sheets are under
+CC BY-SA 4.0 (`godot/tilesets/lantern/LICENSE.txt`). The Painted UI style's pictures are original
 art drawn for this project by `tools/ui/painted_art.py`, under CC BY-SA 4.0
 (`godot/assets/ui/painted/LICENSE.txt`).

@@ -40,7 +40,10 @@ Game (game.gd)
 
 The map draws from a tileset chosen in **Settings** (title screen, or
 **Menu › Settings** in a game), saved in `user://settings.cfg` as
-`[tiles] tileset` (`dawnlike_hd`, `dawnlike`, `dcss`, `painted`, `nethack_hd` or `nethack`).
+`[tiles] tileset` (`lantern`, `dawnlike_hd`, `dawnlike`, `dcss`, `nethack_hd` or `nethack`).
+A player with no saved choice gets Lantern; a saved choice is kept, except
+`painted`, the original-art set Lantern replaced, which is read as `lantern`
+and written back as `lantern` (`Tilesets.REPLACED`).
 A change redraws an open map at once: running animations finish first, and
 cells keep their NetHack tile. A tileset of the same tile size only swaps
 the texture; one of another size gets a new `TileSet`, every cell is placed
@@ -55,15 +58,15 @@ out for each seen cell; walls and unseen cells get none.
 
 | Choice | Tile size | Pictures |
 |---|---|---|
-| DawnLike HD (default) | 48 px | DawnLike, scaled 3x with Scale3x |
+| DawnLike HD | 48 px | DawnLike, scaled 3x with Scale3x |
 | DawnLike | 16 px | DawnLike |
 | Dungeon Crawl | 32 px | Dungeon Crawl Stone Soup's tiles (CC0) |
-| Painted | 64 px | Original art for Pixel Nethack, drawn by its own scripts (CC BY-SA 4.0) |
+| Lantern (default) | 32 px | Original pixel art for Pixel Nethack, made by its own scripts (CC BY-SA 4.0) |
 | NetHack HD | 48 px | NetHack's own tiles, scaled 3x with Scale3x |
 | NetHack | 16 px | NetHack's own tiles |
 
-**DawnLike** (DragonDePlatino and DawnBringer, CC BY 4.0) is the art of the
-default. Its sheets are committed unmodified under `godot/tilesets/dawnlike/`, with
+**DawnLike** (DragonDePlatino and DawnBringer, CC BY 4.0) is the art of
+DawnLike and DawnLike HD. Its sheets are committed unmodified under `godot/tilesets/dawnlike/`, with
 their SHA-256 sums and source in `SOURCE.txt`
 (`tools/tilesets/fetch_dawnlike.py --check` compares them with the
 published files). `map.json` there says which sprite draws each NetHack
@@ -106,88 +109,68 @@ stairs, fountain, altars, traps, water, lava), 88 of 118 effects (zaps as
 Dungeon Crawl's coloured bolts, lightning as its zigzags, explosions as a
 cloud of their colour); the rest stay NetHack's.
 
-**Painted** is the project's own art: 64 px tiles in a painted style
-(soft shading, one warm light from the top left, dark outlines), every
-picture drawn by the Python scripts in `tools/tilesets/painted/`, with no
-image library and nothing fetched. The sheets and `map.json` are
-committed under `godot/tilesets/painted/` under CC BY-SA 4.0 (`LICENSE.txt`
-there; listed under **About**), and the scripts are under the project's
-licence.
+**Lantern** is the default, and the project's own art: 32 px pixel art,
+drawn on a 32×32 grid and shown crisp (nearest filtering, whole-step zoom,
+see **Crisp 32 px** below). Every pixel is one of a 49-colour master
+palette of hue-shifted ramps (shadows lean cool, highlights warm), lit
+from the top left, with selective outlines coloured by each sprite's own
+ramp, no anti-aliasing and no gradients. Walls are three-quarter view, a
+lit top face over a darker front of stone courses, drawn for every wall
+orientation in each wall style (main, Mines, Gehennom, Fort Ludios,
+Sokoban). Room floors (lit and dark) have 5 pictures, corridors 3 and
+every wall 3, picked per cell by the map's **Variants** (below), and the
+map file asks for **Shadows** (below) under walls, creatures and objects.
+It covers every NetHack tile: every dungeon feature (122), effect (118) and
+"other" tile, every object (483), every monster (763 tiles) and the hero
+of every role (26). The heroes and the monsters met first and in the
+Mines are drawn one by one, with a second frame; every other monster comes
+from its class's body plan in NetHack's colour and size. Objects are drawn
+from their appearance only, so objects NetHack shows alike are one
+picture and an unidentified object gives nothing away. The sheets and
+`map.json` are committed under `godot/tilesets/lantern/` under CC BY-SA 4.0
+(`LICENSE.txt` there; listed under **About**), and the scripts are under the
+project's licence.
 
-The **originality rule**: the set is a painted, high-fantasy look in
-general, never anyone's in particular. No sprite, frame, palette dump or
-traced shape from another game (Battle for Wesnoth included) is copied,
-fetched or derived; every picture is built from shapes and noise in the
-generator, so it is reproducible from the source alone.
+The **originality rule**: every picture is made by committed,
+deterministic code in `tools/tilesets/lantern/`, from pixel grids written
+in the source and shapes drawn by it. Nothing is fetched, traced or copied
+from another game or asset pack, and no image is read except NetHack's tile
+list (to know which tiles there are) and the committed sheets (to compare
+them). Other games are a reference for the genre's standard only.
 
-How the generator is laid out:
+```sh
+python3 tools/tilesets/lantern/lantern.py build      # draw the sheets, write map.json
+python3 tools/tilesets/lantern/lantern.py check      # CI: fail if anything is stale or wrong
+python3 tools/tilesets/lantern/lantern.py preview    # the docs/images/lantern_*.png previews
+python3 tools/tilesets/lantern/lantern.py coverage   # coverage per kind, tiles not drawn
+```
 
-| File | Does |
-|---|---|
-| `painted.py build` | Draws every sheet and writes `map.json` (about 15 s) |
-| `painted.py check` | CI: fails on a stale `map.json`; a committed sheet that differs from what the scripts draw (by more than 1 per channel), is missing, is left over or has no `.import`; a blank or non-64×64 picture; two different monsters with the same pixels; objects NetHack shows alike drawn differently; a kind of tile below its floor |
-| `painted.py coverage [KIND]` | Coverage per kind, and the tiles not drawn yet |
-| `canvas.py` | An anti-aliased raster: shapes as distance functions, tileable noise |
-| `paint.py` | The house style: drop shadow, outline, light-to-shadow shading, brush texture |
-| `ground.py` | Floors, corridors, rock and the five wall styles (main, mines, Gehennom, Fort Ludios, Sokoban), repeating every 64 px so they join across tiles |
-| `items.py` | Shared by the object sheets: a turned frame for long things on the diagonal, the named colours and materials of NetHack's appearances, and `look()`, the only name an object drawer sees |
-| `kinds/*.py` | One module per sheet, found by the build: `terrain`, `furniture`, `traps`, `effects`; objects in `weapons`, `armour`, `tools`, `food`, `magic` (rings, amulets, potions, scrolls, spellbooks, wands) and `stones` (gold, gems, boulder, statue, ball, chain, venom, the strange object); `monsters` and `heroes` |
-| `monsters_h.py` | NetHack's monster list read from `include/monsters.h` (class, size, colour, flags, attacks), paired with the monster tiles by position |
-| `creature.py` | The creatures' body plans: a humanoid dressed by a `Look` (head, hair, hat, clothes, weapon, wings, tail…), a four-legged `Beast`, and insects, spiders, blobs, spheres, fungi, snakes, nagas, dragons, bats and birds, vortices, worms, lights, elementals, fish, lizards, mimics and the rest; a `Pen` scales one drawing to a monster's size |
-| `floors.txt` | The coverage floor per kind, in percent |
+`check` fails on a stale `map.json`; a committed sheet whose pixels differ
+from the generator's, is missing or left over, or has no `.import`; a
+frame or variant that is not 32×32 or is blank; any colour outside the
+palette, or alpha other than 0 or 255; two different monsters with the same
+pixels; objects NetHack shows alike drawn differently; and any kind of tile
+below its floor in `floors.txt` (100% for every kind). How the scripts are
+laid out is in the docstring of `lantern.py`: `palette.py` (the ramps),
+`sprite.py` and `shapes.py` (grids, outline, light), `dungeon.py` (floors,
+corridors and walls), the creature modules (`figure.py`, `outfits.py`,
+`creatures.py`, `beasts.py`, `early.py`, `classes.py`, `bodies.py`),
+`wares.py` for objects, and one module per sheet in `kinds/`. A kind module
+defines `sprites(tiles)` and may define `variants(tiles)`; a tile no module
+draws falls back to NetHack's.
 
-A kind module defines `sprites(tiles)`, returning `{key: [frame, ...]}`
-for the tiles it draws; it becomes `godot/tilesets/painted/<module>.png`,
-each distinct picture once. A tile is drawn by one module only, and a
-tile no module draws falls back to NetHack's, enlarged to 64 px. Adding
-monsters or objects is a new module and a raised floor, nothing else.
-Coverage: every dungeon feature (122), effect (118) and the dark,
-unexplored and targeting squares; every object (483), every monster
-(763 tiles) and the hero (26).
+![Lantern terrain: walls of every style and orientation, floors and corridors with their variants, doors, stairs, furniture, water, lava and traps](images/lantern_terrain.png)
 
-Monsters are drawn from NetHack's own facts about them, read from
-`monsters.h`: the class picks the body plan (an ant is an insect, a `d` a
-four-legged canine, an `@` a dressed humanoid), NetHack's colour paints
-it, its size scales it, and its attacks add a mark (a flame for fire,
-frost for cold, sparks for lightning). The iconic monsters of each class,
-the quest leaders and guardians and the riders have hand-set looks in
-`kinds/monsters.py`; a monster's male and female tiles share one picture.
-The hero has a hand-set design per role (the archeologist's hat and pick,
-the valkyrie's winged helm, the wizard's pointed hat and staff) in a male
-and a female version (`kinds/heroes.py`). Every monster and hero picture
-faces left, as the map animator expects, and has a second, breathing
-frame for walking and idling. `check` fails if two different monsters
-end up with the same pixels; `monsters.py` gives a picture that would
-repeat another a small mark of its own, so it never does.
+![Lantern: the hero of every role, male and female, then the monsters](images/lantern_monsters.png)
 
-Statues on the map have no picture: `stones` draws the one `statue`
-object tile, but NetHack gives each monster's statue a tile numbered
-past the end of its tile files (`win/share/tilemap.c`), and the atlas of
-every tileset holds only the tiles in those files.
-
-Objects are drawn from their **appearance** only, the words NetHack
-shows before an object is identified: potions by colour and glass,
-scrolls by label (each letter of the label is one rune-like mark), rings
-and wands by material, spellbooks by cover, amulets by shape, gems by
-colour. The drawing is never given the object's identity, so objects
-NetHack shows alike are one picture (`check` fails otherwise) and an
-unidentified object gives nothing away. Weapons, armour, tools and food
-are drawn one by one; the appearance families are parametric. An object
-known only by its class gets its class's shape in grey.
-
-![Painted: one monster of every class, then the hero of every role, male and female](images/painted_monsters.png)
-
-![Every distinct Painted object picture, one block per object class: class-only (grey), weapons, armour, rings, amulets, tools, food, potions, scrolls, spellbooks, wands, then gold, gems and stones, boulder, statue, ball, chain and venom](images/painted_objects.png)
-
-![A first-level room drawn with Painted, before the monsters, the hero and the objects were painted](images/painted_tileset.png)
+![Every distinct Lantern object picture, one block per object class](images/lantern_objects.png)
 
 Frames: water and the Plane of Water's water, molten lava and the wall of
 lava, the fountain and every magical trap have 4; the fire trap 3; the
 sink and every altar 2. That is every feature the terrain animator gives
 an effect to ([Animated terrain](#animated-terrain)), so the tileset test
-checks each has frames. Every monster and hero has 2: its picture, and
-the same picture squashed a little at its feet, which the map animator
-shows mid-step and while idling.
+checks each has frames. Every monster and hero has 2, its picture and a
+breath or step, which the map animator shows mid-step and while idling.
 
 **The HD tilesets** are made by the build, not committed: SCons runs
 `tools/tilesets/pixelscale.py` (Scale2x / Scale3x, pure Python, one tile at
@@ -198,10 +181,9 @@ DawnLike's, at 48 px, and `dawnlike.py build` writes and `check` checks it
 with DawnLike's. Scaling at build time keeps the game's start fast and the
 result the same on every platform; the tileset test ties each HD tile to
 its source (Scale3x keeps every source pixel at the centre of its 3×3
-block). DawnLike HD is the default because it is the same art, smoothed
-rather than blocky at the larger size, and because a 48 px source tile
-shows less uneven pixel widths than a 16 px one at the camera's fractional
-zoom. A player's saved choice is kept.
+block). DawnLike HD is smoothed rather than blocky at the larger size,
+and a 48 px source tile shows less uneven pixel widths than a 16 px one at
+the camera's fractional zoom.
 
 **Tile size.** A map file declares its own `tile_size`, any size. NetHack's
 tiles fill what it leaves out, scaled to that size: the build's Scale2x or
@@ -447,8 +429,8 @@ DawnLike that is the `sink`, `fountain`, `cloud` and `poison cloud`, the
 `dig beam` and `flash beam`, the four `shield` tiles, `warning 0`–`3`,
 every zap tile, the eight `swallow` tiles and the explosions (115 tiles).
 No trap, tree, altar, water or lava tile has a second DawnLike frame, and
-NetHack's own tiles have none. In Painted the frames are the water, lava,
-fountain, sink, altar candles and magical and fire traps listed under
+NetHack's own tiles have none. In Lantern the frames are the water, lava,
+fountain, sink, altars and magical and fire traps listed under
 [Tilesets](#tilesets). Frame 1 is drawn on an overlay layer
 inserted just above the cell's own layer, and the cell's tile is hidden
 meanwhile with a transparent alternative (id 4095) of the same tile; the
@@ -613,8 +595,8 @@ godot --headless --path godot -s res://tests/game/map_look_test.gd
 godot --headless --path godot -s res://tests/tiles/tileset_test.gd
 python3 tools/tilesets/dawnlike.py check
 python3 tools/tilesets/dcss.py check
-python3 tools/tilesets/painted/painted.py check
-python3 -m unittest tools/test_pixelscale.py tools/test_painted_tileset.py
+python3 tools/tilesets/lantern/lantern.py check
+python3 -m unittest tools/test_pixelscale.py tools/test_lantern_tileset.py tools/test_lantern_creatures.py tools/test_lantern_objects.py
 python3 tools/ui/painted_art.py check
 python3 tools/ui/fetch_font.py --check
 ```
@@ -654,15 +636,15 @@ whole-step zoom at 32 px. `tileset_test` checks each tileset against the sheets 
 comes from, the HD tilesets against their sources (same tiles mapped,
 Scale3x centres, smoothed rather than enlarged), the frame calls on a
 two-frame creature and a one-frame object, map files with 32 px and 24 px
-tiles, and an open map switching tile size; for Painted, that it loads at
-64 px, draws every feature, effect, object, monster and hero from its own
-sheets, gives frames to every feature the terrain animator animates and
-to its creatures, gives a monster a 64 px icon, draws objects NetHack
-shows alike as one picture, and that the command icons, menu icons and
-quick bar draw objects from it once chosen. `map_animator_test` walks and
-idles creatures in Painted as in DawnLike. `test_painted_tileset.py`
-tests the generator's rules (blank and wrong-size pictures, look-alike
-objects, monsters sharing pixels, coverage floors) on made-up pictures,
-the pairing of `monsters.h` with the tile list, the two frames of
-monsters and heroes, and that an object's picture comes from its
-appearance alone.
+tiles, and an open map switching tile size; for Lantern, that it loads at
+32 px, draws every feature, "other" tile, hero, monster, object and effect
+from its own sheets, draws objects NetHack shows alike as one picture and
+monsters and objects NetHack tells apart apart, has its variants and
+frames on its sheets, and that the command icons, menu icons and quick bar
+draw objects from it once chosen; and the default: Lantern with no saved
+choice, a saved choice of another set kept, a saved `painted` read and
+written back as `lantern`. `map_animator_test` walks and idles creatures
+in Lantern as in DawnLike. `test_lantern_tileset.py`,
+`test_lantern_creatures.py` and `test_lantern_objects.py` test the
+generator: its palette and check rules, its walls, variants and frames,
+its creatures and its objects.

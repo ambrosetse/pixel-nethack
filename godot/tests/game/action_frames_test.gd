@@ -478,6 +478,26 @@ func _test_attack() -> void:
 		_check(dead.is_queued_for_deletion() and anim.active_count("death") == 0, "and is gone")
 	anim.finish_all()
 
+	foe = _face_off(hero, COCKATRICE_GLYPH, cockatrice)
+	anim.note_command("move", "l", foe)
+	_floor(foe)
+	anim.note_message("You hit the cockatrice.")
+	anim.commit()
+	_check(anim.active_count("death") == 0 and _death_sprite(cockatrice) == null,
+			"a creature hit that then leaves its square (flees, teleports) does not die")
+	anim.finish_all()
+
+	foe = _face_off(hero, COCKATRICE_GLYPH, cockatrice)
+	anim.note_command("move", "l", foe)
+	_floor(foe)
+	anim.note_message("You kill the cockatrice!")
+	anim.commit()
+	dead = _death_sprite(cockatrice)
+	_glyph(foe, PYROLISK_GLYPH, pyrolisk, "c")
+	_check(dead != null and anim.active_count("death") == 0 and dead.is_queued_for_deletion(),
+			"a creature drawn on the cell ends the collapse at once")
+	anim.finish_all()
+
 	print("== no action frames: today's motion")
 	foe = _face_off(hero, PYROLISK_GLYPH, pyrolisk)
 	anim.note_message("The pyrolisk bites!")

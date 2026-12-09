@@ -123,6 +123,8 @@ var _monster_attack := RegEx.create_from_string(
 ## Attack verbs that draw a bite or claw mark; any other blow is a slash.
 const BITE_VERBS := ["bite", "bites", "sting", "stings"]
 const CLAW_VERBS := ["claws", "scratches"]
+## Hero attack verbs that mean the target died.
+const KILL_VERBS := ["kill", "destroy"]
 var _pickup := RegEx.create_from_string("^([a-zA-Z$]) - ")
 
 ## Creature glyphs on the map (not the hero), by cell.
@@ -222,6 +224,8 @@ func note_glyph(x: int, y: int, glyph: int, ch: int, flags: int) -> void:
 	if _stand_ins.has(cell):
 		_finish_cell(cell)
 	_idled.erase(cell)
+	if is_creature(glyph, ch, flags):
+		_end_deaths(cell)
 	_note_look(cell, is_creature(glyph, ch, flags))
 	if flags & MG_HERO and is_creature(glyph, ch, flags):
 		_hero_cells[cell] = true
@@ -451,14 +455,14 @@ func _commit_attacks() -> void:
 		_monster_attacks.clear()
 
 
-## {hit, mark} for an attack verb; `miss_verb` is the one that means a miss.
+## {hit, mark, kill} for an attack verb; `miss_verb` is the one that means a miss.
 func _attack_of(verb: String, miss_verb: String) -> Dictionary:
 	var mark := CreatureEffect.SLASH
 	if verb in BITE_VERBS:
 		mark = CreatureEffect.BITE
 	elif verb in CLAW_VERBS:
 		mark = CreatureEffect.CLAW
-	return {"hit": verb != miss_verb, "mark": mark}
+	return {"hit": verb != miss_verb, "mark": mark, "kill": verb in KILL_VERBS}
 
 
 func _commit_hits() -> void:
@@ -483,6 +487,13 @@ func _single_adjacent(hostile_only: bool) -> Vector2i:
 			return Vector2i(-1, -1)
 		found = cell
 	return found
+
+
+## End a death collapse playing on `cell`: a creature stands there now.
+func _end_deaths(cell: Vector2i) -> void:
+	for i in range(_active.size() - 1, -1, -1):
+		if i < _active.size() and _active[i].kind == "death" and cell in _active[i].cells:
+			_end(_active[i])
 
 
 # --- looks --------------------------------------------------------------------
@@ -813,7 +824,8 @@ func _death(cell: Vector2i, delay: float) -> void:
 		if is_instance_valid(s):
 			_show_action(s, "death", mini(floori(t * n), n - 1)), 0.0, 1.0, DEATH_FRAME_SEC * n)
 	tween.tween_property(s, "modulate:a", 0.0, DEATH_FADE_SEC)
-	_run("death", tween, [], func():
+	# On its cell, so a creature drawn there ends it (note_glyph).
+	_run("death", tween, [cell], func():
 		if is_instance_valid(s):
 			s.queue_free())
 
@@ -841,7 +853,7 @@ func _attack(from: Vector2i, target: Vector2i, attack: Dictionary, delay := 0.0)
 	# sparks still fly, but nothing there recoils or flashes; the creature
 	# that stood there plays its death frames, where it has them.
 	var standing := target == _hero or _creatures.has(target)
-	if hit and not standing and _gone.has(target):
+	if attack.get("kill", false) and not standing and _gone.has(target):
 		_death(target, contact)
 	if hit and standing and mode != "on":
 		_act(target, "hurt", contact, FLASH_SEC)

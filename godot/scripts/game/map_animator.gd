@@ -30,6 +30,12 @@
 ## holding the composed frames where the hero's tile is, so it idles and
 ## acts like any creature, and its atlas coordinates never change.
 ##
+## While the hero rides (MapView.set_rider()), the hero's cell shows the
+## steed and the rider is a sprite above the steed's back: the composed hero
+## where the tileset has a paperdoll body for the hero's tile, else the hero's
+## own tile, playing its idle. It follows the steed's sprite through a walk or
+## a lunge, faces its way, and flashes with it.
+##
 ## Nothing waits on an animation. Every one is fire-and-forget, and the first
 ## event of the next update (anything after NetHack asked for input) finishes
 ## all of them at once.
@@ -106,6 +112,8 @@ const IDLE_TICK_SEC := 0.05
 ## creature is flipped when it walks or attacks to the right.
 const ART_FACES_LEFT := true
 const FLASH_COLOR := Color(1.0, 0.45, 0.35, 0.9)
+## How far the rider sits above the steed's cell, in tiles.
+const RIDER_LIFT := 0.38
 
 ## NetHack's MG_* glyph flags.
 const MG_HERO := 0x1
@@ -195,6 +203,8 @@ var _looks := {}
 var _gone := {}
 ## What the hero atlases hold: [look, atlas coords, TileSet].
 var _hero_atlas_for := []
+## The hero drawn on the steed while riding; null until first needed.
+var _rider: Sprite2D
 
 
 ## Connect to a session. The animator must be a child of the MapView.
@@ -999,14 +1009,22 @@ func _flash(cell: Vector2i, delay := 0.0) -> void:
 	else:
 		s.position = _cell_position(cell)
 		add_child(s)
+	# The rider flashes with the steed.
+	var rs := _rider_flash() if cell == _hero else null
 	var tween := create_tween()
 	if delay > 0.0:
 		tween.tween_interval(delay)
 	tween.tween_property(s, "modulate:a", FLASH_COLOR.a, 0.0)
+	if rs != null:
+		tween.parallel().tween_property(rs, "modulate:a", FLASH_COLOR.a, 0.0)
 	tween.tween_property(s, "modulate:a", 0.0, FLASH_SEC).set_ease(Tween.EASE_IN)
+	if rs != null:
+		tween.parallel().tween_property(rs, "modulate:a", 0.0, FLASH_SEC).set_ease(Tween.EASE_IN)
 	_run("flash", tween, [cell], func():
 		if is_instance_valid(s):
-			s.queue_free())
+			s.queue_free()
+		if rs != null and is_instance_valid(rs):
+			rs.queue_free())
 
 
 func _fade_in() -> void:
@@ -1077,6 +1095,7 @@ const _TRANSFORMS := TileSetAtlasSource.TRANSFORM_FLIP_H | TileSetAtlasSource.TR
 
 
 func _process(delta: float) -> void:
+	_update_rider()
 	_idle_wait += delta
 	if _idle_wait < IDLE_TICK_SEC:
 		return
@@ -1244,6 +1263,87 @@ func _fill_hero_atlases(look: PaperdollLook, coords: Vector2i) -> void:
 func _rest_all() -> void:
 	for cell in _idled.keys():
 		_rest(cell)
+
+
+# --- the rider ------------------------------------------------------------------
+
+## The hero mounted or dismounted: the rider shows or goes at once.
+func note_rider() -> void:
+	_update_rider()
+
+
+## The sprite drawing the hero on the steed, or null; visible only while riding.
+func rider() -> Sprite2D:
+	return _rider
+
+
+func _riding() -> bool:
+	return map_view != null and map_view.tileset != null and map_view.rider_tile() >= 0 \
+			and _hero.x >= 0 and _layer() != null
+
+
+## Draw the rider where the steed is now: on the steed's sprite while one
+## stands in for its cell (a walk, a lunge), else on the cell, lifted onto
+## its back, facing its way, in its idle frame.
+func _update_rider() -> void:
+	if not _riding():
+		if _rider != null:
+			_rider.visible = false
+		return
+	if _rider == null:
+		_rider = Sprite2D.new()
+		_rider.name = "Rider"
+		_rider.region_enabled = true
+		# Above the steed's stand-in sprites, which are later children.
+		_rider.z_index = 1
+		add_child(_rider)
+	var tileset := map_view.tileset
+	var tile := map_view.rider_tile()
+	var look: PaperdollLook = paperdoll.look(tileset, tile) if paperdoll != null else null
+	var n := look.count("idle") if look != null else tileset.frame_count(tile)
+	var f := 0
+	if _mode() != "off" and n > 1:
+		var h := _jitter(_hero)
+		f = look.timed_idle(_idle_clock + h * IDLE_PHASE_SEC) if look != null else -1
+		if f < 0:
+			f = tileset.timed_frame(tile, _idle_clock + h * IDLE_PHASE_SEC, 0, n)
+		if f < 0:
+			f = posmod(floori(_idle_clock / (IDLE_FRAME_SEC * (0.8 + 0.4 * h)) + h * n), n)
+	if look != null:
+		_rider.texture = look.texture
+		_rider.region_rect = Rect2(look.region("idle", f))
+	else:
+		_rider.texture = tileset.frame_texture(tile, f)
+		_rider.region_rect = Rect2(tileset.frame_region(tile, f))
+	var steed: Sprite2D = _stand_ins.get(_hero)
+	var at := steed.position if steed != null and is_instance_valid(steed) \
+			else _cell_position(_hero)
+	var lift := RIDER_LIFT * _tile_px()
+	_rider.position = at - Vector2(0, lift)
+	_rider.scale = Vector2.ONE * (_tile_px() / _rider.region_rect.size.x) \
+			if _rider.region_rect.size.x > 0 else Vector2.ONE
+	_rider.flip_h = steed.flip_h if steed != null and is_instance_valid(steed) \
+			else _flipped(_hero)
+	_rider.visible = true
+
+
+## A flash over the rider, a child of it, transparent until tweened; null
+## when the hero is not riding.
+func _rider_flash() -> Sprite2D:
+	_update_rider()
+	if _rider == null or not _rider.visible:
+		return null
+	var rs := Sprite2D.new()
+	rs.texture = _rider.texture
+	rs.region_enabled = true
+	rs.region_rect = _rider.region_rect
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	rs.material = mat
+	rs.modulate = Color(FLASH_COLOR, 0.0)
+	rs.flip_h = _rider.flip_h
+	_rider.add_child(rs)
+	return rs
 
 
 ## A fixed share in [0, 1) for each cell, so creatures idle out of step.

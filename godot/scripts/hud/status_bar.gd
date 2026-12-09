@@ -121,10 +121,11 @@ func hero_tile() -> int:
 	return _hero_tile
 
 
-## Show the tile on the hero's square in the portrait.
+## Show the hero in the portrait: the tile on the hero's square, or the
+## hero's own tile while riding.
 func show_hero() -> void:
 	if map_view:
-		_hero_tile = map_view.tile_at(map_view.hero_cell())
+		_hero_tile = map_view.hero_tile()
 	var composed: PaperdollLook = null
 	if paperdoll != null and map_view != null and _hero_tile >= 0:
 		composed = paperdoll.look(map_view.tileset, _hero_tile)

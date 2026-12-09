@@ -262,6 +262,12 @@ void NetHackSession::emit_event(const Event &ev) {
             emit_signal("map_glyph", ev.i[0], ev.i[1], ev.i[2], ev.i[3], ev.i[4], ev.i[5], ev.i[6],
                         ev.i[7], ev.i[8]);
             break;
+        case EventType::MapUnder:
+            emit_signal("map_under", ev.i[0], ev.i[1], ev.i[2], ev.i[3]);
+            break;
+        case EventType::Hero:
+            emit_signal("hero_changed", ev.i[0], ev.i[1], ev.i[2], ev.i[3]);
+            break;
         case EventType::MapClear:
             emit_signal("map_cleared");
             break;
@@ -722,6 +728,11 @@ void NetHackSession::_bind_methods() {
                           PropertyInfo(Variant::INT, "ch"), PropertyInfo(Variant::INT, "color"),
                           PropertyInfo(Variant::INT, "flags"), PropertyInfo(Variant::INT, "bg_glyph"),
                           PropertyInfo(Variant::INT, "bg_tile")));
+    ADD_SIGNAL(MethodInfo("map_under", PropertyInfo(Variant::INT, "x"), PropertyInfo(Variant::INT, "y"),
+                          PropertyInfo(Variant::INT, "glyph"), PropertyInfo(Variant::INT, "tile")));
+    ADD_SIGNAL(MethodInfo("hero_changed", PropertyInfo(Variant::INT, "glyph"),
+                          PropertyInfo(Variant::INT, "tile"), PropertyInfo(Variant::INT, "steed_glyph"),
+                          PropertyInfo(Variant::INT, "steed_tile")));
     ADD_SIGNAL(MethodInfo("map_cleared"));
     ADD_SIGNAL(MethodInfo("map_flushed"));
     ADD_SIGNAL(MethodInfo("cursor_moved", PropertyInfo(Variant::INT, "x"), PropertyInfo(Variant::INT, "y")));
@@ -785,6 +796,24 @@ void pnb_map_glyph(int x, int y, int glyph, int tile, int ch, int color, unsigne
     Event ev{EventType::MapGlyph};
     int v[9] = {x, y, glyph, tile, ch, color, static_cast<int>(flags), bk_glyph, bk_tile};
     std::memcpy(ev.i, v, sizeof v);
+    push(std::move(ev));
+}
+
+void pnb_map_under(int x, int y, int glyph, int tile) {
+    Event ev{EventType::MapUnder};
+    ev.i[0] = x;
+    ev.i[1] = y;
+    ev.i[2] = glyph;
+    ev.i[3] = tile;
+    push(std::move(ev));
+}
+
+void pnb_hero(int glyph, int tile, int steed_glyph, int steed_tile) {
+    Event ev{EventType::Hero};
+    ev.i[0] = glyph;
+    ev.i[1] = tile;
+    ev.i[2] = steed_glyph;
+    ev.i[3] = steed_tile;
     push(std::move(ev));
 }
 
@@ -897,7 +926,7 @@ const pnb_host kHost = {
     pnb_message, pnb_map_glyph, pnb_map_clear, pnb_map_flush, pnb_cursor, pnb_player,
     pnb_status, pnb_conditions, pnb_status_flush, pnb_inventory_begin, pnb_inventory_item,
     pnb_inventory_end, pnb_bell, pnb_wait_input, pnb_wait_prompt, pnb_wait_text,
-    pnb_wait_menu, pnb_wait_text_window,
+    pnb_wait_menu, pnb_wait_text_window, pnb_map_under, pnb_hero,
 };
 
 } // namespace

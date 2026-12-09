@@ -35,6 +35,10 @@ struct pnw_window {
 static const pnb_host *pnb;
 static struct pnw_window pnw_windows[PNW_MAX_WINDOWS];
 static int pnw_last_ux = -1, pnw_last_uy = -1;
+/* The hero's own glyph and the steed's glyph last reported (-2: never). */
+static int pnw_last_hero = -2, pnw_last_steed = -2;
+/* The under glyph last sent for each map cell, -1 for none. */
+static int pnw_under_sent[COLNO][ROWNO];
 static boolean pnw_inventory_sent;
 /* The host process's umask, saved by pnh_run(). NetHack's unixmain sets a
    restrictive process-wide umask meant for a setgid terminal game; the host
@@ -94,6 +98,8 @@ pnw_hangup(void)
 }
 
 static void pnw_update_inventory(int);
+static void pnw_sync_under(void);
+static int pnw_tile_of(int);
 
 /* Called before every input request. The core reports inventory only when
    it changes during play, so the starting (or restored) inventory is sent
@@ -108,6 +114,16 @@ pnw_report_player(void)
     if (program_state.in_moveloop && (u.ux != pnw_last_ux || u.uy != pnw_last_uy)) {
         pnw_last_ux = u.ux, pnw_last_uy = u.uy;
         pnb->player(u.ux, u.uy);
+    }
+    if (program_state.in_moveloop) {
+        int hero = hero_glyph, here = glyph_at(u.ux, u.uy);
+        int steed = (u.usteed && glyph_is_ridden_monster(here)) ? here : -1;
+
+        if (hero != pnw_last_hero || steed != pnw_last_steed) {
+            pnw_last_hero = hero, pnw_last_steed = steed;
+            pnb->hero(hero, pnw_tile_of(hero), steed, pnw_tile_of(steed));
+        }
+        pnw_sync_under();
     }
 }
 
@@ -129,6 +145,8 @@ pnw_init_nhwindows(int *argcp UNUSED, char **argv UNUSED)
 {
     memset(pnw_windows, 0, sizeof pnw_windows);
     pnw_last_ux = pnw_last_uy = -1;
+    pnw_last_hero = pnw_last_steed = -2;
+    memset(pnw_under_sent, 0xff, sizeof pnw_under_sent);
     pnw_inventory_sent = FALSE;
     (void) umask(pnw_host_umask);
     iflags.window_inited = TRUE;
@@ -303,8 +321,10 @@ pnw_clear_nhwindow(winid w)
 
     if (!win)
         return;
-    if (win->type == NHW_MAP)
+    if (win->type == NHW_MAP) {
+        memset(pnw_under_sent, 0xff, sizeof pnw_under_sent);
         pnb->map_clear();
+    }
     else if (win->type == NHW_TEXT || win->type == NHW_MENU)
         pnw_clear_contents(win);
 }
@@ -583,6 +603,63 @@ pnw_background(coordxy x, coordxy y, int glyph)
     return cmap_to_glyph(idx);
 }
 
+/* What the hero sees or remembers under the creature drawn at a cell: the
+   top object, boulder, trap or dungeon feature in the map memory, which
+   NetHack keeps under a seen monster and the hero. -1 for plain floor and
+   for anything but a creature. */
+static int
+pnw_under(coordxy x, coordxy y, int glyph)
+{
+    int mem;
+
+    if (!isok(x, y) || !glyph_is_monster(glyph) || u.uswallow)
+        return -1;
+    mem = levl[x][y].glyph;
+    if (glyph_is_object(mem) || glyph_is_trap(mem))
+        return mem;
+    if (!glyph_is_cmap(mem))
+        return -1;
+    switch (glyph_to_cmap(mem)) {
+    case S_stone:
+    case S_room:
+    case S_darkroom:
+    case S_corr:
+    case S_litcorr:
+    case S_ice:
+    case S_air:
+    case S_cloud:
+    case S_pool:
+    case S_water:
+    case S_lava:
+    case S_lavawall:
+        return -1;
+    default:
+        return mem;
+    }
+}
+
+static void
+pnw_send_under(coordxy x, coordxy y, int under)
+{
+    if (pnw_under_sent[x][y] == under)
+        return;
+    pnw_under_sent[x][y] = under;
+    pnb->map_under(x, y, under, pnw_tile_of(under));
+}
+
+/* NetHack prints a cell only when its glyph changes, so an object picked
+   up from under the hero, or by a monster, leaves the creature's glyph as
+   it was: every cell is checked again before input. */
+static void
+pnw_sync_under(void)
+{
+    coordxy x, y;
+
+    for (x = 1; x < COLNO; x++)
+        for (y = 0; y < ROWNO; y++)
+            pnw_send_under(x, y, pnw_under(x, y, glyph_at(x, y)));
+}
+
 static void
 pnw_print_glyph(winid w, coordxy x, coordxy y, const glyph_info *gi,
                 const glyph_info *bkgi)
@@ -596,6 +673,8 @@ pnw_print_glyph(winid w, coordxy x, coordxy y, const glyph_info *gi,
              ? bkgi->glyph : pnw_background(x, y, gi->glyph);
     pnb->map_glyph(x, y, gi->glyph, gi->gm.tileidx, gi->ttychar,
                   gi->gm.sym.color, gi->gm.glyphflags, bg, pnw_tile_of(bg));
+    if (isok(x, y))
+        pnw_send_under(x, y, pnw_under(x, y, gi->glyph));
 }
 
 static void

@@ -85,6 +85,9 @@ MAP = os.path.join(OUT_DIR, "map.json")
 PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_terrain.png")
 MONSTER_PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_monsters.png")
 PREVIEW_OBJECTS = os.path.join(ROOT, "docs", "images", "lantern_objects.png")
+PREVIEW_HEROES = os.path.join(ROOT, "docs", "images", "lantern_heroes.png")
+PREVIEW_HEROES_ANIM = os.path.join(ROOT, "docs", "images", "lantern_heroes_anim.png")
+PREVIEW_HEROES_FRAMES = os.path.join(ROOT, "docs", "images", "lantern_heroes_frames.png")
 COLUMNS = 16
 IMPORT = '[remap]\n\nimporter="keep"\n'
 
@@ -606,6 +609,11 @@ def main(argv):
         print("wrote %s" % os.path.relpath(MONSTER_PREVIEW, ROOT))
         preview.write_objects(PREVIEW_OBJECTS, drawn, variants, tiles)
         print("wrote %s" % os.path.relpath(PREVIEW_OBJECTS, ROOT))
+        import hero_preview
+        for path, write in ((PREVIEW_HEROES, hero_preview.write), (PREVIEW_HEROES_ANIM, hero_preview.write_anim),
+                            (PREVIEW_HEROES_FRAMES, hero_preview.write_frames)):
+            write(path, tiles, drawn, variants)
+            print("wrote %s" % os.path.relpath(path, ROOT))
         return 1 if problems else 0
     if cmd == "coverage":
         print_coverage(coverage, floors)

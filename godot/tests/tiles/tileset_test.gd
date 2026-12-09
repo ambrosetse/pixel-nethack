@@ -70,7 +70,10 @@ const LANTERN_APART := [["jackal,male", "werejackal,male"], ["coyote,male", "jac
 ## Tiles with animation frames in Lantern, and how many.
 const LANTERN_FRAMES := {"fountain": 4, "pool": 4, "water": 4, "molten lava": 4, "wall of lava": 4,
 		"sink": 2, "lawful altar": 2, "fire trap": 3, "magic trap": 4,
-		"archeologist,male": 2, "grid bug,female": 2, "floating eye,male": 2, "Cerberus,male": 2}
+		"archeologist,male": 4, "grid bug,female": 2, "floating eye,male": 2, "Cerberus,male": 2}
+## The hero roles, as the tile names spell them.
+const ROLES := ["archeologist", "barbarian", "cave dweller", "healer", "knight", "monk", "cleric",
+		"ranger", "rogue", "samurai", "tourist", "valkyrie", "wizard"]
 ## Tiles with variants in Lantern, and the fewest each has.
 const LANTERN_VARIANTS := {"floor of a room": 4, "dark part of a room": 4, "corridor": 3,
 		"main walls horizontal": 3, "main walls vertical": 3, "mines walls tlcorn": 3}
@@ -268,12 +271,23 @@ func _check_lantern() -> void:
 		if TerrainAnimator.is_feature(i) and not TerrainAnimator.effect_kind(i) in ["", "blast"]:
 			_check(t.frame_count(i) > 1, "lantern: %s, which the animator animates, has frames" % names[i])
 	_check(t.frame_count(_index("arrow trap")) == 1, "lantern: an arrow trap is still")
-	# Every hero and monster breathes, steps or flaps: two frames.
+	# Every hero and monster breathes, steps or flaps: two frames or more.
 	var still := 0
 	for i in _index("invisible monster, nogender") + 1:
-		if t.frame_count(i) != 2:
+		if t.frame_count(i) < 2:
 			still += 1
-	_check(still == 0, "lantern: every hero and monster has two frames (%d do not)" % still)
+	_check(still == 0, "lantern: every hero and monster has frames (%d do not)" % still)
+	# Every hero has its frame times and a full action set in map.json.
+	var bare := 0
+	for i in _index("invisible monster, nogender") + 1:
+		var key: String = names[i]
+		if not key.contains(",") or not ROLES.has(key.split(",")[0]):
+			continue
+		var acts: Dictionary = info.get("actions", {}).get(key, {})
+		if info.get("frame_ms", {}).get(key, []).size() != 4 \
+				or not (acts.has("walk") and acts.has("attack") and acts.has("hurt") and acts.has("death")):
+			bare += 1
+	_check(bare == 0, "lantern: every hero has frame times and walk, attack, hurt and death (%d do not)" % bare)
 	for pair: Array in LANTERN_APART:
 		_check(not _same(_pixels(t, _index(pair[0])), _pixels(t, _index(pair[1]))),
 				"lantern: %s and %s are drawn apart" % pair)

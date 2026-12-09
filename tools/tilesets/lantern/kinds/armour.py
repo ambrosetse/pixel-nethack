@@ -12,6 +12,9 @@ and "visored" are told apart only by what those words say.
 """
 
 from palette import c, ramp_of, shift
+from items import lay, lean
+from kit import Mat
+from shapes import ellipse, polygon, rect
 from sprite import Sprite
 from wares import grid, look, place
 
@@ -724,6 +727,106 @@ def _boot(shape, ramp, d=0, laces=None, buckle=False, fur=False, mud=False, spur
 
 # --- the sheet --------------------------------------------------------------------------
 
+# --- drawn to the v0.7.0 standard (items.py) --------------------------------------------
+
+def _cuirass_parts():
+    """The body armour's parts as masks in a 32 x 32 map: the shoulders and
+    short sleeves, the torso, the belt, the skirt of lames below it."""
+    body = polygon([(4.5, 9), (10, 6), (22, 6), (27.5, 9), (28.5, 14), (23, 14.5), (22.5, 19), (9.5, 19),
+                    (9, 14.5), (3.5, 14)])
+    neck = ellipse(16, 5.5, 3.8, 2.6)
+    belt = rect(9, 19, 23, 21)
+    skirt = polygon([(9, 21), (23, 21), (24, 26), (8, 26)])
+    return set(), body - neck, belt, skirt
+
+
+def _finish(m, cells, kind):
+    """A body armour's surface as hand steps and studs over `cells`."""
+    cells = set(cells)
+    for x, y in sorted(cells):
+        v = m.get(x, y)
+        if v is None:
+            continue
+        slot = v[0]
+        if kind == "chain" and (x + y) % 2 == 0:
+            m.set(x, y, (slot, -2))
+        elif kind == "rings" and x % 3 == 0 and y % 2 == 0:
+            m.set(x, y, (slot, -2))
+        elif kind == "rings" and x % 3 == 1 and y % 2 == 0:
+            m.set(x, y, (slot, 1))
+        elif kind == "scales" and (y % 3 == 2 or (x + (y // 3) * 2) % 4 == 0 and y % 3 == 1):
+            m.set(x, y, (slot, -2 if y % 3 == 2 else 1))
+        elif kind == "splint" and x % 3 == 0:
+            m.set(x, y, (slot, -2))
+        elif kind == "bands" and y % 3 == 0:
+            m.set(x, y, (slot, -2))
+        elif kind == "mesh" and (x * 2 + y) % 3 == 0:
+            m.set(x, y, (slot, 1))
+        elif kind == "studs" and x % 3 == 1 and y % 3 == 1:
+            m.set(x, y, ("stud", 0))
+        elif kind == "stitch" and (x in (13, 19) and y % 2 == 0):
+            m.set(x, y, (slot, -2))
+
+
+KIT_ARMOUR = {
+    # word: (metal, finish, belt, plate lines)
+    "plate mail": (("steel", 4), None, ("leather", 3), True),
+    "crystal plate mail": (("azure", 5), None, ("azure", 3), True),
+    "bronze plate mail": (("brass", 3), None, ("leather", 3), True),
+    "splint mail": (("steel", 4), "splint", ("leather", 3), False),
+    "banded mail": (("steel", 4), "bands", ("leather", 3), False),
+    "dwarvish mithril-coat": (("steel", 5), "mesh", None, False),
+    "elven mithril-coat": (("azure", 4), "mesh", None, False),
+    "chain mail": (("steel", 4), "chain", ("leather", 3), False),
+    "crude chain mail": (("stone", 3), "chain", ("crimson", 1), False),
+    "scale mail": (("steel", 4), "scales", ("leather", 3), False),
+    "studded leather armor": (("leather", 3), "studs", ("leather", 2), False),
+    "ring mail": (("steel", 4), "rings", ("leather", 3), False),
+    "crude ring mail": (("umber", 2), "rings", ("crimson", 1), False),
+    "leather armor": (("leather", 4), "stitch", ("leather", 2), False),
+}
+
+
+def armour_map(word):
+    metal, finish, belt, plates = KIT_ARMOUR[word]
+    pauldrons, torso, belt_m, skirt = _cuirass_parts()
+    m = Mat()
+    m.fill(torso, "metal").fill(skirt, "metal").fill(pauldrons, "metal")
+    for y in range(8, 19):
+        m.set(16, y, ("metal", -1))              # the breastplate's ridge
+    for y in range(8, 15):
+        for x in (9 + (y - 8) // 4, 23 - (y - 8) // 4):
+            m.set(x, y, ("metal", -2))           # the sleeves' seams
+    for y in (23, 25):
+        for x in range(8, 25):
+            if m.get(x, y):
+                m.set(x, y, ("metal", -2))       # the lames
+    if plates:
+        for y in (11, 15):
+            for x in range(11, 22):
+                m.set(x, y, ("metal", -2))
+        for x, y in ((7, 10), (25, 10), (11, 8), (21, 8)):
+            m.set(x, y, ("stud", 0))
+    if finish:
+        _finish(m, torso | skirt, finish)
+    m.fill(belt_m, "belt" if belt else "metal", 0 if belt else -1)
+    if belt:
+        m.set(16, 19, ("stud", 1))
+        m.set(16, 20, ("stud", 0))
+        m.set(17, 19, ("stud", 0))
+    mats = {"metal": metal, "belt": belt or metal, "stud": ("brass", 4)}
+    return m, mats
+
+
+def kit_armour(word, pose=0):
+    """Body armour laid flat; `pose` 1 and 2 lie askew one way and the
+    other (the variants)."""
+    m, mats = armour_map(word)
+    if pose:
+        m = lean(m, 7, right=pose == 1)
+    return lay(m, mats).sprite
+
+
 def makers():
     m = {
         # body armour
@@ -807,9 +910,22 @@ def sprites(tiles):
         if t.oclass != "armor":
             continue
         a = look(t)
-        if a not in make:
+        if a not in make and a not in KIT_ARMOUR:
             continue
         if a not in cache:
-            cache[a] = make[a]()
+            cache[a] = kit_armour(a) if a in KIT_ARMOUR else make[a]()
         out[t.key] = cache[a]
+    return out
+
+
+def variants(tiles):
+    """The kit's body armour with its skirt thrown either way; by
+    appearance, so look-alikes share them."""
+    cache, out = {}, {}
+    for t in tiles:
+        if t.oclass == "armor" and look(t) in KIT_ARMOUR:
+            a = look(t)
+            if a not in cache:
+                cache[a] = [kit_armour(a, 1), kit_armour(a, 2)]
+            out[t.key] = cache[a]
     return out

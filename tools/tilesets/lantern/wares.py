@@ -31,7 +31,8 @@ import os
 import zlib
 
 import dawnlike
-from palette import COLOURS as COLOURS_RGB, INK, WHITE, c, ramp
+from kit import RIM
+from palette import COLOURS as COLOURS_RGB, INK, KIT, WHITE, c, ramp, shift
 from sprite import TILE, Sprite, outline
 
 GROUND = 28        # the lowest row an object's body reaches (its outline: 29)
@@ -84,13 +85,55 @@ def bounds(s):
 
 def place(s, cx=16, ground=GROUND, dx=0, lit=True):
     """`s` on a TILE x TILE tile, centred on column `cx`, its lowest pixel
-    on `ground`, outlined. `dx` nudges it sideways."""
+    on `ground`, lifted to the kit's standard (lift()) and outlined. `dx`
+    nudges it sideways."""
     x0, y0, x1, y1 = bounds(s)
     out = Sprite()
     ox = cx - (x0 + x1) // 2 + dx
     oy = ground - (y1 - 1)
     out.paste(s, ox, oy)
-    return outline(out, lit=lit)
+    return outline(lift(out), lit=lit)
+
+
+# --- the kit's standard for objects drawn in the first ramps ------------------------
+
+# A first ramp -> the kit ramp (palette.KIT) an object drawn in it is
+# lifted to: the same relative level of a longer, hue-shifted ramp. Stone
+# keeps its own seven greys, the colour of the dungeon's rock and iron.
+KIT_OF = {"earth": "umber", "gold": "brass", "blood": "crimson", "water": "azure", "moss": "forest",
+          "magic": "violet", "skin": "flesh", "fire": "saffron"}
+
+
+def lift(s, rim=True):
+    """An object drawn flat in the first ramps, lit the kit's way
+    (kit.py): moved to the kit's longer ramps, its top-left edge a tone
+    lighter and its bottom-right edge a tone darker (the form light at
+    the silhouette), and a rim light -- a thin light line on the right
+    edge of the upper part. Pixels already a glint (white) or a void
+    (ink) are left. The outline is place()'s."""
+    out = s.recoloured(KIT_OF)
+    pts = out.opaque()
+    if not pts:
+        return out
+    ys = [p[1] for p in pts]
+    top, bottom = min(ys), max(ys)
+    rim_to = top + int((bottom - top + 1) * RIM)
+    for x, y in pts:
+        v = out.get(x, y)
+        if v in (INK, WHITE):
+            continue
+        up, left = (x, y - 1) in pts, (x - 1, y) in pts
+        down, right = (x, y + 1) in pts, (x + 1, y) in pts
+        d = 0
+        if not up or not left:
+            d += 1
+        if not down:
+            d -= 1
+        if rim and y < rim_to and not right and up and left:
+            d = 1
+        if d:
+            out.set(x, y, shift(v, d))
+    return out
 
 
 def centred(s, cy=16, cx=16):
@@ -125,7 +168,8 @@ def sibling(name):
 def greyed(s):
     """`s` in stone only, each pixel at its own relative level: how an
     object looks when only its class is known."""
-    return s.recoloured({r: "stone" for r in ("earth", "moss", "water", "fire", "magic", "blood", "skin", "gold")})
+    return s.recoloured({r: "stone" for r in ("earth", "moss", "water", "fire", "magic", "blood", "skin", "gold")
+                         + KIT})
 
 
 SEEN = 48          # the colour distance two pixels must clear to read apart at 1x
@@ -145,6 +189,21 @@ def visible_difference(a, b):
         d = sum((x - y) ** 2 for x, y in zip(COLOURS_RGB[p], COLOURS_RGB[q]))
         n += d > SEEN * SEEN
     return n
+
+
+def leaning(s, k, right=True):
+    """`s` (drawn flat, before place()) leaning: each row shifted sideways
+    a pixel for every `k` rows above its lowest. The light stays top left,
+    so a lean is a variant of a picture that a mirror would relight."""
+    x0, y0, x1, y1 = bounds(s)
+    out = Sprite(s.w + (y1 - y0) // k + 1, s.h)
+    for y in range(s.h):
+        d = (y1 - 1 - y) // k
+        for x in range(s.w):
+            v = s.px[y * s.w + x]
+            if v is not None:
+                out.set(x + (d if right else (y1 - y0) // k - d), y, v)
+    return out
 
 
 def stack(*sprites):

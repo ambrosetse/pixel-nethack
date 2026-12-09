@@ -9,6 +9,7 @@ other appearances read apart at 1x, a drawer never sees what an object
 really is), the hand-drawn grids, and the effects' joins.
 """
 
+import json
 import os
 import sys
 import unittest
@@ -18,7 +19,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "tilesets", "lantern"))
 
 import lantern  # noqa: E402  (puts tools/tilesets on the path)
+import anim  # noqa: E402
 import dawnlike  # noqa: E402
+import items  # noqa: E402
+import kit  # noqa: E402
 import wares  # noqa: E402
 from sprite import TILE  # noqa: E402
 
@@ -26,14 +30,9 @@ OBJECT_SHEETS = ("weapons", "armour", "food", "tools", "magic", "stones")
 
 # The hand-drawn objects, by tile key, and the grid each is.
 HAND_DRAWN = {
-    "weapons": {"long sword": "LONG_SWORD", "short sword": "SHORT_SWORD", "dagger": "DAGGER",
-                "axe": "AXE", "mace": "MACE", "bow": "BOW"},
-    "food": {"apple": "APPLE", "orange": "ORANGE", "pear": "PEAR", "melon": "MELON", "banana": "BANANA",
-             "carrot": "CARROT", "egg": "EGG", "food ration": "FOOD_RATION", "cram ration": "CRAM",
-             "lembas wafer": "LEMBAS", "tin": "TIN", "corpse": "CORPSE"},
-    "tools": {"large box": "LARGE_BOX", "chest": "CHEST", "bag / sack": "BAG", "lamp / oil lamp": "LAMP",
-              "brass lantern": "LANTERN", "pick-axe": "PICK_AXE", "key / skeleton key": "KEY"},
-    "stones": {"gold piece": "GOLD", "boulder": "BOULDER", "gray / luckstone": "PEBBLE", "rock": "ROCKS"},
+    "food": {"corpse": "CORPSE", "meatball": "MEATBALL"},
+    "tools": {"tinning kit": "TINNING_KIT", "magic marker": "MARKER"},
+    "stones": {"boulder": "BOULDER"},
 }
 
 # Families NetHack shuffles each game: (object class, label) -> the
@@ -87,10 +86,18 @@ class Objects(unittest.TestCase):
     def setUpClass(cls):
         cls.tiles = lantern.nethack_tiles()
         cls.mods = modules()
-        cls.drawn = {}
+        cls.drawn, cls.variants = {}, {}
         for name in OBJECT_SHEETS + ("effects",):
-            for k, v in cls.mods[name].sprites(cls.tiles).items():
-                cls.drawn[k] = v if isinstance(v, list) else [v]
+            mod = cls.mods[name]
+            for k, v in mod.sprites(cls.tiles).items():
+                cls.drawn[k] = anim.of(v).frames
+            if hasattr(mod, "variants"):
+                for k, vs in mod.variants(cls.tiles).items():
+                    cls.variants[k] = [anim.of(v).frames for v in vs]
+
+    def pictures(self, key):
+        """Every still a tile can show on the map: its own and its variants'."""
+        return [self.drawn[key][0]] + [v[0] for v in self.variants.get(key, [])]
 
     def test_every_object_and_effect_is_drawn(self):
         for t in self.tiles:
@@ -104,15 +111,21 @@ class Objects(unittest.TestCase):
         by_look = defaultdict(set)
         for t in self.tiles:
             if t.section == "objects":
-                by_look[(t.oclass, dawnlike.appearance(t.name))].add(tuple(self.drawn[t.key][0].px))
+                by_look[(t.oclass, dawnlike.appearance(t.name))].add(
+                    tuple(tuple(p.px) for p in self.pictures(t.key)))
         for look, pics in by_look.items():
             self.assertEqual(len(pics), 1, "%s %s: objects NetHack shows alike are one picture" % look)
         owner = {}
         for look, pics in by_look.items():
-            pic = next(iter(pics))
-            self.assertNotIn(pic, owner, "%s and %s look different in NetHack but are drawn alike"
-                             % (owner.get(pic), look))
-            owner[pic] = look
+            for pic in next(iter(pics)):
+                self.assertIn(owner.get(pic, look), (look,), "%s and %s look different in NetHack but are "
+                              "drawn alike" % (owner.get(pic), look))
+                owner[pic] = look
+
+    def test_variants_are_other_pictures(self):
+        for key, vs in self.variants.items():
+            pics = [tuple(p.px) for p in self.pictures(key)]
+            self.assertEqual(len(set(pics)), len(pics), "%s has a variant the same as another picture" % key)
 
     def test_unidentified_gives_nothing_away(self):
         """A drawer sees only the appearance: renaming what an object really
@@ -130,13 +143,15 @@ class Objects(unittest.TestCase):
         for name in OBJECT_SHEETS:
             out = self.mods[name].sprites(renamed)
             for k, v in out.items():
-                v = v if isinstance(v, list) else [v]
+                v = anim.of(v).frames
                 self.assertEqual(v[0].px, self.drawn[k][0].px, "%s changes with its identity" % k)
 
     def test_hand_drawn_grids(self):
         for sheet, grids in HAND_DRAWN.items():
             m = self.mods[sheet]
             for key, name in grids.items():
+                if name is None:
+                    continue
                 rows = getattr(m, name) if hasattr(m, name) else getattr(m, "TOOLS")[name]
                 want = wares.place(wares.grid(rows), ground=29 if key == "boulder" else wares.GROUND)
                 self.assertEqual(self.drawn[key][0].px, want.px, "%s is the %s grid" % (key, name))
@@ -150,15 +165,19 @@ class Objects(unittest.TestCase):
             for t in self.tiles:
                 a = dawnlike.appearance(t.name)
                 if t.section == "objects" and t.oclass == family[0] and (not words or a in words):
-                    looks.setdefault(a, self.drawn[t.key][0])
+                    looks.setdefault(a, self.pictures(t.key))
             self.assertGreater(len(looks), 3, family)
             need = APART_LABELS if family[0] == "scroll" else APART
             names = sorted(looks)
             for i, a in enumerate(names):
                 for b in names[i + 1:]:
-                    n = wares.visible_difference(looks[a], looks[b])
-                    self.assertGreaterEqual(n, need, "%s: %s and %s differ in %d visible pixels"
-                                            % (family[1], a, b, n))
+                    # every picture of one against every picture of the other:
+                    # a variant never makes two appearances look alike
+                    for pa in looks[a]:
+                        for pb in looks[b]:
+                            n = wares.visible_difference(pa, pb)
+                            self.assertGreaterEqual(n, need, "%s: %s and %s differ in %d visible pixels"
+                                                    % (family[1], a, b, n))
 
     def test_class_only_tiles_are_grey(self):
         import palette
@@ -166,6 +185,123 @@ class Objects(unittest.TestCase):
             if t.oclass == "generic":
                 ramps = {palette.ramp_of(v)[0] for v in self.drawn[t.key][0].px if v is not None}
                 self.assertLessEqual(ramps, {"stone", "ink", "white"}, t.key)
+
+
+def kit_appearances(mods, tiles):
+    """{(object class, appearance): tile key} of every object drawn to the
+    v0.7.0 standard: the magic families but spellbooks, gold and gems,
+    and the kit tables of the other sheets."""
+    out = {}
+    for t in tiles:
+        if t.section != "objects":
+            continue
+        a = dawnlike.appearance(t.name)
+        if ((t.oclass in ("ring", "amulet", "potion", "wand", "scroll", "coin", "gem"))
+                or (t.oclass == "weapon" and a in mods["weapons"].KIT_WEAPONS)
+                or (t.oclass == "armor" and a in mods["armour"].KIT_ARMOUR)
+                or (t.oclass == "tool" and a in mods["tools"].KIT_TOOLS)
+                or (t.oclass == "food" and (t.name in mods["food"].KIT_FOODS or t.name in mods["food"].GRID_FOODS))):
+            out.setdefault((t.oclass, a), t.key)
+    return out
+
+
+def v060_sizes():
+    out = {}
+    with open(os.path.join(lantern.HERE, "v060_object_sizes.txt"), encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#"):
+                continue
+            key, wh = line.rstrip("\n").split("\t")
+            out[key] = tuple(int(n) for n in wh.split())
+    return out
+
+
+# Classes whose objects sparkle on the map (spec R9), but the gray stone
+# and rocks, which are not glass.
+SPARKLE = ("coin", "gem", "wand", "ring", "amulet", "potion")
+
+
+class KitItems(unittest.TestCase):
+    """The objects drawn to the v0.7.0 standard (spec R1-R3, R9, R10)."""
+
+    pictures = Objects.pictures
+
+    @classmethod
+    def setUpClass(cls):
+        Objects.setUpClass.__func__(cls)
+        cls.kit = kit_appearances(cls.mods, cls.tiles)
+        cls.anims = {}
+        for name in OBJECT_SHEETS:
+            for k, v in cls.mods[name].sprites(cls.tiles).items():
+                cls.anims[k] = anim.of(v)
+
+    def test_about_eighty_and_more(self):
+        self.assertGreaterEqual(len(self.kit), 80)
+
+    def test_fit_the_item_box_and_grow(self):
+        """Every kit object fits items.ITEM_BOX (smaller than a human's
+        box, so it never crowds a creature on it); none that fitted that
+        box in v0.6.0 is smaller now; on average they fill more."""
+        old = v060_sizes()
+        ratios = []
+        for look, key in sorted(self.kit.items()):
+            for pic in self.pictures(key):
+                self.assertTrue(items.fits(pic), "%s %s is bigger than the item box" % look)
+            x0, y0, x1, y1 = wares.bounds(self.drawn[key][0])
+            w, h = x1 - x0, y1 - y0
+            ow, oh = old[key]
+            if ow <= items.ITEM_BOX[0] and oh <= items.ITEM_BOX[1]:
+                self.assertGreaterEqual(w * h, ow * oh, "%s %s is smaller than in v0.6.0" % look)
+            ratios.append(w * h / float(ow * oh))
+        self.assertGreaterEqual(sum(ratios) / len(ratios), 1.25)
+        self.assertLess(items.ITEM_BOX[1], kit.BOX[2][1])
+
+    def test_variants(self):
+        """The kit objects and every food, gold, rock and gem have 2-4
+        variants (spec R10)."""
+        keys = set(self.kit.values()) | {t.key for t in self.tiles if t.oclass in ("food", "coin", "gem")}
+        for key in sorted(keys):
+            self.assertIn(len(self.variants.get(key, [])), (1, 2, 3), "%s has no variants" % key)
+
+    def test_sparkle(self):
+        """Gems, glass, gold, wands, rings, amulets and potions glint or
+        bubble: a still held long, then short frames; every variant has as
+        many frames (spec R9, R11's variant_frames)."""
+        for t in self.tiles:
+            if t.oclass not in SPARKLE or dawnlike.appearance(t.name) in ("gray", "rock"):
+                continue
+            a = self.anims[t.key]
+            self.assertEqual(len(a.frames), 4, t.key)
+            self.assertEqual(len(a.ms), 4, t.key)
+            self.assertGreaterEqual(a.ms[0], 10 * max(a.ms[1:]), "%s is mostly still" % t.key)
+            for f in a.frames[1:]:
+                self.assertNotEqual(f.px, a.frames[0].px, t.key)
+            for v in self.variants.get(t.key, []):
+                self.assertEqual(len(v), 4, "a variant of %s has its own frames" % t.key)
+
+    def test_sparkle_and_variants_in_map_json(self):
+        doc = json.loads(lantern.generate(self.tiles)[4])
+        ring = next(t.key for t in self.tiles if t.oclass == "ring")
+        self.assertEqual(len(doc["frame_ms"][ring]), 4)
+        self.assertEqual(len(doc["variant_frames"][ring]), len(doc["variants"][ring]))
+        for lst in doc["variant_frames"][ring]:
+            self.assertEqual(len(lst), 3)
+
+    def test_check_catches_a_variant_that_tells_look_alikes_apart(self):
+        """Two objects NetHack shows alike with different variants: check
+        fails (an unidentified appearance must never be told apart)."""
+        tiles = [lantern.Tile("ruby / gain ability", "ruby / gain ability", "objects", "potion"),
+                 lantern.Tile("ruby / healing", "ruby / healing", "objects", "potion")]
+        a, b = wares.blank(), wares.blank()
+        a.set(1, 1, 5)
+        b.set(2, 2, 5)
+        still = wares.blank()
+        still.set(3, 3, 5)
+        drawn = {t.key: [still.packed()] for t in tiles}
+        same = lantern.picture_problems(tiles, drawn, {tiles[0].key: [a.packed()], tiles[1].key: [a.packed()]})
+        apart = lantern.picture_problems(tiles, drawn, {tiles[0].key: [a.packed()], tiles[1].key: [b.packed()]})
+        self.assertEqual(same, [])
+        self.assertEqual(len(apart), 1)
 
 
 class Effects(unittest.TestCase):
@@ -204,7 +340,7 @@ class Effects(unittest.TestCase):
                 self.assertTrue(s.opaque(), "explosion %s cell %d" % (kind, i))
             big = self.fx.explosion(kind)
             for i, s in enumerate(cells):
-                self.assertEqual(s.px, self.fx.cut(big, i).px)
+                self.assertEqual(s.px, self.fx.kitted(self.fx.cut(big, i)).px)
             # the centre cell is full, and the burst runs into its neighbours
             self.assertEqual(len(cells[4].opaque()), TILE * TILE, kind)
             for n in (1, 3, 5, 7):

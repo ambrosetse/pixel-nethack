@@ -6,6 +6,9 @@ the one "lamp", the two candles, whistles, flutes, harps and drums one
 picture each, and the four horns one horn, since NetHack shows them so.
 """
 
+from items import lay, lean
+from kit import Mat
+from shapes import disc, ellipse, polygon, rect
 from wares import grid, look, place
 
 LARGE_BOX = [
@@ -565,6 +568,121 @@ TOOLS = {
 }
 
 
+# --- drawn to the v0.7.0 standard (items.py) --------------------------------------------
+
+def _box(chest):
+    """A box seen from the front and above: lid, body, bands, lock."""
+    m = Mat()
+    if chest:
+        m.fill(ellipse(16, 13, 11, 4), "wood", 1).fill(rect(5, 13, 27, 16), "wood", 1)
+    else:
+        m.fill(polygon([(7, 9), (27, 9), (25, 13), (5, 13)]), "wood", 1)
+    m.fill(rect(5, 16 if chest else 13, 27, 26), "wood")
+    for y in range(17 if chest else 14, 26, 3):
+        for x in range(6, 26):
+            m.set(x, y, ("wood", -1))           # the planks
+    m.fill(rect(5, 15 if chest else 13, 27, 17 if chest else 14), "band")
+    for x in (8, 23):
+        m.fill(rect(x, 10 if chest else 9, x + 2, 26), "band")
+    m.fill(rect(14, 16 if chest else 13, 18, 20 if chest else 17), "lock")
+    m.set(16, 18 if chest else 15, ("ink", 0))
+    return m, {"wood": ("umber", 3), "band": ("steel", 3) if chest else ("umber", 1), "lock": ("brass", 4)}
+
+
+def _bag():
+    m = Mat().fill(ellipse(16, 20, 8.5, 7), "cloth").fill(polygon([(12, 11), (20, 11), (22, 15), (10, 15)]), "cloth")
+    m.fill(ellipse(16, 9.5, 4, 2), "cloth", 1)
+    for x in range(12, 21):
+        m.set(x, 12, ("tie", 0))
+    m.set(21, 13, ("tie", 0))
+    m.set(22, 14, ("tie", 0))
+    for x, y in ((12, 18), (13, 21), (19, 19), (18, 23)):
+        m.set(x, y, ("cloth", -1))
+    return m, {"cloth": ("umber", 4), "tie": ("crimson", 3)}
+
+
+def _key():
+    m = Mat().fill(disc(9, 19, 4), "metal").fill(rect(12, 18, 25, 20), "metal")
+    for x, y in sorted(disc(9, 19, 1.8)):
+        m.set(x, y, None)
+    for x in (20, 23):
+        m.fill(rect(x, 20, x + 2, 23), "metal")
+    return m, {"metal": ("brass", 4)}
+
+
+def _lamp():
+    m = Mat().fill(ellipse(15, 21, 8, 4), "metal").fill(polygon([(22, 19), (28, 16), (28, 18), (23, 22)]), "metal")
+    m.fill(ellipse(14, 17.5, 3.5, 1.4), "metal", 1)
+    for x, y in ((6, 20), (5, 19), (5, 21), (6, 22), (7, 23)):
+        m.set(x, y, ("metal", -1))              # the handle
+    m.set(28, 15, ("flame", 0))
+    m.set(28, 14, ("flame", 1))
+    return m, {"metal": ("brass", 3), "flame": ("saffron", 4)}
+
+
+def _lantern():
+    m = Mat()
+    m.fill(rect(11, 11, 21, 25), "glass")
+    for x in (11, 15, 16, 20):
+        m.fill(rect(x, 11, x + 1, 25), "metal")
+    m.fill(rect(10, 9, 22, 11), "metal").fill(rect(10, 25, 22, 27), "metal")
+    m.fill(polygon([(12, 9), (20, 9), (16, 5)]), "metal")
+    for x, y in ((14, 4), (15, 3), (16, 3), (17, 3), (18, 4)):
+        m.set(x, y, ("metal", -1))
+    m.fill(ellipse(16, 18.5, 2, 3.5), "flame")
+    m.set(15, 17, ("white", 0))
+    return m, {"metal": ("brass", 3), "glass": ("saffron", 4), "flame": ("brass", 5)}
+
+
+def _pick():
+    m = Mat()
+    for k in range(20):
+        for d in (0, 1):
+            m.set(7 + k + d, 27 - k, ("haft", 0))
+    for x, y in ((14, 8), (15, 7), (16, 6), (17, 6), (18, 6), (19, 6), (20, 7), (21, 7), (22, 8), (23, 9),
+                 (24, 10), (25, 11), (26, 13), (27, 15), (13, 9), (12, 10), (11, 12)):
+        m.set(x, y, ("head", 0))
+        m.set(x, y + 1, ("head", -1))
+    return m, {"haft": ("umber", 3), "head": ("steel", 4)}
+
+
+def _camera():
+    m = Mat().fill(rect(6, 13, 26, 25), "body").fill(rect(9, 10, 15, 13), "body", 1)
+    m.fill(disc(17, 19, 4.5), "lens")
+    m.fill(disc(17, 19, 2.5), "glass")
+    m.set(16, 18, ("white", 0))
+    m.fill(rect(21, 11, 25, 13), "flash")
+    return m, {"body": ("ash", 3), "lens": ("steel", 4), "glass": ("azure", 2), "flash": ("linen", 5)}
+
+
+def _blindfold():
+    m = Mat()
+    for x in range(5, 28):
+        y = 18 + (x - 16) * (x - 16) // 30
+        for d in range(3):
+            m.set(x, y + d, ("cloth", 1 if d == 0 else 0))
+    for x, y in ((6, 21), (5, 22), (6, 23), (27, 21), (28, 22), (27, 23)):
+        m.set(x, y, ("cloth", -1))
+    return m, {"cloth": ("ash", 3)}
+
+
+KIT_TOOLS = {"large box": lambda: _box(False), "chest": lambda: _box(True), "bag": _bag, "key": _key,
+             "lamp": _lamp, "brass lantern": _lantern, "pick-axe": _pick, "expensive camera": _camera,
+             "blindfold": _blindfold}
+
+
+def kit_tool(word, pose=0):
+    """A tool drawn in the kit; `pose` 1 turned round, 2 leaning (the
+    variants)."""
+    m, mats = KIT_TOOLS[word]()
+    if pose == 1:
+        m = m.flipped()
+    elif pose == 2:
+        box = m.bbox()
+        m = lean(m, max(3, (box[3] - box[1]) // 3))
+    return lay(m, mats).sprite
+
+
 def sprites(tiles):
     cache, out = {}, {}
     for t in tiles:
@@ -574,6 +692,18 @@ def sprites(tiles):
         if a not in TOOLS:
             continue
         if a not in cache:
-            cache[a] = place(grid(TOOLS[a]))
+            cache[a] = kit_tool(a) if a in KIT_TOOLS else place(grid(TOOLS[a]))
         out[t.key] = cache[a]
+    return out
+
+
+def variants(tiles):
+    """The kit's tools turned round and leaning; by appearance."""
+    cache, out = {}, {}
+    for t in tiles:
+        a = look(t)
+        if t.oclass == "tool" and a in KIT_TOOLS:
+            if a not in cache:
+                cache[a] = [kit_tool(a, 1), kit_tool(a, 2)]
+            out[t.key] = cache[a]
     return out

@@ -14,6 +14,7 @@ never as transparency.
 
 from palette import INK, c, ramp
 from sprite import TILE, Sprite, hashi, outline
+from wares import KIT_OF
 
 N = TILE
 
@@ -427,4 +428,11 @@ def sprites(tiles):
             out["explosion %s %s" % (kind, name)] = cut(big, i)
     for level in range(6):
         out["warning %d" % level] = warning(level)
-    return {k: v for k, v in out.items() if k in want}
+    return {k: kitted(v) for k, v in out.items() if k in want}
+
+
+def kitted(s):
+    """An effect in the kit's palette (wares.KIT_OF): the same picture, each
+    colour moved to its kit ramp's longer, hue-shifted tones, so zaps and
+    blasts sit with the objects and creatures drawn to the kit."""
+    return s.recoloured(KIT_OF)

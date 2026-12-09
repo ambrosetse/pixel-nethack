@@ -1,0 +1,486 @@
+# The size (width height, outline included) of each object tile in v0.6.0's Lantern
+# set, from the v0.6.0 tag's sheets: what test_lantern_objects holds the redrawn
+# objects bigger than (spec R3). Fixed: v0.6.0 does not change.
+strange object	16 13
+strange / generic strange	16 13
+weapon / generic weapon	24 27
+armor / generic armor	26 22
+ring / generic ring	20 12
+amulet / generic amulet	19 25
+tool / generic tool	16 16
+food / generic food	13 14
+potion / generic potion	14 13
+scroll / generic scroll	26 15
+spellbook / generic spellbook	20 19
+wand / generic wand	21 20
+coin / generic coin	24 14
+gem / generic gem	14 12
+large rock / generic large rock	28 26
+iron ball / generic iron ball	14 12
+iron chain / generic iron chain	17 18
+venom / generic venom	15 13
+arrow	22 18
+runed arrow / elven arrow	22 18
+crude arrow / orcish arrow	22 18
+silver arrow	22 18
+bamboo arrow / ya	25 21
+crossbow bolt	15 13
+dart	12 12
+throwing star / shuriken	13 12
+boomerang	15 12
+spear	29 29
+runed spear / elven spear	29 29
+crude spear / orcish spear	29 29
+stout spear / dwarvish spear	29 29
+silver spear	29 29
+throwing spear / javelin	29 29
+trident	30 29
+dagger	14 17
+runed dagger / elven dagger	17 19
+crude dagger / orcish dagger	16 18
+silver dagger	17 19
+athame	14 16
+scalpel	10 10
+knife	13 13
+stiletto	13 15
+worm tooth	10 11
+crysknife	14 14
+axe	26 21
+double-headed axe / battle-axe	23 22
+short sword	20 21
+runed short sword / elven short sword	23 25
+crude short sword / orcish short sword	22 24
+broad short sword / dwarvish short sword	22 24
+curved sword / scimitar	28 30
+silver saber	29 30
+broadsword	28 30
+runed broadsword / elven broadsword	29 30
+long sword	24 27
+two-handed sword	31 30
+samurai sword / katana	29 30
+long samurai sword / tsurugi	30 30
+runed broadsword / runesword	29 30
+vulgar polearm / partisan	11 30
+hilted polearm / ranseur	11 30
+forked polearm / spetum	11 30
+single-edged polearm / glaive	6 30
+angled poleaxe / halberd	11 30
+long poleaxe / bardiche	6 30
+pole cleaver / voulge	6 30
+pole sickle / fauchard	9 30
+pruning hook / guisarme	8 30
+hooked polearm / bill-guisarme	8 30
+pronged polearm / lucern hammer	11 30
+beaked polearm / bec de corbin	11 30
+broad pick / dwarvish mattock	22 16
+lance	23 22
+mace	21 20
+silver mace	21 20
+morning star	18 21
+war hammer	17 17
+club	21 18
+rubber hose	13 16
+staff / quarterstaff	22 22
+thonged club / aklys	18 17
+flail	16 18
+bullwhip	19 14
+bow	20 23
+runed bow / elven bow	20 23
+crude bow / orcish bow	20 23
+long bow / yumi	20 26
+sling	16 13
+crossbow	22 20
+leather hat / elven leather helm	18 10
+iron skull cap / orcish helm	16 10
+hard hat / dwarvish iron helm	18 11
+fedora	19 11
+conical hat / cornuthaum	15 17
+conical hat / dunce cap	15 17
+dented pot	15 10
+crystal helmet / helm of brilliance	22 16
+plumed helmet / helmet	22 20
+etched helmet / helm of caution	22 16
+crested helmet / helm of opposite alignment	22 18
+visored helmet / helm of telepathy	22 16
+gray dragon scale mail	26 22
+gold dragon scale mail	26 22
+silver dragon scale mail	26 22
+shimmering dragon scale mail	26 22
+red dragon scale mail	26 22
+white dragon scale mail	26 22
+orange dragon scale mail	26 22
+black dragon scale mail	26 22
+blue dragon scale mail	26 22
+green dragon scale mail	26 22
+yellow dragon scale mail	26 22
+gray dragon scales	25 18
+gold dragon scales	25 18
+silver dragon scales	25 18
+shimmering dragon scales	25 18
+red dragon scales	25 18
+white dragon scales	25 18
+orange dragon scales	25 18
+black dragon scales	25 18
+blue dragon scales	25 18
+green dragon scales	25 18
+yellow dragon scales	25 18
+plate mail	26 22
+crystal plate mail	26 22
+bronze plate mail	26 22
+splint mail	26 22
+banded mail	26 22
+dwarvish mithril-coat	26 22
+elven mithril-coat	26 22
+chain mail	26 22
+crude chain mail / orcish chain mail	26 22
+scale mail	26 22
+studded leather armor	26 22
+ring mail	26 22
+crude ring mail / orcish ring mail	26 22
+leather armor	26 22
+leather jacket	25 22
+Hawaiian shirt	25 22
+T-shirt	25 22
+mummy wrapping	25 22
+faded pall / elven cloak	20 26
+coarse mantelet / orcish cloak	20 26
+hooded cloak / dwarvish cloak	20 26
+slippery cloak / oilskin cloak	20 26
+robe	20 26
+apron / alchemy smock	19 20
+leather cloak	20 26
+tattered cape / cloak of protection	20 26
+opera cloak / cloak of invisibility	20 26
+ornamental cope / cloak of magic resistance	20 26
+piece of cloth / cloak of displacement	21 11
+wooden shield / small shield	24 24
+wooden shield / shield of drain resistance	24 24
+wooden shield / shield of shock resistance	24 24
+blue and green shield / elven shield	22 25
+white-handed shield / Uruk-hai shield	22 25
+red-eyed shield / orcish shield	24 24
+large shield	22 25
+large round shield / dwarvish roundshield	24 24
+polished silver shield / shield of reflection	24 24
+old gloves / leather gloves	19 22
+padded gloves / gauntlets of fumbling	19 22
+riding gloves / gauntlets of power	19 22
+fencing gloves / gauntlets of dexterity	19 22
+walking shoes / low boots	18 10
+hard shoes / iron shoes	18 10
+jackboots / high boots	18 23
+combat boots / speed boots	18 18
+jungle boots / water walking boots	18 23
+hiking boots / jumping boots	18 15
+mud boots / elven boots	18 23
+buckled boots / kicking boots	18 20
+riding boots / fumble boots	21 23
+snow boots / levitation boots	18 23
+wooden / adornment	20 12
+granite / gain strength	20 12
+opal / gain constitution	20 17
+clay / increase accuracy	20 12
+coral / increase damage	20 13
+black onyx / protection	20 15
+moonstone / regeneration	20 18
+tiger eye / searching	20 16
+jade / stealth	20 12
+bronze / sustain ability	20 15
+agate / levitation	20 16
+topaz / hunger	20 18
+sapphire / aggravate monster	20 17
+ruby / conflict	20 16
+diamond / warning	20 20
+pearl / poison resistance	20 18
+iron / fire resistance	20 12
+brass / cold resistance	20 12
+copper / shock resistance	20 12
+twisted / free action	20 12
+steel / slow digestion	20 12
+silver / teleportation	20 12
+gold / teleport control	20 12
+ivory / polymorph	20 12
+emerald / polymorph control	20 15
+wire / invisibility	20 12
+engagement / see invisible	20 18
+shiny / protection from shape changers	22 18
+circular / amulet of ESP	19 25
+spherical / amulet of life saving	19 25
+oval / amulet of strangulation	19 26
+triangular / amulet of restful sleep	19 25
+pyramidal / amulet versus poison	19 26
+square / amulet of change	19 25
+concave / amulet of unchanging	19 25
+hexagonal / amulet of reflection	19 25
+octagonal / amulet of magical breathing	19 25
+perforated / amulet of guarding	19 25
+cubical / amulet of flying	19 25
+Amulet of Yendor / cheap plastic imitation of the Amulet of Yendor	19 26
+Amulet of Yendor / Amulet of Yendor	19 26
+large box	22 16
+chest	22 15
+ice box	22 14
+bag / sack	16 16
+bag / oilskin sack	16 16
+bag / bag of holding	16 16
+bag / bag of tricks	16 16
+key / skeleton key	19 9
+lock pick	10 11
+credit card	14 9
+candle / tallow candle	9 15
+candle / wax candle	9 15
+brass lantern	12 13
+lamp / oil lamp	18 13
+lamp / magic lamp	18 13
+expensive camera	18 13
+looking glass / mirror	14 16
+glass orb / crystal ball	14 14
+lenses	18 10
+blindfold	18 11
+towel	18 12
+saddle	20 13
+leash	14 13
+stethoscope	13 13
+tinning kit	18 13
+tin opener	14 14
+can of grease	12 13
+figurine	11 14
+magic marker	13 14
+land mine	15 10
+beartrap	18 10
+whistle / tin whistle	14 8
+whistle / magic whistle	14 8
+flute / wooden flute	20 18
+flute / magic flute	20 18
+horn / tooled horn	19 16
+horn / frost horn	19 16
+horn / fire horn	19 16
+horn / horn of plenty	19 16
+harp / wooden harp	18 14
+harp / magic harp	18 14
+bell	12 13
+bugle	18 10
+drum / leather drum	18 12
+drum / drum of earthquake	18 12
+pick-axe	22 16
+grappling hook	16 17
+unicorn horn	20 20
+candelabrum / Candelabrum of Invocation	15 14
+silver bell / Bell of Opening	12 13
+tripe ration	15 10
+corpse	20 12
+egg	12 12
+meatball	11 10
+meat stick	13 12
+enormous meatball	18 16
+meat ring	14 11
+glob of gray ooze	15 9
+glob of brown pudding	15 9
+glob of green slime	15 9
+glob of black pudding	15 9
+kelp frond	8 15
+eucalyptus leaf	12 12
+apple	13 14
+orange	14 14
+pear	11 15
+melon	16 13
+banana	14 11
+carrot	12 13
+sprig of wolfsbane	7 12
+clove of garlic	12 11
+slime mold	13 9
+lump of royal jelly	13 9
+cream pie	15 10
+candy bar	13 11
+fortune cookie	12 10
+pancake	14 9
+lembas wafer	12 11
+cram ration	14 10
+food ration	19 13
+K-ration	14 10
+C-ration	14 10
+tin	13 11
+ruby / gain ability	14 17
+pink / restore ability	8 17
+orange / confusion	13 17
+yellow / blindness	14 13
+emerald / paralysis	13 17
+dark green / speed	8 17
+cyan / levitation	14 13
+sky blue / hallucination	13 17
+brilliant blue / invisibility	8 17
+magenta / see invisible	14 13
+purple-red / healing	8 17
+puce / extra healing	13 17
+milky / gain level	14 13
+swirly / enlightenment	14 17
+bubbly / monster detection	14 17
+smoky / object detection	8 17
+cloudy / gain energy	14 17
+effervescent / sleeping	8 17
+black / full healing	14 13
+golden / polymorph	14 17
+brown / booze	14 13
+fizzy / sickness	14 17
+dark / fruit juice	13 17
+white / acid	13 17
+murky / oil	14 17
+clear / water	14 17
+ZELGO MER / enchant armor	26 15
+JUYED AWK YACC / destroy armor	26 15
+NR 9 / confuse monster	26 15
+XIXAXA XOXAXA XUXAXA / scare monster	26 15
+PRATYAVAYAH / remove curse	26 15
+DAIYEN FOOELS / enchant weapon	26 15
+LEP GEX VEN ZEA / create monster	26 15
+PRIRUTSENIE / taming	26 15
+ELBIB YLOH / genocide	26 15
+VERR YED HORRE / light	26 15
+VENZAR BORGAVVE / teleportation	26 15
+THARR / gold detection	26 15
+YUM YUM / food detection	26 15
+KERNOD WEL / identify	26 15
+ELAM EBOW / magic mapping	26 15
+DUAM XNAHT / amnesia	26 15
+ANDOVA BEGARIN / fire	26 15
+KIRJE / earth	26 15
+VE FORBRYDERNE / punishment	26 15
+HACKEM MUCHE / charging	26 15
+VELOX NEB / stinking cloud	26 15
+FOOBIE BLETCH	26 15
+TEMOV	26 15
+GARVEN DEH	26 15
+READ ME	26 15
+ETAOIN SHRDLU	26 15
+LOREM IPSUM	26 15
+FNORD	26 15
+KO BATE	26 15
+ABRA KA DABRA	26 15
+ASHPD SODALG	26 15
+ZLORFIK	26 15
+GNIK SISI VLE	26 15
+HAPAX LEGOMENON	26 15
+EIRIS SAZUN IDISI	26 15
+PHOL ENDE WODAN	26 15
+GHOTI	26 15
+MAPIRO MAHAMA DIROMAT	26 15
+VAS CORP BET MANI	26 15
+XOR OTA	26 15
+STRC PRST SKRZ KRK	26 15
+stamped / mail	18 11
+unlabeled / blank paper	26 15
+parchment / dig	20 19
+vellum / magic missile	20 19
+ragged / fireball	20 19
+dog eared / cone of cold	20 19
+mottled / sleep	20 19
+stained / finger of death	20 19
+cloth / light	20 19
+leathery / detect monsters	20 19
+white / healing	20 19
+pink / knock	20 19
+red / force bolt	20 19
+orange / confuse monster	20 19
+yellow / cure blindness	20 19
+velvet / drain life	20 19
+light green / slow monster	20 19
+dark green / wizard lock	20 19
+turquoise / create monster	20 19
+cyan / detect food	20 19
+light blue / cause fear	20 19
+dark blue / clairvoyance	20 19
+indigo / cure sickness	20 19
+magenta / charm monster	20 19
+purple / haste self	20 19
+violet / detect unseen	20 19
+tan / levitation	20 19
+plaid / extra healing	20 19
+light brown / restore ability	20 19
+dark brown / invisibility	20 19
+gray / detect treasure	20 19
+wrinkled / remove curse	20 19
+dusty / magic mapping	20 19
+bronze / identify	20 19
+copper / turn undead	20 19
+silver / polymorph	20 19
+gold / teleport away	20 19
+glittering / create familiar	20 19
+shining / cancellation	20 19
+dull / protection	20 19
+thin / jumping	20 19
+thick / stone to flesh	20 19
+checkered / chain lightning	20 19
+plain / blank paper	20 19
+paperback / novel	20 19
+papyrus / Book of the Dead	20 19
+glass / light	22 22
+balsa / secret door detection	21 20
+crystal / enlightenment	21 21
+maple / create monster	21 20
+pine / wishing	21 20
+redwood / stasis	21 20
+oak / nothing	22 22
+ebony / striking	21 20
+marble / make invisible	21 20
+tin / slow monster	21 20
+brass / speed monster	22 22
+copper / undead turning	22 22
+silver / polymorph#2	22 23
+platinum / cancellation	21 22
+iridium / teleportation	21 21
+zinc / opening	21 20
+aluminum / locking	22 23
+uranium / probing	23 22
+iron / digging	21 20
+steel / magic missile	21 21
+hexagonal / fire	21 20
+short / cold	15 14
+runed / sleep	21 21
+long / death	26 26
+curved / lightning	21 21
+forked	23 23
+spiked	21 21
+jeweled	22 22
+gold piece	24 14
+white / dilithium crystal	14 12
+white / diamond	14 12
+red / ruby	14 12
+orange / jacinth	14 12
+blue / sapphire	14 12
+black / black opal	14 12
+green / emerald	14 12
+green / turquoise	14 12
+yellow / citrine	14 12
+green / aquamarine	14 12
+yellowish brown / amber	14 12
+yellowish brown / topaz	14 12
+black / jet	14 12
+white / opal	14 12
+yellow / chrysoberyl	14 12
+red / garnet	14 12
+violet / amethyst	14 12
+red / jasper	14 12
+violet / fluorite	14 12
+black / obsidian	14 12
+orange / agate	14 12
+green / jade	14 12
+white / worthless piece of white glass	14 12
+blue / worthless piece of blue glass	14 12
+red / worthless piece of red glass	14 12
+yellowish brown / worthless piece of yellowish brown glass	14 12
+orange / worthless piece of orange glass	14 12
+yellow / worthless piece of yellow glass	14 12
+black / worthless piece of black glass	14 12
+green / worthless piece of green glass	14 12
+violet / worthless piece of violet glass	14 12
+gray / luckstone	14 8
+gray / loadstone	14 8
+gray / touchstone	14 8
+gray / flint	14 8
+rock	17 10
+boulder	28 26
+statue	14 22
+heavy iron ball	14 12
+iron chain	17 18
+splash of venom / splash of blinding venom	15 13
+splash of venom / splash of acid venom	15 13

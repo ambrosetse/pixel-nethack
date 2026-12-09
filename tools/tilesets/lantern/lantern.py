@@ -54,13 +54,19 @@ How it is organized:
               body in its NetHack colour, size and features.
   monlist.py  NetHack's monster facts, read from monsters.h.
   cast.py     which sheet draws which monster.
-  preview.py  the terrain and object preview images (the preview command);
+  preview.py  the terrain preview image (the preview command);
+  object_preview.py   the objects: a still with variants, and their sparkle;
   monster_preview.py  the heroes-and-monsters preview image;
   hero_preview.py     the heroes: a still, a frame sheet and an animation.
   apng.py     animated PNG writing and reading, pure Python.
   wares.py    shared by the object sheets: the character legend objects
-              are drawn in, placing an object on the tile, and the words
-              of NetHack's appearances (an object is drawn from those only).
+              are drawn in, placing an object on the tile (lifted to the
+              kit's ramps, edge and rim light), and the words of NetHack's
+              appearances (an object is drawn from those only).
+  items.py    objects drawn to the v0.7.0 standard: lay() lights a
+              material map with the kit and sets it on the ground,
+              ITEM_BOX, poses for variants, and the sparkle (glint,
+              bubbles) of gold, gems, wands, rings, amulets and potions.
   kinds/*.py  one module per sheet, found by the build; each draws
               godot/tilesets/lantern/<module>.png. A module defines
                 sprites(tiles) -> {key: Sprite, [Sprite, ...] or Anim}
@@ -121,6 +127,7 @@ MAP = os.path.join(OUT_DIR, "map.json")
 PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_terrain.png")
 MONSTER_PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_monsters.png")
 PREVIEW_OBJECTS = os.path.join(ROOT, "docs", "images", "lantern_objects.png")
+PREVIEW_OBJECTS_ANIM = os.path.join(ROOT, "docs", "images", "lantern_objects_anim.png")
 PREVIEW_HEROES = os.path.join(ROOT, "docs", "images", "lantern_heroes.png")
 PREVIEW_HEROES_ANIM = os.path.join(ROOT, "docs", "images", "lantern_heroes_anim.png")
 PREVIEW_HEROES_FRAMES = os.path.join(ROOT, "docs", "images", "lantern_heroes_frames.png")
@@ -648,8 +655,11 @@ def main(argv):
         import monster_preview
         monster_preview.write(MONSTER_PREVIEW, tiles, drawn, variants)
         print("wrote %s" % os.path.relpath(MONSTER_PREVIEW, ROOT))
-        preview.write_objects(PREVIEW_OBJECTS, drawn, variants, tiles)
-        print("wrote %s" % os.path.relpath(PREVIEW_OBJECTS, ROOT))
+        import object_preview
+        for path, write in ((PREVIEW_OBJECTS, object_preview.write),
+                            (PREVIEW_OBJECTS_ANIM, object_preview.write_anim)):
+            write(path, tiles, drawn, variants)
+            print("wrote %s" % os.path.relpath(path, ROOT))
         import hero_preview
         for path, write in ((PREVIEW_HEROES, hero_preview.write), (PREVIEW_HEROES_ANIM, hero_preview.write_anim),
                             (PREVIEW_HEROES_FRAMES, hero_preview.write_frames)):

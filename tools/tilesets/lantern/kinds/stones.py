@@ -12,8 +12,11 @@ monster are numbered past the end of its tile files (win/share/tilemap.c),
 so no tileset atlas holds a picture for them and the map shows none.
 """
 
-from palette import c
-from wares import greyed, grid, look, place, sibling
+from items import glint, grid, hold_for, lay, lean, legend
+from kit import Mat
+from shapes import ellipse
+from wares import greyed, look, place, sibling
+from wares import grid as ware_grid
 
 GOLD = [
     ".......hiijh.........",
@@ -172,23 +175,112 @@ STRANGE = [
     "...cccccccbbb.....",
 ]
 
-GEM_COLOURS = {
-    "white": ("water", 2), "red": ("blood", 0), "orange": ("fire", 1), "blue": ("water", 0),
-    "black": ("stone", -3), "green": ("moss", 0), "yellow": ("gold", 0), "yellowish brown": ("earth", 1),
-    "violet": ("magic", 0),
+# --- drawn to the v0.7.0 standard (items.py) --------------------------------------------
+
+# A gem colour word -> its kit ramp and base level. Every gem of a colour
+# -- the precious stone and its worthless glass -- is one picture.
+GEM_KIT = {
+    "white": ("azure", 5), "red": ("crimson", 3), "orange": ("saffron", 3), "blue": ("azure", 2),
+    "black": ("ash", 2), "green": ("forest", 3), "yellow": ("brass", 4), "yellowish brown": ("umber", 4),
+    "violet": ("violet", 3),
 }
+
+# A cut stone seen from the side: crown, table and pavilion, each facet a
+# hand step of the stone's light.
+GEM_ROWS = [
+    "....cAAAAAc....",
+    "...cAAAAAAAc...",
+    "..cA*AaaaaAAc..",
+    ".cA*aaaaaaaaAc.",
+    "caaaaaaaaaaaaac",
+    "vaaaaaaavvvvvvv",
+    ".vaaaaaavvvvvv.",
+    "..vaaaaavvvvv..",
+    "...vaaaavvvv...",
+    "....vaaavvv....",
+    ".....vaavv.....",
+    "......vav......",
+    ".......v.......",
+]
+GEM_LEG = legend(gem="aAv", crown="cCx")
+
+
+def gem_laid(word, pose=0):
+    m = grid(GEM_ROWS, GEM_LEG, 8, 8)
+    if pose == 1:
+        m = lean(m, 5)
+    elif pose == 2:
+        m = lean(m.flipped(), 5, right=False)
+    r, lv = GEM_KIT[word]
+    return lay(m, {"gem": (r, lv), "crown": (r, lv + 1)})
 
 
 def gem(word):
-    s = grid(GEM)
-    ramp, d = GEM_COLOURS[word]
-    s = s.recoloured({"stone": (ramp, d)})
-    s.set(3, 1, c("white", 0))
-    s.set(2, 2, c("white", 0))
-    if word == "white":
-        for x, y in ((5, 3), (7, 2)):
-            s.set(x, y, c("white", 0))
-    return place(s)
+    return gem_laid(word).sprite
+
+
+def gem_anim(word, pose=0):
+    return glint(gem_laid(word, pose), ms=hold_for(word))
+
+
+# Gold: coins as small discs seen at a slant, piled. Each pile is a list of
+# coins (x, y) from the back; the variants are other piles.
+PILES = [
+    [(9, 13), (15, 12), (21, 14), (6, 17), (12, 16), (18, 17), (24, 18), (9, 20), (15, 20), (21, 21), (13, 9)],
+    [(11, 11), (17, 11), (8, 15), (14, 14), (20, 15), (11, 18), (17, 18), (23, 20), (7, 21)],
+    [(14, 8), (10, 12), (17, 12), (7, 16), (13, 16), (20, 16), (10, 20), (16, 20), (22, 21), (25, 17)],
+]
+
+
+def gold_laid(pose=0):
+    m = Mat()
+    for x, y in PILES[pose]:
+        face = ellipse(x + 0.5, y + 0.5, 3.5, 2.2)
+        for px, py in sorted(face):
+            if (px, py + 1) not in face:
+                m.set(px, py, ("edge", 0))          # the coin's milled edge
+                m.set(px, py + 1, ("edge", -1))
+            elif (px, py - 1) not in face or (px - 1, py) not in face:
+                m.set(px, py, ("coin", 1))
+            else:
+                m.set(px, py, ("coin", 0))
+        m.set(x - 1, y, ("coin", -1))
+        m.set(x + 1, y, ("coin", -1))
+    return lay(m, {"coin": ("brass", 3), "edge": ("brass", 2)})
+
+
+def gold_anim(pose=0):
+    return glint(gold_laid(pose), ms=hold_for("gold piece"))
+
+
+def pebble_laid(pose=0):
+    """The gray stone: one smooth pebble, lying three ways."""
+    m = Mat()
+    rx, ry = ((7.5, 4.5), (6.5, 5), (8, 4))[pose]
+    m.fill(ellipse(16, 20, rx, ry), "stone")
+    for x, y in ((12 + pose, 18), (13 + pose, 18), (12 + pose, 19)):
+        m.set(x, y, ("stone", 2))
+    if pose == 2:
+        for x in range(14, 19):
+            m.set(x, 21, ("stone", -1))
+    return lay(m, {"stone": ("stone", 3)})
+
+
+# Rocks: a few stones of different sizes, three ways.
+ROCK_PILES = [
+    [(11, 19, 4, 3.2), (19, 18, 3.5, 3), (16, 22, 4.5, 3)],
+    [(10, 21, 3.5, 2.8), (17, 20, 5, 3.6), (23, 22, 2.8, 2.2)],
+    [(13, 18, 3, 2.6), (20, 21, 4, 3), (11, 22, 3.6, 2.6), (16, 23, 2.5, 2)],
+]
+
+
+def rocks_laid(pose=0):
+    m = Mat()
+    for i, (x, y, rx, ry) in enumerate(ROCK_PILES[pose]):
+        for px, py in sorted(ellipse(x, y, rx, ry)):
+            m.set(px, py, ("rock%d" % (i % 2), 0))
+        m.set(int(x - rx / 2), int(y - ry / 2), ("rock%d" % (i % 2), 2))
+    return lay(m, {"rock0": ("stone", 3), "rock1": ("stone", 2)})
 
 
 GENERIC = {
@@ -201,24 +293,24 @@ GENERIC = {
 
 def generic(word):
     if word in ("strange object", "strange"):
-        s = grid(STRANGE)
+        s = ware_grid(STRANGE)
         out = greyed(place(s))
         if word == "strange":
             # the class-only strange tile: the same bundle, a shade darker
             out = out.recoloured({"stone": ("stone", -1)})
         return out
     if word == "coin":
-        return greyed(place(grid(GOLD)))
+        return greyed(place(ware_grid(GOLD)))
     if word == "gem":
-        return greyed(place(grid(GEM).recoloured({"stone": ("stone", 1)})))
+        return greyed(place(ware_grid(GEM).recoloured({"stone": ("stone", 1)})))
     if word == "large rock":
-        return greyed(place(grid(BOULDER))).recoloured({"stone": ("stone", -1)})
+        return greyed(place(ware_grid(BOULDER))).recoloured({"stone": ("stone", -1)})
     if word == "iron ball":
-        return greyed(place(grid(BALL))).recoloured({"stone": ("stone", 2)})
+        return greyed(place(ware_grid(BALL))).recoloured({"stone": ("stone", 2)})
     if word == "iron chain":
-        return greyed(place(grid(CHAIN))).recoloured({"stone": ("stone", 2)})
+        return greyed(place(ware_grid(CHAIN))).recoloured({"stone": ("stone", 2)})
     if word == "venom":
-        return greyed(place(grid(VENOM)))
+        return greyed(place(ware_grid(VENOM)))
     mod, what = GENERIC[word]
     m = sibling(mod)
     if mod == "magic":
@@ -226,9 +318,9 @@ def generic(word):
                 "spellbook": "plain", "wand": "iron"}[what]
         pic = getattr(m, what)(args)
     elif mod == "food":
-        pic = place(grid(m.GRIDS[what]))
+        pic = place(ware_grid(m.GRIDS[what]))
     elif mod == "tools":
-        pic = place(grid(m.TOOLS[what]))
+        pic = place(ware_grid(m.TOOLS[what]))
     else:
         pic = m.makers()[what]()
     return greyed(pic).recoloured({"stone": ("stone", -1)})
@@ -247,24 +339,43 @@ def sprites(tiles):
         pic = None
         if t.oclass == "generic":
             pic = generic(a)
-        elif t.oclass == "coin":
-            pic = place(grid(GOLD))
-        elif t.oclass == "gem":
-            if a == "gray":
-                pic = place(grid(PEBBLE))
-            elif a == "rock":
-                pic = place(grid(ROCKS))
-            else:
-                pic = gem(a)
+        elif t.oclass in ("coin", "gem"):
+            pic = _kit(t.oclass, a, 0)
         elif t.oclass == "rock":
-            pic = place(grid(BOULDER), ground=29) if a == "boulder" else place(grid(STATUE))
+            pic = place(ware_grid(BOULDER), ground=29) if a == "boulder" else place(ware_grid(STATUE))
         elif t.oclass == "ball":
-            pic = place(grid(BALL))
+            pic = place(ware_grid(BALL))
         elif t.oclass == "chain":
-            pic = place(grid(CHAIN))
+            pic = place(ware_grid(CHAIN))
         elif t.oclass == "venom":
-            pic = place(grid(VENOM))
+            pic = place(ware_grid(VENOM))
         if pic is not None:
             cache[k] = pic
             out[t.key] = pic
+    return out
+
+
+def _kit(oclass, a, pose):
+    """Gold, a gem, the gray stone or rocks in `pose` (0 the tile, 1 and 2
+    the variants): gold and gems glint, stones lie still."""
+    if oclass == "coin":
+        return gold_anim(pose)
+    if a == "gray":
+        return pebble_laid(pose).sprite
+    if a == "rock":
+        return rocks_laid(pose).sprite
+    return gem_anim(a, pose)
+
+
+def variants(tiles):
+    """Gold, every gem colour, the gray stone and rocks, two more ways
+    each; by appearance, so a ruby and red glass share theirs."""
+    cache, out = {}, {}
+    for t in tiles:
+        if t.oclass not in ("coin", "gem"):
+            continue
+        k = (t.oclass, look(t))
+        if k not in cache:
+            cache[k] = [_kit(t.oclass, k[1], p) for p in (1, 2)]
+        out[t.key] = cache[k]
     return out

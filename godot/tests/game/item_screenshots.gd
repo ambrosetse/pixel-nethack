@@ -8,13 +8,16 @@
 ##
 ## Writes <label>-1x.png and <label>-2x.png to <out dir>. The map.json
 ## defaults to the Lantern set's; give another (an older Lantern, say) to
-## compare.
+## compare. A label ending in "-anim" plays the animation instead and writes
+## <label>-NN.png, FRAMES 1x frames FRAME_MS apart, for an animated capture.
 extends SceneTree
 
 const DIR := "user://item_screenshots"
 const SHOP := Rect2i(1, 1, 11, 9)
 const LOOT := Rect2i(14, 1, 10, 9)
 const SCENE := Vector2i(25, 11)
+const FRAMES := 40
+const FRAME_MS := 100
 ## The shop's wares, row by row inside its walls.
 const WARES := [
 	["long sword", "short sword", "dagger", "two-handed sword", "axe", "mace", "spear", "bow", "arrow"],
@@ -57,7 +60,8 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	AnimationSettings.settings_path = DIR.path_join("settings.cfg")
 	AnimationSettings.reload()
-	AnimationSettings.set_mode("off")
+	var animated := label.ends_with("-anim")
+	AnimationSettings.set_mode("on" if animated else "off")
 	var tiles := MapTileset.from_map("lantern", "Lantern", "", map_json)
 	if tiles == null:
 		push_error("item_screenshots: cannot load %s" % map_json)
@@ -77,6 +81,12 @@ func _run() -> void:
 	map.apply_tileset(tiles)
 	_draw()
 	var view := root.get_visible_rect().size
+	if animated:
+		await _capture(out_dir, label, view)
+		DirAccess.remove_absolute(AnimationSettings.settings_path)
+		DirAccess.remove_absolute(DIR)
+		quit(0)
+		return
 	for zoom: int in [1, 2]:
 		var size: Vector2 = Vector2(SCENE * map.tile_size) * zoom
 		map.scale = Vector2(zoom, zoom)
@@ -90,6 +100,18 @@ func _run() -> void:
 	DirAccess.remove_absolute(AnimationSettings.settings_path)
 	DirAccess.remove_absolute(DIR)
 	quit(0)
+
+
+func _capture(out_dir: String, label: String, view: Vector2) -> void:
+	map.scale = Vector2.ONE
+	map.position = ((view - Vector2(SCENE * map.tile_size)) / 2).floor()
+	await create_timer(0.5).timeout
+	for i in FRAMES:
+		await create_timer(FRAME_MS / 1000.0).timeout
+		await RenderingServer.frame_post_draw
+		var path := out_dir.path_join("%s-%02d.png" % [label, i])
+		root.get_texture().get_image().save_png(path)
+	print("wrote %d frames to %s" % [FRAMES, out_dir])
 
 
 func _tile(tile_name: String) -> int:

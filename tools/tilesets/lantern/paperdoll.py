@@ -742,7 +742,8 @@ def layers():
 def outfit_layers(fams, outfit):
     """[(slot, family)] drawn for `outfit` ({slot: object tile key}), back to
     front: a slot whose item has no family draws nothing; a two-handed
-    weapon hides the shield; "cloak_back" is the cloak's own family."""
+    weapon hides the shield; a shirt shows only with no body armour or
+    cloak; "cloak_back" is the cloak's own family."""
     weapon = fams.get("weapon", {}).get(outfit.get("weapon"))
     out = []
     for slot in ORDER:
@@ -753,6 +754,9 @@ def outfit_layers(fams, outfit):
         if fam is None:
             continue
         if slot == "shield" and weapon in TWO_HANDED:
+            continue
+        if slot == "shirt" and (fams.get("body", {}).get(outfit.get("body"))
+                                or fams.get("cloak", {}).get(outfit.get("cloak"))):
             continue
         out.append((slot, fam))
     return out

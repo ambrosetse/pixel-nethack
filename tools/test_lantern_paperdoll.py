@@ -203,6 +203,9 @@ class Compose(unittest.TestCase):
             "cloak": "faded pall / elven cloak", "helmet": "fedora", "boots": "hard shoes / iron shoes"})
         self.assertEqual(got, [("cloak_back", "green cloak"), ("boots", "iron shoes"), ("body", "plate"),
                                ("cloak", "green cloak"), ("helmet", "fedora"), ("weapon", "two-handed sword")])
+        self.assertEqual(paperdoll.outfit_layers(paperdoll.FAMILIES, {"shirt": "T-shirt", "body": "ring mail"}),
+                         [("body", "mail")])
+        self.assertEqual(paperdoll.outfit_layers(paperdoll.FAMILIES, {"shirt": "T-shirt"}), [("shirt", "T-shirt")])
         got = paperdoll.outfit_layers(paperdoll.FAMILIES, {"weapon": "long sword", "shield": "large shield"})
         self.assertEqual(got, [("shield", "large kite"), ("weapon", "long sword")])
 

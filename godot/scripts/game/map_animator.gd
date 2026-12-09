@@ -25,6 +25,11 @@
 ## a creature the hero killed stood. A creature keeps the variant it was
 ## first seen with while it is tracked moving (MapView.set_carried_variant()).
 ##
+## Where the tileset has a paperdoll, the hero is drawn composed from its
+## body and gear (`paperdoll`): its cell takes its frames from hero atlases
+## holding the composed frames where the hero's tile is, so it idles and
+## acts like any creature, and its atlas coordinates never change.
+##
 ## Nothing waits on an animation. Every one is fire-and-forget, and the first
 ## event of the next update (anything after NetHack asked for input) finishes
 ## all of them at once.
@@ -82,6 +87,12 @@ const BOB_ALT := 4093
 ## The first atlas source id the animator adds to the foreground layer's
 ## tile set: the map's second frames, in the map atlas's layout.
 const FRAME_SOURCE := 1
+## The most idle frames a creature cycles through on the map's frame sources.
+const MAX_FRAME_SOURCES := 8
+## The first source holding a composed hero's idle frames, one per frame,
+## each laid out like the map's atlas where the hero's tile is.
+const HERO_SOURCE := FRAME_SOURCE + MAX_FRAME_SOURCES
+const MAX_HERO_FRAMES := 8
 ## How long each idle frame shows; every creature's runs up to a fifth
 ## faster or slower, and starts at its own point, so they do not march in step.
 const IDLE_FRAME_SEC := 0.55
@@ -115,6 +126,8 @@ const DIRECTION_KEYS := {
 
 var map_view: MapView
 var camera: Camera2D
+## The hero's equipment, composing the hero; null draws the hero's own tile.
+var paperdoll: Paperdoll
 
 var _hero_attack := RegEx.create_from_string(
 	"^You (miss|hit|smite|kill|destroy|bite|kick|strike|bash|butt|sting|touch|slash|stab|whack|thrust|pummel)\\b")
@@ -180,6 +193,8 @@ var _frame_atlases: Array = []
 var _looks := {}
 ## Creatures that left a cell in this update: {cell: [look, flipped]}.
 var _gone := {}
+## What the hero atlases hold: [look, atlas coords, TileSet].
+var _hero_atlas_for := []
 
 
 ## Connect to a session. The animator must be a child of the MapView.
@@ -229,6 +244,8 @@ func note_glyph(x: int, y: int, glyph: int, ch: int, flags: int) -> void:
 	_note_look(cell, is_creature(glyph, ch, flags))
 	if flags & MG_HERO and is_creature(glyph, ch, flags):
 		_hero_cells[cell] = true
+		if _composed(cell) != null:
+			_idle_cell(cell)
 	else:
 		_hero_cells.erase(cell)
 	var was: int = _creatures.get(cell, -1)
@@ -594,6 +611,9 @@ func _stand_in_for(cell: Vector2i) -> Sprite2D:
 	s.set_meta("restore", [src, coords, alt])
 	s.set_meta("tile", map_view.tileset.tile_at_coords(coords))
 	s.set_meta("variant", map_view.tileset.variant_at_coords(coords))
+	var composed := _composed(cell)
+	if composed != null:
+		s.set_meta("look", composed)
 	s.position = _cell_position(cell)
 	s.flip_h = _flipped(cell)
 	add_child(s)
@@ -706,8 +726,20 @@ func _step(t: float, s: Sprite2D, from: Vector2, to: Vector2, bounce: bool, walk
 		_show_frame(s, 1 if absf(t - 0.5) < STEP_FRAME_SHARE * 0.5 else 0)
 
 
+## The composed hero a stand-in sprite draws, or null for any other sprite.
+## (get_meta() with a default still reports a missing key as an error.)
+func _look_of(s: Sprite2D) -> PaperdollLook:
+	return s.get_meta("look") if s.has_meta("look") else null
+
+
 ## Show frame `frame` of the sprite's tile (nothing to do for a still tile).
 func _show_frame(s: Sprite2D, frame: int) -> void:
+	var composed := _look_of(s)
+	if composed != null:
+		s.texture = composed.texture
+		s.region_rect = Rect2(composed.region("idle", frame))
+		_sync_flashes(s)
+		return
 	var tile: int = s.get_meta("tile", -1)
 	var variant: int = s.get_meta("variant", 0)
 	var tileset := map_view.tileset
@@ -720,12 +752,21 @@ func _show_frame(s: Sprite2D, frame: int) -> void:
 
 ## How many `action` frames the sprite's tile has: 0 for none.
 func _action_frames(s: Sprite2D, action: String) -> int:
+	var composed := _look_of(s)
+	if composed != null:
+		return composed.count(action)
 	var tile: int = s.get_meta("tile", -1)
 	return 0 if tile < 0 else map_view.tileset.action_count(tile, action, s.get_meta("variant", 0))
 
 
 ## Show frame `i` of the sprite's tile's `action` frames.
 func _show_action(s: Sprite2D, action: String, i: int) -> void:
+	var composed := _look_of(s)
+	if composed != null:
+		s.texture = composed.texture
+		s.region_rect = Rect2(composed.region(action, i))
+		_sync_flashes(s)
+		return
 	var tile: int = s.get_meta("tile", -1)
 	var variant: int = s.get_meta("variant", 0)
 	var tileset := map_view.tileset
@@ -737,6 +778,10 @@ func _show_action(s: Sprite2D, action: String, i: int) -> void:
 ## Show the sprite's tile's own picture again, frame 0.
 func _show_base(s: Sprite2D) -> void:
 	if not is_instance_valid(s):
+		return
+	var composed := _look_of(s)
+	if composed != null:
+		_show_frame(s, 0)
 		return
 	var tile: int = s.get_meta("tile", -1)
 	if tile < 0:
@@ -790,7 +835,10 @@ func _act(cell: Vector2i, action: String, delay: float, sec: float) -> bool:
 	if s != null:
 		return _play_action(s, cell, action, delay, sec)
 	var look := _look_at(cell)
-	if look.x < 0 or map_view.tileset.action_count(look.x, action, look.y) == 0:
+	var composed := _composed(cell)
+	var n := composed.count(action) if composed != null \
+			else map_view.tileset.action_count(look.x, action, look.y)
+	if look.x < 0 or n == 0:
 		return false
 	s = _stand_in_for(cell)
 	if s == null:
@@ -1044,6 +1092,8 @@ func update_idle(elapsed: float) -> void:
 	_idle_clock += elapsed
 	if _mode() == "off":
 		_rest_all()
+		for cell in _hero_cells:
+			_idle_cell(cell)
 		return
 	for cell in _creatures:
 		_idle_cell(cell)
@@ -1066,13 +1116,28 @@ func _idle_cell(cell: Vector2i) -> void:
 	var layer := _layer()
 	var src := layer.get_cell_source_id(cell)
 	var alt := layer.get_cell_alternative_tile(cell)
-	if src < 0 or src >= FRAME_SOURCE + 8 or alt & ~_TRANSFORMS == HIDDEN_ALT:
+	if src < 0 or src >= HERO_SOURCE + MAX_HERO_FRAMES or alt & ~_TRANSFORMS == HIDDEN_ALT:
 		return
 	var coords := layer.get_cell_atlas_coords(cell)
 	var mode := _mode()
 	var want_src := 0
 	var want_alt := 0
-	if mode != "off":
+	var composed := _composed(cell)
+	if composed != null:
+		want_src = HERO_SOURCE
+		if mode != "off":
+			var n := composed.count("idle")
+			var h := _jitter(cell)
+			var f := composed.timed_idle(_idle_clock + h * IDLE_PHASE_SEC)
+			if f < 0:
+				f = map_view.tileset.timed_frame(map_view.tileset.tile_at_coords(coords),
+						_idle_clock + h * IDLE_PHASE_SEC, 0, n)
+			if f < 0:
+				f = posmod(floori(_idle_clock / (IDLE_FRAME_SEC * (0.8 + 0.4 * h)) + h * n), n)
+			want_src = HERO_SOURCE + mini(f, MAX_HERO_FRAMES - 1)
+			if _flipped(cell):
+				want_alt |= TileSetAtlasSource.TRANSFORM_FLIP_H
+	elif mode != "off":
 		var tileset := map_view.tileset
 		var tile := tileset.tile_at_coords(coords)
 		var variant := tileset.variant_at_coords(coords)
@@ -1104,7 +1169,8 @@ func _idle_cell(cell: Vector2i) -> void:
 		_idled[cell] = true
 
 
-## Put `cell` back as NetHack drew it, if idle motion changed it.
+## Put `cell` back as NetHack drew it, if idle motion changed it; a
+## composed hero as its first idle frame.
 func _rest(cell: Vector2i) -> void:
 	if not _idled.has(cell):
 		return
@@ -1112,7 +1178,67 @@ func _rest(cell: Vector2i) -> void:
 	var layer := _layer()
 	if layer == null or layer.get_cell_source_id(cell) < 0:
 		return
-	layer.set_cell(cell, 0, layer.get_cell_atlas_coords(cell), 0)
+	var src := HERO_SOURCE if _composed(cell) != null else 0
+	layer.set_cell(cell, src, layer.get_cell_atlas_coords(cell), 0)
+	if src != 0:
+		_idled[cell] = true
+
+
+## The equipment changed: the hero is drawn in it at once.
+func note_outfit() -> void:
+	if map_view == null or _layer() == null:
+		return
+	for cell in _hero_cells:
+		_idle_cell(cell)
+
+
+## The composed hero on `cell`, with the hero atlases holding its idle
+## frames; null where `cell` is not the hero's, the hero's tile has no
+## paperdoll body, or there is no paperdoll.
+func _composed(cell: Vector2i) -> PaperdollLook:
+	if paperdoll == null or not _hero_cells.has(cell) or map_view == null:
+		return null
+	var layer := _layer()
+	if layer == null or layer.get_cell_source_id(cell) < 0:
+		return null
+	var coords := layer.get_cell_atlas_coords(cell)
+	var tileset := map_view.tileset
+	var made := paperdoll.look(tileset, tileset.tile_at_coords(coords))
+	if made != null and made.count("idle") > 0:
+		_fill_hero_atlases(made, coords)
+		return made
+	return null
+
+
+## Put `look`'s idle frames into the hero atlases at `coords`, one source
+## per frame; nothing to do when they hold them already.
+func _fill_hero_atlases(look: PaperdollLook, coords: Vector2i) -> void:
+	var tiles := _layer().tile_set
+	var want := [look, coords, tiles]
+	if want == _hero_atlas_for and tiles.has_source(HERO_SOURCE):
+		return
+	var ts := look.tile_size
+	var size := (coords + Vector2i.ONE) * ts
+	var n := mini(look.count("idle"), MAX_HERO_FRAMES)
+	for f in MAX_HERO_FRAMES:
+		var id := HERO_SOURCE + f
+		if f >= n:
+			if tiles.has_source(id):
+				tiles.remove_source(id)
+			continue
+		var image := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+		image.blit_rect(look.image, look.region("idle", f), coords * ts)
+		var source: TileSetAtlasSource
+		if tiles.has_source(id):
+			source = tiles.get_source(id) as TileSetAtlasSource
+		else:
+			source = TileSetAtlasSource.new()
+			tiles.add_source(source, id)
+		source.texture_region_size = Vector2i(ts, ts)
+		source.texture = ImageTexture.create_from_image(image)
+		if not source.has_tile(coords):
+			source.create_tile(coords)
+	_hero_atlas_for = want
 
 
 func _rest_all() -> void:

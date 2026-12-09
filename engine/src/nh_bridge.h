@@ -61,7 +61,8 @@ typedef struct pnb_host {
     void (*status_flush)(void);
     void (*inventory_begin)(void);
     void (*inventory_item)(int letter, const char *text, int glyph, int tile,
-                           int oclass, long quantity, int worn);
+                           int oclass, long quantity, int worn,
+                           const char *const *slots, int nslots);
     void (*inventory_end)(void);
     void (*bell)(void);
 

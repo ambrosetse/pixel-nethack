@@ -16,6 +16,10 @@
 ## and `variant_region()`, each with frames of its own; and some have frames
 ## for a creature's walk, attack, hurt and death: `action_count()`,
 ## `action_texture()` and `action_region()` (docs/GAME_UI.md).
+##
+## A map may also give a "paperdoll": a plain body for each role tile and
+## gear layers by slot and family, which Paperdoll composes into the hero
+## (`has_paperdoll()` and the `paperdoll_*()` readers; docs/GAME_UI.md).
 class_name MapTileset
 extends Resource
 
@@ -28,6 +32,8 @@ const SCALED_FACTORS: Array[int] = [2, 3]
 const ACTIONS: Array[String] = ["walk", "attack", "hurt", "death"]
 ## Action frames are packed into textures at most this many pixels a side.
 const PAGE_PX := 4096
+## The frame lists of a paperdoll set, in the order a composed hero keeps them.
+const PAPERDOLL_ACTIONS: Array[String] = ["idle", "walk", "attack", "hurt", "death"]
 const _NONE: Array = []
 
 ## Saved in settings, e.g. "dawnlike".
@@ -70,6 +76,16 @@ var _frame_secs := {}
 ## {slot: {action: [[Texture2D, Rect2i], ...]}}: a tile's (slot = tile) or a
 ## variant's action frames.
 var _actions := {}
+## map.json "paperdoll", read: the drawing order, {role tile: set} bodies,
+## {layer: {family: set}} layers, {slot: {object tile: family}} families and
+## {family: true} two-handed weapons, each set as _read_paperdoll_set() keeps
+## it; and the sheets its cells are cut from.
+var _pd_order := PackedStringArray()
+var _pd_bodies := {}
+var _pd_layers := {}
+var _pd_families := {}
+var _pd_two_handed := {}
+var _pd_sheets: Array[Image] = []
 
 
 ## Texture region of NetHack tile `tile`, or an empty Rect2i if there is none.
@@ -246,6 +262,57 @@ func _action_list(tile: int, action: String, variant: int) -> Array:
 	return list
 
 
+## Whether the map gives a paperdoll: a body for at least one role tile.
+func has_paperdoll() -> bool:
+	return not _pd_bodies.is_empty()
+
+
+## The paperdoll's layers, back to front, as map.json "order" gives them.
+func paperdoll_order() -> PackedStringArray:
+	return _pd_order
+
+
+## Whether `tile` is a role tile with a paperdoll body.
+func has_paperdoll_body(tile: int) -> bool:
+	return _pd_bodies.has(tile)
+
+
+## The body set of role tile `tile`: {action: [[sheet, col, row], ...]} for
+## each of PAPERDOLL_ACTIONS it has, and "frame_ms" (PackedFloat32Array,
+## seconds) where given; empty for a tile without one.
+func paperdoll_body(tile: int) -> Dictionary:
+	return _pd_bodies.get(tile, {})
+
+
+## The set drawing `family` on layer `layer` (a slot, or "cloak_back"), in
+## the shape of paperdoll_body(); empty where the map gives none.
+func paperdoll_layer(layer: String, family: String) -> Dictionary:
+	var families: Dictionary = _pd_layers.get(layer, {})
+	return families.get(family, {})
+
+
+## The family object tile `object_tile` is drawn as in `slot`; "" for none,
+## which draws no layer.
+func paperdoll_family(slot: String, object_tile: int) -> String:
+	var tiles: Dictionary = _pd_families.get(slot, {})
+	return tiles.get(object_tile, "")
+
+
+## Whether weapon family `family` is held in both hands, hiding the shield.
+func paperdoll_two_handed(family: String) -> bool:
+	return _pd_two_handed.has(family)
+
+
+## Draw paperdoll cell `cell` ([sheet, col, row]) into `into` at `at`,
+## over what is there (`blend`) or in its place.
+func paperdoll_draw(into: Image, cell: Array, at: Vector2i, blend := true) -> void:
+	var sheet := _pd_sheets[int(cell[0])]
+	if blend:
+		into.blend_rect(sheet, _cell_rect(cell), at)
+	else:
+		into.blit_rect(sheet, _cell_rect(cell), at)
+
+
 ## A texture of one tile, for icons outside the map; null if there is none.
 func tile_texture(tile: int) -> Texture2D:
 	if not has_tile(tile) or texture == null:
@@ -326,6 +393,9 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 	var extra_stills: Array = []
 	var names: Array = meta.get("names", [])
 	var seen := {}
+	## {tile key: tile}, for the paperdoll's keys.
+	var key_tiles := {}
+	var reads_paperdoll: bool = info.get("paperdoll") is Dictionary
 	## Per frame after the first: [[tile, sheet, col, row], ...].
 	var extra: Array[Array] = []
 	t._mapped.resize(t.tile_count)
@@ -334,6 +404,8 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 		var tile_name := str(names[i])
 		seen[tile_name] = int(seen.get(tile_name, 0)) + 1
 		var key := tile_name if seen[tile_name] == 1 else "%s#%d" % [tile_name, seen[tile_name]]
+		if reads_paperdoll:
+			key_tiles[key] = i
 		var where: Variant = tiles.get(key)
 		if not t._valid_cell(where, sheets):
 			continue
@@ -366,7 +438,69 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 	t.texture = ImageTexture.create_from_image(image)
 	t._build_frames(extra, sheets)
 	t._pack_actions(action_cells, sheets)
+	if reads_paperdoll:
+		t._read_paperdoll(info["paperdoll"], key_tiles, sheets)
 	return t
+
+
+## Read map.json "paperdoll" (docs/GAME_UI.md). Keys naming no tile, and
+## sets without a usable idle frame, are left out.
+func _read_paperdoll(pd: Dictionary, key_tiles: Dictionary, sheets: Array[Image]) -> void:
+	for layer: Variant in pd.get("order", []):
+		_pd_order.append(str(layer))
+	for key: Variant in _dict(pd, "bodies"):
+		var set := _read_paperdoll_set(pd["bodies"][key], sheets)
+		if key_tiles.has(key) and not set.is_empty():
+			_pd_bodies[key_tiles[key]] = set
+	for layer: Variant in _dict(pd, "layers"):
+		var families: Variant = pd["layers"][layer]
+		if not families is Dictionary:
+			continue
+		var sets := {}
+		for family: Variant in families:
+			var set := _read_paperdoll_set(families[family], sheets)
+			if not set.is_empty():
+				sets[str(family)] = set
+		_pd_layers[str(layer)] = sets
+	for slot: Variant in _dict(pd, "families"):
+		var objects: Variant = pd["families"][slot]
+		if not objects is Dictionary:
+			continue
+		var by_tile := {}
+		for key: Variant in objects:
+			if key_tiles.has(key) and objects[key] is String:
+				by_tile[key_tiles[key]] = objects[key]
+		_pd_families[str(slot)] = by_tile
+	for family: Variant in pd.get("two_handed", []):
+		_pd_two_handed[str(family)] = true
+	if not _pd_bodies.is_empty():
+		_pd_sheets = sheets
+
+
+## One paperdoll set: each action's cells up to the first unusable one, and
+## "frame_ms" in seconds; empty without an idle frame.
+func _read_paperdoll_set(entry: Variant, sheets: Array[Image]) -> Dictionary:
+	if not entry is Dictionary:
+		return {}
+	var set := {}
+	for action in PAPERDOLL_ACTIONS:
+		var cells: Array = []
+		var list: Variant = entry.get(action)
+		if list is Array:
+			for cell: Variant in list:
+				if not _valid_cell(cell, sheets):
+					break
+				cells.append(cell)
+		set[action] = cells
+	if (set["idle"] as Array).is_empty():
+		return {}
+	var ms: Variant = entry.get("frame_ms")
+	if ms is Array and not (ms as Array).is_empty():
+		var secs := PackedFloat32Array()
+		for v: Variant in ms:
+			secs.append(maxf(0.0, float(v) / 1000.0) if v is float or v is int else 0.0)
+		set["frame_ms"] = secs
+	return set
 
 
 static func _dict(info: Dictionary, key: String) -> Dictionary:

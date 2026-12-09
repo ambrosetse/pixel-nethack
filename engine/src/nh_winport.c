@@ -791,20 +791,51 @@ pnw_status_update(int idx, genericptr_t ptr, int chg UNUSED, int percent,
 
 /* --- inventory ---------------------------------------------------------- */
 
+/* The slots an item is in, from its owornmask; names are the client's. A
+   two-weapon secondary weapon is the "offhand", otherwise the "swap" one. */
+static int
+pnw_slot_names(struct obj *otmp, const char *names[])
+{
+    static const struct {
+        long mask;
+        const char *name;
+    } slots[] = {
+        { W_ARM, "body" },        { W_ARMU, "shirt" },
+        { W_ARMC, "cloak" },      { W_ARMH, "helmet" },
+        { W_ARMS, "shield" },     { W_ARMG, "gloves" },
+        { W_ARMF, "boots" },      { W_WEP, "weapon" },
+        { W_SWAPWEP, "swap" },    { W_QUIVER, "quiver" },
+        { W_RINGL, "ring_left" }, { W_RINGR, "ring_right" },
+        { W_AMUL, "amulet" },     { W_TOOL, "blindfold" },
+        { W_SADDLE, "saddle" },
+    };
+    int i, n = 0;
+
+    for (i = 0; i < SIZE(slots); i++) {
+        if (!(otmp->owornmask & slots[i].mask))
+            continue;
+        names[n++] = (slots[i].mask == W_SWAPWEP && u.twoweap)
+                         ? "offhand" : slots[i].name;
+    }
+    return n;
+}
+
 static void
 pnw_update_inventory(int arg UNUSED)
 {
     struct obj *otmp;
+    const char *slots[16];
 
     if (!program_state.in_moveloop)
         return;
     pnb->inventory_begin();
     for (otmp = gi.invent; otmp; otmp = otmp->nobj) {
         int glyph = obj_to_glyph(otmp, rn2_on_display_rng);
+        int nslots = pnw_slot_names(otmp, slots);
 
         pnb->inventory_item(otmp->invlet, doname(otmp), glyph,
                            pnw_tile_of(glyph), otmp->oclass, otmp->quan,
-                           otmp->owornmask != 0L);
+                           otmp->owornmask != 0L, slots, nslots);
     }
     pnb->inventory_end();
 }

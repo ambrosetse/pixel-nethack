@@ -371,6 +371,70 @@ so with the map's nearest filtering every source pixel is the same width.
 A zoom asked for between two steps shows the nearest one. Other tile sizes
 zoom freely, as before.
 
+### Paperdoll
+
+A map file may give a `"paperdoll"`: a plain body for each role tile and
+gear drawn over it by slot and family. Where it does, and the hero's map
+tile is one of those role tiles (the hero is not polymorphed), the hero on
+the map and the HUD portrait show the hero composed in what they wear;
+otherwise the hero is its own tile, as before.
+
+```json
+"paperdoll": {
+  "order": ["cloak_back", "base", "shirt", "boots", "body", "gloves", "cloak", "shield", "helmet", "weapon"],
+  "bodies": {"valkyrie,female": {"idle": [[7, 0, 0], ...], "walk": [...], "attack": [...],
+                                 "hurt": [...], "death": [...], "frame_ms": [800, 520, 130, 520]}},
+  "layers": {"body": {"plate": {...}}, "cloak": {"cloak": {...}}, "cloak_back": {"cloak": {...}}},
+  "families": {"body": {"plate mail": "plate", "ring mail": "mail"}, "weapon": {"long sword": "long_sword"}},
+  "two_handed": ["two_handed_sword", "two_handed_axe"]
+}
+```
+
+- `"order"`: the layers, back to front. `"base"` marks where the body is
+  drawn; without it the body is drawn first. `"cloak_back"` is the part of
+  the cloak drawn behind the body (so it goes before `"base"`), from the
+  cloak slot's item; a `"shirt"` entry draws only with no body armour or
+  cloak worn.
+- `"bodies"`: `{hero tile key: set}`, one per role and gender.
+- `"layers"`: `{layer: {family: set}}`, a layer being a slot or `"cloak_back"`.
+- `"families"`: `{slot: {object tile key: family}}`, by the item's appearance
+  tile, so it shows nothing the map does not. An item with no family, or
+  `""`, draws no layer.
+- `"two_handed"`: the weapon families that hide the shield.
+- A set is `{"idle": cells, "walk": ..., "attack": ..., "hurt": ..., "death":
+  ...}`, each a list of `[sheet, col, row]` cells with the Lantern heroes'
+  counts (4, 4, 2, 1, 3), and an optional `"frame_ms"` for the idle frames
+  (without it, the hero tile's own timing applies). A layer frame is a whole
+  cell, lined up with the body frame of the same index; frame k of the
+  composed hero is frame k of the body and of each layer, drawn in order.
+
+The slots drawn are `boots`, `body`, `shirt`, `gloves`, `cloak`, `shield`,
+`helmet` and `weapon`. They come from the engine: each item of
+`inventory_changed` carries `"slots"`, the slots it is in from its
+`owornmask`, one or more of `body`, `shirt`, `cloak`, `helmet`, `shield`,
+`gloves`, `boots`, `weapon`, `offhand` (the second weapon when fighting
+with two), `swap`, `quiver`, `ring_left`, `ring_right`, `amulet`,
+`blindfold` (any eyewear) and `saddle`; `[]` for an item not worn.
+
+`Paperdoll` (one per game, fed the inventory) keeps the slots and composes
+the hero; `PaperdollLook` is one composed hero, every frame in one strip
+texture. A composition is cached per outfit, so an outfit is composed once
+and the frame rate does not change. The map draws the hero's cell from
+atlases holding the composed idle frames where the hero's tile is, so it
+idles, walks, attacks and is hurt through the same paths as any creature,
+in each animation setting, and reports its own tile. An equipment change
+shows at once.
+
+| Call | Gives |
+|---|---|
+| `Paperdoll.set_inventory(items)` | Fills the slots from `inventory_changed`; emits `changed` when they change. |
+| `Paperdoll.slot_items() -> Dictionary` | `{slot: inventory item}` for every filled slot, rings and amulet included. |
+| `Paperdoll.item_in(slot) -> Dictionary` | The item in `slot`, or `{}`. `Paperdoll.SLOTS` lists every slot. |
+| `Paperdoll.look(tileset, hero_tile) -> PaperdollLook` | The hero composed in the current outfit; null to draw the hero's own tile. |
+| `Paperdoll.hero_texture(tileset, hero_tile) -> Texture2D` | The composed first idle frame, or the hero's own tile. |
+| `PaperdollLook.texture`, `count(action)`, `region(action, i)`, `icon(action, i)` | The strip, how many frames an action has, a frame's region, a frame as a texture. |
+| `MapTileset.has_paperdoll()`, `paperdoll_order()`, `paperdoll_body(tile)`, `paperdoll_layer(layer, family)`, `paperdoll_family(slot, tile)`, `paperdoll_two_handed(family)` | The map file's paperdoll, read. |
+
 ## Languages
 
 NetHack's text is translated where it is shown, never in the session's
@@ -706,6 +770,7 @@ godot --headless --path godot -s res://tests/game/action_frames_test.gd
 godot --headless --path godot -s res://tests/game/terrain_animator_test.gd
 godot --headless --path godot -s res://tests/game/map_look_test.gd
 godot --headless --path godot -s res://tests/tiles/tileset_test.gd
+godot --headless --path godot -s res://tests/tiles/paperdoll_test.gd
 python3 tools/tilesets/dawnlike.py check
 python3 tools/tilesets/dcss.py check
 python3 tools/tilesets/lantern/lantern.py check
@@ -767,7 +832,15 @@ motion for a tile without them, variant frames and actions and their
 fallbacks, a creature carrying its variant across glides and picking again
 when tracking is lost, items keeping per-cell variants, objects sparkling
 out of step, icons on variant 0 frame 0, `reduced` and `off`, and the cost
-of a full map. `test_lantern_tileset.py`,
+of a full map. `paperdoll_test` loads `godot/tests/tiles/fixtures/paperdoll.json`
+with a sheet it paints so each pixel names its layer and frame, and checks
+the reader, the drawing order and frame alignment, `"base"` placing the
+body among the layers, a two-handed weapon
+hiding the shield, an item with no family drawing nothing, the polymorph
+and no-paperdoll fallbacks, the portrait, the cache (an outfit composed
+once), the slots, and the hero on the map idling, acting, changing gear
+and standing still with animation `off`. The smoke test checks the engine's
+`"slots"` on the Valkyrie's starting kit. `test_lantern_tileset.py`,
 `test_lantern_creatures.py` and `test_lantern_objects.py` test the
 generator: its palette and check rules, its walls, variants and frames,
 its creatures and its objects.

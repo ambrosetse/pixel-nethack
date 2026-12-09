@@ -38,7 +38,9 @@ func _initialize() -> void:
 	session.message.connect(func(text, _a):
 		messages.append(text)
 		print("  [msg] ", text))
-	session.inventory_changed.connect(func(items): stats["inventory"] = items.size())
+	session.inventory_changed.connect(func(items):
+		stats["inventory"] = items.size()
+		stats["slots"] = _slots_of(items))
 	session.input_requested.connect(_on_input)
 	session.prompt_requested.connect(_on_prompt)
 	session.direction_requested.connect(_on_direction)
@@ -91,6 +93,11 @@ func _on_input() -> void:
 		_check(stats.get("status_dungeon") == "The Dungeons of Doom", "received the dungeon name")
 		_check(stats.has("player"), "received the player position")
 		_check(stats.get("inventory", 0) > 0, "received the inventory")
+		var slots: Dictionary = stats.get("slots", {})
+		_check(slots.get("ok", false), "every item's slots are R1 names, empty exactly when unworn")
+		_check(slots.get("weapon", 0) == 1 and slots.get("swap", 0) == 1
+				and slots.get("shield", 0) == 1 and slots.get("[]", 0) > 0,
+				"the Valkyrie's spear, dagger and shield are in weapon, swap and shield; the rest unworn")
 		_check(_write_nested(PLAYGROUND.path_join("midgame/a/b")), "Godot can create and write a nested user:// directory mid-game")
 		session.save_and_exit()
 	elif step.begins_with("#"):
@@ -188,6 +195,26 @@ func _finish() -> bool:
 		print("SMOKE TEST FAILED:\n  - " + "\n  - ".join(failures))
 		quit(1)
 	return true
+
+
+## {slot name: how many items are in it, "[]": unworn items, "ok": whether
+## every item's "slots" is a list of known names, empty exactly when unworn}.
+static func _slots_of(items: Array) -> Dictionary:
+	var known := ["body", "shirt", "cloak", "helmet", "shield", "gloves", "boots", "weapon",
+		"offhand", "swap", "quiver", "ring_left", "ring_right", "amulet", "blindfold", "saddle"]
+	var out := {"ok": true}
+	for item: Dictionary in items:
+		var slots: Variant = item.get("slots")
+		if not slots is Array or (slots as Array).is_empty() == bool(item.get("worn")):
+			out["ok"] = false
+			continue
+		if (slots as Array).is_empty():
+			out["[]"] = int(out.get("[]", 0)) + 1
+		for slot: Variant in slots:
+			if not slot in known:
+				out["ok"] = false
+			out[slot] = int(out.get(slot, 0)) + 1
+	return out
 
 
 func _check(cond: bool, what: String) -> void:

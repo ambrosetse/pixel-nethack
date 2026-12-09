@@ -6,7 +6,9 @@
 extends SceneTree
 
 const DIR := "user://map_animator_test"
-const HERO_TILE := 340
+## A creature tile without variants (dwarf leader): 2 frames in DawnLike, a walk
+## cycle of its own in Lantern.
+const HERO_TILE := 96
 const JACKAL_TILE := 20
 const FLOOR_TILE := 850
 const DAGGER_TILE := 400
@@ -405,6 +407,7 @@ func _test_hidden_tile_stays_opaque() -> void:
 func _watch(s: Sprite2D, seen: Dictionary) -> void:
 	while is_instance_valid(s) and not s.is_queued_for_deletion():
 		seen["textures"].append(s.texture)
+		seen["regions"].append(s.region_rect)
 		seen["ys"].append(s.position.y)
 		seen["scales"].append(s.scale)
 		seen["flip"] = s.flip_h
@@ -419,7 +422,12 @@ func _test_walk() -> void:
 func _test_walk_in(id: String) -> void:
 	Tilesets.select(id)
 	var tileset := map.tileset
-	_check(tileset.frame_count(HERO_TILE) == 2, "the hero tile has two frames in %s" % id)
+	var walks := tileset.action_count(HERO_TILE, "walk")
+	if id == "lantern":
+		_check(tileset.frame_count(HERO_TILE) == 4 and walks >= 2,
+				"the hero tile has a 4-frame idle and a walk cycle in lantern")
+	else:
+		_check(tileset.frame_count(HERO_TILE) == 2 and walks == 0, "the hero tile has two frames in %s" % id)
 	# A first step and idle on a new tileset build its textures; one frame
 	# of that would swallow the whole glide being watched.
 	AnimationSettings.set_mode("on")
@@ -436,15 +444,22 @@ func _test_walk_in(id: String) -> void:
 		_reset(a)
 		_move_hero(a, b)
 		var s := anim.stand_in(b)
-		var seen := {"textures": [], "ys": [], "scales": [], "flip": false}
+		var seen := {"textures": [], "regions": [], "ys": [], "scales": [], "flip": false}
 		await _watch(s, seen)
 		var base_y := map.foreground_layer().map_to_local(b).y
-		_check(tileset.frame1_texture in seen["textures"] and tileset.texture in seen["textures"],
-				"%s, %s: a step shows frame 1 between frame 0" % [id, mode])
 		var hopped: bool = seen["ys"].any(func(y): return y < base_y - 1.0)
 		var squashed: bool = seen["scales"].any(func(sc): return not sc.is_equal_approx(Vector2.ONE))
-		_check(hopped == (mode == "on") and squashed == (mode == "on"),
-				"%s: a step %s" % [mode, "hops and squashes" if mode == "on" else "neither hops nor squashes"])
+		if walks > 0:
+			var cycle := true
+			for i in walks:
+				cycle = cycle and Rect2(tileset.action_region(HERO_TILE, "walk", i)) in seen["regions"]
+			_check(cycle, "%s, %s: a step plays the walk cycle" % [id, mode])
+			_check(not hopped and not squashed, "%s, %s: walk frames take the hop's place" % [id, mode])
+		else:
+			_check(tileset.frame1_texture in seen["textures"] and tileset.texture in seen["textures"],
+					"%s, %s: a step shows frame 1 between frame 0" % [id, mode])
+			_check(hopped == (mode == "on") and squashed == (mode == "on"),
+					"%s: a step %s" % [mode, "hops and squashes" if mode == "on" else "neither hops nor squashes"])
 		_check(seen["flip"] == MapAnimator.ART_FACES_LEFT, "%s: walking right turns the sprite right" % mode)
 		anim.update_idle(0.0)
 		var alt := map.foreground_layer().get_cell_alternative_tile(b)

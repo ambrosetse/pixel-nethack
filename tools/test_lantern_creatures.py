@@ -18,7 +18,9 @@ import anim  # noqa: E402
 import cast  # noqa: E402
 import classes  # noqa: E402
 import creatures  # noqa: E402
-import early  # noqa: E402
+import kit  # noqa: E402
+import menagerie  # noqa: E402
+import motion  # noqa: E402
 import lantern  # noqa: E402
 import monlist  # noqa: E402
 import people  # noqa: E402
@@ -37,11 +39,35 @@ def kind(name):
 
 
 TILES = lantern.nethack_tiles()
-SHEETS = {name: kind(name).sprites(TILES) for name in ("heroes", "monsters", "bestiary")}
-ANIMS = {k: anim.of(v) for k, v in SHEETS["heroes"].items()}
-ALL = {}
+SHEET_NAMES = ("heroes", "monsters", "monsters2", "bestiary", "bestiary2", "bestiary3")
+_MODS = {name: kind(name) for name in SHEET_NAMES}
+SHEETS = {name: mod.sprites(TILES) for name, mod in _MODS.items()}
+VARIANTS = {}
+for _name in ("monsters", "monsters2"):
+    VARIANTS.update({k: [anim.of(v) for v in vs] for k, vs in _MODS[_name].variants(TILES).items()})
+ANIMS = {}
 for _drawn in SHEETS.values():
-    ALL.update({k: anim.of(v).frames for k, v in _drawn.items()})
+    ANIMS.update({k: anim.of(v) for k, v in _drawn.items()})
+ALL = {k: a.frames for k, a in ANIMS.items()}
+HAND_SHEETS = {**SHEETS["monsters"], **SHEETS["monsters2"]}
+BESTIARY = {**SHEETS["bestiary"], **SHEETS["bestiary2"], **SHEETS["bestiary3"]}
+MONS = monlist.by_tile_key(TILES)
+
+
+def key_of(name):
+    """A monster's first tile key ("werejackal#2" -> "werejackal,male#2")."""
+    if "," in name:
+        return name
+    if "#" in name:
+        base, n = name.split("#")
+        return "%s,male#%s" % (base, n)
+    return name if "," in name else name + ",male"
+
+
+def pictures(name):
+    """A monster's still and its variants' stills, as pixel tuples."""
+    k = key_of(name)
+    return [tuple(ALL[k][0].px)] + [tuple(v.frames[0].px) for v in VARIANTS.get(k, [])]
 
 
 def first(key):
@@ -128,23 +154,81 @@ class Heroes(unittest.TestCase):
         self.assertEqual(max(y for _, y in s.opaque()), creatures.FOOT + 1, "feet on the ground line, outlined")
 
 
-class EarlyMonsters(unittest.TestCase):
-    def test_hand_list_is_drawn_by_hand(self):
-        self.assertEqual(set(early.DRAW), set(cast.HAND))
+class Menagerie(unittest.TestCase):
+    """The common monsters drawn one by one (spec R1, AC-3.1)."""
+
+    def test_about_sixty_drawn_by_hand(self):
+        self.assertGreaterEqual(len(cast.HAND), 55)
+        self.assertEqual(len(set(cast.HAND)), len(cast.HAND))
         names = {cast.base(t) for t in TILES if t.kind == "monster"}
         self.assertFalse(set(cast.HAND) - names, "every hand-drawn monster is a NetHack monster")
         for t in TILES:
             if t.kind == "monster" and cast.base(t) in cast.HAND:
-                self.assertIn(t.key, SHEETS["monsters"])
-                self.assertNotIn(t.key, SHEETS["bestiary"])
+                self.assertIn(t.key, HAND_SHEETS)
+                self.assertNotIn(t.key, BESTIARY)
 
-    def test_readable_size(self):
-        """A readable silhouette at 1x: no early monster is a speck."""
-        for name, draw in early.DRAW.items():
-            s = draw(0)
-            xs = [x for x, _ in s.opaque()]
-            ys = [y for _, y in s.opaque()]
-            self.assertGreaterEqual(max(max(xs) - min(xs), max(ys) - min(ys)), 10, name)
+    def test_fits_its_size_and_stands_on_the_ground(self):
+        """R3: inside the box of its NetHack size; feet on the ground line
+        unless it flies or floats."""
+        for name in cast.HAND:
+            k = key_of(name)
+            mon = MONS[k]
+            for s in [ALL[k][0]] + [v.frames[0] for v in VARIANTS.get(k, [])]:
+                self.assertTrue(kit.fits(s, mon.size), "%s does not fit BOX[%d]: %r" % (name, mon.size, kit.extent(s)))
+                if not (mon.has("M1_FLY") or name in ("yellow light", "floating eye")):
+                    self.assertEqual(kit.extent(s)[3] - 1, kit.FOOT + 1, "%s stands on the ground" % name)
+            xs = [x for x, _ in ALL[k][0].opaque()]
+            ys = [y for _, y in ALL[k][0].opaque()]
+            self.assertGreaterEqual(max(max(xs) - min(xs), max(ys) - min(ys)), 10, "%s is a speck" % name)
+
+    def test_tiny_stays_small_large_fills_the_cell(self):
+        for name in cast.HAND:
+            k = key_of(name)
+            x0, y0, x1, y1 = kit.extent(ALL[k][0])
+            if MONS[k].size == 0:
+                self.assertLessEqual(max(x1 - x0, y1 - y0), kit.BOX[0][0], name)
+            if MONS[k].size >= 3:
+                self.assertGreaterEqual(x1 - x0, 24, "%s fills most of the cell" % name)
+
+    def test_variants(self):
+        """R10b: two or three variants each, with frames and actions of their own."""
+        for name in cast.HAND:
+            k = key_of(name)
+            vs = VARIANTS.get(k, [])
+            self.assertTrue(2 <= len(vs) <= 3, "%s has %d variants" % (name, len(vs)))
+            pics = pictures(name)
+            self.assertEqual(len(set(pics)), len(pics), "%s: every variant is a picture of its own" % name)
+            for v in vs:
+                self.assertEqual(len(v.frames), 4, name)
+                self.assertEqual(sorted(v.actions), sorted(anim.ACTIONS), name)
+                self.assertNotEqual(v.frames[0].px, v.frames[1].px, name)
+            other = k.replace(",male", ",female")
+            if other in ALL:
+                self.assertEqual([tuple(v.frames[0].px) for v in VARIANTS[other]], pics[1:],
+                                 "%s: both genders share the variants" % name)
+
+    def test_no_two_share_a_silhouette(self):
+        """R4: the check fails on two hand-drawn monsters (variants
+        included) with one silhouette, and none do."""
+        drawn = {k: [ALL[k][0].packed()] for k in HAND_SHEETS}
+        variants = {k: [v.frames[0].packed() for v in vs] for k, vs in VARIANTS.items()}
+        self.assertEqual(lantern.silhouette_problems(TILES, drawn, variants), [])
+        twin = dict(drawn)
+        twin["coyote,male"] = [ALL["jackal,male"][0].recoloured({"leather": "ash"}).packed()]
+        self.assertIn("coyote and jackal share a silhouette", lantern.silhouette_problems(TILES, twin, {}))
+
+    def test_own_motion(self):
+        """Wings beat, tails and slimes move, floaters bob: the idle frames
+        are not one picture."""
+        for name in cast.HAND:
+            frames = ALL[key_of(name)]
+            self.assertGreaterEqual(len({tuple(f.px) for f in frames}), 3, "%s idles in at least 3 poses" % name)
+        bat = ALL["bat,male"]
+        self.assertGreater(len(bat[0].opaque() ^ bat[1].opaque()), 20, "the bat's wings beat")
+        eye = ALL["floating eye,male"]
+        self.assertNotEqual(kit.extent(eye[0])[1], kit.extent(eye[1])[1], "the floating eye bobs")
+        horse = ANIMS["horse,male"]
+        self.assertEqual(len(horse.actions["walk"]), 4, "the horse walks a four-beat cycle")
 
 
 class ClassPlans(unittest.TestCase):
@@ -157,15 +241,34 @@ class ClassPlans(unittest.TestCase):
             ramp, level = classes.colour(m)
             self.assertIn(ramp, palette.RAMPS, m.name)
 
-    def test_every_monster_drawn_with_two_frames(self):
+    def test_every_monster_animated(self):
+        """R6-R8: a 4-frame idle with its times, and walk, attack, hurt and
+        death within anim.RULES, for every monster."""
         for t in TILES:
             if t.kind != "monster":
                 continue
-            frames = ALL.get(t.key)
-            self.assertIsNotNone(frames, t.key)
-            self.assertEqual(len(frames), 2, t.key)
-            self.assertNotEqual(frames[0].px, frames[1].px, t.key)
-            self.assertEqual((frames[0].w, frames[0].h), (TILE, TILE))
+            a = ANIMS.get(t.key)
+            self.assertIsNotNone(a, t.key)
+            self.assertEqual(len(a.frames), 4, t.key)
+            self.assertEqual(len(a.ms), 4, t.key)
+            self.assertNotEqual(a.frames[0].px, a.frames[1].px, t.key)
+            self.assertEqual((a.frames[0].w, a.frames[0].h), (TILE, TILE))
+            for name in anim.ACTIONS:
+                lo, hi = anim.RULES[name]
+                self.assertTrue(lo <= len(a.actions.get(name, ())) <= hi, (t.key, name))
+            for f in a.frames + [f for v in a.actions.values() for f in v]:
+                self.assertLessEqual(kit.extent(f)[3] - 1, kit.FOOT + 1, "%s: nothing below the ground" % t.key)
+
+    def test_class_bodies_are_kit_lit(self):
+        """R2: a class plan is a kit body: lit, rim-lit and outlined by the
+        kit, in the kit's ramps."""
+        b = classes.body_of(MONS["wolf,male"])
+        self.assertIsInstance(b, motion.Body)
+        self.assertEqual(b.still().px, kit.render(b.mat, motion.kit_mats(b.mats, b.mat, b.defaults)).px)
+        kit_ramps = set(palette.KIT) | {"ink", "white"}
+        for k in ("wolf,male", "red dragon,male", "Kop Sergeant,male", "lich,male"):
+            used = {palette.ramp_of(p)[0] for p in ALL[k][0].px if p is not None}
+            self.assertTrue(used <= kit_ramps, "%s uses %s" % (k, sorted(used - kit_ramps)))
 
     def test_no_two_monsters_share_pixels(self):
         tiles = [t for t in TILES if t.kind in ("monster", "hero")]
@@ -183,11 +286,12 @@ class ClassPlans(unittest.TestCase):
         means = [sum(v) / len(v) for _, v in sorted(area.items())]
         self.assertEqual(means, sorted(means), "mean area rises with size")
         self.assertGreater(means[-1], means[2] * 1.4, "gigantic reads well above human size")
-        human = len(ALL["watchman,male"][0].opaque())
-        for name in ("giant", "mastodon", "mumak", "red dragon", "umber hulk", "kraken", "titan"):
-            self.assertGreater(len(ALL[name + ",male"][0].opaque()), human * 1.2, name)
         hero = len(ALL["valkyrie,female"][0].opaque())
-        self.assertGreater(hero, human, "a hero fills more of the cell than a human monster not yet redrawn")
+        big = ("giant", "mastodon", "mumak", "red dragon", "umber hulk", "kraken", "titan")
+        areas = [len(ALL[name + ",male"][0].opaque()) for name in big]
+        for name, a in zip(big, areas):
+            self.assertGreater(a, hero, "%s is bigger than a hero" % name)
+        self.assertGreater(sum(areas) / len(areas), hero * 1.2, "the biggest read well above a hero")
 
     def test_own_bodies(self):
         """Monsters of different classes do not wear one silhouette."""
@@ -210,10 +314,12 @@ class ClassPlans(unittest.TestCase):
                  ("baby red dragon", "red dragon"), ("Keystone Kop", "Kop Sergeant"),
                  ("Kop Sergeant", "Kop Lieutenant"), ("Kop Lieutenant", "Kop Kaptain"),
                  ("gnome", "gnome leader"), ("watchman", "watch captain")]
+        pairs += [("sewer rat", "wererat"), ("giant rat", "wererat"), ("horse", "white unicorn"),
+                  ("white unicorn", "gray unicorn"), ("gray unicorn", "black unicorn"), ("dog", "little dog"),
+                  ("kitten", "housecat"), ("gnome leader", "gnome ruler"), ("soldier", "sergeant"),
+                  ("watchman", "soldier")]
         for a, b in pairs:
-            ka = a if "," in a else a + ",male"
-            kb = b if "," in b else b + ",male"
-            self.assertNotEqual(first(ka), first(kb), "%s and %s" % (a, b))
+            self.assertFalse(set(pictures(a)) & set(pictures(b)), "%s and %s, variants included" % (a, b))
         dragons = [m.name for m in monlist.read() if m.cls == "S_DRAGON"]
         self.assertEqual(len({first(n + ",male") for n in dragons}), len(dragons), "every dragon colour its own")
 
@@ -222,16 +328,17 @@ class ClassPlans(unittest.TestCase):
         self.assertEqual(pairs["werejackal,male#2"].cls, "S_HUMAN")
         self.assertEqual(pairs["werejackal,male"].cls, "S_DOG")
         self.assertNotIn("invisible monster, nogender", pairs)
-        self.assertIn("invisible monster, nogender", SHEETS["bestiary"])
+        self.assertIn("invisible monster, nogender", BESTIARY)
 
     def test_palette_only(self):
-        for key, frames in ALL.items():
-            for f in frames:
+        for key, a in ANIMS.items():
+            for f in a.frames + [f for v in a.actions.values() for f in v]:
                 self.assertTrue(all(palette.in_palette(p) for p in f.packed()), key)
 
     def test_deterministic(self):
-        again = kind("bestiary").sprites(TILES)
-        self.assertEqual([f.px for f in again["red dragon,male"]], [f.px for f in ALL["red dragon,male"]])
+        again = classes.anim_monster(MONS["red dragon,male"])
+        self.assertEqual([f.px for f in again.frames], [f.px for f in ALL["red dragon,male"]])
+        self.assertEqual(menagerie.critter_body("bat").still().px, ALL["bat,male"][0].px)
 
 
 if __name__ == "__main__":

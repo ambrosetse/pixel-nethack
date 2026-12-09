@@ -48,14 +48,27 @@ How it is organized:
   outfits.py  the people drawn before the kit: a body per gender and the
               gear that dresses it, worn by the human monsters.
   creatures.py, beasts.py
-              hand-drawn creature bodies and their second frames.
-  early.py    the early monsters, hand-drawn one by one.
+              hand-drawn creature bodies, sized to the kit's boxes.
+  motion.py   Body: a kit material map with the gait that poses it
+              (legs, upright, float, wings, slime, serpent, rooted) into
+              idle, walk, attack, hurt and death frames.
+  menagerie.py  the common monsters drawn one by one (HAND), each with
+              its variants; drawn from:
+  critters.py the small creatures' grids, materials and variants;
+  folk.py     kobolds, gnomes, hobbits and goblins;
+  beasts4.py  dogs, cats, jackals and the horse family on one rig;
+  townsfolk.py  people-bodied monsters (watch, soldiers, shopkeepers,
+              priests, nymphs, dwarves, orcs) dressed from people.py.
+  early.py    small gear grids worn by the class plans.
   classes.py  the class plans: every other monster from its class's
               body in its NetHack colour, size and features.
+  herd.py     the class-planned monsters' animations, split over the
+              bestiary sheets.
   monlist.py  NetHack's monster facts, read from monsters.h.
   cast.py     which sheet draws which monster.
   preview.py  the terrain and object preview images (the preview command);
-  monster_preview.py  the heroes-and-monsters preview image;
+  monster_preview.py  the monster previews: a still with every variant,
+              and an animation;
   hero_preview.py     the heroes: a still, a frame sheet and an animation.
   apng.py     animated PNG writing and reading, pure Python.
   wares.py    shared by the object sheets: the character legend objects
@@ -94,7 +107,9 @@ from the generator's, or one missing or left over; a sheet without its
 Godot import file; a frame, action frame or variant that is not TILE x
 TILE or is blank; any pixel colour outside the palette, or alpha other
 than 0 or 255; variants for a tile the module does not draw; two
-different monsters drawn with the same pixels, variants included; objects
+different monsters drawn with the same pixels, variants included; two of
+the common monsters drawn one by one (cast.HAND) sharing a silhouette,
+variants included (silhouette_problems); objects
 that look alike in NetHack drawn or varied differently; any kind below
 its floor; a hero, or a monster not on actions_exempt.txt, without a
 4-frame idle with its times and a full action set within anim.RULES; a
@@ -120,6 +135,7 @@ OUT_DIR = os.path.join(ROOT, "godot", "tilesets", "lantern")
 MAP = os.path.join(OUT_DIR, "map.json")
 PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_terrain.png")
 MONSTER_PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_monsters.png")
+MONSTER_PREVIEW_ANIM = os.path.join(ROOT, "docs", "images", "lantern_monsters_anim.png")
 PREVIEW_OBJECTS = os.path.join(ROOT, "docs", "images", "lantern_objects.png")
 PREVIEW_HEROES = os.path.join(ROOT, "docs", "images", "lantern_heroes.png")
 PREVIEW_HEROES_ANIM = os.path.join(ROOT, "docs", "images", "lantern_heroes_anim.png")
@@ -515,6 +531,45 @@ def picture_problems(tiles, drawn, variants=None):
     return out
 
 
+# Two pictures share a silhouette when their opaque masks differ in fewer
+# than SILHOUETTE_MIN pixels or SILHOUETTE_SHARE of their union (spec R4).
+SILHOUETTE_MIN = 10
+SILHOUETTE_SHARE = 0.08
+
+
+def mask(px):
+    """The opaque pixels of a packed picture, as a set of indices."""
+    return frozenset(i for i, p in enumerate(px) if p)
+
+
+def same_silhouette(a, b):
+    diff = len(a ^ b)
+    return diff < max(SILHOUETTE_MIN, SILHOUETTE_SHARE * len(a | b))
+
+
+def silhouette_problems(tiles, drawn, variants=None, names=None):
+    """Two of the common monsters drawn one by one (`names`, by
+    monster_base; cast.HAND by default) whose pictures, variants
+    included, share a silhouette (spec R4)."""
+    if names is None:
+        import cast
+        names = set(cast.HAND)
+    variants = variants or {}
+    pics = {}
+    for t in tiles:
+        base = monster_base(t)
+        if t.kind != "monster" or base not in names or t.key not in drawn or base in pics:
+            continue
+        pics[base] = [mask(drawn[t.key][0])] + [mask(v) for v in variants.get(t.key, [])]
+    out = []
+    order = sorted(pics)
+    for i, a in enumerate(order):
+        for b in order[i + 1:]:
+            if any(same_silhouette(x, y) for x in pics[a] for y in pics[b]):
+                out.append("%s and %s share a silhouette" % (a, b))
+    return out
+
+
 def palette_problems(name, w, px):
     """The first pixel of a sheet outside the palette (or half transparent)."""
     for i, p in enumerate(px):
@@ -568,6 +623,7 @@ def generate(tiles, modules=None):
         problems += palette_problems(sheet + ".png (generated)", w, px)
     text, coverage = render(tiles, placed, vplaced)
     problems += picture_problems(tiles, drawn, variants)
+    problems += silhouette_problems(tiles, drawn, variants, None if modules is None else set())
     problems += animation_problems(tiles, drawn, read_exempt() if modules is None else set())
     rows = {i: images[s][1] // TILE for i, s in enumerate(sorted(placed))}
     problems += contract_problems(json.loads(text), rows)
@@ -646,8 +702,9 @@ def main(argv):
         preview.write(PREVIEW, drawn, variants)
         print("wrote %s" % os.path.relpath(PREVIEW, ROOT))
         import monster_preview
-        monster_preview.write(MONSTER_PREVIEW, tiles, drawn, variants)
-        print("wrote %s" % os.path.relpath(MONSTER_PREVIEW, ROOT))
+        for path, write in ((MONSTER_PREVIEW, monster_preview.write), (MONSTER_PREVIEW_ANIM, monster_preview.write_anim)):
+            write(path, tiles, drawn, variants)
+            print("wrote %s" % os.path.relpath(path, ROOT))
         preview.write_objects(PREVIEW_OBJECTS, drawn, variants, tiles)
         print("wrote %s" % os.path.relpath(PREVIEW_OBJECTS, ROOT))
         import hero_preview

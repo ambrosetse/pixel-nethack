@@ -15,8 +15,8 @@ Side views face left. A grid's bottom row stands on the ground line
     draw(shape, mats, frame=0, extra=(), dx=0, lift=0)
 """
 
-from figure import breathe, paint, scaled
-from sprite import Sprite, TILE, outline
+from figure import scaled, stretched
+from sprite import TILE
 
 FOOT = 29
 
@@ -39,40 +39,79 @@ def fit(name, scale):
     """The largest factor up to `scale` at which drawing `name` still fits
     the tile with room for its outline (and its float)."""
     d = S[name]
+    if scale < 1:
+        return scale
     w = max(len(r) for r in d["rows"])
     h = len(d["rows"])
     room_w, room_h = TILE - 2, FOOT - d["float"]
-    return max(1.0, min(scale, room_w / w, room_h / h))
+    return max(1.0 if scale >= 1 else scale, min(scale, room_w / w, room_h / h))
 
 
-def draw(name, mats, frame=0, extra=(), dx=0, lift=0, flip=False, finish=None, scale=1.0):
-    """Creature `name` in materials `mats`. `extra`: more layers, each
-    (rows, x, y) relative to the drawing's top left, drawn over it (or
-    under it when the tuple has a fourth item "under"). `finish(s, ox, oy)`
-    may touch the sprite up before the outline. `scale` draws it larger,
-    as far as the tile allows (fit), extras and all."""
+GAIT = {}     # drawing -> how it moves (motion.GAITS); legs unless named here
+for _g, _names in (("slime", "blob jelly pudding cube"),
+                   ("serpent", "snake cobra naga naga_hatchling worm worm_tail baby_worm sea_serpent eel centipede"),
+                   ("rooted", "lichen mold mushroom fungus_tendrils trapper mimic piercer"),
+                   ("upright", "kobold gnome dwarf hobbit orc goblin giant umber_hulk golem ape hunched zruty "
+                               "squid ghost wraith")):
+    for _n in _names.split():
+        GAIT[_n] = _g
+
+
+def gait_of(name):
+    d = S[name]
+    if name in GAIT:
+        return GAIT[name]
+    if d["alt"]:
+        return "wings"
+    if d["float"]:
+        return "float"
+    return "legs"
+
+
+def draw(name, mats, frame=0, extra=(), dx=0, lift=0, flip=False, finish=None, scale=1.0, box=None):
+    """Creature `name` in materials `mats`, as a motion.Body (its still
+    is .still(), its frames .anim()). `extra`: more layers, each (rows,
+    x, y) relative to the drawing's top left, drawn over it (or under it
+    when the tuple has a fourth item "under"). `finish(m, ox, oy)` may
+    touch the material map up. `scale` draws it larger, as far as the
+    tile allows (fit), extras and all; `box` (w, h), when given, is the
+    most it may fill (kit.BOX of its size): a drawing larger than that is
+    drawn smaller. `frame` is kept for the callers' sake; the frames are
+    the Body's."""
+    from kit import Mat
+    from motion import Body, paint as mpaint
     d = S[name]
     f = fit(name, scale)
-    base = scaled(d["rows"], f)
-    rows = scaled(d["alt"], f) if (frame and d["alt"]) else base
+    fx = f
+    if box is not None:
+        w = max(len(r) for r in d["rows"]) + 2
+        h = len(d["rows"]) + 2 + d["float"]
+        f = min(f, box[0] / w, box[1] / h) if (w * f > box[0] or h * f > box[1]) else f
+        fx = f
+        if scale > 1 and box[0] >= TILE - 2:
+            # above human size a body grows in width and bulk, not height
+            fx = max(f, min(scale * 1.15, box[0] / w))
+            f = max(f, min(scale, (box[1] - 2 - d["float"]) / len(d["rows"])))
+    base = stretched(d["rows"], fx, f)
     ox, oy = origin(base, d["float"], dx, lift)
-    if frame and d["float"] and not d["alt"]:
-        oy += 1
-    layers = [(scaled(e[0], f), int(e[1] * f + 0.5), int(e[2] * f + 0.5), e[3] if len(e) > 3 else None)
+    layers = [(stretched(e[0], fx, f), int(e[1] * fx + 0.5), int(e[2] * f + 0.5), e[3] if len(e) > 3 else None)
               for e in extra]
-    s = Sprite(TILE, TILE)
-    for rws, x, y, where in layers:
-        if where == "under":
-            paint(s, rws, mats, ox + x, oy + y)
-    paint(s, rows, mats, ox, oy, flip)
-    for rws, x, y, where in layers:
-        if where != "under":
-            paint(s, rws, mats, ox + x, oy + y)
-    if finish:
-        finish(s, ox, oy)
-    if frame and d["hip"] is not None and not d["alt"] and not d["float"]:
-        s = breathe(s, oy + int(d["hip"] * f + 0.5))
-    return outline(s)
+
+    def compose(rows):
+        m = Mat()
+        for rws, x, y, where in layers:
+            if where == "under":
+                mpaint(m, rws, ox + x, oy + y)
+        mpaint(m, rows, ox, oy, flip)
+        for rws, x, y, where in layers:
+            if where != "under":
+                mpaint(m, rws, ox + x, oy + y)
+        if finish:
+            finish(m, ox, oy)
+        return m
+    alt = compose(stretched(d["alt"], fx, f)) if d["alt"] else None
+    hip = oy + int(d["hip"] * f + 0.5) if d["hip"] is not None else None
+    return Body(compose(base), mats, hip=hip, alt=alt, gait=gait_of(name))
 
 
 # --- small things on the ground ----------------------------------------------

@@ -10,6 +10,10 @@
 ## keeps its picture through redraws, camera moves, saves and tileset
 ## switches. A cell's atlas coordinates are then the variant's: ask
 ## tile_at() or MapTileset.tile_at_coords() for the tile, never compute it.
+##
+## A creature's variant is carried instead (set_carried_variant()): MapAnimator
+## gives the cell a creature walked onto the variant it showed where it was
+## first seen, so it keeps its look as it moves.
 class_name MapView
 extends Node2D
 
@@ -36,6 +40,8 @@ var _hero_marker: ColorRect
 var _hero_cell := Vector2i(-1, -1)
 ## The level the map shows, as set_level() gave it.
 var _level := ""
+## Foreground cells showing a carried variant: {cell: [tile, variant]}.
+var _carried := {}
 var _shadows: MapShadows
 
 
@@ -114,7 +120,7 @@ func apply_tileset(t: MapTileset) -> void:
 		layers[i].clear()
 		layers[i].tile_set = tiles
 		for cell: Vector2i in cells[i]:
-			_set_layer_cell(layers[i], cell, cells[i][cell])
+			_set_layer_cell(layers[i], cell, cells[i][cell], layers[i] == _fg)
 	_shadows.rescan()
 	_hero_marker.size = Vector2(tile_size, tile_size)
 	_hero_marker.position = Vector2(_hero_cell * tile_size)
@@ -148,7 +154,7 @@ func set_level(level: String) -> void:
 		var cells := _layer_tiles(layer)
 		for cell: Vector2i in cells:
 			if tileset.variant_count(cells[cell]) > 0:
-				_set_layer_cell(layer, cell, cells[cell])
+				_set_layer_cell(layer, cell, cells[cell], layer == _fg)
 
 
 func level() -> String:
@@ -156,13 +162,40 @@ func level() -> String:
 
 
 ## The variant of `tile` drawn at `cell` on this level: 0 for the tile's own
-## picture, which is all a tile without variants or with animation frames
-## ever shows.
+## picture, which is all a tile without variants (or with frames and still
+## variants, see MapTileset.shows_variants()) ever shows. A variant carried
+## to the cell for this tile wins over the cell's own pick.
 func variant_at(cell: Vector2i, tile: int) -> int:
-	var n := tileset.variant_count(tile) if tileset else 0
-	if n == 0 or tileset.frame_count(tile) > 1:
+	if not tileset or not tileset.shows_variants(tile):
 		return 0
-	return cell_hash(cell, _level) % (n + 1)
+	var carried: Variant = _carried.get(cell)
+	if carried != null and carried[0] == tile:
+		return clampi(carried[1], 0, tileset.variant_count(tile))
+	return hashed_variant(cell, tile)
+
+
+## The variant of `tile` the cell's own hash picks, carried or not.
+func hashed_variant(cell: Vector2i, tile: int) -> int:
+	if not tileset or not tileset.shows_variants(tile):
+		return 0
+	return cell_hash(cell, _level) % (tileset.variant_count(tile) + 1)
+
+
+## Draw `tile` on `cell` as variant `variant` from now on, while the cell's
+## foreground holds that tile: a creature carries its look as it moves.
+## Redraws the cell now if it holds the tile.
+func set_carried_variant(cell: Vector2i, tile: int, variant: int) -> void:
+	_carried[cell] = [tile, variant]
+	if _fg != null and tile_at(cell) == tile and _fg.get_cell_source_id(cell) >= 0:
+		_set_layer_cell(_fg, cell, tile, true)
+
+
+func clear_carried_variant(cell: Vector2i) -> void:
+	_carried.erase(cell)
+
+
+func clear_carried_variants() -> void:
+	_carried.clear()
 
 
 ## A stable, non-negative hash of a cell and a level: the same on every run
@@ -209,22 +242,24 @@ func tile_texture(tile: int) -> Texture2D:
 
 func set_glyph(x: int, y: int, tile: int, bg_tile: int) -> void:
 	var cell := Vector2i(x, y)
-	_set_layer_cell(_fg, cell, tile)
+	_set_layer_cell(_fg, cell, tile, true)
 	_set_layer_cell(_bg, cell, bg_tile if bg_tile != tile else -1)
 	_shadows.note_cell(cell)
 
 
-func _set_layer_cell(layer: TileMapLayer, cell: Vector2i, tile: int) -> void:
+func _set_layer_cell(layer: TileMapLayer, cell: Vector2i, tile: int, foreground := false) -> void:
 	if not tileset.has_tile(tile):
 		layer.erase_cell(cell)
 		return
-	var coords := tileset.variant_region(tile, variant_at(cell, tile)).position / tile_size
+	var variant := variant_at(cell, tile) if foreground else hashed_variant(cell, tile)
+	var coords := tileset.variant_region(tile, variant).position / tile_size
 	if not _source.has_tile(coords):
 		_source.create_tile(coords)
 	layer.set_cell(cell, 0, coords)
 
 
 func clear_map() -> void:
+	_carried.clear()
 	_fg.clear()
 	_bg.clear()
 	_shadows.note_cleared()

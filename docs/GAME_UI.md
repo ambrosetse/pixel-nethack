@@ -217,10 +217,11 @@ callers through:
 
 | Call | Gives |
 |---|---|
-| `frame_count(tile) -> int` | 1 for a still tile (NetHack's tiles, objects, most features, any tile out of range), 2 for a tile with a second frame (table above). |
-| `frame_region(tile, frame) -> Rect2i` | The frame's region in `frame_texture(tile, frame)`. `frame` wraps around `frame_count`, so a running counter can be passed as it is. Frame 0 is `region(tile)`. |
-| `frame_texture(tile, frame) -> Texture2D` | `texture` for frame 0; `frame1_texture` for frame 1. |
-| `frame1_texture` | One texture holding every tile's second frame, at the tileset's tile size (Scale3x in DawnLike HD), packed in its own layout: always go through `frame_region`. Null if no tile has one. |
+| `frame_count(tile, variant = 0) -> int` | 1 for a still tile (NetHack's tiles, most features, any tile out of range), 2 for a tile with a second frame (table above), more where the map gives more. A variant has the frames `"variant_frames"` gives it. |
+| `frame_region(tile, frame, variant = 0) -> Rect2i` | The frame's region in `frame_texture()`. `frame` wraps around `frame_count`, so a running counter can be passed as it is. Frame 0 is `variant_region(tile, variant)`. |
+| `frame_texture(tile, frame, variant = 0) -> Texture2D` | `texture` for frame 0; `frames_texture(frame)` for the others. |
+| `frames_texture(frame) -> Texture2D` | One texture per frame after the first holding that frame of every tile and variant that has it, at the tileset's tile size (Scale3x in DawnLike HD), packed in its own layout: always go through `frame_region`. Null when none has that many. `frame1_texture` is `frames_texture(1)`. |
+| `timed_frame(tile, seconds, variant = 0) -> int` | The frame showing `seconds` into the loop by the tile's `"frame_ms"`; -1 where it has none, and the caller keeps its own timing. |
 
 Dungeon Crawl's frames come from `dcss.map` (`tile = a | b | c`), from the
 numbered sprites Dungeon Crawl itself animates: the fountain (2 frames),
@@ -230,7 +231,43 @@ is in its own texture: `frame_texture(tile, frame)` gives it.
 
 Frame 0 is exactly what the map draws, so a caller that ignores frames
 sees no change. `MapAnimator` animates creatures with them (see [Animations](#animations)), and
-map features with frames animate as [Animated terrain](#animated-terrain) describes.
+map features and objects with frames animate as [Animated terrain](#animated-terrain) describes.
+
+**Frame times.** `"frame_ms"` gives a tile's frames their own times, one per
+frame in milliseconds, the first included:
+
+```json
+"frame_ms": {"newt,male": [420, 90, 300, 90], "white / diamond": [2400, 80, 80, 80]}
+```
+
+Without it, or with fewer times than frames, today's timing applies: 0.55 s
+a frame (give or take a fifth) for a creature's idle, 0.5 s for terrain. A
+variant takes the tile's times for as many frames as it has. A long first
+time and short ones after make an object's sparkle: mostly still, a glint
+now and then.
+
+**Actions.** `"actions"` gives a creature's tile the frames played for an
+event, each list `[sheet, col, row]` cells in order:
+
+```json
+"actions": {"newt,male": {"walk": [[7, 4, 0], [7, 5, 0]], "attack": [[7, 6, 0], [7, 7, 0]],
+                          "hurt": [[7, 8, 0]], "death": [[7, 9, 0], [7, 10, 0], [7, 11, 0]]}}
+```
+
+`walk` plays across a move's glide in place of the hop and second frame,
+`attack` across the wind-up and lunge, `hurt` across the recoil and hit
+flash, and `death` where a creature the hero killed stood, then the sprite
+fades (see [Animations](#animations)). A missing list keeps today's motion
+for that event, so DawnLike, Dungeon Crawl and NetHack's tiles, which give
+none, animate exactly as before. `MapTileset` packs every action frame into
+textures at most 4096 px a side, each sheet cell once however many tiles
+use it.
+
+| Call | Gives |
+|---|---|
+| `action_count(tile, action, variant = 0) -> int` | How many frames `action` (`walk`, `attack`, `hurt` or `death`) has; 0 for none. |
+| `action_texture(tile, action, i, variant = 0) -> Texture2D` | The texture holding frame `i`; `i` wraps around. |
+| `action_region(tile, action, i, variant = 0) -> Rect2i` | Frame `i`'s region in it. |
 
 **Variants.** A map file may give a tile more still pictures than its
 `"tiles"` entry, under `"variants"`, each `[sheet, col, row]` like a tile:
@@ -244,18 +281,45 @@ Absent, a tile has none. On each cell the map shows variant
 picture: a fixed integer hash (FNV-1a, then mixed) of the cell and the
 level, named by NetHack's branch and depth. So a cell shows the same
 picture through redraws, camera moves, saves and tileset switches, and a
-level looks the same each visit. A tile with animation frames ignores its
-variants, and icons outside the map (dialogs, quick bar, portrait) always
-show variant 0. `MapTileset` keeps the variants in `texture` after the
-tiles; a cell holding one has that slot's atlas coordinates, so read a
-cell's tile with `MapView.tile_at()` or `MapTileset.tile_at_coords()`,
-never from its coordinates.
+level looks the same each visit. Icons outside the map (dialogs, quick bar,
+portrait) always show variant 0, frame 0. `MapTileset` keeps the variants in
+`texture` after the tiles; a cell holding one has that slot's atlas
+coordinates, so read a cell's tile with `MapView.tile_at()` or
+`MapTileset.tile_at_coords()`, and its variant with
+`MapTileset.variant_at_coords()`, never from its coordinates.
+
+**Animated variants.** `"variant_frames"` and `"variant_actions"` give each
+variant its own frames and actions, in lists aligned with the tile's
+`"variants"` (the first entry is variant 1):
+
+```json
+"variants":        {"newt,male": [[7, 0, 1], [7, 0, 2]]},
+"variant_frames":  {"newt,male": [[[7, 1, 1], [7, 2, 1], [7, 3, 1]], [[7, 1, 2]]]},
+"variant_actions": {"newt,male": [{"walk": [[7, 4, 1], [7, 5, 1]]}, {}]}
+```
+
+A variant's frames are those after its first, like `"frames"`; a variant
+without an entry has none. A variant without its own action list uses the
+tile's. A tile with frames shows its variants only when it has
+`"variant_frames"` (`MapTileset.shows_variants()`); one with frames and only
+still variants shows variant 0, as before variants could animate.
+
+**Carried creature variants.** Items and terrain show their cell's variant.
+A creature picks its variant from the hash of the cell where it is first
+seen, and keeps it while `MapAnimator` tracks it moving: when a glyph leaves
+one cell and the same glyph arrives within 2 squares (the moves it glides),
+the arriving cell is drawn with the variant the creature showed
+(`MapView.set_carried_variant()`), in every animation setting, `off`
+included. A redraw of the cell keeps it. It picks again from its new cell
+when tracking is lost: a longer jump or teleport, leaving sight, a new level.
 
 | Call | Gives |
 |---|---|
 | `variant_count(tile) -> int` | How many variants `tile` has besides its own picture; 0 for most. |
 | `variant_region(tile, variant) -> Rect2i` | The variant's region in `texture`; 0 (or out of range) is `region(tile)`. |
 | `tile_at_coords(coords) -> int` | The tile drawn from atlas coordinates `coords`, its own picture or a variant; -1 for neither. |
+| `variant_at_coords(coords) -> int` | The variant of its tile `coords` draws; 0 for the tile's own picture. |
+| `shows_variants(tile) -> bool` | Whether the map shows `tile`'s variants (see above). |
 
 **Shadows.** `"shadows": true` in a map file has the map draw soft
 shadows (`MapShadows`): a darkening band along the top of a floor,
@@ -372,12 +436,12 @@ they scale with the tiles.
 
 | Event | Animation | From |
 |---|---|---|
-| Hero or monster moves up to 2 squares | Walks there (0.14 s): a hop with squash and stretch, the tile's second frame mid-step where it has one, and it turns to face the way it walks and keeps facing that way | `player_moved`; a creature glyph leaving one cell and the same glyph arriving near it |
+| Hero or monster moves up to 2 squares | Walks there (0.14 s): a hop with squash and stretch, the tile's second frame mid-step where it has one, and it turns to face the way it walks and keeps facing that way. A tile with `walk` frames plays them across the step instead, without the hop. It keeps its variant | `player_moved`; a creature glyph leaving one cell and the same glyph arriving near it |
 | Farther move, or any move onto a new level | Snaps | |
-| Hero attacks | Pulls back, lunges toward the target and back. A hit draws a slash (a bite for `You bite`) on the target, with sparks, a flash and a recoil (only sparks on a kill, as the corpse does not move). A miss draws a grey whiff with a puff, and the target sidesteps | `You hit …` / `You miss …` messages; the target is the square the last move pointed at |
+| Hero attacks | Pulls back, lunges toward the target and back, playing its `attack` frames where it has them. A hit draws a slash (a bite for `You bite`) on the target, with sparks, a flash and a recoil, the target playing its `hurt` frames. On a kill only sparks, as the corpse does not move, and a target with `death` frames collapses through them where it stood (0.12 s each), then fades (0.2 s). A miss draws a grey whiff with a puff, and the target sidesteps | `You hit …` / `You kill …` / `You miss …` messages; the target is the square the last move pointed at |
 | A monster attacks | The same at the hero, when exactly one hostile creature is next to the hero: a claw mark for `claws`/`scratches`, a bite mark for `bites`/`stings`, a slash for any other blow, and a whiff for `misses` | `The jackal bites!`-style messages |
-| HP drops | The hero flashes; a loss over a fifth of max HP shakes the camera | `status_changed` `hp` |
-| Idle | Every creature on the map, pets and the hero included, alternates its two frames (0.55 s each, give or take a fifth). Each creature runs on its own timer. A tile with one frame (all of NetHack's own tiles) breathes instead, a pixel or so up and down | creature glyphs on the map |
+| HP drops | The hero flashes (with its `hurt` frames); a loss over a fifth of max HP shakes the camera | `status_changed` `hp` |
+| Idle | Every creature on the map, pets and the hero included, cycles through all its frames (or its variant's): each for its `"frame_ms"` time where the tileset gives one, else 0.55 s each, give or take a fifth. Each creature runs on its own timer. A tile with one frame (all of NetHack's own tiles) breathes instead, a pixel or so up and down | creature glyphs on the map |
 | New level | The map fades in (0.3 s) | `map_cleared` with a change of `depth` or `dungeon` |
 | Pickup | The item hops over the hero | `f - a dagger.` for a letter that `inventory_changed` shows as new or grown (the same line on wield or identify does not count) |
 
@@ -387,8 +451,12 @@ Messages are read as NetHack sends them, before any translation.
 creature's cell every 0.05 s, plus a `set_cell` when its picture changes.
 The animator adds atlas sources to the foreground layer's tile set from id 1
 (`FRAME_SOURCE`) up, one per frame after the first. Each is an atlas built
-once per tileset from `frame_region()`, laid out like the map's own atlas, so
-a cell shows frame 1 by switching source and keeps its atlas coordinates. A
+once per tileset from `frame_region()`, laid out like the map's own atlas
+(each variant's frame where the variant's first frame is), so a cell shows
+frame k by switching source and keeps its atlas coordinates. A full map of
+creatures with four timed frames each costs about 0.5 µs a creature per
+tick more than two frames at a fixed time, and nothing is allocated per
+tick (`tests/game/action_frames_test.gd` prints the measured cost). A
 breath is the alternative tile `BOB_ALT`, which has a raised
 `texture_origin`. Facing is the cell's `TRANSFORM_FLIP_H` bit: DawnLike, like
 most of NetHack's tiles, draws creatures facing left (`ART_FACES_LEFT`), so a
@@ -409,22 +477,30 @@ cell under a running animation) finishes every running animation at once.
 Idle motion picks up again on its next tick.
 
 The setting, under **Animations** in **Settings**: **On** is all of the
-above. **Reduced** keeps walking (shorter, with frames and facing but no
-hop or squash), the attack's mark and the hit flashes, idle frame
-alternation and the fade (shorter). It drops the wind-up and lunge, sparks,
-recoil, sidestep and puff, the breathing bob, hops and the shake. **Off**
-starts no tween at all and stops idle: every cell shows frame 0.
+above. **Reduced** keeps walking (shorter, with frames, walk frames and
+facing but no hop or squash), the attack's mark and the hit flashes, idle
+frames and the fade (shorter), and plays attack, hurt and death frames in
+place. It drops the wind-up and lunge, sparks, recoil, sidestep and puff,
+the breathing bob, hops and the shake. **Off** starts no tween at all and
+stops idle: every cell shows frame 0, and no action frames play.
 
 ### Animated terrain
 
-`TerrainAnimator` animates what is not a creature or an object: NetHack's
-tiles from `stone` on (map features, traps, zaps, explosions and the like).
+`TerrainAnimator` animates what is not a creature: NetHack's tiles from
+`stone` on (map features, traps, zaps, explosions and the like), and the
+frames of objects on the map (from `strange object` up to `stone`).
 `game.gd` tells it of every cell it draws (`note_cell`) and of a cleared map
 (`note_cleared`); it reads the tile of the cell's background and foreground
 layers from the map itself.
 
 **Frames.** A feature whose tile has more than one frame in the tileset
-(`frame_count(tile) > 1`) alternates them every 0.5 s, all in step. In
+(`frame_count(tile) > 1`) cycles through them every 0.5 s, all in step, or
+by its `"frame_ms"` times where the tileset gives them. An object with
+frames (a gem's glint, a potion's bubble) cycles them by its times too, each
+object starting at its own point so a pile does not glint in step; its
+icons outside the map stay on frame 0. Cells with frame times are looked at
+up to 20 times a second (`EFFECT_FPS`), and swapped only when their frame
+changes. In
 DawnLike that is the `sink`, `fountain`, `cloud` and `poison cloud`, the
 `dig beam` and `flash beam`, the four `shield` tiles, `warning 0`–`3`,
 every zap tile, the eight `swallow` tiles and the explosions (115 tiles).
@@ -488,8 +564,9 @@ draw under the HUD. In **On** they flicker a little, never above the cap.
 `godot --path godot --resolution 1280x720 -s res://tests/game/ambience_screenshots.gd`
 renders these (it needs a display).
 
-**Setting.** **On**: frames, effects, flickering torches and halos.
-**Reduced**: frames, and torches and halos held still; nothing else moves,
+**Setting.** **On**: frames (sparkle included), effects, flickering torches
+and halos.
+**Reduced**: frames (sparkle included), and torches and halos held still; nothing else moves,
 and they are drawn again only when a cell changes or the camera shows
 other cells.
 **Off**: every cell back on frame 0 at once, nothing drawn.
@@ -590,6 +667,7 @@ godot --headless --path godot -s res://tests/ui/ui_style_test.gd
 godot --headless --path godot -s res://tests/game/game_scene_test.gd
 godot --headless --path godot -s res://tests/hud/command_catalogue_test.gd
 godot --headless --path godot -s res://tests/game/map_animator_test.gd
+godot --headless --path godot -s res://tests/game/action_frames_test.gd
 godot --headless --path godot -s res://tests/game/terrain_animator_test.gd
 godot --headless --path godot -s res://tests/game/map_look_test.gd
 godot --headless --path godot -s res://tests/tiles/tileset_test.gd
@@ -630,7 +708,7 @@ fountain has three frames. `map_look_test` loads the small map files in
 `godot/tests/tiles/fixtures/` and checks variants (the hash against values
 worked out by hand, at least 3 pictures over a 20x20 floor, the same picture
 after a redraw, a level change and back, and tileset switches, none on an
-animated tile or an icon), shadow bands only below walls and ellipses only
+animated tile with only still variants or on an icon), shadow bands only below walls and ellipses only
 under creatures and objects, a set without the keys drawing as before, and
 whole-step zoom at 32 px. `tileset_test` checks each tileset against the sheets it
 comes from, the HD tilesets against their sources (same tiles mapped,
@@ -644,7 +722,17 @@ frames on its sheets, and that the command icons, menu icons and quick bar
 draw objects from it once chosen; and the default: Lantern with no saved
 choice, a saved choice of another set kept, a saved `painted` read and
 written back as `lantern`. `map_animator_test` walks and idles creatures
-in Lantern as in DawnLike. `test_lantern_tileset.py`,
+in Lantern as in DawnLike. `action_frames_test` loads
+`godot/tests/tiles/fixtures/actions.json`, whose sheet paints each cell one
+flat colour so a sprite's colour names its frame, and checks each new key:
+idle through every frame at its `"frame_ms"` times, walk frames across a
+glide without the hop, attack frames in the lunge, hurt frames in the
+recoil with the flash riding on them, death frames then the fade, today's
+motion for a tile without them, variant frames and actions and their
+fallbacks, a creature carrying its variant across glides and picking again
+when tracking is lost, items keeping per-cell variants, objects sparkling
+out of step, icons on variant 0 frame 0, `reduced` and `off`, and the cost
+of a full map. `test_lantern_tileset.py`,
 `test_lantern_creatures.py` and `test_lantern_objects.py` test the
 generator: its palette and check rules, its walls, variants and frames,
 its creatures and its objects.

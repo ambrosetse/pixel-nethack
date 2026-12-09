@@ -5,7 +5,7 @@ for Pixel Nethack, made entirely by the scripts in this folder.
     tools/tilesets/lantern/lantern.py build      # draw the sheets, write map.json
     tools/tilesets/lantern/lantern.py check      # fail if anything is stale or wrong (CI)
     tools/tilesets/lantern/lantern.py coverage [KIND]   # coverage per kind; tiles not drawn
-    tools/tilesets/lantern/lantern.py preview    # docs/images/lantern_terrain.png, lantern_monsters.png, lantern_objects.png
+    tools/tilesets/lantern/lantern.py preview    # the docs/images/lantern_*.png previews
 
 Originality: every picture comes from code here, deterministically. No
 image is read except NetHack's tile list (to know which tiles there are)
@@ -15,20 +15,38 @@ the genre's standard only.
 
 How it is organized:
   palette.py  the master palette: named, hue-shifted ramps. Every pixel
-              is one of its colours, or transparent.
+              is one of its colours, or transparent. palette.KIT names
+              the longer ramps the kit draws with.
   sprite.py   Sprite (a grid of palette indices), character-grid
               authoring, selective outline, flips, recolour by ramp,
               stable hashes.
   shapes.py   masks (rect, ellipse, line, polygon) and the top-left
               light (bevel, shade_round).
+  kit.py      the v0.7.0 standard, for every sheet redrawn to it: draw a
+              picture flat as a material map (Mat: grids in kit.LEGEND
+              letters, or masks filled with a slot), pose it (shifted,
+              flipped, rotated), then render(mat, {slot: (ramp, level)})
+              lights it the one way -- form light from the top left with
+              up to five tones a material, cast shadows under other
+              materials, a rim light on the right of the upper body, the
+              selective outline. Size rules: kit.BOX[NetHack size] is the
+              most a creature fills (monlist.SIZES), kit.fits() tests it,
+              kit.stand() puts the feet on kit.FOOT, the cell's ground
+              line, where the client's drop shadow sits.
+  anim.py     Anim(idle frames, ms=[...], actions={"walk": [...],
+              "attack": [...], "hurt": [...], "death": [...]}), and
+              anim.RULES, the frame counts check asks of a creature.
+  people.py   the heroes: a posable body per gender built in kit
+              material space, each role's clothes, headgear and weapon,
+              and the poses of every frame.
   bodies.py   per-class parametric creature bodies.
   dungeon.py  floors, corridors, rock and three-quarter walls, shared by
               the sheets that stand things on a floor.
   figure.py   material grids: hand-drawn grids whose letters are a
               material and a shade, so one drawing is dressed and
               recoloured; the breath frame.
-  outfits.py  the people: a body per gender and the gear that dresses
-              it, worn by every hero role and the human monsters.
+  outfits.py  the people drawn before the kit: a body per gender and the
+              gear that dresses it, worn by the human monsters.
   creatures.py, beasts.py
               hand-drawn creature bodies and their second frames.
   early.py    the early monsters, hand-drawn one by one.
@@ -37,35 +55,53 @@ How it is organized:
   monlist.py  NetHack's monster facts, read from monsters.h.
   cast.py     which sheet draws which monster.
   preview.py  the terrain and object preview images (the preview command);
-  monster_preview.py  the heroes-and-monsters preview image.
+  monster_preview.py  the heroes-and-monsters preview image;
+  hero_preview.py     the heroes: a still, a frame sheet and an animation.
+  apng.py     animated PNG writing and reading, pure Python.
   wares.py    shared by the object sheets: the character legend objects
               are drawn in, placing an object on the tile, and the words
               of NetHack's appearances (an object is drawn from those only).
   kinds/*.py  one module per sheet, found by the build; each draws
               godot/tilesets/lantern/<module>.png. A module defines
-                sprites(tiles) -> {key: Sprite or [Sprite, ...]}
-              for the tiles it draws (TILE x TILE sprites); the first is
-              the tile, any more its animation frames. It may define
-                variants(tiles) -> {key: [Sprite, ...]}
-              for tiles it draws: extra still pictures the map picks
-              between per cell (subtle wear on floors and walls). A key
+                sprites(tiles) -> {key: Sprite, [Sprite, ...] or Anim}
+              for the tiles it draws (TILE x TILE sprites); the first
+              frame is the tile, any more its idle frames; an Anim adds
+              frame times and action frames. It may define
+                variants(tiles) -> {key: [Sprite or Anim, ...]}
+              for tiles it draws: extra pictures the map picks between
+              per cell, each with its own frames and actions when an
+              Anim (as many frames as the tile, or only a still). A key
               is drawn by one module only. A new kind of picture is a
               new module and a new sheet; nothing else lists them.
   floors.txt  the coverage floor per kind of tile, in percent.
+  actions_exempt.txt  monsters let off the animation rules until they
+              are redrawn; temporary, it only shrinks.
 
 map.json is in the format of the other tilesets (see
-tools/tilesets/dawnlike.py), so MapTileset.from_map() loads it, plus:
-  "variants": {key: [[sheet, col, row], ...]}  extra still pictures
-  "shadows": true                              the client may drop shadows
+tools/tilesets/dawnlike.py), so MapTileset.from_map() loads it, plus
+(spec R11, the client's contract; a cell is [sheet, col, row]):
+  "shadows": true                         the client may drop shadows
+  "frames": {key: [cell, ...]}            the idle frames after the first
+  "frame_ms": {key: [ms, ...]}            one time per frame, the first included
+  "actions": {key: {"walk": [cell, ...], "attack": [...], "hurt": [...], "death": [...]}}
+  "variants": {key: [cell, ...]}          extra pictures, picked per cell
+  "variant_frames": {key: [[cell, ...], ...]}       aligned with "variants"
+  "variant_actions": {key: [{"walk": [...], ...}, ...]}  aligned with "variants"
 A tile no module draws falls back to NetHack's own.
 
 `check` fails on: a stale map.json; a committed sheet whose pixels differ
 from the generator's, or one missing or left over; a sheet without its
-Godot import file; a frame or variant that is not TILE x TILE or is
-blank; any pixel colour outside the palette, or alpha other than 0 or
-255; variants for a tile the module does not draw; two different
-monsters drawn with the same pixels; objects that look alike in NetHack
-drawn differently; any kind below its floor.
+Godot import file; a frame, action frame or variant that is not TILE x
+TILE or is blank; any pixel colour outside the palette, or alpha other
+than 0 or 255; variants for a tile the module does not draw; two
+different monsters drawn with the same pixels, variants included; objects
+that look alike in NetHack drawn or varied differently; any kind below
+its floor; a hero, or a monster not on actions_exempt.txt, without a
+4-frame idle with its times and a full action set within anim.RULES; a
+name on actions_exempt.txt that is not a monster or is already drawn to
+the rules; frame times not one per frame; an unknown or empty action;
+variant frames or actions not aligned with the tile's variants
+(contract_problems()).
 """
 
 import importlib.util
@@ -452,22 +488,27 @@ def monster_base(t):
     return base + t.key[len(t.name):]
 
 
-def picture_problems(tiles, drawn):
-    """Two different monsters with the same pixels; objects that look alike
-    in NetHack drawn differently. `drawn` is {key: [packed frames]}."""
+def picture_problems(tiles, drawn, variants=None):
+    """Two different monsters with the same pixels, in their pictures or
+    their variants'; objects that look alike in NetHack drawn differently,
+    or given different variants. `drawn` is {key: [packed frames]},
+    `variants` {key: [packed variant stills]}."""
     out = []
+    variants = variants or {}
     first = {k: tuple(v[0]) for k, v in drawn.items()}
     by_pixels = defaultdict(set)
     for t in tiles:
         if t.kind in ("monster", "hero") and t.key in first:
-            by_pixels[first[t.key]].add(monster_base(t))
+            for pic in [first[t.key]] + [tuple(v) for v in variants.get(t.key, [])]:
+                by_pixels[pic].add(monster_base(t))
     for bases in by_pixels.values():
         if len(bases) > 1:
             out.append("different monsters drawn with the same pixels: %s" % ", ".join(sorted(bases)))
     groups = defaultdict(set)
     for t in tiles:
         if t.section == "objects" and t.key in first:
-            groups[(t.oclass, dawnlike.appearance(t.name))].add(first[t.key])
+            groups[(t.oclass, dawnlike.appearance(t.name))].add(
+                (first[t.key],) + tuple(tuple(v) for v in variants.get(t.key, [])))
     for (oclass, look), pics in sorted(groups.items()):
         if len(pics) > 1:
             out.append("objects that look alike in NetHack are drawn differently: %s %s" % (oclass, look))
@@ -526,7 +567,7 @@ def generate(tiles, modules=None):
         variants.update(extras.get(sheet, {}))
         problems += palette_problems(sheet + ".png (generated)", w, px)
     text, coverage = render(tiles, placed, vplaced)
-    problems += picture_problems(tiles, drawn)
+    problems += picture_problems(tiles, drawn, variants)
     problems += animation_problems(tiles, drawn, read_exempt() if modules is None else set())
     rows = {i: images[s][1] // TILE for i, s in enumerate(sorted(placed))}
     problems += contract_problems(json.loads(text), rows)

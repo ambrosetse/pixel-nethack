@@ -23,8 +23,7 @@ fills BOX[2] of kit.py with the feet on kit.FOOT.
 
 from anim import Anim
 from kit import FOOT, Mat, render, stand
-from palette import c
-from shapes import line, polygon
+from shapes import line
 
 HX, HY = 11, 3            # the head grid's top left, standing
 
@@ -917,12 +916,7 @@ def _held(m, look, p):
 def _attack_pose(look, i):
     kind = look.get("weapon")
     p = dict(ATTACK[i])
-    if kind == "bow":
-        p["arm"] = "aim" if i == 0 else "aim"
-        p["arm"] = "raised" if i == 0 else "struck"
-        p["arm"] = "aim"
-        p["_bow"] = i
-    elif kind is None and look.get("camera"):
+    if kind is None and look.get("camera"):
         p["arm"] = "camera"
         p["larm"] = "down"
         p["aim"] = None
@@ -937,12 +931,11 @@ def frame(role, gender, p):
     look = role_look(role, gender)
     if p == "lying":
         return _lying(look)
-    m = _body(look, p)
-    if look.get("weapon") == "bow" and "_bow" in p:
-        # the bow is drawn by the aiming arm: replace the generic bow
-        pass
-    s = render(m, look["mats"])
-    return s
+    mats = look["mats"]
+    if p.get("glow"):
+        ramp, level = mats["glow"]
+        mats = dict(mats, glow=(ramp, level + p["glow"]))
+    return render(_body(look, p), mats)
 
 
 def _flash(s, x, y):
@@ -989,8 +982,8 @@ def hero_anim(role, gender):
     look = role_look(role, gender)
     idle = [frame(role, gender, p) for p in IDLE]
     if look.get("weapon") == "staff":
-        # the orb pulses: brighter on the third frame
-        idle[3] = frame(role, gender, pose(sway=1))
+        # the orb pulses: a tone brighter on the last idle frame
+        idle[3] = frame(role, gender, pose(sway=1, face="glance", glow=1))
     walk = [frame(role, gender, p) for p in WALK]
     if look.get("weapon") == "bow":
         attack = _bow_frames(role, gender)
@@ -1000,17 +993,8 @@ def hero_anim(role, gender):
             attack[1] = _flash(attack[1].copy(), 13, 9)
     hurt = [frame(role, gender, p) for p in HURT]
     death = [frame(role, gender, p) for p in DEATH]
-    for f in walk + attack + hurt + death + idle:
-        _check(f, role, gender)
     return Anim(idle, IDLE_MS, {"walk": walk, "attack": attack, "hurt": hurt, "death": death})
-
-
-def _check(s, role, gender):
-    assert s.w == 32 and s.h == 32, (role, gender)
 
 
 def hero_still(role, gender):
     return frame(role, gender, IDLE[0])
-
-
-__all__ = ["hero_anim", "hero_still", "frame", "ROLES", "IDLE_MS", "c", "polygon", "stand"]

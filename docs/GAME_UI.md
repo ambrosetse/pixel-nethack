@@ -149,15 +149,22 @@ python3 tools/tilesets/lantern/lantern.py coverage   # coverage per kind, tiles 
 from the generator's, is missing or left over, or has no `.import`; a
 frame or variant that is not 32×32 or is blank; any colour outside the
 palette, or alpha other than 0 or 255; two different monsters with the same
-pixels; objects NetHack shows alike drawn differently; and any kind of tile
-below its floor in `floors.txt` (100% for every kind). How the scripts are
-laid out is in the docstring of `lantern.py`: `palette.py` (the ramps),
-`sprite.py` and `shapes.py` (grids, outline, light), `dungeon.py` (floors,
-corridors and walls), the creature modules (`figure.py`, `outfits.py`,
-`creatures.py`, `beasts.py`, `early.py`, `classes.py`, `bodies.py`),
-`wares.py` for objects, and one module per sheet in `kinds/`. A kind module
-defines `sprites(tiles)` and may define `variants(tiles)`; a tile no module
-draws falls back to NetHack's.
+pixels; objects NetHack shows alike drawn differently; any kind of tile
+below its floor in `floors.txt` (100% for every kind); a hero, or a monster
+not on the temporary `actions_exempt.txt`, without a 4-frame idle with
+frame times and its walk (2 or more), attack, hurt and death (2–3) frames;
+an action frame that is blank or not 32×32; frame times not one per frame;
+and variant frames or actions out of line with the tile's variants. How the
+scripts are laid out is in the docstring of `lantern.py`: `palette.py` (the
+ramps), `sprite.py` and `shapes.py` (grids, outline, light), `kit.py` (the
+shading, rim light, outline and size rules the heroes are drawn with, and
+the monsters and items will be), `anim.py` (idle frames, frame times and
+actions), `people.py` (the heroes), `dungeon.py` (floors, corridors and
+walls), the creature modules (`figure.py`, `outfits.py`, `creatures.py`,
+`beasts.py`, `early.py`, `classes.py`, `bodies.py`), `wares.py` for
+objects, and one module per sheet in `kinds/`. A kind module defines
+`sprites(tiles)` and may define `variants(tiles)`; a tile no module draws
+falls back to NetHack's.
 
 ![Lantern terrain: walls of every style and orientation, floors and corridors with their variants, doors, stairs, furniture, water, lava and traps](images/lantern_terrain.png)
 
@@ -165,12 +172,20 @@ draws falls back to NetHack's.
 
 ![Every distinct Lantern object picture, one block per object class](images/lantern_objects.png)
 
+![The Lantern heroes, every role, male above, female below](images/lantern_heroes.png)
+
+`lantern_heroes_anim.png` (an APNG) plays every hero through idle, walk,
+attack, hurt and death; `lantern_heroes_frames.png` lays each hero's frames
+out in a row.
+
 Frames: water and the Plane of Water's water, molten lava and the wall of
 lava, the fountain and every magical trap have 4; the fire trap 3; the
 sink and every altar 2. That is every feature the terrain animator gives
 an effect to ([Animated terrain](#animated-terrain)), so the tileset test
-checks each has frames. Every monster and hero has 2, its picture and a
-breath or step, which the map animator shows mid-step and while idling.
+checks each has frames. Every hero has a 4-frame idle (a breath, a
+blink, a glance) with its frame times, and walk, attack, hurt and death
+frames under `"actions"`. Every monster has 2, its picture and a breath or
+step, which the map animator shows mid-step and while idling.
 
 **The HD tilesets** are made by the build, not committed: SCons runs
 `tools/tilesets/pixelscale.py` (Scale2x / Scale3x, pure Python, one tile at

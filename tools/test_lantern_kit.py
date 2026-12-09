@@ -225,6 +225,22 @@ class Animation(unittest.TestCase):
         text = "\n".join(lantern.animation_problems(tiles[:1], sheets["t"], set()))
         self.assertIn("death has 1 frames, not 2 to 3", text)
 
+    def test_variants_keep_look_alikes(self):
+        tiles = [lantern.Tile("jackal,male", "jackal,male", "monsters", None),
+                 lantern.Tile("coyote,male", "coyote,male", "monsters", None),
+                 lantern.Tile("bag / sack", "bag / sack", "objects", "TOOL_CLASS"),
+                 lantern.Tile("bag / bag of holding", "bag / bag of holding", "objects", "TOOL_CLASS")]
+        jackal, coyote, bag = picture(3).packed(), picture(4).packed(), picture(5).packed()
+        drawn = {"jackal,male": [jackal], "coyote,male": [coyote], "bag / sack": [bag],
+                 "bag / bag of holding": [bag]}
+        self.assertEqual(lantern.picture_problems(tiles, drawn, {}), [])
+        text = "\n".join(lantern.picture_problems(tiles, drawn, {"coyote,male": [jackal]}))
+        self.assertIn("coyote, jackal", text, "a variant may not look like another monster")
+        text = "\n".join(lantern.picture_problems(tiles, drawn, {"bag / sack": [coyote]}))
+        self.assertIn("TOOL_CLASS bag", text, "objects alike share one variant set")
+        same = {"bag / sack": [coyote], "bag / bag of holding": [coyote]}
+        self.assertEqual(lantern.picture_problems(tiles, drawn, same), [])
+
     def test_exempt_list_is_monsters_only(self):
         exempt = lantern.read_exempt()
         tiles = lantern.nethack_tiles()

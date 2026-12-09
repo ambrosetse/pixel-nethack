@@ -423,8 +423,7 @@ func _tile_at(layer_index: int, cell: Vector2i) -> int:
 	var layer := _layer(layer_index)
 	if layer.get_cell_source_id(cell) != 0:
 		return -1
-	var at := layer.get_cell_atlas_coords(cell)
-	return at.y * map_view.columns + at.x
+	return map_view.tileset.tile_at_coords(layer.get_cell_atlas_coords(cell))
 
 
 func _read_cell(layer_index: int, cell: Vector2i) -> void:

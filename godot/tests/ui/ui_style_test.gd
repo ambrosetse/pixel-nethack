@@ -2,7 +2,7 @@
 ##
 ##   godot --headless --path godot -s res://tests/ui/ui_style_test.gd
 ##
-## Checks that Classic is the default, that the choice is saved in
+## Checks that Painted is the default and a saved Classic or Painted is kept, that the choice is saved in
 ## [ui] style and read back, that choosing Painted in Settings restyles the
 ## title screen, Settings, an open dialog and the HUD at once and back again,
 ## that every Painted picture loads, that the HUD and a menu dialog fit a
@@ -66,7 +66,10 @@ func _frames(n := 3) -> void:
 # --- the setting -------------------------------------------------------------
 
 func _check_setting(cfg_path: String) -> void:
-	_check(DialogStyle.style_id() == "classic", "Classic is the default")
+	_check(DialogStyle.style_id() == "painted", "Painted is the default")
+	DialogStyle.select("classic", self)
+	DialogStyle.reload_setting()
+	_check(DialogStyle.style_id() == "classic", "a saved Classic is kept")
 	DialogStyle.select("painted", self)
 	var cfg := ConfigFile.new()
 	cfg.load(cfg_path)
@@ -76,7 +79,7 @@ func _check_setting(cfg_path: String) -> void:
 	cfg.set_value("ui", "style", "no such style")
 	cfg.save(cfg_path)
 	DialogStyle.reload_setting()
-	_check(DialogStyle.style_id() == "classic", "an unknown saved style gives Classic")
+	_check(DialogStyle.style_id() == "painted", "an unknown saved style gives Painted")
 	DialogStyle.select("painted", self)
 	Tilesets.select("nethack", self)
 	cfg.load(cfg_path)

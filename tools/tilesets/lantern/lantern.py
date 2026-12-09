@@ -5,7 +5,7 @@ for Pixel Nethack, made entirely by the scripts in this folder.
     tools/tilesets/lantern/lantern.py build      # draw the sheets, write map.json
     tools/tilesets/lantern/lantern.py check      # fail if anything is stale or wrong (CI)
     tools/tilesets/lantern/lantern.py coverage [KIND]   # coverage per kind; tiles not drawn
-    tools/tilesets/lantern/lantern.py preview    # docs/images/lantern_terrain.png, lantern_objects.png
+    tools/tilesets/lantern/lantern.py preview    # docs/images/lantern_terrain.png, lantern_monsters.png, lantern_objects.png
 
 Originality: every picture comes from code here, deterministically. No
 image is read except NetHack's tile list (to know which tiles there are)
@@ -24,7 +24,20 @@ How it is organized:
   bodies.py   per-class parametric creature bodies.
   dungeon.py  floors, corridors, rock and three-quarter walls, shared by
               the sheets that stand things on a floor.
-  preview.py  the preview images (the preview command).
+  figure.py   material grids: hand-drawn grids whose letters are a
+              material and a shade, so one drawing is dressed and
+              recoloured; the breath frame.
+  outfits.py  the people: a body per gender and the gear that dresses
+              it, worn by every hero role and the human monsters.
+  creatures.py, beasts.py
+              hand-drawn creature bodies and their second frames.
+  early.py    the early monsters, hand-drawn one by one.
+  classes.py  the class plans: every other monster from its class's
+              body in its NetHack colour, size and features.
+  monlist.py  NetHack's monster facts, read from monsters.h.
+  cast.py     which sheet draws which monster.
+  preview.py  the terrain and object preview images (the preview command);
+  monster_preview.py  the heroes-and-monsters preview image.
   wares.py    shared by the object sheets: the character legend objects
               are drawn in, placing an object on the tile, and the words
               of NetHack's appearances (an object is drawn from those only).
@@ -69,6 +82,7 @@ FLOORS = os.path.join(HERE, "floors.txt")
 OUT_DIR = os.path.join(ROOT, "godot", "tilesets", "lantern")
 MAP = os.path.join(OUT_DIR, "map.json")
 PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_terrain.png")
+MONSTER_PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_monsters.png")
 PREVIEW_OBJECTS = os.path.join(ROOT, "docs", "images", "lantern_objects.png")
 COLUMNS = 16
 IMPORT = '[remap]\n\nimporter="keep"\n'
@@ -367,6 +381,9 @@ def main(argv):
         import preview
         preview.write(PREVIEW, drawn, variants)
         print("wrote %s" % os.path.relpath(PREVIEW, ROOT))
+        import monster_preview
+        monster_preview.write(MONSTER_PREVIEW, tiles, drawn, variants)
+        print("wrote %s" % os.path.relpath(MONSTER_PREVIEW, ROOT))
         preview.write_objects(PREVIEW_OBJECTS, drawn, variants, tiles)
         print("wrote %s" % os.path.relpath(PREVIEW_OBJECTS, ROOT))
         return 1 if problems else 0

@@ -10,7 +10,9 @@
 ## picture, scaled to that size, for any tile the map does not list.
 ##
 ## Some tiles have animation frames besides the picture in `texture`:
-## `frame_count()`, `frame_region()` and `frame_texture()` (docs/GAME_UI.md).
+## `frame_count()`, `frame_region()` and `frame_texture()`; some have still
+## variants, other pictures the map may show for them on some cells:
+## `variant_count()` and `variant_region()` (docs/GAME_UI.md).
 class_name MapTileset
 extends Resource
 
@@ -37,12 +39,19 @@ var mapped_count := 0
 ## The texture holding every tile's second frame (see frame_region()), or
 ## null if no tile has one.
 var frame1_texture: Texture2D
+## Whether the map draws soft shadows under walls, creatures and objects
+## with this tileset (map.json "shadows").
+var shadows := false
 
 var _mapped := PackedByteArray()
 var _icons := {}
 ## For each frame after the first: its texture, and {tile: region in it}.
 var _frame_textures: Array[Texture2D] = []
 var _frame_regions: Array[Dictionary] = []
+## {tile: [slot, ...]}: the slots in `texture`, after the tiles, holding a
+## tile's variants; and {slot: tile}, back again.
+var _variants := {}
+var _slot_tiles := {}
 
 
 ## Texture region of NetHack tile `tile`, or an empty Rect2i if there is none.
@@ -55,6 +64,36 @@ func region(tile: int) -> Rect2i:
 ## The region of `tile` in tile units, for a TileSetAtlasSource on `texture`.
 func atlas_coords(tile: int) -> Vector2i:
 	return Vector2i(tile % columns, tile / columns)
+
+
+## The NetHack tile drawn from atlas coordinates `coords` of `texture`: a
+## tile's own picture or one of its variants; -1 for neither.
+func tile_at_coords(coords: Vector2i) -> int:
+	if coords.x < 0 or coords.y < 0 or coords.x >= columns:
+		return -1
+	var slot := coords.y * columns + coords.x
+	if slot < tile_count:
+		return slot
+	return int(_slot_tiles.get(slot, -1))
+
+
+## How many still variants `tile` has besides its own picture: 0 for most.
+func variant_count(tile: int) -> int:
+	var slots: Variant = _variants.get(tile)
+	return (slots as Array).size() if slots is Array else 0
+
+
+## Region in `texture` of variant `variant` of `tile`: 0 is region(tile),
+## 1 to variant_count(tile) its variants. Out of range gives region(tile).
+func variant_region(tile: int, variant: int) -> Rect2i:
+	if variant <= 0 or variant > variant_count(tile):
+		return region(tile)
+	var slot: int = _variants[tile][variant - 1]
+	return Rect2i(Vector2i(slot % columns, slot / columns) * tile_size, Vector2i(tile_size, tile_size))
+
+
+func has_variants() -> bool:
+	return not _variants.is_empty()
 
 
 func has_tile(tile: int) -> bool:
@@ -132,7 +171,9 @@ static func nethack(factor := 1) -> MapTileset:
 ## "#3"... on a repeated name. The map's "tile_size" is the size of its
 ## sheets' tiles, any size; NetHack's tiles are scaled to it for the tiles
 ## it leaves out. Its "frames" give a tile's animation frames after the
-## first. Returns null if the map cannot be read.
+## first; its "variants" give a tile's still variants, more pictures the map
+## may show for it, and "shadows": true has the map draw soft shadows.
+## Returns null if the map cannot be read.
 static func from_map(tileset_id: String, name: String, credit_line: String,
 		map_path: String) -> MapTileset:
 	var info: Variant = JSON.parse_string(FileAccess.get_file_as_string(map_path))
@@ -157,6 +198,10 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 		sheets.append(_read_png(folder.path_join(path)))
 	var tiles: Dictionary = info["tiles"]
 	var frames: Dictionary = info.get("frames", {}) if info.get("frames") is Dictionary else {}
+	var variants: Dictionary = info.get("variants", {}) if info.get("variants") is Dictionary else {}
+	t.shadows = info.get("shadows") == true
+	## [[tile, [sheet, col, row]], ...] for every variant, in order.
+	var extra_stills: Array = []
 	var names: Array = meta.get("names", [])
 	var seen := {}
 	## Per frame after the first: [[tile, sheet, col, row], ...].
@@ -175,6 +220,11 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 		image.blit_rect(sheets[int(where[0])], t._cell_rect(where), dst)
 		t._mapped[i] = 1
 		t.mapped_count += 1
+		var stills: Variant = variants.get(key)
+		if stills is Array:
+			for still: Variant in stills:
+				if t._valid_cell(still, sheets):
+					extra_stills.append([i, still])
 		var more: Variant = frames.get(key)
 		if not more is Array:
 			continue
@@ -184,9 +234,30 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 			if extra.size() <= f:
 				extra.append([])
 			extra[f].append([i, more[f]])
+	if not extra_stills.is_empty():
+		image = t._add_variants(image, extra_stills, sheets)
 	t.texture = ImageTexture.create_from_image(image)
 	t._build_frames(extra, sheets)
 	return t
+
+
+## `image` with rows added below its tiles holding each variant, one slot
+## each, starting on the row after the last tile.
+func _add_variants(image: Image, stills: Array, sheets: Array[Image]) -> Image:
+	var first := ceili(tile_count / float(columns)) * columns
+	var rows := ceili((first + stills.size()) / float(columns))
+	var out := Image.create(columns * tile_size, rows * tile_size, false, Image.FORMAT_RGBA8)
+	out.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i.ZERO)
+	for n in stills.size():
+		var tile: int = stills[n][0]
+		var slot := first + n
+		out.blit_rect(sheets[int(stills[n][1][0])], _cell_rect(stills[n][1]),
+				Vector2i(slot % columns, slot / columns) * tile_size)
+		if not _variants.has(tile):
+			_variants[tile] = []
+		_variants[tile].append(slot)
+		_slot_tiles[slot] = tile
+	return out
 
 
 func _valid_cell(where: Variant, sheets: Array[Image]) -> bool:

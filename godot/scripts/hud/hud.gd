@@ -88,8 +88,9 @@ func _ready() -> void:
 	add_child(command_panel)
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
-	dock_panel.resized.connect(func(): map_area_changed.emit())
-	status_bar.resized.connect(func(): map_area_changed.emit())
+	# Moved as well as resized: in Painted the dock can move without changing size.
+	dock_panel.item_rect_changed.connect(func(): map_area_changed.emit())
+	status_bar.item_rect_changed.connect(func(): map_area_changed.emit())
 
 
 func open_panel() -> void:

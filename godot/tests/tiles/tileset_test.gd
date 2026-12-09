@@ -70,7 +70,7 @@ const PAINTED_FRAMES := {"fountain": 4, "pool": 4, "water": 4, "molten lava": 4,
 
 const LANTERN_MAP := "res://tilesets/lantern/map.json"
 ## Kinds of tile Lantern draws every one of.
-const LANTERN_FULL := ["feature", "other"]
+const LANTERN_FULL := ["feature", "other", "monster", "hero"]
 ## One tile of each kind of feature and "other" tile Lantern draws.
 const LANTERN_SAMPLES := [
 	"stone", "main walls horizontal", "main walls tlcorn", "mines walls tuwall", "gehennom walls cross wall",
@@ -79,10 +79,18 @@ const LANTERN_SAMPLES := [
 	"branch staircase down", "lawful altar", "fountain", "sink", "throne", "grave", "tree", "iron bars",
 	"pool", "water", "molten lava", "ice", "air", "cloud", "horizontal open drawbridge", "bear trap",
 	"land mine#2", "magic portal", "vibrating square", "valid position", "unexplored", "nothing",
+	"valkyrie,female", "wizard,male", "newt,male", "gnome leader,female", "shopkeeper,male",
+	"red dragon,male", "werewolf,male#2", "invisible monster, nogender",
 ]
+## Monsters NetHack tells apart, which Lantern must draw apart.
+const LANTERN_APART := [["jackal,male", "werejackal,male"], ["coyote,male", "jackal,male"],
+		["kobold,male", "large kobold,male"], ["kobold leader,male", "kobold shaman,male"],
+		["baby red dragon,male", "red dragon,male"], ["Keystone Kop,male", "Kop Kaptain,male"],
+		["Kop Sergeant,male", "Kop Lieutenant,male"]]
 ## Tiles with animation frames in Lantern, and how many.
 const LANTERN_FRAMES := {"fountain": 4, "pool": 4, "water": 4, "molten lava": 4, "wall of lava": 4,
-		"sink": 2, "lawful altar": 2, "fire trap": 3, "magic trap": 4}
+		"sink": 2, "lawful altar": 2, "fire trap": 3, "magic trap": 4,
+		"archeologist,male": 2, "grid bug,female": 2, "floating eye,male": 2, "Cerberus,male": 2}
 ## Tiles with variants in Lantern, and the fewest each has.
 const LANTERN_VARIANTS := {"floor of a room": 4, "dark part of a room": 4, "corridor": 3,
 		"main walls horizontal": 3, "main walls vertical": 3, "mines walls tlcorn": 3}
@@ -353,6 +361,17 @@ func _check_lantern() -> void:
 		if TerrainAnimator.is_feature(i) and not TerrainAnimator.effect_kind(i) in ["", "blast"]:
 			_check(t.frame_count(i) > 1, "lantern: %s, which the animator animates, has frames" % names[i])
 	_check(t.frame_count(_index("arrow trap")) == 1, "lantern: an arrow trap is still")
+	# Every hero and monster breathes, steps or flaps: two frames.
+	var still := 0
+	for i in _index("invisible monster, nogender") + 1:
+		if t.frame_count(i) != 2:
+			still += 1
+	_check(still == 0, "lantern: every hero and monster has two frames (%d do not)" % still)
+	for pair: Array in LANTERN_APART:
+		_check(not _same(_pixels(t, _index(pair[0])), _pixels(t, _index(pair[1]))),
+				"lantern: %s and %s are drawn apart" % pair)
+	_check(_same(_pixels(t, _index("jackal,male")), _pixels(t, _index("jackal,female"))),
+			"lantern: a monster's genders look alike")
 	var variants: Dictionary = info.get("variants", {})
 	for key: String in LANTERN_VARIANTS:
 		var spots: Array = variants.get(key, [])

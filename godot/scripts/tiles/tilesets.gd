@@ -8,7 +8,7 @@ extends RefCounted
 const SETTINGS_PATH := "user://settings.cfg"
 const SECTION := "tiles"
 const KEY := "tileset"
-const DEFAULT := "dawnlike_hd"
+const DEFAULT := "lantern"
 const GROUP := "tileset_users"
 
 ## id -> [name, credit, source]. The source is a map file, or "nethack:N"
@@ -21,13 +21,15 @@ const CHOICES := {
 			"res://tilesets/dawnlike/map.json"],
 	"dcss": ["Dungeon Crawl", "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0",
 			"res://tilesets/dcss/map.json"],
-	"painted": ["Painted", "Original art for Pixel Nethack",
-			"res://tilesets/painted/map.json"],
 	"lantern": ["Lantern", "Original pixel art for Pixel Nethack",
 			"res://tilesets/lantern/map.json"],
 	"nethack_hd": ["NetHack HD", "NetHack's own tiles, scaled 3x with Scale3x", "nethack:3"],
 	"nethack": ["NetHack", "NetHack's own tiles", "nethack:1"],
 }
+
+## Saved ids of tilesets that are gone -> the id that replaces each. A saved
+## old id is read as its replacement and written back as it.
+const REPLACED := {"painted": "lantern"}
 
 static var settings_path := SETTINGS_PATH
 static var _loaded := {}
@@ -81,6 +83,12 @@ static func current_id() -> String:
 		var saved := DEFAULT
 		if cfg.load(settings_path) == OK:
 			saved = str(cfg.get_value(SECTION, KEY, DEFAULT))
+			if REPLACED.has(saved):
+				saved = REPLACED[saved]
+				cfg.set_value(SECTION, KEY, saved)
+				var err := cfg.save(settings_path)
+				if err != OK:
+					push_warning("Tilesets: cannot save %s (error %d)" % [settings_path, err])
 		_current_id = saved if CHOICES.has(saved) else DEFAULT
 	return _current_id
 

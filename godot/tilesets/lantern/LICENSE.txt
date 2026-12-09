@@ -1,0 +1,16 @@
+Lantern - 32x32 pixel-art tileset for Pixel Nethack
+Original pixel art for Pixel Nethack, by the Pixel Nethack contributors.
+
+The sheets in this folder (*.png) and map.json are licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License
+(CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+
+Attribution: "Lantern tileset, original pixel art for Pixel Nethack
+(https://github.com/ambrosetse/pixel-nethack), CC BY-SA 4.0".
+
+Every picture here is made by the scripts in tools/tilesets/lantern/ of
+the Pixel Nethack source, deterministically: `lantern.py build` writes
+these files and `lantern.py check` proves the committed ones are what the
+scripts draw. Nothing in them is fetched, traced or copied from another
+game or asset pack. The scripts themselves are part of Pixel Nethack's
+source and are under its licence (the NetHack General Public License).

@@ -64,14 +64,14 @@ msgstr "本应用以 Godot Engine、godot-cpp 和 Lua 构建（均为 MIT 许可
 msgid "Game text translations: ambrosetse/game-nethack-client."
 msgstr "游戏文字翻译：ambrosetse/game-nethack-client。"
 
-msgid "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too."
-msgstr "默认图块为 DragonDePlatino 和 DawnBringer 的 DawnLike（CC BY 4.0，opengameart.org），其许可声明也附在后面。"
+msgid "Its default tiles, Lantern, are original pixel art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."
+msgstr "默认图块 Lantern 是 Pixel Nethack 的原创像素美术，由其自身的脚本绘制，依 CC BY-SA 4.0 许可。"
+
+msgid "The DawnLike tiles are by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); their licence follows too."
+msgstr "DawnLike 图块的作者为 DragonDePlatino 和 DawnBringer（CC BY 4.0，opengameart.org），其许可声明也附在后面。"
 
 msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 msgstr "Dungeon Crawl 图块取自 Dungeon Crawl Stone Soup（github.com/crawl/tiles），依 CC0 1.0 贡献至公共领域。"
-
-msgid "The Painted tiles are original art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."
-msgstr "Painted 图块是 Pixel Nethack 的原创美术，由其自身的脚本绘制，依 CC BY-SA 4.0 许可。"
 
 msgid "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License. Its frames, panels and pictures are original art for Pixel Nethack, under CC BY-SA 4.0. Both licences follow too."
 msgstr "彩绘风格的标题与按键使用 Natanael Gama 的 Cinzel 字体（SIL Open Font License）。其边框、面板与图画为 Pixel Nethack 原创美术，采用 CC BY-SA 4.0。两者的许可声明亦附于下方。"
@@ -118,11 +118,11 @@ msgstr "DawnLike，作者 DragonDePlatino 和 DawnBringer，CC BY 4.0；以 Scal
 msgid "NetHack's own tiles, scaled 3x with Scale3x"
 msgstr "NetHack 原有图块，以 Scale3x 放大 3 倍"
 
-msgid "Painted"
-msgstr "Painted"
+msgid "Lantern"
+msgstr "Lantern"
 
-msgid "Original art for Pixel Nethack"
-msgstr "Pixel Nethack 原创美术"
+msgid "Original pixel art for Pixel Nethack"
+msgstr "Pixel Nethack 原创像素美术"
 
 msgid "Close"
 msgstr "关闭"

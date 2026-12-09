@@ -174,7 +174,6 @@ jobs:
         run: |
           python3 -I tools/tilesets/dawnlike.py check
           python3 -I tools/tilesets/dcss.py check
-          python3 -I tools/tilesets/painted/painted.py check
           python3 -I tools/tilesets/lantern/lantern.py check
           python3 -I tools/ui/painted_art.py check
           python3 -I tools/ui/fetch_font.py --check

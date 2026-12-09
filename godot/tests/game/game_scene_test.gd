@@ -123,6 +123,10 @@ func _check_map_and_status() -> void:
 	_check(summary.contains("T:"), "turn counter reached the HUD")
 	var cam: FollowCamera = game.camera
 	_check(cam.position.distance_to(map.cell_center(map.hero_cell())) < 1.0, "camera follows the hero")
+	# The zoom checks below are of free zoom. The default, Lantern, is 32 px
+	# and zooms in whole steps (map_look_test), and a headless window's
+	# stretch leaves it a single step, so they run on a 48 px set.
+	Tilesets.select("dawnlike_hd", self)
 	var before := cam.zoom_level()
 	cam.zoom_by(1000.0)
 	_check(is_equal_approx(cam.zoom_level() * map.tile_size, FollowCamera.MAX_TILE_PIXELS),

@@ -64,14 +64,14 @@ msgstr "このアプリは MIT ライセンスの Godot Engine、godot-cpp、Lua
 msgid "Game text translations: ambrosetse/game-nethack-client."
 msgstr "ゲームテキストの翻訳：ambrosetse/game-nethack-client。"
 
-msgid "Its default tiles are DawnLike by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); its licence follows too."
-msgstr "標準のタイルは DragonDePlatino と DawnBringer による DawnLike（CC BY 4.0、opengameart.org）で、そのライセンスも後に続きます。"
+msgid "Its default tiles, Lantern, are original pixel art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."
+msgstr "標準のタイル Lantern は Pixel Nethack 独自のスクリプトで描かれたオリジナルのピクセルアートで、CC BY-SA 4.0 で提供されています。"
+
+msgid "The DawnLike tiles are by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); their licence follows too."
+msgstr "DawnLike のタイルは DragonDePlatino と DawnBringer によるもの（CC BY 4.0、opengameart.org）で、そのライセンスも後に続きます。"
 
 msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 msgstr "Dungeon Crawl のタイルは Dungeon Crawl Stone Soup（github.com/crawl/tiles）のもので、CC0 1.0 によりパブリックドメインとして提供されています。"
-
-msgid "The Painted tiles are original art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."
-msgstr "Painted のタイルは Pixel Nethack 独自のスクリプトで描かれたオリジナルアートで、CC BY-SA 4.0 で提供されています。"
 
 msgid "The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License. Its frames, panels and pictures are original art for Pixel Nethack, under CC BY-SA 4.0. Both licences follow too."
 msgstr "ペイント調スタイルの見出しとボタンには Natanael Gama の Cinzel（SIL Open Font License）を使っています。枠、パネル、絵は Pixel Nethack のオリジナルで、CC BY-SA 4.0 です。どちらのライセンスも下に続きます。"
@@ -118,11 +118,11 @@ msgstr "DawnLike（作：DragonDePlatino、DawnBringer、CC BY 4.0）、Scale3x 
 msgid "NetHack's own tiles, scaled 3x with Scale3x"
 msgstr "NetHack 本来のタイル、Scale3x で 3 倍に拡大"
 
-msgid "Painted"
-msgstr "Painted"
+msgid "Lantern"
+msgstr "Lantern"
 
-msgid "Original art for Pixel Nethack"
-msgstr "Pixel Nethack のオリジナルアート"
+msgid "Original pixel art for Pixel Nethack"
+msgstr "Pixel Nethack のオリジナルピクセルアート"
 
 msgid "Close"
 msgstr "閉じる"

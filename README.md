@@ -118,7 +118,9 @@ their unidentified appearance only. More in [docs/GAME_UI.md](docs/GAME_UI.md#ti
 
 ![Lantern heroes](docs/images/lantern_heroes_anim.png)
 
-![Lantern heroes and monsters](docs/images/lantern_monsters.png)
+![Lantern monsters](docs/images/lantern_monsters_anim.png)
+
+![Lantern monsters and their variants](docs/images/lantern_monsters.png)
 
 ![Lantern objects](docs/images/lantern_objects.png)
 

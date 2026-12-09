@@ -10,7 +10,7 @@ what it wears (spec R5 to R9).
     FAMILIES             {slot: {object tile key: family}}
     NO_LAYER             {object tile key: why it draws nothing}
     TWO_HANDED           the weapon families that hide the shield
-    ORDER                the drawing order, back to front
+    ORDER                the drawing order, back to front; "base" is the body
     KITS                 each role's starting kit, {slot: object tile key}
     compose(bodies, layers, hero key, outfit)   [14 Sprites]: the
                          Python compositor the previews and tests use,
@@ -44,7 +44,8 @@ from sprite import TILE, Sprite
 
 ACTIONS = (("idle", 4), ("walk", 4), ("attack", 2), ("hurt", 1), ("death", 3))
 FRAMES = [(name, i) for name, n in ACTIONS for i in range(n)]
-ORDER = ["cloak_back", "boots", "shirt", "body", "gloves", "cloak", "shield", "helmet", "weapon"]
+BASE = "base"      # where in ORDER the base body is drawn
+ORDER = ["cloak_back", BASE, "shirt", "boots", "body", "gloves", "cloak", "shield", "helmet", "weapon"]
 SLOTS = ["shirt", "body", "cloak", "helmet", "shield", "gloves", "boots", "weapon"]
 
 LYING = people.pose(face="shut", arm="slack", larm="slack", aim=None)
@@ -468,6 +469,7 @@ SPECS = {
     "two-handed axe": {"shaft": [(-4, 12, "wood", 1)], "blade": [(6, 11, "metal", 4)],
                        "head": [(9, 2, "metal")]},
     "mace": W["mace"],
+    "club": W["club"],
     "hammer": {"shaft": [(-2, 7, "wood", 1)], "head": [(8, 2, "metal"), (9, 2, "metal")]},
     "spear": W["spear"],
     "staff": {"shaft": [(-8, 10, "wood", 1)], "cross": [(11, 0, "wood")]},
@@ -478,6 +480,8 @@ SPECS = {
     "lance": W["lance"],
 }
 ON_GROUND = {"shaft": [(0, 11, "wood", 1)], "cross": [(0, 1, "wood"), (11, 1, "wood")]}
+# a whip is braided pale, so it reads against a leather jacket
+WEAPON_TINT = {"whip": {"leather": ("brass", 4), "eye": ("brass", 2)}}
 WEAPON_MATS = {"metal": ("steel", 4), "wood": ("leather", 3), "leather": ("leather", 2),
                "accent": ("brass", 3), "accent2": ("crimson", 3), "cloth": ("linen", 5),
                "eye": ("leather", 1), "string": ("linen", 4), "glow": ("water", 4)}
@@ -578,7 +582,7 @@ GEAR = {
         "iron shoes": (shoes, _m(leather=("steel", 3))),
         "high boots": (boots, _m(leather=("leather", 2))),
     },
-    "weapon": {k: (_weapon(k), dict(WEAPON_MATS)) for k in list(SPECS) + ["bow"]},
+    "weapon": {k: (_weapon(k), dict(WEAPON_MATS, **WEAPON_TINT.get(k, {}))) for k in list(SPECS) + ["bow"]},
 }
 for _c, _ramp in DRAGONS.items():
     GEAR["body"]["%s dragon scales" % _c] = (scales, _m(metal=_ramp, accent=("ash", 2)))
@@ -642,7 +646,8 @@ def _families():
         "curved sword": ["curved sword / scimitar", "silver saber", "samurai sword / katana"],
         "axe": ["axe"],
         "two-handed axe": ["double-headed axe / battle-axe", "broad pick / dwarvish mattock"],
-        "mace": ["mace", "silver mace", "morning star", "club", "thonged club / aklys", "flail"],
+        "mace": ["mace", "silver mace", "morning star", "flail"],
+        "club": ["club", "thonged club / aklys"],
         "hammer": ["war hammer"],
         "spear": ["spear", "runed spear / elven spear", "crude spear / orcish spear", "stout spear / dwarvish spear",
                   "silver spear", "throwing spear / javelin", "trident", "vulgar polearm / partisan",
@@ -741,6 +746,8 @@ def outfit_layers(fams, outfit):
     weapon = fams.get("weapon", {}).get(outfit.get("weapon"))
     out = []
     for slot in ORDER:
+        if slot == BASE:
+            continue
         src = "cloak" if slot == "cloak_back" else slot
         fam = fams.get(src, {}).get(outfit.get(src))
         if fam is None:
@@ -751,11 +758,19 @@ def outfit_layers(fams, outfit):
     return out
 
 
-def compose(body, lay, outfit, fams=None):
-    """[14 Sprites]: `body`'s frames with the layers of `outfit` on top."""
-    out = [f.copy() for f in body]
-    for slot, fam in outfit_layers(fams or FAMILIES, outfit):
-        frames = lay.get(slot, {}).get(fam)
+def compose(body, lay, outfit, fams=None, order=None):
+    """[14 Sprites]: `body` and the layers of `outfit`, back to front in
+    `order` (ORDER): the body where "base" is, or first without it."""
+    order = order or ORDER
+    if BASE not in order:
+        order = [BASE] + list(order)
+    by_slot = dict(outfit_layers(fams or FAMILIES, outfit))
+    out = [Sprite() for _ in body]
+    for slot in order:
+        if slot == BASE:
+            frames = body
+        else:
+            frames = lay.get(slot, {}).get(by_slot.get(slot))
         if frames is None:
             continue
         for n, f in enumerate(frames):
@@ -930,7 +945,9 @@ def problems(doc, pixels, tiles):
     for fam in doc["two_handed"]:
         if fam not in known.get("weapon", {}):
             out.append("two_handed %r is not a weapon family" % fam)
+    if BASE not in doc["order"]:
+        out.append("paperdoll order has no %r: where the body is drawn" % BASE)
     for slot in doc["order"]:
-        if slot not in known:
+        if slot != BASE and slot not in known:
             out.append("paperdoll order slot %r has no layers" % slot)
     return out

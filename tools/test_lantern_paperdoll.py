@@ -30,7 +30,7 @@ _STATE = {}
 
 def committed():
     """(map.json, its pixel lookup, NetHack's tiles), read once."""
-    if not _STATE:
+    if "doc" not in _STATE:
         with open(MAP, encoding="utf-8") as f:
             doc = json.load(f)
         images = {lantern.PAPERDOLL_SHEET: pixelscale.read_png(os.path.join(lantern.OUT_DIR, lantern.PAPERDOLL_SHEET))}
@@ -76,7 +76,8 @@ class Section(unittest.TestCase):
     def test_shape_follows_the_contract(self):
         pd = self.pd
         self.assertEqual(set(pd), {"order", "bodies", "layers", "families", "two_handed"})
-        self.assertEqual(pd["order"][0], "cloak_back")
+        self.assertEqual(pd["order"], ["cloak_back", "base", "shirt", "boots", "body", "gloves", "cloak",
+                                       "shield", "helmet", "weapon"])
         heroes = [t.key for t in self.tiles if t.kind == "hero"]
         self.assertEqual(sorted(pd["bodies"]), sorted(heroes))
         self.assertEqual(len(heroes), 26)
@@ -119,6 +120,10 @@ class Section(unittest.TestCase):
             self.assertIn(key, doc["tiles"])
             self.assertIn(key, doc["frames"])
             self.assertIn("death", doc["actions"][key])
+
+    def test_order_without_base(self):
+        self.pd["order"].remove("base")
+        self.assertIn("paperdoll order has no 'base': where the body is drawn", self.problems())
 
     def test_missing_body(self):
         del self.pd["bodies"]["knight,female"]
@@ -207,6 +212,33 @@ class Compose(unittest.TestCase):
         body = bodies["rogue,male"]
         same = paperdoll.compose(body, layers, {"weapon": "dart"})
         self.assertEqual([s.px for s in same], [s.px for s in body])
+
+    def test_cape_stays_behind_the_body(self):
+        """A cloaked kit: wherever the body is drawn and no front layer covers
+        it, the composed hero shows the body, not the cape behind it."""
+        bodies, layers = drawn()
+        for key in ("ranger,male", "wizard,female"):
+            outfit = paperdoll.kit_outfit(key)
+            body = bodies[key]
+            comp = paperdoll.compose(body, layers, outfit)
+            front = [slot_fam for slot_fam in paperdoll.outfit_layers(paperdoll.FAMILIES, outfit)
+                     if slot_fam[0] != "cloak_back"]
+            cape = layers["cloak_back"][paperdoll.FAMILIES["cloak"][outfit["cloak"]]]
+            for n in range(len(body)):
+                covered = set()
+                for slot, fam in front:
+                    covered |= layers[slot][fam][n].opaque()
+                shown = body[n].opaque() - covered
+                behind = shown & cape[n].opaque()
+                self.assertTrue(behind, (key, n))
+                for x, y in shown:
+                    self.assertEqual(comp[n].get(x, y), body[n].get(x, y), (key, n, x, y))
+        # without "base" the body is drawn first, so the cape covers it
+        ranger = paperdoll.kit_outfit("ranger,male")
+        old = paperdoll.compose(bodies["ranger,male"], layers, ranger,
+                                order=[s for s in paperdoll.ORDER if s != "base"])
+        new = paperdoll.compose(bodies["ranger,male"], layers, ranger)
+        self.assertNotEqual(old[0].px, new[0].px)
 
     def test_layers_line_up_with_every_body(self):
         """A weapon follows the hand in every frame: its grip is next to the

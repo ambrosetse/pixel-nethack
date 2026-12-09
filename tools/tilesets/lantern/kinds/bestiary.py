@@ -15,7 +15,7 @@ import cast  # noqa: E402
 import classes  # noqa: E402
 import early  # noqa: E402
 import monlist  # noqa: E402
-from outfits import hero  # noqa: E402
+from people import hero_still  # noqa: E402
 
 
 def _taken(tiles):
@@ -24,7 +24,7 @@ def _taken(tiles):
     for t in tiles:
         if t.kind == "hero":
             role, gender = t.name.rsplit(",", 1)
-            seen.add(tuple(hero(role, gender, 0).px))
+            seen.add(tuple(hero_still(role, gender).px))
         elif t.kind == "monster" and cast.owner(t) == "monsters":
             seen.add(tuple(early.DRAW[cast.base(t)](0).px))
     return seen

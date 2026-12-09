@@ -1,0 +1,280 @@
+"""The Lantern kit: shading, outline and size rules shared by every sheet
+drawn to the v0.7.0 standard (heroes first; monsters and items after).
+
+A picture is drawn flat, as a material map -- each pixel a material slot
+("skin", "top", "metal", ...) and an optional hand step -- and the kit
+lights it the same way every time:
+
+    from kit import Mat, render
+    m = Mat()                                   # 32 x 32, empty
+    m.paint(ROWS, x, y)                         # a grid in LEGEND letters
+    m.fill(shapes.ellipse(16, 20, 6, 4), "body")   # or a mask
+    s = render(m, {"skin": ("flesh", 3), "top": ("crimson", 3)})
+
+render() does, in order:
+  form light   the key light is top left. Along each row a slot's run is
+               lit on its left quarter (+1) and shaded on its right third
+               (-1); a pixel with nothing above it is lit (+1), one under
+               another material is in its cast shadow (-1), one with
+               nothing below it is shaded (-1). The sum is clamped to
+               -2..+2, then the hand step is added. With six or seven
+               tones per ramp (palette.py's kit ramps: flesh, steel,
+               leather, crimson, azure, ...) that is five tones a
+               material, hue-shifted because the ramps are.
+  rim light    a back light from the right: silhouette pixels with
+               nothing to their right, in the upper `RIM` of the picture,
+               take the slot's base level + 1 -- a thin light line beyond
+               the core shadow.
+  outline      the selective outline (sprite.outline): each outline
+               pixel the darkest tone of what it touches, a step lighter
+               on the lit top-left side.
+
+Slots are named by the caller and given a (ramp, base level) in `mats`.
+FIXED slots are not lit: "ink" (the void colour), "white" (a glint) and
+"eye" (mats["eye"] if given, else ink).
+
+Grid letters (LEGEND), three per slot -- base, lit (+1), shaded (-1):
+
+    skin s S z   hair h H j   top t T y    bottom p P q   feet f F g
+    metal m M n  accent a A c accent2 d D x wood w W u    cloth o O l
+    glow r G i   leather b B v  eye e   ink k   white *   . and space empty
+
+Size rules (NetHack size, monlist.SIZES, to the most a creature's still
+picture may fill, outline and headgear included): BOX[size] = (width,
+height). A tiny creature stays small; a human stands about 30 px tall,
+hat to boots, and 28 wide with what it holds; a large one is as tall and
+wider; a huge or gigantic one reaches the cell's edges. With the feet on
+the ground line nothing can be taller than FOOT + 2 rows, so above a
+human the classes grow in width and bulk, not height. Action frames (a
+swung weapon, a fallen body) may reach further across the cell, never
+below FOOT + 1. stand() puts a picture's feet on the ground line: its
+lowest outline row on FOOT + 1, so the client's drop shadow, drawn at
+the picture's foot, sits on the cell's ground line.
+
+Mat transforms keep the light right: compose and pose in material space
+(shift, flip, rotate a fallen body), then render once.
+"""
+
+from palette import INK, WHITE, c
+from sprite import TILE, Sprite, outline
+
+FOOT = 29       # the cell's ground line: the row feet stand on
+RIM = 0.62      # the part of a picture, from its top, the rim light reaches
+
+# NetHack size -> (most width, most height) a creature fills, outline included.
+BOX = {0: (14, 13), 1: (22, 22), 2: (28, 31), 3: (30, 31), 4: (32, 31), 5: (32, 31)}
+
+LEGEND = {}
+for _slot, _letters in (("skin", "sSz"), ("hair", "hHj"), ("top", "tTy"), ("bottom", "pPq"),
+                        ("feet", "fFg"), ("metal", "mMn"), ("accent", "aAc"), ("accent2", "dDx"),
+                        ("wood", "wWu"), ("cloth", "oOl"), ("glow", "rGi"), ("leather", "bBv")):
+    LEGEND[_letters[0]] = (_slot, 0)
+    LEGEND[_letters[1]] = (_slot, 1)
+    LEGEND[_letters[2]] = (_slot, -1)
+LEGEND["e"] = ("eye", 0)
+LEGEND["k"] = ("ink", 0)
+LEGEND["*"] = ("white", 0)
+
+FIXED = ("ink", "white", "eye")
+
+
+class Mat:
+    """A material map: w x h cells, each None or (slot, hand step)."""
+
+    __slots__ = ("w", "h", "cells")
+
+    def __init__(self, w=TILE, h=TILE):
+        self.w, self.h = w, h
+        self.cells = [None] * (w * h)
+
+    def get(self, x, y):
+        return self.cells[y * self.w + x] if 0 <= x < self.w and 0 <= y < self.h else None
+
+    def set(self, x, y, v):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.cells[y * self.w + x] = v
+
+    def copy(self):
+        m = Mat(self.w, self.h)
+        m.cells = list(self.cells)
+        return m
+
+    def paint(self, rows, x=0, y=0, flip=False, legend=None):
+        """Draw grid `rows` with its top left at (x, y); `flip` mirrors it."""
+        legend = legend or LEGEND
+        w = max(len(r) for r in rows) if rows else 0
+        for gy, row in enumerate(rows):
+            for gx, ch in enumerate(row):
+                if ch in ". ":
+                    continue
+                if ch not in legend:
+                    raise KeyError("grid letter %r is not in the legend" % ch)
+                self.set(x + (w - 1 - gx if flip else gx), y + gy, legend[ch])
+        return self
+
+    def fill(self, mask, slot, step=0):
+        for x, y in mask:
+            self.set(x, y, (slot, step))
+        return self
+
+    def paste(self, other, dx=0, dy=0):
+        for y in range(other.h):
+            for x in range(other.w):
+                v = other.cells[y * other.w + x]
+                if v is not None:
+                    self.set(x + dx, y + dy, v)
+        return self
+
+    def shifted(self, dx, dy, rows=None):
+        """The map moved by (dx, dy). With `rows` (y0, y1) only those rows
+        move, drawn over the rest, which stays: a body settling on its
+        planted legs."""
+        y0, y1 = rows if rows is not None else (0, self.h)
+        m = Mat(self.w, self.h)
+        for y in range(self.h):
+            if y0 <= y < y1:
+                continue
+            m.cells[y * self.w:(y + 1) * self.w] = self.cells[y * self.w:(y + 1) * self.w]
+        for y in range(y0, y1):
+            for x in range(self.w):
+                v = self.cells[y * self.w + x]
+                if v is not None:
+                    m.set(x + dx, y + dy, v)
+        return m
+
+    def flipped(self):
+        m = Mat(self.w, self.h)
+        for y in range(self.h):
+            m.cells[y * self.w:(y + 1) * self.w] = self.cells[y * self.w:(y + 1) * self.w][::-1]
+        return m
+
+    def rotated(self, clockwise=True):
+        """A quarter turn (square maps): a figure laid down."""
+        m = Mat(self.h, self.w)
+        for y in range(self.h):
+            for x in range(self.w):
+                v = self.cells[y * self.w + x]
+                if clockwise:
+                    m.set(self.h - 1 - y, x, v)
+                else:
+                    m.set(y, self.w - 1 - x, v)
+        return m
+
+    def replace(self, slot, to):
+        """Every cell of `slot` becomes `to` (a (slot, step) or None)."""
+        for i, v in enumerate(self.cells):
+            if v is not None and v[0] == slot:
+                self.cells[i] = to
+        return self
+
+    def bbox(self):
+        """(x0, y0, x1, y1) of the filled cells, x1/y1 exclusive; None if empty."""
+        pts = [(i % self.w, i // self.w) for i, v in enumerate(self.cells) if v is not None]
+        if not pts:
+            return None
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        return min(xs), min(ys), max(xs) + 1, max(ys) + 1
+
+
+def light(m):
+    """{(x, y): auto step} for every lit (non-FIXED) cell: the form light."""
+    out = {}
+    for y in range(m.h):
+        x = 0
+        while x < m.w:
+            v = m.get(x, y)
+            if v is None:
+                x += 1
+                continue
+            slot = v[0]
+            x0 = x
+            while x < m.w and m.get(x, y) is not None and m.get(x, y)[0] == slot:
+                x += 1
+            x1 = x - 1
+            if slot in FIXED:
+                continue
+            n = x1 - x0 + 1
+            for px in range(x0, x1 + 1):
+                d = 0
+                if n >= 5:
+                    if px - x0 < max(1, n // 4):
+                        d += 1
+                    elif x1 - px < max(1, n // 3):
+                        d -= 1
+                elif n >= 3:
+                    d += 1 if px == x0 else (-1 if px == x1 else 0)
+                up, down = m.get(px, y - 1), m.get(px, y + 1)
+                if up is None:
+                    d += 1
+                elif up[0] != slot:
+                    d -= 1
+                if down is None:
+                    d -= 1
+                out[(px, y)] = max(-2, min(2, d))
+    return out
+
+
+def render(m, mats, rim=True, lines=True):
+    """The material map lit, rim-lit and outlined, as a Sprite."""
+    auto = light(m)
+    s = Sprite(m.w, m.h)
+    box = m.bbox()
+    rim_to = box[1] + int((box[3] - box[1]) * RIM) if box else 0
+    for y in range(m.h):
+        for x in range(m.w):
+            v = m.get(x, y)
+            if v is None:
+                continue
+            slot, step = v
+            if slot == "ink":
+                s.set(x, y, INK)
+                continue
+            if slot == "white":
+                s.set(x, y, WHITE)
+                continue
+            if slot not in mats and slot != "eye":
+                raise KeyError("material %r is not given" % slot)
+            ramp, base = mats.get(slot, ("ink", 0))
+            if slot == "eye":
+                s.set(x, y, c(ramp, base + step))
+                continue
+            level = base + auto[(x, y)] + step
+            if (rim and y < rim_to and m.get(x + 1, y) is None and m.get(x, y - 1) is not None
+                    and m.get(x - 1, y) is not None):
+                level = max(level, base + 1)
+            s.set(x, y, c(ramp, level))
+    return outline(s, lit=True) if lines else s
+
+
+# --- size and the ground -------------------------------------------------------
+
+def extent(s):
+    """(x0, y0, x1, y1) of a sprite's opaque pixels, x1/y1 exclusive."""
+    pts = s.opaque()
+    if not pts:
+        return None
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    return min(xs), min(ys), max(xs) + 1, max(ys) + 1
+
+
+def fits(s, size):
+    """Whether a sprite stays inside the box of NetHack size `size`."""
+    e = extent(s)
+    if e is None:
+        return True
+    w, h = BOX[size]
+    return e[2] - e[0] <= w and e[3] - e[1] <= h
+
+
+def stand(s, centre=False):
+    """The sprite moved so its lowest row (the outline under its feet) is
+    FOOT + 1; with `centre`, also centred across the cell."""
+    e = extent(s)
+    if e is None:
+        return s
+    dy = FOOT + 1 - (e[3] - 1)
+    dx = (TILE - (e[2] - e[0])) // 2 - e[0] if centre else 0
+    out = Sprite(s.w, s.h)
+    return out.paste(s, dx, dy)

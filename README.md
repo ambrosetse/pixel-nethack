@@ -116,6 +116,8 @@ their unidentified appearance only. More in [docs/GAME_UI.md](docs/GAME_UI.md#ti
 
 ![Lantern terrain](docs/images/lantern_terrain.png)
 
+![Lantern heroes](docs/images/lantern_heroes_anim.png)
+
 ![Lantern heroes and monsters](docs/images/lantern_monsters.png)
 
 ![Lantern objects](docs/images/lantern_objects.png)

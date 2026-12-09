@@ -36,8 +36,8 @@ SLAB = 16         # floor slab size; rows of slabs offset by half
 
 # --- floors -------------------------------------------------------------------
 
-FLOOR_LIT = {"grout": 2, "slab": 4, "dark": 3, "light": 5}
-FLOOR_DARK = {"grout": 1, "slab": 2, "dark": 1, "light": 3}
+FLOOR_LIT = {"grout": 1, "slab": 3, "dark": 2, "light": 4}
+FLOOR_DARK = {"grout": 0, "slab": 1, "dark": 0, "light": 2}
 
 
 def _slab_at(x, y):

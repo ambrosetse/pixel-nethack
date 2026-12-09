@@ -10,9 +10,12 @@
 ## picture, scaled to that size, for any tile the map does not list.
 ##
 ## Some tiles have animation frames besides the picture in `texture`:
-## `frame_count()`, `frame_region()` and `frame_texture()`; some have still
-## variants, other pictures the map may show for them on some cells:
-## `variant_count()` and `variant_region()` (docs/GAME_UI.md).
+## `frame_count()`, `frame_region()` and `frame_texture()`, with their own
+## times where the map gives them (`timed_frame()`); some have variants,
+## other pictures the map may show for them on some cells: `variant_count()`
+## and `variant_region()`, each with frames of its own; and some have frames
+## for a creature's walk, attack, hurt and death: `action_count()`,
+## `action_texture()` and `action_region()` (docs/GAME_UI.md).
 class_name MapTileset
 extends Resource
 
@@ -21,6 +24,11 @@ const NETHACK_JSON := "res://nethack/tiles.json"
 ## NetHack's atlas upscaled by the build (Scale2x, Scale3x), by factor.
 const NETHACK_SCALED_PNG := "res://nethack/tiles_x%d.png"
 const SCALED_FACTORS: Array[int] = [2, 3]
+## The events a tile may have frames for, under map.json "actions".
+const ACTIONS: Array[String] = ["walk", "attack", "hurt", "death"]
+## Action frames are packed into textures at most this many pixels a side.
+const PAGE_PX := 4096
+const _NONE: Array = []
 
 ## Saved in settings, e.g. "dawnlike".
 @export var id := ""
@@ -52,6 +60,16 @@ var _frame_regions: Array[Dictionary] = []
 ## tile's variants; and {slot: tile}, back again.
 var _variants := {}
 var _slot_tiles := {}
+## {slot: variant number} for each variant's slot.
+var _slot_variant := {}
+## {tile: true} for tiles with frames whose variants have frames of their own
+## (map.json "variant_frames"): the map shows those variants.
+var _animated_variants := {}
+## {tile: PackedFloat32Array}: each frame's time in seconds (map.json "frame_ms").
+var _frame_secs := {}
+## {slot: {action: [[Texture2D, Rect2i], ...]}}: a tile's (slot = tile) or a
+## variant's action frames.
+var _actions := {}
 
 
 ## Texture region of NetHack tile `tile`, or an empty Rect2i if there is none.
@@ -77,7 +95,7 @@ func tile_at_coords(coords: Vector2i) -> int:
 	return int(_slot_tiles.get(slot, -1))
 
 
-## How many still variants `tile` has besides its own picture: 0 for most.
+## How many variants `tile` has besides its own picture: 0 for most.
 func variant_count(tile: int) -> int:
 	var slots: Variant = _variants.get(tile)
 	return (slots as Array).size() if slots is Array else 0
@@ -96,6 +114,29 @@ func has_variants() -> bool:
 	return not _variants.is_empty()
 
 
+## Whether the map shows `tile`'s variants: it has some, and either no frames
+## or frames for its variants too ("variant_frames"). A tile with frames and
+## still variants only shows variant 0, as before variants could animate.
+func shows_variants(tile: int) -> bool:
+	return variant_count(tile) > 0 and (_animated_variants.has(tile) or frame_count(tile) < 2)
+
+
+## The variant of its tile that atlas coordinates `coords` draw: 0 for the
+## tile's own picture (and for coordinates holding no tile).
+func variant_at_coords(coords: Vector2i) -> int:
+	if coords.x < 0 or coords.y < 0 or coords.x >= columns:
+		return 0
+	return int(_slot_variant.get(coords.y * columns + coords.x, 0))
+
+
+## The slot in `texture` drawing variant `variant` of `tile`: the tile's own
+## for 0 or a variant it does not have.
+func _slot(tile: int, variant: int) -> int:
+	if variant <= 0 or variant > variant_count(tile):
+		return tile
+	return _variants[tile][variant - 1]
+
+
 func has_tile(tile: int) -> bool:
 	return tile >= 0 and tile < tile_count
 
@@ -105,33 +146,104 @@ func is_mapped(tile: int) -> bool:
 	return tile >= 0 and tile < _mapped.size() and _mapped[tile] == 1
 
 
-## How many animation frames `tile` has: 1 for a still tile (and for no
-## tile), 2 where the map file gives a second frame. In DawnLike that is
-## most creatures, the fountain, the sink and most zap and effect tiles;
-## see docs/GAME_UI.md.
-func frame_count(tile: int) -> int:
+## How many animation frames `tile` (or its variant `variant`) has: 1 for a
+## still tile (and for no tile), more where the map file gives frames after
+## the first. In DawnLike that is most creatures, the fountain, the sink and
+## most zap and effect tiles; see docs/GAME_UI.md. A variant has the frames
+## "variant_frames" gives it, none without.
+func frame_count(tile: int, variant := 0) -> int:
 	if not has_tile(tile):
 		return 1
+	var slot := _slot(tile, variant)
 	var n := 1
 	for regions in _frame_regions:
-		if not regions.has(tile):
+		if not regions.has(slot):
 			break
 		n += 1
 	return n
 
 
-## Region of animation frame `frame` of `tile`, in frame_texture(tile, frame).
-## Frame 0 is region(tile) in `texture`. `frame` wraps around frame_count(),
-## so a running counter can be passed as it is.
-func frame_region(tile: int, frame: int) -> Rect2i:
-	var f := posmod(frame, frame_count(tile))
-	return region(tile) if f == 0 else _frame_regions[f - 1][tile]
+## Region of animation frame `frame` of `tile` (or its variant `variant`), in
+## frame_texture(). Frame 0 is variant_region(tile, variant) in `texture`.
+## `frame` wraps around frame_count(), so a running counter can be passed as
+## it is.
+func frame_region(tile: int, frame: int, variant := 0) -> Rect2i:
+	var f := posmod(frame, frame_count(tile, variant))
+	if f == 0:
+		return variant_region(tile, variant)
+	return _frame_regions[f - 1][_slot(tile, variant)]
 
 
-## The texture frame_region(tile, frame) is a region of.
-func frame_texture(tile: int, frame: int) -> Texture2D:
-	var f := posmod(frame, frame_count(tile))
+## The texture frame_region(tile, frame, variant) is a region of.
+func frame_texture(tile: int, frame: int, variant := 0) -> Texture2D:
+	var f := posmod(frame, frame_count(tile, variant))
 	return texture if f == 0 else _frame_textures[f - 1]
+
+
+## The texture holding frame `frame` (1 or more) of every tile and variant
+## that has it, laid out as frame_region() says; null when none has that many.
+func frames_texture(frame: int) -> Texture2D:
+	if frame < 1 or frame > _frame_textures.size():
+		return null
+	return _frame_textures[frame - 1]
+
+
+## The frame of `tile` (or its variant) showing `seconds` into its loop, by
+## the times map.json "frame_ms" gives; -1 where it gives none, or fewer
+## than the frames, and the caller's own timing applies. `count`, when
+## given, is frame_count(tile, variant), saving a hot caller the lookup.
+func timed_frame(tile: int, seconds: float, variant := 0, count := 0) -> int:
+	var times: Variant = _frame_secs.get(tile)
+	if times == null:
+		return -1
+	var secs: PackedFloat32Array = times
+	var n := count if count > 0 else frame_count(tile, variant)
+	if n < 2 or secs.size() < n:
+		return -1
+	var total := 0.0
+	for i in n:
+		total += secs[i]
+	if total <= 0.0:
+		return -1
+	var u := fposmod(seconds, total)
+	for i in n:
+		u -= secs[i]
+		if u < 0.0:
+			return i
+	return n - 1
+
+
+## How many frames `tile` (or its variant) has for `action`, one of ACTIONS:
+## 0 where the map gives none. A variant without its own list uses the tile's.
+func action_count(tile: int, action: String, variant := 0) -> int:
+	return _action_list(tile, action, variant).size()
+
+
+## The texture holding action frame `i` of `tile`; `i` wraps around.
+func action_texture(tile: int, action: String, i: int, variant := 0) -> Texture2D:
+	var list := _action_list(tile, action, variant)
+	return null if list.is_empty() else list[posmod(i, list.size())][0]
+
+
+## Region of action frame `i` of `tile` in action_texture(); `i` wraps around.
+func action_region(tile: int, action: String, i: int, variant := 0) -> Rect2i:
+	var list := _action_list(tile, action, variant)
+	return Rect2i() if list.is_empty() else list[posmod(i, list.size())][1]
+
+
+func has_actions() -> bool:
+	return not _actions.is_empty()
+
+
+func _action_list(tile: int, action: String, variant: int) -> Array:
+	var slot := _slot(tile, variant)
+	var own: Variant = _actions.get(slot)
+	var list: Array = (own as Dictionary).get(action, _NONE) if own != null else _NONE
+	if list.is_empty() and slot != tile:
+		own = _actions.get(tile)
+		if own != null:
+			list = (own as Dictionary).get(action, _NONE)
+	return list
 
 
 ## A texture of one tile, for icons outside the map; null if there is none.
@@ -171,9 +283,11 @@ static func nethack(factor := 1) -> MapTileset:
 ## "#3"... on a repeated name. The map's "tile_size" is the size of its
 ## sheets' tiles, any size; NetHack's tiles are scaled to it for the tiles
 ## it leaves out. Its "frames" give a tile's animation frames after the
-## first; its "variants" give a tile's still variants, more pictures the map
-## may show for it, and "shadows": true has the map draw soft shadows.
-## Returns null if the map cannot be read.
+## first, and "frame_ms" their times; "actions" a creature's walk, attack,
+## hurt and death frames; its "variants" give a tile's variants, more
+## pictures the map may show for it, with "variant_frames" and
+## "variant_actions" aligned with them; and "shadows": true has the map draw
+## soft shadows (docs/GAME_UI.md). Returns null if the map cannot be read.
 static func from_map(tileset_id: String, name: String, credit_line: String,
 		map_path: String) -> MapTileset:
 	var info: Variant = JSON.parse_string(FileAccess.get_file_as_string(map_path))
@@ -197,8 +311,16 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 	for path: String in info.get("sheets", []):
 		sheets.append(_read_png(folder.path_join(path)))
 	var tiles: Dictionary = info["tiles"]
-	var frames: Dictionary = info.get("frames", {}) if info.get("frames") is Dictionary else {}
-	var variants: Dictionary = info.get("variants", {}) if info.get("variants") is Dictionary else {}
+	var frames := _dict(info, "frames")
+	var variants := _dict(info, "variants")
+	var frame_ms := _dict(info, "frame_ms")
+	var actions := _dict(info, "actions")
+	var variant_frames := _dict(info, "variant_frames")
+	var variant_actions := _dict(info, "variant_actions")
+	## The first slot after the tiles: variants go there, in order.
+	var first := ceili(t.tile_count / float(t.columns)) * t.columns
+	## {slot: {action: [[sheet, col, row], ...]}}, packed once all are read.
+	var action_cells := {}
 	t.shadows = info.get("shadows") == true
 	## [[tile, [sheet, col, row]], ...] for every variant, in order.
 	var extra_stills: Array = []
@@ -220,25 +342,126 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 		image.blit_rect(sheets[int(where[0])], t._cell_rect(where), dst)
 		t._mapped[i] = 1
 		t.mapped_count += 1
+		t._add_frames(extra, i, frames.get(key), sheets)
+		t._read_actions(action_cells, i, actions.get(key), sheets)
+		t._read_times(i, frame_ms.get(key))
 		var stills: Variant = variants.get(key)
-		if stills is Array:
-			for still: Variant in stills:
-				if t._valid_cell(still, sheets):
-					extra_stills.append([i, still])
-		var more: Variant = frames.get(key)
-		if not more is Array:
+		if not stills is Array:
 			continue
-		for f in (more as Array).size():
-			if not t._valid_cell(more[f], sheets):
-				break
-			if extra.size() <= f:
-				extra.append([])
-			extra[f].append([i, more[f]])
+		var more_frames: Variant = variant_frames.get(key)
+		var more_actions: Variant = variant_actions.get(key)
+		if more_frames is Array:
+			t._animated_variants[i] = true
+		for k in (stills as Array).size():
+			if not t._valid_cell(stills[k], sheets):
+				continue
+			var slot := first + extra_stills.size()
+			extra_stills.append([i, stills[k]])
+			if more_frames is Array and k < (more_frames as Array).size():
+				t._add_frames(extra, slot, more_frames[k], sheets)
+			if more_actions is Array and k < (more_actions as Array).size():
+				t._read_actions(action_cells, slot, more_actions[k], sheets)
 	if not extra_stills.is_empty():
 		image = t._add_variants(image, extra_stills, sheets)
 	t.texture = ImageTexture.create_from_image(image)
 	t._build_frames(extra, sheets)
+	t._pack_actions(action_cells, sheets)
 	return t
+
+
+static func _dict(info: Dictionary, key: String) -> Dictionary:
+	return info[key] if info.get(key) is Dictionary else {}
+
+
+## Add the frames after the first of `slot` (a tile, or a variant's slot) to
+## `extra`, frame by frame, up to the first that is not a usable cell.
+func _add_frames(extra: Array[Array], slot: int, more: Variant, sheets: Array[Image]) -> void:
+	if not more is Array:
+		return
+	for f in (more as Array).size():
+		if not _valid_cell(more[f], sheets):
+			break
+		if extra.size() <= f:
+			extra.append([])
+		extra[f].append([slot, more[f]])
+
+
+## `tile`'s frame times, one per frame in milliseconds, kept in seconds.
+func _read_times(tile: int, ms: Variant) -> void:
+	if not ms is Array or (ms as Array).is_empty():
+		return
+	var secs := PackedFloat32Array()
+	for v: Variant in ms:
+		secs.append(maxf(0.0, float(v) / 1000.0) if v is float or v is int else 0.0)
+	_frame_secs[tile] = secs
+
+
+## `slot`'s action lists from one "actions" entry, each up to the first cell
+## that is not usable; an empty list counts as none.
+func _read_actions(into: Dictionary, slot: int, entry: Variant, sheets: Array[Image]) -> void:
+	if not entry is Dictionary:
+		return
+	for action in ACTIONS:
+		var list: Variant = entry.get(action)
+		if not list is Array:
+			continue
+		var cells: Array = []
+		for cell: Variant in list:
+			if not _valid_cell(cell, sheets):
+				break
+			cells.append(cell)
+		if cells.is_empty():
+			continue
+		if not into.has(slot):
+			into[slot] = {}
+		into[slot][action] = cells
+
+
+## Pack every action frame into textures at most PAGE_PX a side, each sheet
+## cell once however many tiles use it, and give each slot its
+## [texture, region] lists.
+func _pack_actions(cells_of: Dictionary, sheets: Array[Image]) -> void:
+	var order: Array = []
+	var index := {}
+	for slot in cells_of:
+		for action in cells_of[slot]:
+			for cell: Array in cells_of[slot][action]:
+				var key := _cell_key(cell)
+				if not index.has(key):
+					index[key] = order.size()
+					order.append(cell)
+	if order.is_empty():
+		return
+	var cols := maxi(1, PAGE_PX / tile_size)
+	var per_page := cols * cols
+	var placed: Array = []
+	var page := 0
+	while page * per_page < order.size():
+		var count := mini(per_page, order.size() - page * per_page)
+		var rows := ceili(count / float(cols))
+		var image := Image.create(mini(count, cols) * tile_size, rows * tile_size, false, Image.FORMAT_RGBA8)
+		var at: Array[Rect2i] = []
+		for n in count:
+			var cell: Array = order[page * per_page + n]
+			var dst := Vector2i(n % cols, n / cols) * tile_size
+			image.blit_rect(sheets[int(cell[0])], _cell_rect(cell), dst)
+			at.append(Rect2i(dst, Vector2i(tile_size, tile_size)))
+		var tex := ImageTexture.create_from_image(image)
+		for r in at:
+			placed.append([tex, r])
+		page += 1
+	for slot in cells_of:
+		var lists := {}
+		for action in cells_of[slot]:
+			var frames: Array = []
+			for cell: Array in cells_of[slot][action]:
+				frames.append(placed[index[_cell_key(cell)]])
+			lists[action] = frames
+		_actions[slot] = lists
+
+
+static func _cell_key(cell: Array) -> String:
+	return "%d,%d,%d" % [int(cell[0]), int(cell[1]), int(cell[2])]
 
 
 ## `image` with rows added below its tiles holding each variant, one slot
@@ -257,6 +480,7 @@ func _add_variants(image: Image, stills: Array, sheets: Array[Image]) -> Image:
 			_variants[tile] = []
 		_variants[tile].append(slot)
 		_slot_tiles[slot] = tile
+		_slot_variant[slot] = (_variants[tile] as Array).size()
 	return out
 
 
@@ -271,9 +495,10 @@ func _cell_rect(where: Array) -> Rect2i:
 	return Rect2i(Vector2i(int(where[1]), int(where[2])) * tile_size, Vector2i(tile_size, tile_size))
 
 
-## One texture per frame after the first, holding just the tiles that have
-## that frame, packed `columns` to a row. from_map() gives a tile frame k+1
-## only if it has frame k, so frame_count() can stop at the first without.
+## One texture per frame after the first, holding just the slots (tiles and
+## variants) that have that frame, packed `columns` to a row. from_map() gives
+## a slot frame k+1 only if it has frame k, so frame_count() can stop at the
+## first without.
 func _build_frames(extra: Array[Array], sheets: Array[Image]) -> void:
 	for cells in extra:
 		var regions := {}

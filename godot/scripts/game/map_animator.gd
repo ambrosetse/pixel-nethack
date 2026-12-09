@@ -12,10 +12,18 @@
 ## alternative of its own tile.
 ##
 ## Idle motion needs no sprites: a creature's cell is switched between the
-## map's own atlas and an atlas of second frames laid out the same way (so
-## its atlas coordinates, and the tile it reports, never change), and a
-## single-frame tile breathes through an alternative tile drawn a pixel or
-## so higher. Facing is the cell's horizontal flip.
+## map's own atlas and atlases of its later frames laid out the same way (so
+## its atlas coordinates, and the tile it reports, never change), each frame
+## for its own time where the tileset gives one, and a single-frame tile
+## breathes through an alternative tile drawn a pixel or so higher. Facing is
+## the cell's horizontal flip.
+##
+## Where the tileset gives a creature frames for an event (MapTileset
+## "actions"), they replace the generic motion's look: walk frames across a
+## move's glide instead of the hop, attack frames through the lunge, hurt
+## frames through the recoil and flash, and death frames, then a fade, where
+## a creature the hero killed stood. A creature keeps the variant it was
+## first seen with while it is tracked moving (MapView.set_carried_variant()).
 ##
 ## Nothing waits on an animation. Every one is fire-and-forget, and the first
 ## event of the next update (anything after NetHack asked for input) finishes
@@ -34,6 +42,9 @@ const STEP_HOP := 0.12
 const STEP_SQUASH := 0.12
 ## The share of a step that shows the second frame, around its middle.
 const STEP_FRAME_SHARE := 0.5
+## Each death frame shows this long; then the sprite fades out.
+const DEATH_FRAME_SEC := 0.12
+const DEATH_FADE_SEC := 0.2
 const LUNGE_SEC := 0.16
 ## The pull-back before a lunge, and how far back it goes, in tiles.
 const WINDUP_SEC := 0.07
@@ -74,6 +85,9 @@ const FRAME_SOURCE := 1
 ## How long each idle frame shows; every creature's runs up to a fifth
 ## faster or slower, and starts at its own point, so they do not march in step.
 const IDLE_FRAME_SEC := 0.55
+## A creature with frame times starts its loop up to this far in, so
+## creatures of one kind do not idle in step.
+const IDLE_PHASE_SEC := 5.0
 const BOB_SEC := 1.3
 ## How often idle cells are looked at.
 const IDLE_TICK_SEC := 0.05
@@ -109,6 +123,8 @@ var _monster_attack := RegEx.create_from_string(
 ## Attack verbs that draw a bite or claw mark; any other blow is a slash.
 const BITE_VERBS := ["bite", "bites", "sting", "stings"]
 const CLAW_VERBS := ["claws", "scratches"]
+## Hero attack verbs that mean the target died.
+const KILL_VERBS := ["kill", "destroy"]
 var _pickup := RegEx.create_from_string("^([a-zA-Z$]) - ")
 
 ## Creature glyphs on the map (not the hero), by cell.
@@ -159,6 +175,11 @@ var _idle_clock := 0.0
 var _idle_wait := 0.0
 ## Second-frame atlases built for a tileset: [tileset, [frame 1 texture, ...]].
 var _frame_atlases: Array = []
+## The look of each creature on the map, the hero included: {cell:
+## Vector2i(tile, variant)}.
+var _looks := {}
+## Creatures that left a cell in this update: {cell: [look, flipped]}.
+var _gone := {}
 
 
 ## Connect to a session. The animator must be a child of the MapView.
@@ -203,6 +224,9 @@ func note_glyph(x: int, y: int, glyph: int, ch: int, flags: int) -> void:
 	if _stand_ins.has(cell):
 		_finish_cell(cell)
 	_idled.erase(cell)
+	if is_creature(glyph, ch, flags):
+		_end_deaths(cell)
+	_note_look(cell, is_creature(glyph, ch, flags))
 	if flags & MG_HERO and is_creature(glyph, ch, flags):
 		_hero_cells[cell] = true
 	else:
@@ -238,6 +262,10 @@ func note_cleared() -> void:
 	_hero_cells.clear()
 	_facing_right.clear()
 	_idled.clear()
+	_looks.clear()
+	_gone.clear()
+	if map_view != null:
+		map_view.clear_carried_variants()
 	_cleared_in_update = true
 
 
@@ -379,6 +407,7 @@ func _begin_update() -> void:
 	_monster_attacks.clear()
 	_pickups.clear()
 	_gained.clear()
+	_gone.clear()
 	_hp_lost = 0
 
 
@@ -387,6 +416,7 @@ func _commit_moves() -> void:
 		_hero_moved = false
 		if _hero_from.x >= 0 and not _cleared_in_update \
 				and chebyshev(_hero_from, _hero) <= MAX_GLIDE_CELLS:
+			_carry(_hero_from, _hero)
 			_glide(_hero_from, _hero)
 	for cell in _arrived:
 		var glyph: int = _arrived[cell]
@@ -399,6 +429,7 @@ func _commit_moves() -> void:
 				best_d = d
 		if best.x >= 0:
 			_vacated.erase(best)
+			_carry(best, cell)
 			_glide(best, cell)
 	_arrived.clear()
 	_vacated.clear()
@@ -424,19 +455,21 @@ func _commit_attacks() -> void:
 		_monster_attacks.clear()
 
 
-## {hit, mark} for an attack verb; `miss_verb` is the one that means a miss.
+## {hit, mark, kill} for an attack verb; `miss_verb` is the one that means a miss.
 func _attack_of(verb: String, miss_verb: String) -> Dictionary:
 	var mark := CreatureEffect.SLASH
 	if verb in BITE_VERBS:
 		mark = CreatureEffect.BITE
 	elif verb in CLAW_VERBS:
 		mark = CreatureEffect.CLAW
-	return {"hit": verb != miss_verb, "mark": mark}
+	return {"hit": verb != miss_verb, "mark": mark, "kill": verb in KILL_VERBS}
 
 
 func _commit_hits() -> void:
 	if _hp_lost <= 0 or _hero.x < 0:
 		return
+	if not _stand_ins.has(_hero):
+		_act(_hero, "hurt", 0.0, FLASH_SEC)
 	_flash(_hero)
 	if _hp_max > 0 and _hp_lost > _hp_max * BIG_HIT_FRACTION:
 		_shake()
@@ -454,6 +487,59 @@ func _single_adjacent(hostile_only: bool) -> Vector2i:
 			return Vector2i(-1, -1)
 		found = cell
 	return found
+
+
+## End a death collapse playing on `cell`: a creature stands there now.
+func _end_deaths(cell: Vector2i) -> void:
+	for i in range(_active.size() - 1, -1, -1):
+		if i < _active.size() and _active[i].kind == "death" and cell in _active[i].cells:
+			_end(_active[i])
+
+
+# --- looks --------------------------------------------------------------------
+
+## Keep the look of `cell` as MapView just drew it, if a creature is there;
+## a creature that was there and is no longer is remembered in `_gone`, and
+## its carried variant dropped.
+func _note_look(cell: Vector2i, creature: bool) -> void:
+	var look := _look_at(cell) if creature and map_view != null else Vector2i(-1, -1)
+	var old: Variant = _looks.get(cell)
+	if old != null and (old as Vector2i).x != look.x:
+		_gone[cell] = [old, _flipped(cell)]
+		map_view.clear_carried_variant(cell)
+	if look.x >= 0:
+		_looks[cell] = look
+	else:
+		_looks.erase(cell)
+
+
+## The tile and variant `cell`'s foreground draws: Vector2i(tile, variant).
+func _look_at(cell: Vector2i) -> Vector2i:
+	var coords := _layer().get_cell_atlas_coords(cell)
+	var tileset := map_view.tileset
+	return Vector2i(tileset.tile_at_coords(coords), tileset.variant_at_coords(coords))
+
+
+## The creature that left `from` arrived on `to`: it keeps the variant it
+## showed there. Done in every mode, gliding or not.
+func _carry(from: Vector2i, to: Vector2i) -> void:
+	var gone: Variant = _gone.get(from)
+	var now: Variant = _looks.get(to)
+	if gone == null or now == null:
+		return
+	_gone.erase(from)
+	var look: Vector2i = gone[0]
+	if look.x != (now as Vector2i).x or not map_view.tileset.shows_variants(look.x):
+		return
+	map_view.set_carried_variant(to, look.x, look.y)
+	_looks[to] = look
+	_idled.erase(to)
+
+
+## The variant of the creature on `cell` (0 for none or no variants).
+func look_variant(cell: Vector2i) -> int:
+	var look: Variant = _looks.get(cell)
+	return (look as Vector2i).y if look != null else 0
 
 
 # --- effects ------------------------------------------------------------------
@@ -507,6 +593,7 @@ func _stand_in_for(cell: Vector2i) -> Sprite2D:
 	layer.set_cell(cell, src, coords, HIDDEN_ALT)
 	s.set_meta("restore", [src, coords, alt])
 	s.set_meta("tile", map_view.tileset.tile_at_coords(coords))
+	s.set_meta("variant", map_view.tileset.variant_at_coords(coords))
 	s.position = _cell_position(cell)
 	s.flip_h = _flipped(cell)
 	add_child(s)
@@ -575,7 +662,8 @@ func _flipped(cell: Vector2i) -> bool:
 
 ## A walking step: the sprite slides from `from` to `to`, hopping and
 ## squashing as it goes (on), showing its second frame mid-step (on and
-## reduced), turned the way it walks.
+## reduced), turned the way it walks. A creature with walk frames plays them
+## across the step instead, without the hop.
 func _glide(from: Vector2i, to: Vector2i) -> void:
 	var mode := _mode()
 	if mode == "off" or from == to:
@@ -588,14 +676,16 @@ func _glide(from: Vector2i, to: Vector2i) -> void:
 	if s == null:
 		return
 	s.position = _cell_position(from)
+	var walk := _action_frames(s, "walk")
 	var tween := create_tween()
-	tween.tween_method(_step.bind(s, _cell_position(from), _cell_position(to), mode == "on"),
+	tween.tween_method(_step.bind(s, _cell_position(from), _cell_position(to),
+			mode == "on" and walk == 0, walk),
 			0.0, 1.0, REDUCED_GLIDE_SEC if mode == "reduced" else GLIDE_SEC)
 	_run("glide", tween, [to], _release.bind(to))
 
 
-## One moment of a step, `t` from 0 to 1.
-func _step(t: float, s: Sprite2D, from: Vector2, to: Vector2, bounce: bool) -> void:
+## One moment of a step, `t` from 0 to 1, with `walk` walk frames (0: none).
+func _step(t: float, s: Sprite2D, from: Vector2, to: Vector2, bounce: bool, walk := 0) -> void:
 	if not is_instance_valid(s):
 		return
 	var pos := from.lerp(to, ease(t, 0.6))
@@ -610,17 +700,134 @@ func _step(t: float, s: Sprite2D, from: Vector2, to: Vector2, bounce: bool) -> v
 		pos.y += (1.0 - scale_y) * ts * 0.5
 	s.position = pos
 	s.scale = Vector2(1.0 / scale_y, scale_y)
-	_show_frame(s, 1 if absf(t - 0.5) < STEP_FRAME_SHARE * 0.5 else 0)
+	if walk > 0:
+		_show_action(s, "walk", mini(floori(t * walk), walk - 1))
+	else:
+		_show_frame(s, 1 if absf(t - 0.5) < STEP_FRAME_SHARE * 0.5 else 0)
 
 
 ## Show frame `frame` of the sprite's tile (nothing to do for a still tile).
 func _show_frame(s: Sprite2D, frame: int) -> void:
 	var tile: int = s.get_meta("tile", -1)
+	var variant: int = s.get_meta("variant", 0)
 	var tileset := map_view.tileset
-	if tile < 0 or tileset.frame_count(tile) < 2:
+	if tile < 0 or tileset.frame_count(tile, variant) < 2:
 		return
-	s.texture = tileset.frame_texture(tile, frame)
-	s.region_rect = Rect2(tileset.frame_region(tile, frame))
+	s.texture = tileset.frame_texture(tile, frame, variant)
+	s.region_rect = Rect2(tileset.frame_region(tile, frame, variant))
+	_sync_flashes(s)
+
+
+## How many `action` frames the sprite's tile has: 0 for none.
+func _action_frames(s: Sprite2D, action: String) -> int:
+	var tile: int = s.get_meta("tile", -1)
+	return 0 if tile < 0 else map_view.tileset.action_count(tile, action, s.get_meta("variant", 0))
+
+
+## Show frame `i` of the sprite's tile's `action` frames.
+func _show_action(s: Sprite2D, action: String, i: int) -> void:
+	var tile: int = s.get_meta("tile", -1)
+	var variant: int = s.get_meta("variant", 0)
+	var tileset := map_view.tileset
+	s.texture = tileset.action_texture(tile, action, i, variant)
+	s.region_rect = Rect2(tileset.action_region(tile, action, i, variant))
+	_sync_flashes(s)
+
+
+## Show the sprite's tile's own picture again, frame 0.
+func _show_base(s: Sprite2D) -> void:
+	if not is_instance_valid(s):
+		return
+	var tile: int = s.get_meta("tile", -1)
+	if tile < 0:
+		return
+	s.texture = map_view.tileset.texture
+	s.region_rect = Rect2(map_view.tileset.variant_region(tile, s.get_meta("variant", 0)))
+	_sync_flashes(s)
+
+
+## A flash riding on `s` draws the picture `s` shows now.
+func _sync_flashes(s: Sprite2D) -> void:
+	if s.get_child_count() == 0:
+		return
+	for child in s.get_children():
+		if child is Sprite2D and child.has_meta("flash"):
+			child.texture = s.texture
+			child.region_rect = s.region_rect
+
+
+## Play the sprite's `action` frames from `delay` seconds on, across `sec`,
+## then its own picture again, as a running "action"; false if its tile has
+## none. `release` releases the sprite's cell at the end.
+func _play_action(s: Sprite2D, cell: Vector2i, action: String, delay: float, sec: float,
+		release := false) -> bool:
+	var n := _action_frames(s, action)
+	if n == 0:
+		return false
+	var tween := create_tween()
+	if delay > 0.0:
+		tween.tween_interval(delay)
+	tween.tween_method(_action_step.bind(s, action, n), 0.0, 1.0, sec)
+	_run("action", tween, [cell], _release.bind(cell) if release else _show_base.bind(s))
+	return true
+
+
+func _action_step(t: float, s: Sprite2D, action: String, n: int) -> void:
+	if not is_instance_valid(s):
+		return
+	if t >= 1.0:
+		_show_base(s)
+	else:
+		_show_action(s, action, mini(floori(t * n), n - 1))
+
+
+## Play `cell`'s creature's `action` frames in place, on the sprite already
+## standing in for it or a new one; false where it has none (or mode off).
+func _act(cell: Vector2i, action: String, delay: float, sec: float) -> bool:
+	if _mode() == "off":
+		return false
+	var s: Sprite2D = _stand_ins.get(cell)
+	if s != null:
+		return _play_action(s, cell, action, delay, sec)
+	var look := _look_at(cell)
+	if look.x < 0 or map_view.tileset.action_count(look.x, action, look.y) == 0:
+		return false
+	s = _stand_in_for(cell)
+	if s == null:
+		return false
+	return _play_action(s, cell, action, delay, sec, true)
+
+
+## The creature the hero killed on `cell` collapses through its death frames,
+## from `delay` seconds on, then fades, over whatever the cell shows now.
+func _death(cell: Vector2i, delay: float) -> void:
+	var gone: Array = _gone[cell]
+	_gone.erase(cell)
+	var look: Vector2i = gone[0]
+	var tileset := map_view.tileset
+	var n := tileset.action_count(look.x, "death", look.y)
+	if n == 0:
+		return
+	var s := Sprite2D.new()
+	s.texture = tileset.texture
+	s.region_enabled = true
+	s.region_rect = Rect2(tileset.variant_region(look.x, look.y))
+	s.set_meta("tile", look.x)
+	s.set_meta("variant", look.y)
+	s.position = _cell_position(cell)
+	s.flip_h = gone[1]
+	add_child(s)
+	var tween := create_tween()
+	if delay > 0.0:
+		tween.tween_interval(delay)
+	tween.tween_method(func(t: float):
+		if is_instance_valid(s):
+			_show_action(s, "death", mini(floori(t * n), n - 1)), 0.0, 1.0, DEATH_FRAME_SEC * n)
+	tween.tween_property(s, "modulate:a", 0.0, DEATH_FADE_SEC)
+	# On its cell, so a creature drawn there ends it (note_glyph).
+	_run("death", tween, [cell], func():
+		if is_instance_valid(s):
+			s.queue_free())
 
 
 ## An attack from `from` on `target`. On: a wind-up and lunge, the attack's
@@ -638,11 +845,18 @@ func _attack(from: Vector2i, target: Vector2i, attack: Dictionary, delay := 0.0)
 		_face(from, target.x - from.x)
 		if _lunge(from, target):
 			contact += WINDUP_SEC + LUNGE_SEC * 0.4
+	else:
+		_act(from, "attack", delay, WINDUP_SEC + LUNGE_SEC)
 	var mark: String = attack.mark if hit else CreatureEffect.SLASH
 	_effect(mark, target, dir, contact, EFFECT_SEC, not hit)
 	# After a killing blow the square holds a corpse, an object or nothing:
-	# sparks still fly, but nothing there recoils or flashes.
+	# sparks still fly, but nothing there recoils or flashes; the creature
+	# that stood there plays its death frames, where it has them.
 	var standing := target == _hero or _creatures.has(target)
+	if attack.get("kill", false) and not standing and _gone.has(target):
+		_death(target, contact)
+	if hit and standing and mode != "on":
+		_act(target, "hurt", contact, FLASH_SEC)
 	if mode == "on":
 		if hit:
 			_effect(CreatureEffect.BURST, target, dir, contact, BURST_SEC)
@@ -674,6 +888,7 @@ func _lunge(from: Vector2i, toward: Vector2i) -> bool:
 	tween.tween_property(s, "position", home, LUNGE_SEC * 0.6) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	_run("lunge", tween, [from], _release.bind(from))
+	_play_action(s, from, "attack", 0.0, WINDUP_SEC + LUNGE_SEC)
 	return true
 
 
@@ -692,6 +907,8 @@ func _nudge(cell: Vector2i, offset: Vector2, delay: float, kind: String) -> void
 	tween.tween_property(s, "position", home, RECOIL_SEC * 0.65) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	_run(kind, tween, [cell], _release.bind(cell))
+	if kind == "recoil":
+		_play_action(s, cell, "hurt", delay, RECOIL_SEC)
 
 
 ## A CreatureEffect over `cell`, from `delay` seconds on, for `sec` seconds.
@@ -724,11 +941,13 @@ func _flash(cell: Vector2i, delay := 0.0) -> void:
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	s.material = mat
 	s.modulate = Color(FLASH_COLOR, 0.0)
+	s.set_meta("flash", true)
 	# A child does not inherit its parent's flip.
 	s.flip_h = _flipped(cell)
 	var holder: Sprite2D = _stand_ins.get(cell)
 	if holder != null:
 		holder.add_child(s)
+		_sync_flashes(holder)
 	else:
 		s.position = _cell_position(cell)
 		add_child(s)
@@ -837,8 +1056,10 @@ func idle_count() -> int:
 	return _idled.size()
 
 
-## Draw `cell`'s creature as idle motion has it now: its frame (two-frame
-## tiles), its breath (still tiles, on only) and its facing.
+## Draw `cell`'s creature as idle motion has it now: its frame (tiles with
+## frames, each for its own time where the tileset gives one, else
+## IDLE_FRAME_SEC give or take a fifth), its breath (still tiles, on only)
+## and its facing.
 func _idle_cell(cell: Vector2i) -> void:
 	if _stand_ins.has(cell):
 		return
@@ -853,10 +1074,14 @@ func _idle_cell(cell: Vector2i) -> void:
 	var want_alt := 0
 	if mode != "off":
 		var tileset := map_view.tileset
-		var n := tileset.frame_count(tileset.tile_at_coords(coords))
+		var tile := tileset.tile_at_coords(coords)
+		var variant := tileset.variant_at_coords(coords)
+		var n := tileset.frame_count(tile, variant)
 		var h := _jitter(cell)
 		if n > 1:
-			var f := posmod(floori(_idle_clock / (IDLE_FRAME_SEC * (0.8 + 0.4 * h)) + h * n), n)
+			var f := tileset.timed_frame(tile, _idle_clock + h * IDLE_PHASE_SEC, variant, n)
+			if f < 0:
+				f = posmod(floori(_idle_clock / (IDLE_FRAME_SEC * (0.8 + 0.4 * h)) + h * n), n)
 			if f > 0 and _frame_source(f):
 				want_src = FRAME_SOURCE + f - 1
 		elif mode == "on" and fposmod(_idle_clock / (BOB_SEC * (0.8 + 0.4 * h)) + h, 1.0) < 0.5:
@@ -921,34 +1146,37 @@ func _frame_source(f: int) -> bool:
 
 
 ## One texture per frame after the first, each laid out like the tileset's
-## own atlas with the tile's frame where the tile is (empty elsewhere), so a
-## cell keeps its atlas coordinates whichever frame it shows. Built once
-## per tileset, the first time one of its creatures idles.
+## own atlas with each tile's (and variant's) frame where its first frame is
+## (empty elsewhere), so a cell keeps its atlas coordinates whichever frame
+## it shows. Built once per tileset, the first time one of its creatures idles.
 func _frame_atlases_of(tileset: MapTileset) -> Array:
 	for entry in _frame_atlases:
 		if entry[0] == tileset:
 			return entry[1]
-	var animated: Array[int] = []
+	## Vector2i(tile, variant) for every look with frames.
+	var animated: Array[Vector2i] = []
 	var most := 1
 	for tile in tileset.tile_count:
-		var n := tileset.frame_count(tile)
-		if n > 1:
-			animated.append(tile)
-			most = maxi(most, n)
+		for variant in tileset.variant_count(tile) + 1:
+			var n := tileset.frame_count(tile, variant)
+			if n > 1:
+				animated.append(Vector2i(tile, variant))
+				most = maxi(most, n)
 	var textures: Array[Texture2D] = []
 	var images := {}
 	var size := Vector2i(tileset.texture.get_size())
 	for f in range(1, most):
 		var atlas := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
-		for tile in animated:
-			if tileset.frame_count(tile) <= f:
+		for look in animated:
+			if tileset.frame_count(look.x, look.y) <= f:
 				continue
-			var tex := tileset.frame_texture(tile, f)
+			var tex := tileset.frame_texture(look.x, f, look.y)
 			if not images.has(tex):
 				var image := tex.get_image()
 				image.convert(Image.FORMAT_RGBA8)
 				images[tex] = image
-			atlas.blit_rect(images[tex], tileset.frame_region(tile, f), tileset.region(tile).position)
+			atlas.blit_rect(images[tex], tileset.frame_region(look.x, f, look.y),
+					tileset.variant_region(look.x, look.y).position)
 		textures.append(ImageTexture.create_from_image(atlas))
 	_frame_atlases.append([tileset, textures])
 	return textures

@@ -1,6 +1,8 @@
-## Ambient animation of the map's features, the things that are not
-## creatures: a tile with animation frames in the tileset cycles through
-## them, and fountains, water, lava, altars, sinks and magical or fire traps
+## Ambient animation of the map's features and objects, the things that are
+## not creatures: a tile with animation frames in the tileset cycles through
+## them (an object's sparkle, a feature's water or flame), each frame for its
+## own time where the tileset gives one, and fountains, water, lava, altars,
+## sinks and magical or fire traps
 ## get a small effect drawn over them (spray, ripple, glow), which works with
 ## any tileset, NetHack's own one-frame tiles included. On top of that it
 ## lights the dungeon: torches on the top wall of lit rooms, and a warm
@@ -70,15 +72,26 @@ const HALOS := {
 }
 const HALO_COLOUR := Color(1.0, 0.62, 0.28)
 ## NetHack's tiles from this one on are map features and effects; the ones
-## before it are creatures and objects, which this animator leaves alone.
+## before it are creatures and objects.
 const FIRST_FEATURE_NAME := "stone"
+## NetHack's first object tile: the tiles before it are creatures, which this
+## animator leaves to MapAnimator.
+const FIRST_OBJECT_NAME := "strange object"
+## Objects with frame times start their loop up to this far in, so a pile of
+## gems does not glint in step.
+const SPARKLE_PHASE_SEC := 7.0
 
 var map_view: MapView
 ## The mode in force; changes are picked up from AnimationSettings.
 var mode := ""
 
-## Per layer: {cell: tile} for cells whose tile has more than one frame.
+## Per layer: {cell: Vector2i(tile, variant)} for cells whose look has more
+## than one frame.
 var _framed: Array[Dictionary] = [{}, {}]
+## Per layer: {cell: true} for the framed cells whose frames have times.
+var _timed: Array[Dictionary] = [{}, {}]
+## Per layer: {cell: frame} for cells showing a frame other than 0.
+var _shown: Array[Dictionary] = [{}, {}]
 ## Foreground cells with an effect: {cell: kind}.
 var _effects := {}
 ## {cell: "hwall" or "lit"} for horizontal walls and lit room floor, the
@@ -96,12 +109,14 @@ var _overlays: Array[TileMapLayer] = []
 var _tileset: MapTileset
 var _frame: int = 0
 var _frame_clock := 0.0
+var _timed_clock := 0.0
 var _clock := 0.0
 var _since_draw := 0.0
 
 static var _kinds := {}
 static var _grounds := {}
 static var _first_feature := -1
+static var _first_object := -1
 static var _halo_texture: Texture2D
 
 
@@ -146,6 +161,13 @@ func advance(seconds: float) -> void:
 		_frame_clock = fmod(_frame_clock, FRAME_SEC)
 		_frame += 1
 		_show_frames()
+	if not (_timed[BACKGROUND].is_empty() and _timed[FOREGROUND].is_empty()):
+		_timed_clock += seconds
+		if _timed_clock >= 1.0 / EFFECT_FPS:
+			_timed_clock = 0.0
+			for layer_index in 2:
+				for cell in _timed[layer_index]:
+					_show_frame(layer_index, cell)
 	if mode == "on" and not (_effects.is_empty() and _torches.is_empty()):
 		_since_draw += seconds
 		if _since_draw >= 1.0 / EFFECT_FPS:
@@ -172,6 +194,8 @@ func note_cell(cell: Vector2i) -> void:
 func note_cleared() -> void:
 	for layer_index in 2:
 		_framed[layer_index].clear()
+		_timed[layer_index].clear()
+		_shown[layer_index].clear()
 		_hidden[layer_index].clear()
 		if layer_index < _overlays.size():
 			_overlays[layer_index].clear()
@@ -208,11 +232,11 @@ func apply_tileset(_t: MapTileset) -> void:
 
 # --- what tests and the docs ask ---------------------------------------------
 
-## The frame `cell` shows on a layer (0 for an still or plain cell).
+## The frame `cell` shows on a layer (0 for a still or plain cell).
 func shown_frame(cell: Vector2i, layer_index := FOREGROUND) -> int:
 	if not _hidden[layer_index].has(cell):
 		return 0
-	return posmod(_frame, map_view.tileset.frame_count(_framed[layer_index].get(cell, -1)))
+	return int(_shown[layer_index].get(cell, 0))
 
 
 ## The effect drawn on `cell`: fountain, water, lava, altar, sink, magic,
@@ -329,11 +353,22 @@ static func tile_named(tile_name: String) -> int:
 	return int(_kinds.get("#" + tile_name, -1))
 
 
-## Whether the animator looks at `tile` at all: a map feature or effect,
-## never a creature or an object.
+## Whether `tile` is a map feature or effect, not a creature or an object.
 static func is_feature(tile: int) -> bool:
 	_load_names()
 	return _first_feature >= 0 and tile >= _first_feature
+
+
+## Whether `tile` is an object (a statue and a boulder included).
+static func is_object(tile: int) -> bool:
+	_load_names()
+	return _first_object >= 0 and tile >= _first_object and not is_feature(tile)
+
+
+## Whether this animator cycles `tile`'s frames: a feature or an object,
+## never a creature.
+static func animates(tile: int) -> bool:
+	return is_feature(tile) or is_object(tile)
 
 
 static func _load_names() -> void:
@@ -345,6 +380,8 @@ static func _load_names() -> void:
 		var tile_name := str(names[i])
 		if not _kinds.has("#" + tile_name):
 			_kinds["#" + tile_name] = i
+		if tile_name == FIRST_OBJECT_NAME and _first_object < 0:
+			_first_object = i
 		if tile_name == FIRST_FEATURE_NAME and _first_feature < 0:
 			_first_feature = i
 		if _first_feature < 0:
@@ -429,13 +466,20 @@ func _tile_at(layer_index: int, cell: Vector2i) -> int:
 func _read_cell(layer_index: int, cell: Vector2i) -> void:
 	# NetHack's redraw put back the tile's own alternative.
 	_hidden[layer_index].erase(cell)
+	_shown[layer_index].erase(cell)
 	_overlays[layer_index].erase_cell(cell)
 	var tile := _tile_at(layer_index, cell)
-	if is_feature(tile) and map_view.tileset.frame_count(tile) > 1:
-		_framed[layer_index][cell] = tile
+	var variant := map_view.tileset.variant_at_coords(_layer(layer_index).get_cell_atlas_coords(cell))
+	if animates(tile) and map_view.tileset.frame_count(tile, variant) > 1:
+		_framed[layer_index][cell] = Vector2i(tile, variant)
+		if map_view.tileset.timed_frame(tile, 0.0, variant) >= 0:
+			_timed[layer_index][cell] = true
+		else:
+			_timed[layer_index].erase(cell)
 		_show_frame(layer_index, cell)
 	else:
 		_framed[layer_index].erase(cell)
+		_timed[layer_index].erase(cell)
 	if layer_index == FOREGROUND:
 		var kind := effect_kind(tile) if is_feature(tile) else ""
 		if kind == "":
@@ -451,22 +495,39 @@ func _show_frames() -> void:
 
 
 ## Show `cell` at the current frame: frame 0 is the cell's own tile; any
-## other is the overlay's copy of that frame over the hidden tile.
+## other is the overlay's copy of that frame over the hidden tile. A cell
+## already showing its frame is left alone.
 func _show_frame(layer_index: int, cell: Vector2i) -> void:
-	var tile: int = _framed[layer_index][cell]
-	var frame := 0 if mode == "off" else posmod(_frame, map_view.tileset.frame_count(tile))
+	var look: Vector2i = _framed[layer_index][cell]
+	var frame := _frame_of(cell, look)
+	if frame == int(_shown[layer_index].get(cell, 0)):
+		return
 	var over := _overlays[layer_index]
 	if frame == 0:
+		_shown[layer_index].erase(cell)
 		over.erase_cell(cell)
 		_unhide(layer_index, cell)
 		return
+	_shown[layer_index][cell] = frame
 	var ts := map_view.tile_size
-	var at := map_view.tileset.frame_region(tile, frame).position / ts
+	var at := map_view.tileset.frame_region(look.x, frame, look.y).position / ts
 	var source := over.tile_set.get_source(frame) as TileSetAtlasSource
 	if not source.has_tile(at):
 		source.create_tile(at)
 	over.set_cell(cell, frame, at)
 	_hide(layer_index, cell)
+
+
+## The frame `look` shows on `cell` now: by its frame times where the tileset
+## gives them (an object's starting at its own point), else every FRAME_SEC,
+## all in step; 0 in mode off.
+func _frame_of(cell: Vector2i, look: Vector2i) -> int:
+	if mode == "off":
+		return 0
+	var t := map_view.tileset
+	var phase := _seed(cell) * SPARKLE_PHASE_SEC if is_object(look.x) else 0.0
+	var f := t.timed_frame(look.x, _clock + phase, look.y)
+	return f if f >= 0 else posmod(_frame, t.frame_count(look.x, look.y))
 
 
 func _hide(layer_index: int, cell: Vector2i) -> void:
@@ -498,6 +559,7 @@ func _unhide_all() -> void:
 	for layer_index in 2:
 		for cell in _hidden[layer_index].keys():
 			_unhide(layer_index, cell)
+		_shown[layer_index].clear()
 		if layer_index < _overlays.size():
 			_overlays[layer_index].clear()
 
@@ -531,12 +593,7 @@ func _sync_tileset() -> void:
 ## The texture of animation frame `frame` (1 or more) of whichever tile has
 ## it, or null when no tile has that many frames.
 static func _frame_texture(t: MapTileset, frame: int) -> Texture2D:
-	if frame == 1:
-		return t.frame1_texture
-	for tile in t.tile_count:
-		if t.frame_count(tile) > frame:
-			return t.frame_texture(tile, frame)
-	return null
+	return t.frames_texture(frame)
 
 
 func _set_mode(value: String) -> void:

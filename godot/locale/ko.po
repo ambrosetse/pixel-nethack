@@ -316,6 +316,33 @@ msgstr "(빈 슬롯)"
 msgid "Empty slot"
 msgstr "빈 슬롯"
 
+msgid "Hunger"
+msgstr "허기"
+
+msgid "Hunger: %s"
+msgstr "허기: %s"
+
+msgid "Not hungry"
+msgstr "배고프지 않음"
+
+msgid "You have eaten more than you need. Eating much more now could make you choke."
+msgstr "필요한 것보다 많이 먹었습니다. 지금 더 많이 먹으면 목이 막힐 수 있습니다."
+
+msgid "You are hungry. Eat soon, before you grow weak."
+msgstr "배고픈 상태입니다. 허약해지기 전에 곧 무언가를 드세요."
+
+msgid "You are weak from hunger and losing strength. Eat now."
+msgstr "굶주림으로 허약해져 힘이 빠지고 있습니다. 지금 드세요."
+
+msgid "You are fainting from hunger and can pass out, helpless. Eat at once."
+msgstr "굶주림으로 기절 직전이며, 정신을 잃고 무방비 상태가 될 수 있습니다. 즉시 드세요."
+
+msgid "You have starved."
+msgstr "굶어 죽었습니다."
+
+msgid "You are not hungry. Eat when the indicator says Hungry."
+msgstr "배고프지 않습니다. 표시가 배고픔으로 바뀌면 드세요."
+
 msgid "Bare-handed"
 msgstr "맨손"
 

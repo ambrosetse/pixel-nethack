@@ -288,6 +288,9 @@ func _test_layouts() -> void:
 			var first: Button = view.rows[Paperdoll.SLOTS[0]]
 			_check(first.is_visible_in_tree() and screen.encloses(first.get_global_rect().grow(-0.5)),
 					"%s: the slot list shows" % where)
+			var bar := view.find_children("*", "VScrollBar", true, false)
+			_check(not bar.is_empty() and bar[0].is_visible_in_tree() and bar[0].size.x >= 8,
+					"%s: a scroll bar shows there are more slots" % where)
 			_check(not hero_rect.intersects(first.get_global_rect().grow(-1.0)),
 					"%s: the hero and the list do not overlap" % where)
 			var footer_rect := view.footer.get_global_rect()
@@ -329,6 +332,7 @@ func _test_opening() -> void:
 	_check(has_entry, "the game menu has Equipment")
 	var armour := CommandCatalogue.new().find("seearmor")
 	_check(armour["kind"] == "local", "the Armour command is the interface's own")
+	_check(armour["hint"] == "", "the Armour button's tooltip names no key")
 
 	var game: Node = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.autostart = false

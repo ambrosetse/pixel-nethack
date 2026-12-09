@@ -136,7 +136,7 @@ func entries() -> Array:
 		_x("name", ITEMS, "call", tr("Name"), tr("same as call; name a monster or object or object type"), "pen"),
 		_k("seeall", "*", ITEMS, "equipment", tr("In use"), tr("show all equipment in use")),
 		_k("seeweapon", ")", ITEMS, "tile:long sword", tr("Weapon"), tr("show the weapon currently wielded"), "eye"),
-		_local("seearmor", "[", ITEMS, "tile:leather armor", tr("Armour"),
+		_local("seearmor", "", ITEMS, "tile:leather armor", tr("Armour"),
 				tr("show your equipment: the hero in their gear, and every slot"), ["seearmor"], "eye"),
 		_k("seerings", "=", ITEMS, "tile:wooden / adornment", tr("Rings"), tr("show the ring(s) currently worn"), "eye"),
 		_k("seeamulet", "\"", ITEMS, "tile:circular / amulet of ESP", tr("Amulet"), tr("show the amulet currently worn"), "eye"),

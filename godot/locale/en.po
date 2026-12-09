@@ -316,6 +316,33 @@ msgstr "(empty slot)"
 msgid "Empty slot"
 msgstr "Empty slot"
 
+msgid "Hunger"
+msgstr "Hunger"
+
+msgid "Hunger: %s"
+msgstr "Hunger: %s"
+
+msgid "Not hungry"
+msgstr "Not hungry"
+
+msgid "You have eaten more than you need. Eating much more now could make you choke."
+msgstr "You have eaten more than you need. Eating much more now could make you choke."
+
+msgid "You are hungry. Eat soon, before you grow weak."
+msgstr "You are hungry. Eat soon, before you grow weak."
+
+msgid "You are weak from hunger and losing strength. Eat now."
+msgstr "You are weak from hunger and losing strength. Eat now."
+
+msgid "You are fainting from hunger and can pass out, helpless. Eat at once."
+msgstr "You are fainting from hunger and can pass out, helpless. Eat at once."
+
+msgid "You have starved."
+msgstr "You have starved."
+
+msgid "You are not hungry. Eat when the indicator says Hungry."
+msgstr "You are not hungry. Eat when the indicator says Hungry."
+
 msgid "Bare-handed"
 msgstr "Bare-handed"
 

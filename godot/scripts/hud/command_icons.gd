@@ -216,6 +216,11 @@ const ICONS := {
 		"............", "............", "............", "............", "............",
 		".ww..ww..ww.", ".ww..ww..ww.", "............", "............", "............",
 		"............", "............"],
+	# Not a command: the hunger indicator's drumstick, one colour so it tints cleanly.
+	"food": [
+		"............", ".....wwww...", "....wwwwww..", "...wwwwwwww.", "...wwwwwwww.",
+		"...wwwwwwww.", "....wwwwww..", "...wwwwww...", "..ww.www....", ".ww.........",
+		"www.........", ".w.........."],
 }
 
 const BADGES := {

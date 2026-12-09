@@ -14,6 +14,7 @@ const HERO_MIN_PX := 96.0
 ## Idle frame time where neither the body nor the hero tile gives one.
 const IDLE_FRAME_SEC := 0.55
 const SLOT_LABEL_WIDTH := 200.0
+const SCROLL_BAR_WIDTH := 10.0
 
 var paperdoll: Paperdoll
 var tileset: MapTileset
@@ -60,6 +61,8 @@ func setup(doll: Paperdoll, p_tileset: MapTileset, p_hero_tile: int) -> Equipmen
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# A visible bar in every style, so slots below the fold are seen to be there.
+	_scroll.get_v_scroll_bar().custom_minimum_size.x = SCROLL_BAR_WIDTH
 	_split.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL

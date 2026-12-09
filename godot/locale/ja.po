@@ -316,6 +316,33 @@ msgstr "（空きスロット）"
 msgid "Empty slot"
 msgstr "空きスロット"
 
+msgid "Hunger"
+msgstr "空腹度"
+
+msgid "Hunger: %s"
+msgstr "空腹度：%s"
+
+msgid "Not hungry"
+msgstr "空腹ではない"
+
+msgid "You have eaten more than you need. Eating much more now could make you choke."
+msgstr "必要以上に食べています。今たくさん食べると喉を詰まらせるかもしれません。"
+
+msgid "You are hungry. Eat soon, before you grow weak."
+msgstr "空腹です。衰弱する前に早めに食べましょう。"
+
+msgid "You are weak from hunger and losing strength. Eat now."
+msgstr "空腹で衰弱し、力が落ちています。今すぐ食べましょう。"
+
+msgid "You are fainting from hunger and can pass out, helpless. Eat at once."
+msgstr "空腹で気絶寸前です。気を失って無防備になることがあります。すぐに食べましょう。"
+
+msgid "You have starved."
+msgstr "餓死しました。"
+
+msgid "You are not hungry. Eat when the indicator says Hungry."
+msgstr "空腹ではありません。表示が「空腹」になったら食べましょう。"
+
 msgid "Bare-handed"
 msgstr "素手"
 

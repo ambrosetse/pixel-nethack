@@ -38,6 +38,7 @@ func _run() -> void:
 	tileset = _fixture_tileset(true)
 	_test_reader()
 	_test_order_and_frames()
+	_test_base()
 	_test_two_handed()
 	_test_no_family()
 	_test_fallbacks()
@@ -69,8 +70,8 @@ static func _mark(row: int, frame: int) -> Color:
 
 
 ## The fixture map and its sheet in DIR, read as a tileset; without
-## "paperdoll" when `with_paperdoll` is false.
-func _fixture_tileset(with_paperdoll: bool) -> MapTileset:
+## "paperdoll" when `with_paperdoll` is false, with `order` when given.
+func _fixture_tileset(with_paperdoll: bool, order: Array = []) -> MapTileset:
 	var sheet := Image.create(FRAMES * SIZE, ROWS * SIZE, false, Image.FORMAT_RGBA8)
 	for row in ROWS:
 		for f in FRAMES:
@@ -84,7 +85,10 @@ func _fixture_tileset(with_paperdoll: bool) -> MapTileset:
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
 	if not with_paperdoll:
 		info.erase("paperdoll")
-	var path := DIR.path_join("paperdoll%s.json" % ("" if with_paperdoll else "-none"))
+	elif not order.is_empty():
+		info["paperdoll"]["order"] = order
+	var path := DIR.path_join("paperdoll%s.json" % ("-none" if not with_paperdoll
+			else "-order" if not order.is_empty() else ""))
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(info))
 	f.close()
@@ -186,6 +190,20 @@ func _test_order_and_frames() -> void:
 	_check(look.region("walk", 1) == Rect2i(5 * SIZE, 0, SIZE, SIZE)
 			and look.region("idle", 5) == look.region("idle", 1),
 			"regions follow the strip; a frame number wraps")
+
+
+func _test_base() -> void:
+	var placed := _fixture_tileset(true, ["cloak_back", "base", "boots", "body", "gloves", "cloak",
+			"shield", "helmet", "weapon"])
+	var items := [_item("c", "leather cloak", ["cloak"])]
+	var look := _dressed(items).look(placed, _hero())
+	var back := Vector2i(ROW["cloak_back"] * 3, 0)
+	_check(look != null and _pixel(look, 0, back).is_equal_approx(_mark(0, 0))
+			and _pixel(look, 3, SHARED).is_equal_approx(_mark(ROW["cloak"], 3)),
+			"\"base\" in the order draws the body over the layers before it, under those after")
+	look = _dressed(items).look(tileset, _hero())
+	_check(_drawn(look, 0, ROW["cloak_back"]),
+			"without \"base\" in the order the body is drawn first")
 
 
 func _test_two_handed() -> void:
@@ -358,7 +376,7 @@ func _cell_matches(layer: TileMapLayer, cell: Vector2i, look: PaperdollLook) -> 
 
 func _finish() -> void:
 	DirAccess.remove_absolute(AnimationSettings.settings_path)
-	for name in ["paperdoll.png", "paperdoll.json", "paperdoll-none.json"]:
+	for name in ["paperdoll.png", "paperdoll.json", "paperdoll-none.json", "paperdoll-order.json"]:
 		DirAccess.remove_absolute(DIR.path_join(name))
 	DirAccess.remove_absolute(DIR)
 	if failures.is_empty():

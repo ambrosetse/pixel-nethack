@@ -27,7 +27,7 @@ Game (game.gd)
 | `scripts/game/animation_settings.gd` | The animation setting: `on`, `reduced` or `off` in `user://settings.cfg` under `[animation]`. |
 | `scripts/game/follow_camera.gd` | Follows the hero with smoothing; starts with 12 tiles across the screen's short side; zoom clamped so a tile is 12–128 screen pixels, whatever the tile size, in whole steps for a 32 px tileset; a drag pans until the hero moves. |
 | `scripts/game/map_touch.gd` | Full-screen control under the HUD: tap, long press (0.5 s, or right click), drag, pinch, wheel and trackpad zoom. A touch that starts on a HUD control is left to that control. |
-| `scripts/hud/status_bar.gd` | In the Painted style, a framed portrait of the hero (the tile on the hero's square, in the chosen tileset); HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, hunger, encumbrance and conditions, refreshed on `status_flushed`. |
+| `scripts/hud/status_bar.gd` | In the Painted style, a framed portrait of the hero (the tile on the hero's square, in the chosen tileset); HP and Pw bars, branch, level name and depth (depth only when the level name does not already give it), AC, XL, gold, turns, encumbrance and conditions, refreshed on `status_flushed`; beside the bars, the hunger indicator: a drumstick drawn in `CommandIcons` (the same in every tileset) coloured by NetHack's hunger field, with its word, pulsing when Weak or Fainting (slower under reduced animations, still when off), a toast over the map on getting worse into Hungry, Weak or Fainting, and a tap opening `HungerDialog` (`scripts/dialogs/hunger_dialog.gd`), which follows the state while open and whose Eat runs the eat command (disabled while NetHack is not waiting for one). |
 | `scripts/hud/message_log.gd` | The newest messages over the map for 4 s, letting taps through to the map; Log opens the scrollable log (300 lines). |
 | `scripts/hud/command_catalogue.gd` | `CommandCatalogue`: every NetHack command as a button (see [Commands](#commands)). |
 | `scripts/hud/command_dock.gd` | The bottom row: the most-used commands, Log and More. |
@@ -381,7 +381,7 @@ otherwise the hero is its own tile, as before.
 
 ```json
 "paperdoll": {
-  "order": ["cloak_back", "boots", "body", "gloves", "cloak", "shield", "helmet", "weapon"],
+  "order": ["cloak_back", "base", "shirt", "boots", "body", "gloves", "cloak", "shield", "helmet", "weapon"],
   "bodies": {"valkyrie,female": {"idle": [[7, 0, 0], ...], "walk": [...], "attack": [...],
                                  "hurt": [...], "death": [...], "frame_ms": [800, 520, 130, 520]}},
   "layers": {"body": {"plate": {...}}, "cloak": {"cloak": {...}}, "cloak_back": {"cloak": {...}}},
@@ -390,9 +390,11 @@ otherwise the hero is its own tile, as before.
 }
 ```
 
-- `"order"`: the layers, back to front. `"cloak_back"` is the part of the
-  cloak drawn behind the body, from the cloak slot's item; a `"shirt"` entry
-  draws only with no body armour or cloak worn.
+- `"order"`: the layers, back to front. `"base"` marks where the body is
+  drawn; without it the body is drawn first. `"cloak_back"` is the part of
+  the cloak drawn behind the body (so it goes before `"base"`), from the
+  cloak slot's item; a `"shirt"` entry draws only with no body armour or
+  cloak worn.
 - `"bodies"`: `{hero tile key: set}`, one per role and gender.
 - `"layers"`: `{layer: {family: set}}`, a layer being a slot or `"cloak_back"`.
 - `"families"`: `{slot: {object tile key: family}}`, by the item's appearance
@@ -404,7 +406,7 @@ otherwise the hero is its own tile, as before.
   counts (4, 4, 2, 1, 3), and an optional `"frame_ms"` for the idle frames
   (without it, the hero tile's own timing applies). A layer frame is a whole
   cell, lined up with the body frame of the same index; frame k of the
-  composed hero is frame k of the body with frame k of each layer over it.
+  composed hero is frame k of the body and of each layer, drawn in order.
 
 The slots drawn are `boots`, `body`, `shirt`, `gloves`, `cloak`, `shield`,
 `helmet` and `weapon`. They come from the engine: each item of
@@ -858,7 +860,8 @@ when tracking is lost, items keeping per-cell variants, objects sparkling
 out of step, icons on variant 0 frame 0, `reduced` and `off`, and the cost
 of a full map. `paperdoll_test` loads `godot/tests/tiles/fixtures/paperdoll.json`
 with a sheet it paints so each pixel names its layer and frame, and checks
-the reader, the drawing order and frame alignment, a two-handed weapon
+the reader, the drawing order and frame alignment, `"base"` placing the
+body among the layers, a two-handed weapon
 hiding the shield, an item with no family drawing nothing, the polymorph
 and no-paperdoll fallbacks, the portrait, the cache (an outfit composed
 once), the slots, and the hero on the map idling, acting, changing gear

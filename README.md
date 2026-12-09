@@ -8,6 +8,8 @@ a GDExtension window port.
   **More** opens every NetHack command as an icon grid in tabs (Move, Actions, Items, Magic, Look,
   Game). Whatever a command asks next (an item, a direction, a spot on the map, yes or no) is
   answered by tapping too.
+- **Equipment view:** the hero drawn large in their gear, beside every slot (rings and amulet
+  too) with its item; from the game menu or the Armour command.
 - **Tilesets:** the map is drawn with **Lantern** by default: 32×32 original pixel art for Pixel
   Nethack (CC BY-SA 4.0), made entirely by the project's own scripts. It covers every NetHack
   tile, with three-quarter walls in every wall style, several subtle variants of each floor,

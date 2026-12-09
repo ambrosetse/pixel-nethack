@@ -202,6 +202,57 @@ msgstr "存檔並離開"
 msgid "Resume"
 msgstr "繼續遊戲"
 
+msgid "Equipment"
+msgstr "裝備"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "empty"
+msgstr "空"
+
+msgid "Tap a slot to read its item."
+msgstr "點一下欄位即可查看物品。"
+
+msgid "Helmet"
+msgstr "頭盔"
+
+msgid "Cloak"
+msgstr "斗篷"
+
+msgid "Body armour"
+msgstr "身體護甲"
+
+msgid "Shirt"
+msgstr "襯衫"
+
+msgid "Second weapon"
+msgstr "副手武器"
+
+msgid "Shield"
+msgstr "盾牌"
+
+msgid "Alternate weapon"
+msgstr "備用武器"
+
+msgid "Gloves"
+msgstr "手套"
+
+msgid "Left ring"
+msgstr "左手戒指"
+
+msgid "Right ring"
+msgstr "右手戒指"
+
+msgid "Boots"
+msgstr "靴子"
+
+msgid "Blindfold"
+msgstr "眼罩"
+
+msgid "Saddle"
+msgstr "鞍"
+
 msgid "On"
 msgstr "開"
 
@@ -829,8 +880,8 @@ msgstr "顯示所有使用中的裝備"
 msgid "show the weapon currently wielded"
 msgstr "顯示目前揮舞的武器"
 
-msgid "show the armor currently worn"
-msgstr "顯示目前穿著的防具"
+msgid "show your equipment: the hero in their gear, and every slot"
+msgstr "顯示裝備：身穿裝備的角色與每個欄位"
 
 msgid "show the ring(s) currently worn"
 msgstr "顯示目前戴著的戒指"

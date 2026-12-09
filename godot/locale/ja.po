@@ -202,6 +202,57 @@ msgstr "セーブして終了"
 msgid "Resume"
 msgstr "再開"
 
+msgid "Equipment"
+msgstr "装備"
+
+msgid "Back"
+msgstr "戻る"
+
+msgid "empty"
+msgstr "なし"
+
+msgid "Tap a slot to read its item."
+msgstr "枠をタップするとアイテムの説明が見られます。"
+
+msgid "Helmet"
+msgstr "兜"
+
+msgid "Cloak"
+msgstr "クローク"
+
+msgid "Body armour"
+msgstr "鎧"
+
+msgid "Shirt"
+msgstr "シャツ"
+
+msgid "Second weapon"
+msgstr "副武器"
+
+msgid "Shield"
+msgstr "盾"
+
+msgid "Alternate weapon"
+msgstr "予備の武器"
+
+msgid "Gloves"
+msgstr "小手"
+
+msgid "Left ring"
+msgstr "左手の指輪"
+
+msgid "Right ring"
+msgstr "右手の指輪"
+
+msgid "Boots"
+msgstr "靴"
+
+msgid "Blindfold"
+msgstr "目隠し"
+
+msgid "Saddle"
+msgstr "鞍"
+
 msgid "On"
 msgstr "オン"
 
@@ -829,8 +880,8 @@ msgstr "使用中の装備をすべて表示"
 msgid "show the weapon currently wielded"
 msgstr "装備中の武器を表示"
 
-msgid "show the armor currently worn"
-msgstr "着ている防具を表示"
+msgid "show your equipment: the hero in their gear, and every slot"
+msgstr "装備を表示：装備した姿とすべての枠"
 
 msgid "show the ring(s) currently worn"
 msgstr "はめている指輪を表示"

@@ -1,7 +1,7 @@
 ## The in-game menu behind the corner button and the Android back button:
-## inventory, help, settings and save. It answers no NetHack request; each
-## choice but Settings sends NetHack its own command, whose prompts then open
-## their own dialogs.
+## inventory, equipment, help, settings and save. It answers no NetHack
+## request; each choice but Equipment and Settings sends NetHack its own
+## command, whose prompts then open their own dialogs.
 class_name GameMenuDialog
 extends PromptDialogBase
 
@@ -9,12 +9,16 @@ signal chosen(command: String)
 
 ## Not a NetHack command: opens the Settings view.
 const SETTINGS := "settings"
+## Not a NetHack command: opens the Equipment view.
+const EQUIPMENT := "equipment"
 
 
 ## [label, command] for each entry.
 static func entries() -> Array:
 	return [
-		[TranslationServer.translate("Inventory"), "i"], [TranslationServer.translate("Help"), "?"],
+		[TranslationServer.translate("Inventory"), "i"],
+		[TranslationServer.translate("Equipment"), EQUIPMENT],
+		[TranslationServer.translate("Help"), "?"],
 		[TranslationServer.translate("Discoveries"), "\\"],
 		[TranslationServer.translate("Settings"), SETTINGS],
 		[TranslationServer.translate("Save and quit"), "S"],

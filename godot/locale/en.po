@@ -202,6 +202,57 @@ msgstr "Save and quit"
 msgid "Resume"
 msgstr "Resume"
 
+msgid "Equipment"
+msgstr "Equipment"
+
+msgid "Back"
+msgstr "Back"
+
+msgid "empty"
+msgstr "empty"
+
+msgid "Tap a slot to read its item."
+msgstr "Tap a slot to read its item."
+
+msgid "Helmet"
+msgstr "Helmet"
+
+msgid "Cloak"
+msgstr "Cloak"
+
+msgid "Body armour"
+msgstr "Body armour"
+
+msgid "Shirt"
+msgstr "Shirt"
+
+msgid "Second weapon"
+msgstr "Second weapon"
+
+msgid "Shield"
+msgstr "Shield"
+
+msgid "Alternate weapon"
+msgstr "Alternate weapon"
+
+msgid "Gloves"
+msgstr "Gloves"
+
+msgid "Left ring"
+msgstr "Left ring"
+
+msgid "Right ring"
+msgstr "Right ring"
+
+msgid "Boots"
+msgstr "Boots"
+
+msgid "Blindfold"
+msgstr "Blindfold"
+
+msgid "Saddle"
+msgstr "Saddle"
+
 msgid "On"
 msgstr "On"
 
@@ -829,8 +880,8 @@ msgstr "show all equipment in use"
 msgid "show the weapon currently wielded"
 msgstr "show the weapon currently wielded"
 
-msgid "show the armor currently worn"
-msgstr "show the armor currently worn"
+msgid "show your equipment: the hero in their gear, and every slot"
+msgstr "show your equipment: the hero in their gear, and every slot"
 
 msgid "show the ring(s) currently worn"
 msgstr "show the ring(s) currently worn"

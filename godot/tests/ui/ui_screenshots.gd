@@ -1,12 +1,12 @@
 ## Screenshots of the UI styles, for the docs: the title screen, Settings
-## (scrolled to the UI style section), the game's HUD and the inventory
-## menu. Needs a display (it renders), so it is not one of the headless
+## (scrolled to the UI style section), the game's HUD, the inventory menu
+## and the Equipment view. Needs a display (it renders), so it is not one of the headless
 ## tests:
 ##
 ##   godot --path godot --resolution 1280x720 -s res://tests/ui/ui_screenshots.gd -- [<out dir> [style...]]
 ##
-## Writes <style>-title.png, <style>-settings.png, <style>-game.png and
-## <style>-menu.png to <out dir> (default: docs/images) for each style
+## Writes <style>-title.png, <style>-settings.png, <style>-game.png,
+## <style>-menu.png and <style>-equipment.png to <out dir> (default: docs/images) for each style
 ## (default: painted), with the settings and the game kept under
 ## user://ui_screenshots.
 extends SceneTree
@@ -91,6 +91,13 @@ func _game(style: String) -> void:
 	game.run_command("inventory")
 	if await _until(func(): return router != null and router.is_dialog_open()):
 		await _shot(style + "-menu")
+		router.current.cancel()
+	if await _until(func(): return game.awaiting_command):
+		game.run_command("seearmor")
+		if is_instance_valid(game.equipment):
+			game.equipment.show_slot("weapon")
+			await _shot(style + "-equipment")
+			game.equipment.cancel()
 	game.session.save_and_exit()
 	await _frames(30)
 	game.queue_free()

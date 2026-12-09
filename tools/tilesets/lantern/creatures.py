@@ -68,7 +68,7 @@ def gait_of(name):
     return "legs"
 
 
-def draw(name, mats, frame=0, extra=(), dx=0, lift=0, flip=False, finish=None, scale=1.0, box=None):
+def draw(name, mats, frame=0, extra=(), dx=0, lift=0, flip=False, finish=None, scale=1.0, box=None, size=None):
     """Creature `name` in materials `mats`, as a motion.Body (its still
     is .still(), its frames .anim()). `extra`: more layers, each (rows,
     x, y) relative to the drawing's top left, drawn over it (or under it
@@ -76,8 +76,10 @@ def draw(name, mats, frame=0, extra=(), dx=0, lift=0, flip=False, finish=None, s
     touch the material map up. `scale` draws it larger, as far as the
     tile allows (fit), extras and all; `box` (w, h), when given, is the
     most it may fill (kit.BOX of its size): a drawing larger than that is
-    drawn smaller. `frame` is kept for the callers' sake; the frames are
+    drawn smaller; a tiny or small one (`size` 0 or 1) grows to fill its
+    box (kit.fill). `frame` is kept for the callers' sake; the frames are
     the Body's."""
+    import kit
     from kit import Mat
     from motion import Body, paint as mpaint
     d = S[name]
@@ -88,7 +90,9 @@ def draw(name, mats, frame=0, extra=(), dx=0, lift=0, flip=False, finish=None, s
         h = len(d["rows"]) + 2 + d["float"]
         f = min(f, box[0] / w, box[1] / h) if (w * f > box[0] or h * f > box[1]) else f
         fx = f
-        if scale > 1 and box[0] >= TILE - 2:
+        if size in (0, 1):
+            fx, f = kit.fill(w, h, size)
+        elif scale > 1 and box[0] >= TILE - 2:
             # above human size a body grows in width and bulk, not height
             fx = max(f, min(scale * 1.15, box[0] / w))
             f = max(f, min(scale, (box[1] - 2 - d["float"]) / len(d["rows"])))

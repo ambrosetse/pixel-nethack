@@ -217,6 +217,39 @@ class Menagerie(unittest.TestCase):
         twin["coyote,male"] = [ALL["jackal,male"][0].recoloured({"leather": "ash"}).packed()]
         self.assertIn("coyote and jackal share a silhouette", lantern.silhouette_problems(TILES, twin, {}))
 
+    def test_no_smaller_than_v060(self):
+        """R3: no tiny or small monster, nor any of its variants, fills less
+        of its cell than it did in v0.6.0 (v060_monster_areas.txt)."""
+        old = {}
+        with open(os.path.join(LANTERN, "v060_monster_areas.txt"), encoding="utf-8") as f:
+            for line in f:
+                if not line.startswith("#"):
+                    key, area = line.rstrip("\n").split("\t")
+                    old[key] = int(area)
+        self.assertEqual(len(old), sum(1 for k, m in MONS.items() if m.size <= 1 and k.endswith(",male")))
+        for key, area in old.items():
+            for s in [ALL[key][0]] + [v.frames[0] for v in VARIANTS.get(key, [])]:
+                self.assertGreaterEqual(len(s.opaque()), area, "%s is smaller than in v0.6.0" % key)
+        for size in (0, 1):
+            keys = [k for k in old if MONS[k].size == size]
+            now = sum(len(ALL[k][0].opaque()) for k in keys) / len(keys)
+            self.assertGreater(now, sum(old[k] for k in keys) / len(keys) * 1.15, "size %d grows" % size)
+        hero = len(ALL["valkyrie,female"][0].opaque())
+        for k in old:
+            self.assertLess(len(ALL[k][0].opaque()), hero, "%s stays smaller than a human" % k)
+
+    def test_variants_keep_their_colour(self):
+        """R10b: no variant takes the NetHack colour of another monster of
+        its class (a white pony for the white unicorn); the check catches one."""
+        drawn = {k: [ALL[k][0].packed()] for k in HAND_SHEETS}
+        variants = {k: [v.frames[0].packed() for v in vs] for k, vs in VARIANTS.items()}
+        self.assertEqual(lantern.variant_colour_problems(TILES, drawn, variants), [])
+        self.assertEqual(lantern.colour_name(ALL["pony,male"][0].packed()), "CLR_BROWN")
+        white = dict(variants)
+        white["pony,male"] = [ALL["pony,male"][0].recoloured({"leather": "linen"}).packed()]
+        problems = lantern.variant_colour_problems(TILES, drawn, white)
+        self.assertTrue(any(p.startswith("pony variant 1 reads as") for p in problems), problems)
+
     def test_own_motion(self):
         """Wings beat, tails and slimes move, floaters bob: the idle frames
         are not one picture."""

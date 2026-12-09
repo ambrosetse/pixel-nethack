@@ -16,23 +16,48 @@ every other monster (silhouette_problems, picture_problems).
 
 import anim
 import critters
+import kit
+import monlist
+from figure import stretched
 from kit import FOOT, Mat
 from motion import Body
 from sprite import TILE
 
 _built = {}
+_sizes = {}
 
 
-def _grid_mat(spec, rows, over=(), lift=None):
-    """`rows` (CRIT letters) and overlays, centred and standing on the
-    ground line (`lift` above it)."""
+def _size(name):
+    """NetHack size of hand-drawn `name` ("wererat#2" is the wererat's human form)."""
+    if not _sizes:
+        for m in monlist.read():
+            _sizes.setdefault(m.name, m.size)
+    return 2 if "#" in name else _sizes[name]
+
+
+def _scale(spec, size, over=()):
+    """(fx, fy) a tiny or small critter's grid is drawn at to fill its box
+    (kit.fill), every variant's overlays measured too so all share one
+    scale; 1 for the rest, whose grids are drawn at
+    their size."""
+    if size not in (0, 1):
+        return 1.0, 1.0
+    x0, y0, x1, y1 = _grid_mat(spec, spec.rows, over, lift=0)[0].bbox()
+    return kit.fill(x1 - x0 + 2, y1 - y0 + 2, size)
+
+
+def _grid_mat(spec, rows, over=(), lift=None, f=(1.0, 1.0)):
+    """`rows` (CRIT letters) and overlays, drawn `f` (fx, fy) times wider
+    and taller, centred and standing on the ground line (`lift` above it)."""
+    fx, fy = f
+    rows = stretched(rows, fx, fy)
     w = max(len(r) for r in rows)
     ox = (TILE - w) // 2
     oy = FOOT + 1 - len(rows) - (spec.lift if lift is None else lift)
     m = Mat()
     m.paint(rows, ox, oy, legend=critters.CRIT)
     for g, x, y in list(spec.over) + list(over):
-        m.paint(g, ox + x, oy + y, legend=critters.CRIT)
+        m.paint(stretched(g, fx, fy), ox + int(x * fx + 0.5), oy + int(y * fy + 0.5), legend=critters.CRIT)
     return m, ox, oy
 
 
@@ -41,9 +66,10 @@ def critter_body(name, v=0):
     vary = spec.vary[v - 1] if v else {}
     mats = dict(spec.mats)
     mats.update(vary.get("mats", {}))
-    m, ox, oy = _grid_mat(spec, spec.rows, vary.get("over", ()))
-    alt = _grid_mat(spec, spec.alt, vary.get("over", ()))[0] if spec.alt else None
-    hip = oy + spec.hip if spec.hip is not None else None
+    f = _scale(spec, _size(name), [o for v in spec.vary for o in v.get("over", ())])
+    m, ox, oy = _grid_mat(spec, spec.rows, vary.get("over", ()), f=f)
+    alt = _grid_mat(spec, spec.alt, vary.get("over", ()), f=f)[0] if spec.alt else None
+    hip = oy + int(spec.hip * f[1] + 0.5) if spec.hip is not None else None
     tweak = (lambda k, i, f: spec.tweak(k, i, f, spec)) if spec.tweak else None
     return Body(m, mats, hip=hip, alt=alt, gait=spec.gait, tweak=tweak, ms=spec.ms, defaults={})
 

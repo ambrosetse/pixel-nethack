@@ -99,7 +99,7 @@ _size = [2]     # the size of the monster draw_monster is drawing
 def creature(name, m, frame, bump, extra=(), scale=None, **kw):
     if scale is None:
         scale = SIZE_SCALE[_size[0]]
-    return draw(name, m, frame, extra, finish=markings(bump), scale=scale, box=kit.BOX[_size[0]], **kw)
+    return draw(name, m, frame, extra, finish=markings(bump), scale=scale, box=kit.BOX[_size[0]], size=_size[0], **kw)
 
 
 # --- feature grids --------------------------------------------------------------

@@ -109,8 +109,9 @@ TILE or is blank; any pixel colour outside the palette, or alpha other
 than 0 or 255; variants for a tile the module does not draw; two
 different monsters drawn with the same pixels, variants included; two of
 the common monsters drawn one by one (cast.HAND) sharing a silhouette,
-variants included (silhouette_problems); objects
-that look alike in NetHack drawn or varied differently; any kind below
+variants included (silhouette_problems), or with a variant whose main
+colour is another monster of its class's NetHack colour
+(variant_colour_problems); objects that look alike in NetHack drawn or varied differently; any kind below
 its floor; a hero, or a monster not on actions_exempt.txt, without a
 4-frame idle with its times and a full action set within anim.RULES; a
 name on actions_exempt.txt that is not a monster or is already drawn to
@@ -570,6 +571,89 @@ def silhouette_problems(tiles, drawn, variants=None, names=None):
     return out
 
 
+# Which NetHack colour a kit ramp reads as, by the level its pixels sit
+# at: [(lowest level, CLR_...), ...], the last that applies.
+RAMP_COLOUR = {
+    "umber": [(0, "CLR_BROWN")], "leather": [(0, "CLR_BROWN")],
+    "brass": [(0, "CLR_BROWN"), (3, "CLR_YELLOW")], "saffron": [(0, "CLR_ORANGE")],
+    "crimson": [(0, "CLR_RED")], "azure": [(0, "CLR_BLUE"), (5, "CLR_CYAN")], "forest": [(0, "CLR_GREEN")],
+    "violet": [(0, "CLR_MAGENTA")], "linen": [(0, "CLR_BLACK"), (2, "CLR_GRAY"), (4, "CLR_WHITE")],
+    "ash": [(0, "CLR_BLACK"), (4, "CLR_GRAY")], "steel": [(0, "CLR_BLACK"), (2, "CLR_GRAY"), (5, "CLR_WHITE")],
+}
+
+
+def colour_name(px):
+    """The NetHack colour (CLR_...) a picture reads as: the ramp most of
+    its pixels are in and the level they sit at (RAMP_COLOUR); None for a
+    picture of skin, ink and white only."""
+    levels = {}
+    for p in px:
+        if p & 255:
+            of = _ramp_by_rgb().get((p >> 24 & 255, p >> 16 & 255, p >> 8 & 255))
+            if of and of[0] in RAMP_COLOUR:
+                levels.setdefault(of[0], []).append(of[1])
+    if not levels:
+        return None
+    ramp, ls = max(levels.items(), key=lambda kv: len(kv[1]))
+    level = sorted(ls)[len(ls) // 2]
+    return [name for lo, name in RAMP_COLOUR[ramp] if level >= lo][-1]
+
+
+_RAMPS_BY_RGB = {}
+
+
+def _ramp_by_rgb():
+    if not _RAMPS_BY_RGB:
+        for i, col in enumerate(palette.COLOURS):
+            _RAMPS_BY_RGB[col] = palette.ramp_of(i)
+    return _RAMPS_BY_RGB
+
+
+# NetHack colours that read as one family on a 32 px sprite.
+_FAMILY = {"CLR_BRIGHT_GREEN": "CLR_GREEN", "CLR_BRIGHT_BLUE": "CLR_BLUE", "CLR_BRIGHT_MAGENTA": "CLR_MAGENTA",
+           "CLR_BRIGHT_CYAN": "CLR_CYAN", "NO_COLOR": "CLR_GRAY"}
+
+
+def variant_colour_problems(tiles, drawn, variants, names=None):
+    """A variant of a common monster (`names`; cast.HAND by default) whose
+    main colour moves off its NetHack colour to that of another monster
+    of its class, so it could pass for that one (spec R10b): a white pony
+    for the white unicorn. Only a monster whose picture reads as its own
+    NetHack colour is held to it (a clothed person reads as the clothes)."""
+    import classes
+    import monlist
+    if names is None:
+        import cast
+        names = set(cast.HAND)
+    mons = monlist.by_tile_key(tiles)
+
+    def family(colour):
+        colour = classes.ALIAS.get(colour, colour)
+        return _FAMILY.get(colour, colour)
+    by_class = {}
+    for m in mons.values():
+        if not (m.has("M2_NOPOLY") or m.has("M2_PNAME")):  # quest people and named uniques
+            by_class.setdefault(m.cls, {}).setdefault(family(m.color), set()).add(m.name)
+    out, seen = [], set()
+    for t in tiles:
+        base = monster_base(t)
+        if t.kind != "monster" or base not in names or t.key not in variants or base in seen:
+            continue
+        seen.add(base)
+        mon = mons[t.key]
+        own = colour_name(drawn[t.key][0])
+        if own != family(mon.color):
+            continue
+        for i, v in enumerate(variants[t.key]):
+            colour = colour_name(v)
+            if colour == own:
+                continue
+            others = by_class.get(mon.cls, {}).get(colour, set()) - {mon.name}
+            if others:
+                out.append("%s variant %d reads as %s, the colour of %s" % (base, i + 1, colour, sorted(others)[0]))
+    return out
+
+
 def palette_problems(name, w, px):
     """The first pixel of a sheet outside the palette (or half transparent)."""
     for i, p in enumerate(px):
@@ -624,6 +708,7 @@ def generate(tiles, modules=None):
     text, coverage = render(tiles, placed, vplaced)
     problems += picture_problems(tiles, drawn, variants)
     problems += silhouette_problems(tiles, drawn, variants, None if modules is None else set())
+    problems += variant_colour_problems(tiles, drawn, variants, None if modules is None else set())
     problems += animation_problems(tiles, drawn, read_exempt() if modules is None else set())
     rows = {i: images[s][1] // TILE for i, s in enumerate(sorted(placed))}
     problems += contract_problems(json.loads(text), rows)

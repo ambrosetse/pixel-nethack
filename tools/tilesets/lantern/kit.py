@@ -41,7 +41,8 @@ Grid letters (LEGEND), three per slot -- base, lit (+1), shaded (-1):
 
 Size rules (NetHack size, monlist.SIZES, to the most a creature's still
 picture may fill, outline and headgear included): BOX[size] = (width,
-height). A tiny creature stays small; a human stands about 30 px tall,
+height). A tiny creature stays small but uses the cell's width when it is long
+and low (fill()); a human stands about 30 px tall,
 hat to boots, and 28 wide with what it holds; a large one is as tall and
 wider; a huge or gigantic one reaches the cell's edges. With the feet on
 the ground line nothing can be taller than FOOT + 2 rows, so above a
@@ -62,7 +63,10 @@ FOOT = 29       # the cell's ground line: the row feet stand on
 RIM = 0.62      # the part of a picture, from its top, the rim light reaches
 
 # NetHack size -> (most width, most height) a creature fills, outline included.
-BOX = {0: (14, 13), 1: (22, 22), 2: (28, 31), 3: (30, 31), 4: (32, 31), 5: (32, 31)}
+BOX = {0: (24, 15), 1: (28, 22), 2: (28, 31), 3: (30, 31), 4: (32, 31), 5: (32, 31)}
+
+# How much wider than tall a long, low body may grow when filling its box.
+LONG = 1.35
 
 LEGEND = {}
 for _slot, _letters in (("skin", "sSz"), ("hair", "hHj"), ("top", "tTy"), ("bottom", "pPq"),
@@ -266,6 +270,23 @@ def fits(s, size):
         return True
     w, h = BOX[size]
     return e[2] - e[0] <= w and e[3] - e[1] <= h
+
+
+def fill(w, h, size, most=2.0):
+    """(fx, fy): how many times wider and taller a drawing of `w` x `h`
+    (outline included) is drawn to fill the box of a tiny or small
+    creature: as large as the box allows, up to `most`; a long, low body
+    grows further across, up to LONG times its height's factor, so it
+    uses the cell's width, and a short, wide one (wings spread) grows a
+    little further up, by as much. Never below 1: the box only grows
+    these."""
+    bw, bh = BOX[size]
+    if w >= bw or h >= bh:
+        return 1.0, 1.0
+    f = min(most, bw / w, bh / h)
+    fx = max(f, min(most * LONG, bw / w, f * LONG))
+    fy = max(f, min(most, bh / h, f * LONG))
+    return fx, fy
 
 
 def stand(s, centre=False):

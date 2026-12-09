@@ -79,7 +79,7 @@ S["little dog"] = Spec([
      accent2=("crimson", 3)),
     hip=7, over=[(["d", "d"], 5, 3)],
     vary=[{"over": [(["hh", "hh"], 8, 3)], "mats": {"hair": ("leather", 3)}},
-          {"mats": {"accent2": ("azure", 3), "body": ("linen", 4)}}])
+          {"over": [(["hhh"], 4, 2)], "mats": {"accent2": ("azure", 3), "hair": ("umber", 3)}}])
 
 S["dog"] = Spec([
     "...ss....................",
@@ -101,7 +101,7 @@ S["dog"] = Spec([
      accent2=("crimson", 3)),
     hip=10, over=[(["dd", "dd"], 7, 5)],
     vary=[{"over": [(["hhh", "hhhh", "hhh"], 13, 6)], "mats": {"hair": ("umber", 2)}},
-          {"mats": {"body": ("leather", 4), "bottom": ("leather", 5), "accent2": ("forest", 3)}}])
+          {"over": [(["hh.", "hhh"], 3, 2)], "mats": {"hair": ("ash", 2), "accent2": ("forest", 3)}}])
 
 S["kitten"] = Spec([
     ".s.s..........",
@@ -133,7 +133,7 @@ S["housecat"] = Spec([
     "..ff.ff...ff.ff...",
 ], M(body=("linen", 5), bottom=("linen", 4), skin=("flesh", 4), hair=("linen", 3), feet=("linen", 4),
      eye=("forest", 4)),
-    hip=9, vary=[{"mats": {"body": ("ash", 2), "hair": ("ash", 1), "bottom": ("ash", 3)}},
+    hip=9, vary=[{"over": [(["h.h.h", ".h.h."], 5, 3)], "mats": {"hair": ("leather", 3)}},
                  {"mats": {"body": ("saffron", 4), "hair": ("saffron", 2)}}])
 
 S["giant beetle"] = Spec([
@@ -151,7 +151,7 @@ S["giant beetle"] = Spec([
     "..f....f.f...f.f....f..f....",
     ".f....f..f...f.f.....f..f...",
 ], M(body=("ash", 2), hair=("ash", 0), accent=("ash", 4), accent2=("ash", 3), feet=("ash", 1), eye=("crimson", 4)),
-    hip=9, vary=[{"mats": {"body": ("violet", 1)}}, {"mats": {"body": ("forest", 1)}, "over": [(["*"], 14, 3)]}])
+    hip=9, vary=[{"mats": {"body": ("ash", 3)}}, {"mats": {"body": ("forest", 1)}, "over": [(["*"], 14, 3)]}])
 
 
 # --- the horse rig ---------------------------------------------------------------------
@@ -200,10 +200,10 @@ MATS = {
                         top=("brass", 3), wood=("leather", 3), metal=("steel", 4), accent=("leather", 2)),
 }
 VARY = {
-    "pony": [{"mats": {"body": ("linen", 4), "hair": ("linen", 2)}}, {"spots": True}],
-    "horse": [{"mats": {"body": ("ash", 3), "hair": ("ash", 0)}}, {"blaze": True, "mats": {"body": ("leather", 4)}}],
+    "pony": [{"mats": {"body": ("leather", 2), "hair": ("linen", 4)}}, {"spots": True}],
+    "horse": [{"mats": {"body": ("umber", 2), "hair": ("ash", 0)}}, {"blaze": True, "mats": {"body": ("leather", 4)}}],
     "white unicorn": [{"mats": {"hair": ("brass", 4)}}, {"mats": {"accent": ("azure", 5), "hair": ("azure", 5)}}],
-    "gray unicorn": [{"mats": {"body": ("linen", 2)}, "spots": True}, {"mats": {"hair": ("linen", 5)}}],
+    "gray unicorn": [{"mats": {"body": ("linen", 3)}, "spots": True}, {"mats": {"hair": ("linen", 5)}}],
     "black unicorn": [{"mats": {"hair": ("crimson", 1)}}, {"scar": True}],
     "forest centaur": [{"mats": {"top": ("leather", 3), "hair": ("brass", 4)}},
                        {"mats": {"body": ("forest", 1)}, "scar": True}],

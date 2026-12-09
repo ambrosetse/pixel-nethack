@@ -65,7 +65,7 @@ var awaiting_command := false
 var picking_position := false
 var _position_next := false
 var catalogue := CommandCatalogue.new()
-var _local_dialog: DirectionDialog
+var _local_dialog: PromptDialogBase
 var _player_name := ""
 var _playground := DEFAULT_PLAYGROUND
 var _snap_camera := true
@@ -107,6 +107,7 @@ func _ready() -> void:
 	hud.status_bar.paperdoll = paperdoll
 	hud.quick_bar.use_requested.connect(func(keys): _send("item", keys))
 	hud.command_pressed.connect(run_command)
+	hud.status_bar.hunger_pressed.connect(show_hunger_help)
 	hud.pick_cancelled.connect(cancel_pick)
 	hud.map_area_changed.connect(_update_view_shift.call_deferred)
 	command_sent.connect(func(_k, _keys, _c): hud.close_panel())
@@ -340,6 +341,20 @@ func _ask_direction(e: Dictionary) -> void:
 			"In what direction?")
 	_local_dialog.name = "CommandDirection"
 	dialogs.add_child(_local_dialog)
+
+
+## The hunger indicator was tapped: what its state means, with Eat and Close.
+func show_hunger_help() -> void:
+	if is_instance_valid(_local_dialog) and not _local_dialog.is_finished():
+		return
+	hud.close_panel()
+	var dialog := HungerDialog.new().setup(hud.status_bar, awaiting_command and session.is_running())
+	dialog.name = "HungerHelp"
+	dialog.eat_chosen.connect(func():
+		_local_dialog = null
+		run_command("eat"))
+	_local_dialog = dialog
+	dialogs.add_child(dialog)
 
 
 func _send_direction(d: Vector3i, e: Dictionary) -> void:

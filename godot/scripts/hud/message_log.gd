@@ -58,6 +58,11 @@ func add_message(text: String) -> void:
 		_refresh_log()
 
 
+## Show `text` over the map like a new message, without adding it to the log.
+func toast(text: String) -> void:
+	_show_in_overlay(text)
+
+
 func _show_in_overlay(text: String) -> void:
 	var label := Label.new()
 	label.text = text

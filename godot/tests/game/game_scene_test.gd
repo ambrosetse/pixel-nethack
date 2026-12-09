@@ -67,7 +67,7 @@ func _begin() -> void:
 	if router != null:
 		router.dialog_opened.connect(_on_dialog)
 	steps = [_check_map_and_status, _tap_far, _tap_adjacent, _long_press, _buttons,
-			_quick_bar, _panel_opens_and_closes, _panel_command, _kick_direction, _eat_item,
+			_quick_bar, _panel_opens_and_closes, _panel_command, _kick_direction, _eat_item, _hunger_help,
 			_fight_prefix, _travel_from_panel, _pick_position, _save]
 	var ok: bool = game.start({
 		"playground": PLAYGROUND,
@@ -121,6 +121,8 @@ func _check_map_and_status() -> void:
 			"depth and branch reached the HUD")
 	_check_quest_location()
 	_check(summary.contains("T:"), "turn counter reached the HUD")
+	_check(status_seen.has("hunger") and game.hud.status_bar.hunger_state() == str(status_seen["hunger"]).strip_edges(),
+			"the hunger field reached the indicator")
 	var cam: FollowCamera = game.camera
 	_check(cam.position.distance_to(map.cell_center(map.hero_cell())) < 1.0, "camera follows the hero")
 	# The zoom checks below are of free zoom. The default, Lantern, is 32 px
@@ -285,6 +287,24 @@ func _eat_item() -> void:
 	_check(sent.back().get("keys") == "#kick", "nothing was sent while the direction was asked")
 	game.hud.command_dock.button("eat").pressed.emit()
 	_check(sent.back().get("keys") == "e", "the dock's Eat sends e")
+
+
+## The hunger indicator's help: Close sends nothing, Eat sends e.
+func _hunger_help() -> void:
+	var before := sent.size()
+	game.hud.status_bar.hunger_button().pressed.emit()
+	var d := game.dialogs.get_node_or_null("HungerHelp") as HungerDialog
+	_check(d != null, "tapping the hunger indicator opens its help")
+	if d == null:
+		_next_turn()
+		return
+	d.footer.get_child(0).pressed.emit()
+	_check(sent.size() == before and d.is_finished(), "the help's Close sends nothing")
+	game.hud.status_bar.hunger_button().pressed.emit()
+	d = game.dialogs.get_children().filter(func(n): return n is HungerDialog and not n.is_finished())[0]
+	d.footer.get_child(1).pressed.emit()
+	_check(sent.size() == before + 1 and sent.back().get("kind") == "eat" and sent.back().get("keys") == "e",
+			"the help's Eat sends e")
 
 
 ## Fight is NetHack's F prefix: the direction is asked here, then F and the key go.

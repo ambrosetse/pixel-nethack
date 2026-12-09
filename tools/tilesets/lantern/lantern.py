@@ -79,6 +79,7 @@ TOOLS = os.path.dirname(HERE)
 ROOT = os.path.dirname(os.path.dirname(TOOLS))
 KINDS = os.path.join(HERE, "kinds")
 FLOORS = os.path.join(HERE, "floors.txt")
+EXEMPT = os.path.join(HERE, "actions_exempt.txt")
 OUT_DIR = os.path.join(ROOT, "godot", "tilesets", "lantern")
 MAP = os.path.join(OUT_DIR, "map.json")
 PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_terrain.png")
@@ -89,6 +90,7 @@ IMPORT = '[remap]\n\nimporter="keep"\n'
 
 sys.path.insert(0, HERE)
 sys.path.insert(0, TOOLS)
+import anim  # noqa: E402
 import dawnlike  # noqa: E402  NetHack's tile list and kinds, shared with the other sets
 import palette  # noqa: E402
 import pixelscale  # noqa: E402  PNG reading and writing
@@ -131,6 +133,28 @@ def kind_modules():
     return out
 
 
+class Look(list):
+    """One tile's packed frames (the first its still picture), with its
+    frame times (`ms`, or None) and action frames (`actions`: {name:
+    [packed, ...]}). A plain list of frames to everything that only
+    needs the pictures."""
+
+    def __init__(self, frames, ms=None, actions=None):
+        super().__init__(frames)
+        self.ms = ms
+        self.actions = actions or OrderedDict()
+
+
+class Pic(list):
+    """One variant's packed still picture, with the frames after it
+    (`more`) and its own action frames (`actions`)."""
+
+    def __init__(self, px, more=(), actions=None):
+        super().__init__(px)
+        self.more = list(more)
+        self.actions = actions or OrderedDict()
+
+
 def _pack(sheet, key, what, n, s, problems):
     if (s.w, s.h) != (TILE, TILE):
         problems.append("%s: %s %d of %s is %dx%d, not %dx%d" % (sheet, what, n, key, s.w, s.h, TILE, TILE))
@@ -142,14 +166,41 @@ def _pack(sheet, key, what, n, s, problems):
     return px
 
 
+def _pack_all(sheet, key, what, sprites, problems):
+    """Every sprite packed, or None if any is blank or the wrong size."""
+    out = [_pack(sheet, key, what, n, f, problems) for n, f in enumerate(sprites)]
+    return None if any(p is None for p in out) else out
+
+
+def _pack_anim(sheet, key, what, a, problems):
+    """(frames, actions) of an Anim packed, or None if a picture is bad."""
+    frames = _pack_all(sheet, key, what, a.frames, problems)
+    actions = OrderedDict()
+    for name in anim.ACTIONS + tuple(sorted(set(a.actions) - set(anim.ACTIONS))):
+        if name not in a.actions:
+            continue
+        if name not in anim.ACTIONS:
+            problems.append("%s: %s of %s has an action %r, which is not one of %s"
+                            % (sheet, what, key, name, ", ".join(anim.ACTIONS)))
+            continue
+        packed = _pack_all(sheet, key, "%s %s" % (what, name), a.actions[name], problems)
+        if packed is None:
+            return None
+        if packed:
+            actions[name] = packed
+    if not frames:
+        return None
+    return frames, actions
+
+
 def draw_all(tiles, modules=None):
-    """({sheet: OrderedDict(key: [packed frame pixels])},
-    {sheet: OrderedDict(key: [packed variant pixels])}, problems)."""
+    """({sheet: OrderedDict(key: Look)}, {sheet: OrderedDict(key: [Pic, ...])},
+    problems)."""
     problems, owner, sheets, extras = [], {}, OrderedDict(), OrderedDict()
     known = {t.key for t in tiles}
     for sheet, mod in (modules if modules is not None else kind_modules()):
         drawn = OrderedDict()
-        for key, frames in mod.sprites(tiles).items():
+        for key, value in mod.sprites(tiles).items():
             if key not in known:
                 problems.append("%s draws %r, which is not a NetHack tile" % (sheet, key))
                 continue
@@ -157,29 +208,41 @@ def draw_all(tiles, modules=None):
                 problems.append("%r is drawn by both %s and %s" % (key, owner[key], sheet))
                 continue
             owner[key] = sheet
-            frames = frames if isinstance(frames, (list, tuple)) else [frames]
-            packed = [p for p in (_pack(sheet, key, "frame", n, f, problems) for n, f in enumerate(frames)) if p]
+            a = anim.of(value)
+            if a.ms is not None and len(a.ms) != len(a.frames):
+                problems.append("%s: %s has %d frame times for %d frames"
+                                % (sheet, key, len(a.ms), len(a.frames)))
+            packed = _pack_anim(sheet, key, "frame", a, problems)
             if packed:
-                drawn[key] = packed
+                drawn[key] = Look(packed[0], a.ms, packed[1])
         sheets[sheet] = drawn
         more = OrderedDict()
         for key, pics in (mod.variants(tiles).items() if hasattr(mod, "variants") else ()):
             if key not in drawn:
                 problems.append("%s gives variants of %r, which it does not draw" % (sheet, key))
                 continue
-            packed = [p for p in (_pack(sheet, key, "variant", n, v, problems) for n, v in enumerate(pics)) if p]
-            if packed:
-                more[key] = packed
+            out = []
+            for n, v in enumerate(pics):
+                a = anim.of(v)
+                if len(a.frames) > 1 and len(a.frames) != len(drawn[key]):
+                    problems.append("%s: variant %d of %s has %d frames, the tile %d"
+                                    % (sheet, n, key, len(a.frames), len(drawn[key])))
+                packed = _pack_anim(sheet, key, "variant %d" % n, a, problems)
+                if packed:
+                    out.append(Pic(packed[0][0], packed[0][1:], packed[1]))
+            if out:
+                more[key] = out
         extras[sheet] = more
     return sheets, extras, problems
 
 
 def layout(drawn, extra=None):
     """Place one sheet's sprites: each distinct picture once, COLUMNS to a
-    row, tiles and frames first, then variants. Gives (width, height,
-    pixels), {key: [(col, row) per frame]} and {key: [(col, row) per
-    variant]}."""
-    cells, where, vwhere = OrderedDict(), OrderedDict(), OrderedDict()
+    row: tiles and their frames, then their actions, then variants with
+    their frames and actions. Gives (width, height, pixels) and a Spots
+    with {key: [(col, row) per frame]} as `.frames`, and the same for
+    actions, variants, variant frames and variant actions."""
+    cells = OrderedDict()
 
     def place(pics):
         spots = []
@@ -190,10 +253,19 @@ def layout(drawn, extra=None):
             n = cells[t]
             spots.append((n % COLUMNS, n // COLUMNS))
         return spots
+    where = Spots()
     for key, frames in drawn.items():
         where[key] = place(frames)
+    for key, frames in drawn.items():
+        acts = getattr(frames, "actions", None)
+        if acts:
+            where.actions[key] = OrderedDict((name, place(f)) for name, f in acts.items())
+    vwhere = Spots()
     for key, pics in (extra or {}).items():
         vwhere[key] = place(pics)
+        vwhere.frames_of[key] = [place(getattr(p, "more", ())) for p in pics]
+        vwhere.actions_of[key] = [OrderedDict((name, place(f)) for name, f in getattr(p, "actions", {}).items())
+                                  for p in pics]
     rows = max(1, (len(cells) + COLUMNS - 1) // COLUMNS)
     w, h = COLUMNS * TILE, rows * TILE
     out = [0] * (w * h)
@@ -201,48 +273,144 @@ def layout(drawn, extra=None):
         ox, oy = (n % COLUMNS) * TILE, (n // COLUMNS) * TILE
         for y in range(TILE):
             out[(oy + y) * w + ox:(oy + y) * w + ox + TILE] = t[y * TILE:(y + 1) * TILE]
+    for key, frames in drawn.items():
+        if getattr(frames, "ms", None) is not None:
+            where.ms[key] = list(frames.ms)
     return w, h, out, where, vwhere
+
+
+class Spots(OrderedDict):
+    """{key: [(col, row), ...]}: a sheet's places for tiles' frames (or
+    variants' stills), with `.ms` {key: [ms]}, `.actions` {key: {name:
+    [(col, row)]}}, and for variants `.frames_of` {key: [[(col, row)] per
+    variant]} and `.actions_of` {key: [{name: [(col, row)]} per variant]}."""
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.ms, self.actions, self.frames_of, self.actions_of = {}, OrderedDict(), OrderedDict(), OrderedDict()
 
 
 # --- map.json ----------------------------------------------------------------
 
 def render(tiles, placed, vplaced=None):
     """map.json's text and the coverage per kind. `placed` is
-    {sheet file: {key: [(col, row), ...]}}, `vplaced` the same for
-    variants."""
+    {sheet file: Spots (or a plain {key: [(col, row), ...]})} for the
+    tiles, `vplaced` the same for variants (see layout())."""
     sheets = sorted(placed)
     index = {s: i for i, s in enumerate(sheets)}
-    cell, vcell = {}, {}
+    cell, vcell, ms, acts, vframes, vacts = {}, {}, {}, {}, {}, {}
+
+    def at(sheet, lst):
+        return [(index[sheet], c, r) for c, r in lst]
     for sheet, where in placed.items():
         for key, spots in where.items():
-            cell[key] = [(index[sheet], c, r) for c, r in spots]
+            cell[key] = at(sheet, spots)
+        for key, times in getattr(where, "ms", {}).items():
+            ms[key] = times
+        for key, named in getattr(where, "actions", {}).items():
+            acts[key] = OrderedDict((name, at(sheet, lst)) for name, lst in named.items())
     for sheet, where in (vplaced or {}).items():
         for key, spots in where.items():
-            vcell[key] = [(index[sheet], c, r) for c, r in spots]
+            vcell[key] = at(sheet, spots)
+        for key, per in getattr(where, "frames_of", {}).items():
+            if any(per):
+                vframes[key] = [at(sheet, lst) for lst in per]
+        for key, per in getattr(where, "actions_of", {}).items():
+            if any(per):
+                vacts[key] = [OrderedDict((name, at(sheet, lst)) for name, lst in named.items())
+                              for named in per]
     coverage = OrderedDict()
     for t in tiles:
         done, total = coverage.get(t.kind, (0, 0))
         coverage[t.kind] = (done + (t.key in cell), total + 1)
 
     def spots(lst):
-        return ", ".join("[%d, %d, %d]" % f for f in lst)
+        return "[%s]" % ", ".join("[%d, %d, %d]" % f for f in lst)
+
+    def named(d):
+        return "{%s}" % ", ".join("%s: %s" % (json.dumps(n), spots(lst)) for n, lst in d.items())
+
+    def block(name, rows, last=False):
+        return ['"%s": {' % name, ",\n".join(rows), "}" if last else "},"]
+    order = [t.key for t in tiles]
     lines = ["{", '"tile_size": %d,' % TILE, '"sheets": %s,' % json.dumps(sheets),
              '"shadows": true,',
-             '"coverage": %s,' % json.dumps({k: list(v) for k, v in coverage.items()}),
-             '"tiles": {']
-    lines.append(",\n".join("%s: [%d, %d, %d]" % ((json.dumps(t.key),) + cell[t.key][0])
-                            for t in tiles if t.key in cell))
-    lines.append("},")
-    lines.append('"frames": {')
-    lines.append(",\n".join("%s: [%s]" % (json.dumps(t.key), spots(cell[t.key][1:]))
-                            for t in tiles if t.key in cell and len(cell[t.key]) > 1))
-    lines.append("},")
-    lines.append('"variants": {')
-    lines.append(",\n".join("%s: [%s]" % (json.dumps(t.key), spots(vcell[t.key]))
-                            for t in tiles if t.key in vcell))
-    lines.append("}")
+             '"coverage": %s,' % json.dumps({k: list(v) for k, v in coverage.items()})]
+    lines += block("tiles", ["%s: [%d, %d, %d]" % ((json.dumps(k),) + cell[k][0]) for k in order if k in cell])
+    lines += block("frames", ["%s: %s" % (json.dumps(k), spots(cell[k][1:]))
+                              for k in order if k in cell and len(cell[k]) > 1])
+    lines += block("frame_ms", ["%s: %s" % (json.dumps(k), json.dumps(ms[k])) for k in order if k in ms])
+    lines += block("actions", ["%s: %s" % (json.dumps(k), named(acts[k])) for k in order if acts.get(k)])
+    lines += block("variants", ["%s: %s" % (json.dumps(k), spots(vcell[k])) for k in order if k in vcell])
+    lines += block("variant_frames", ["%s: [%s]" % (json.dumps(k), ", ".join(spots(v) for v in vframes[k]))
+                                      for k in order if k in vframes])
+    lines += block("variant_actions", ["%s: [%s]" % (json.dumps(k), ", ".join(named(v) for v in vacts[k]))
+                                       for k in order if k in vacts], last=True)
     lines.append("}")
     return "\n".join(lines) + "\n", coverage
+
+
+def contract_problems(doc, sheet_rows=None):
+    """What in a parsed map.json breaks the client contract (spec R11):
+    frame times not one per frame, actions that are unknown or empty,
+    variant frames or actions not aligned with the tile's variants, a
+    variant whose frames do not match the tile's frame times, cells off
+    their sheet (`sheet_rows`: {sheet index: rows}, when known)."""
+    out = []
+    tiles, frames = doc.get("tiles", {}), doc.get("frames", {})
+    variants, times_of = doc.get("variants", {}), doc.get("frame_ms", {})
+
+    def cells_ok(where, lst):
+        for f in lst:
+            if (not isinstance(f, list) or len(f) != 3 or not 0 <= f[0] < len(doc.get("sheets", []))
+                    or not 0 <= f[1] < COLUMNS or f[2] < 0
+                    or (sheet_rows is not None and f[2] >= sheet_rows.get(f[0], 0))):
+                out.append("%s: %r is not a cell of a sheet" % (where, f))
+                return
+
+    def actions_ok(where, named):
+        if not isinstance(named, dict):
+            out.append("%s is not a set of actions" % where)
+            return
+        for name, lst in named.items():
+            if name not in anim.ACTIONS:
+                out.append("%s has an action %r, which is not one of %s" % (where, name, ", ".join(anim.ACTIONS)))
+            elif not lst:
+                out.append("%s: %s has no frames" % (where, name))
+            else:
+                cells_ok("%s %s" % (where, name), lst)
+    for key, times in times_of.items():
+        n = 1 + len(frames.get(key, []))
+        if key not in tiles:
+            out.append("frame_ms of %r, which is not a tile" % key)
+        elif len(times) != n:
+            out.append("frame_ms of %r has %d times for %d frames" % (key, len(times), n))
+        elif any(not isinstance(t, int) or t <= 0 for t in times):
+            out.append("frame_ms of %r has a time that is not a positive whole number" % key)
+    for key, named in doc.get("actions", {}).items():
+        if key not in tiles:
+            out.append("actions of %r, which is not a tile" % key)
+        actions_ok("actions of %r" % key, named)
+    for key, per in doc.get("variant_frames", {}).items():
+        if len(per) != len(variants.get(key, [])):
+            out.append("variant_frames of %r has %d lists for %d variants"
+                       % (key, len(per), len(variants.get(key, []))))
+            continue
+        for i, lst in enumerate(per):
+            if lst and key in times_of and len(lst) != len(frames.get(key, [])):
+                out.append("variant %d of %r has %d frames after its first, the tile %d"
+                           % (i, key, len(lst), len(frames.get(key, []))))
+            cells_ok("variant_frames of %r" % key, lst)
+    for key, per in doc.get("variant_actions", {}).items():
+        if len(per) != len(variants.get(key, [])):
+            out.append("variant_actions of %r has %d sets for %d variants"
+                       % (key, len(per), len(variants.get(key, []))))
+            continue
+        for i, named in enumerate(per):
+            actions_ok("variant %d actions of %r" % (i, key), named)
+    for key, lst in list(frames.items()) + list(variants.items()):
+        cells_ok(key, lst)
+    return out
 
 
 # --- rules -------------------------------------------------------------------
@@ -356,7 +524,59 @@ def generate(tiles, modules=None):
         problems += palette_problems(sheet + ".png (generated)", w, px)
     text, coverage = render(tiles, placed, vplaced)
     problems += picture_problems(tiles, drawn)
+    problems += animation_problems(tiles, drawn, read_exempt() if modules is None else set())
+    rows = {i: images[s][1] // TILE for i, s in enumerate(sorted(placed))}
+    problems += contract_problems(json.loads(text), rows)
     return images, placed, drawn, variants, text, coverage, problems
+
+
+def read_exempt(path=EXEMPT):
+    """The monsters (by monster_base) let off the animation rules for now."""
+    out = set()
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("# "):
+                out.add(line)
+    return out
+
+
+def animation_problems(tiles, drawn, exempt=frozenset()):
+    """A hero, or a monster not in `exempt`, without its idle frames and
+    times or a full action set (anim.RULES); an exempt name that is not
+    a monster, or that is drawn to the rules and can leave the list."""
+    out, seen = [], {}
+    bases = {monster_base(t) for t in tiles if t.kind == "monster"}
+    for name in sorted(exempt - bases):
+        out.append("%s is exempt from the animation rules but is not a monster" % name)
+
+    def count(what, n, key):
+        lo, hi = anim.RULES[what]
+        if not lo <= n <= hi:
+            want = str(lo) if lo == hi else "%d to %d" % (lo, hi)
+            return ["%s: %s has %d frames, not %s" % (key, what, n, want)]
+        return []
+    for t in tiles:
+        if t.kind not in ("hero", "monster") or t.key not in drawn:
+            continue
+        look = drawn[t.key]
+        acts = getattr(look, "actions", {}) or {}
+        own = count("idle", len(look), t.key)
+        if getattr(look, "ms", None) is None:
+            own.append("%s: its idle has no frame times" % t.key)
+        for name in anim.ACTIONS:
+            if name not in acts:
+                own.append("%s has no %s frames" % (t.key, name))
+            else:
+                own += count(name, len(acts[name]), t.key)
+        base = monster_base(t)
+        if t.kind == "monster" and base in exempt:
+            seen[base] = seen.get(base, True) and not own
+            continue
+        out += own
+    for base in sorted(b for b, ok in seen.items() if ok):
+        out.append("%s is drawn to the animation rules: take it off %s" % (base, os.path.relpath(EXEMPT, ROOT)))
+    return out
 
 
 def print_coverage(coverage, floors):

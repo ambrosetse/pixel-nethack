@@ -14,13 +14,14 @@ LANTERN = os.path.join(HERE, "tilesets", "lantern")
 sys.path.insert(0, LANTERN)
 sys.path.insert(0, os.path.join(HERE, "tilesets"))
 
+import anim  # noqa: E402
 import cast  # noqa: E402
 import classes  # noqa: E402
 import creatures  # noqa: E402
 import early  # noqa: E402
 import lantern  # noqa: E402
 import monlist  # noqa: E402
-import outfits  # noqa: E402
+import people  # noqa: E402
 import palette  # noqa: E402
 from figure import breathe, colour_of, figure, paint  # noqa: E402
 from palette import c  # noqa: E402
@@ -37,9 +38,10 @@ def kind(name):
 
 TILES = lantern.nethack_tiles()
 SHEETS = {name: kind(name).sprites(TILES) for name in ("heroes", "monsters", "bestiary")}
+ANIMS = {k: anim.of(v) for k, v in SHEETS["heroes"].items()}
 ALL = {}
 for _drawn in SHEETS.values():
-    ALL.update(_drawn)
+    ALL.update({k: anim.of(v).frames for k, v in _drawn.items()})
 
 
 def first(key):
@@ -78,20 +80,48 @@ class MaterialGrids(unittest.TestCase):
 
 
 class Heroes(unittest.TestCase):
-    def test_every_role_and_gender_drawn_with_two_frames(self):
+    def test_every_role_and_gender_animated(self):
         heroes = [t for t in TILES if t.kind == "hero"]
         self.assertEqual(len(heroes), 26)
         for t in heroes:
-            frames = SHEETS["heroes"][t.key]
-            self.assertEqual(len(frames), 2, t.key)
-            self.assertNotEqual(frames[0].px, frames[1].px, t.key)
+            a = ANIMS[t.key]
+            self.assertEqual(len(a.frames), 4, t.key)
+            self.assertEqual(len(a.ms), 4, t.key)
+            self.assertEqual(len({tuple(f.px) for f in a.frames}), 4, "%s: every idle frame moves" % t.key)
+            for name in anim.ACTIONS:
+                lo, hi = anim.RULES[name]
+                self.assertTrue(lo <= len(a.actions[name]) <= hi, (t.key, name))
+            self.assertNotEqual(a.actions["attack"][0].px, a.frames[0].px, t.key)
+            self.assertNotEqual(a.actions["hurt"][0].px, a.frames[0].px, t.key)
+            self.assertEqual(len({tuple(f.px) for f in a.actions["death"]}), 3, t.key)
+
+    def test_heroes_fill_more_of_the_cell(self):
+        """Bigger than v0.6.0's 16 x 24 body, inside a human's box."""
+        import kit
+        for t in TILES:
+            if t.kind != "hero":
+                continue
+            s = ANIMS[t.key].frames[0]
+            x0, y0, x1, y1 = kit.extent(s)
+            self.assertGreaterEqual(y1 - y0, 26, t.key)
+            self.assertTrue(kit.fits(s, 2) or y1 - y0 <= 31, t.key)
+            self.assertGreater(len(s.opaque()), 260, t.key)
+
+    def test_the_dead_lie_on_the_ground(self):
+        import kit
+        for t in TILES:
+            if t.kind == "hero":
+                last = ANIMS[t.key].actions["death"][-1]
+                x0, y0, x1, y1 = kit.extent(last)
+                self.assertEqual(y1 - 1, kit.FOOT + 1, t.key)
+                self.assertGreater(x1 - x0, y1 - y0, "%s lies down" % t.key)
 
     def test_roles_and_genders_differ(self):
         pics = {first(t.key) for t in TILES if t.kind == "hero"}
         self.assertEqual(len(pics), 26, "every role and gender is a picture of its own")
 
     def test_stands_on_the_ground(self):
-        s = outfits.hero("valkyrie", "female")
+        s = people.hero_still("valkyrie", "female")
         self.assertEqual(max(y for _, y in s.opaque()), creatures.FOOT + 1, "feet on the ground line, outlined")
 
 
@@ -141,7 +171,7 @@ class ClassPlans(unittest.TestCase):
 
     def test_size_reads(self):
         """Bigger NetHack sizes cover more of the tile, and the biggest
-        monsters more than a hero."""
+        monsters more than a human."""
         mons = monlist.by_tile_key(TILES)
         area = {}
         for key, mon in mons.items():
@@ -150,9 +180,11 @@ class ClassPlans(unittest.TestCase):
         means = [sum(v) / len(v) for _, v in sorted(area.items())]
         self.assertEqual(means, sorted(means), "mean area rises with size")
         self.assertGreater(means[-1], means[2] * 1.4, "gigantic reads well above human size")
-        hero = len(ALL["valkyrie,female"][0].opaque())
+        human = len(ALL["watchman,male"][0].opaque())
         for name in ("giant", "mastodon", "mumak", "red dragon", "umber hulk", "kraken", "titan"):
-            self.assertGreater(len(ALL[name + ",male"][0].opaque()), hero * 1.2, name)
+            self.assertGreater(len(ALL[name + ",male"][0].opaque()), human * 1.2, name)
+        hero = len(ALL["valkyrie,female"][0].opaque())
+        self.assertGreater(hero, human, "a hero fills more of the cell than a human monster not yet redrawn")
 
     def test_own_bodies(self):
         """Monsters of different classes do not wear one silhouette."""

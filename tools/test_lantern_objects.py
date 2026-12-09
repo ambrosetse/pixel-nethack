@@ -60,7 +60,8 @@ class Wares(unittest.TestCase):
         import palette
         seen = {wares.LEGEND[ch] if isinstance(wares.LEGEND[ch], int) else palette.c(*wares.LEGEND[ch])
                 for ch in wares.LEGEND}
-        self.assertEqual(seen, set(range(len(palette.COLOURS))), "every palette colour has a character")
+        first = {i for name in palette.RAMPS if name not in palette.KIT for i in palette.ramp(name)}
+        self.assertEqual(seen, first, "every colour of the first ramps has a character")
 
     def test_place_stands_on_the_ground_centred(self):
         s = wares.grid(["0123", "4560"])

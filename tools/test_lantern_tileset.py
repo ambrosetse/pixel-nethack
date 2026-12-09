@@ -54,7 +54,7 @@ def lum(index):
 
 class Palette(unittest.TestCase):
     def test_size_and_ramps(self):
-        self.assertTrue(40 <= len(palette.COLOURS) <= 56, len(palette.COLOURS))
+        self.assertTrue(40 <= len(palette.COLOURS) <= 128, len(palette.COLOURS))
         self.assertEqual(len(set(palette.COLOURS)), len(palette.COLOURS), "no colour twice")
         for name in palette.RAMPS:
             levels = ramp(name)

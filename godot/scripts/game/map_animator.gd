@@ -726,9 +726,15 @@ func _step(t: float, s: Sprite2D, from: Vector2, to: Vector2, bounce: bool, walk
 		_show_frame(s, 1 if absf(t - 0.5) < STEP_FRAME_SHARE * 0.5 else 0)
 
 
+## The composed hero a stand-in sprite draws, or null for any other sprite.
+## (get_meta() with a default still reports a missing key as an error.)
+func _look_of(s: Sprite2D) -> PaperdollLook:
+	return s.get_meta("look") if s.has_meta("look") else null
+
+
 ## Show frame `frame` of the sprite's tile (nothing to do for a still tile).
 func _show_frame(s: Sprite2D, frame: int) -> void:
-	var composed: PaperdollLook = s.get_meta("look", null)
+	var composed := _look_of(s)
 	if composed != null:
 		s.texture = composed.texture
 		s.region_rect = Rect2(composed.region("idle", frame))
@@ -746,7 +752,7 @@ func _show_frame(s: Sprite2D, frame: int) -> void:
 
 ## How many `action` frames the sprite's tile has: 0 for none.
 func _action_frames(s: Sprite2D, action: String) -> int:
-	var composed: PaperdollLook = s.get_meta("look", null)
+	var composed := _look_of(s)
 	if composed != null:
 		return composed.count(action)
 	var tile: int = s.get_meta("tile", -1)
@@ -755,7 +761,7 @@ func _action_frames(s: Sprite2D, action: String) -> int:
 
 ## Show frame `i` of the sprite's tile's `action` frames.
 func _show_action(s: Sprite2D, action: String, i: int) -> void:
-	var composed: PaperdollLook = s.get_meta("look", null)
+	var composed := _look_of(s)
 	if composed != null:
 		s.texture = composed.texture
 		s.region_rect = Rect2(composed.region(action, i))
@@ -773,7 +779,7 @@ func _show_action(s: Sprite2D, action: String, i: int) -> void:
 func _show_base(s: Sprite2D) -> void:
 	if not is_instance_valid(s):
 		return
-	var composed: PaperdollLook = s.get_meta("look", null)
+	var composed := _look_of(s)
 	if composed != null:
 		_show_frame(s, 0)
 		return

@@ -1,83 +1,103 @@
-"""The creature preview, docs/images/lantern_monsters.png, at 2x: every
-hero role (male above, female below), then a hero beside the biggest
-monsters (SIZE_ROW) to show size reads, then the hand-drawn early monsters, then one monster of each class the class plans draw, each
-standing on a lit room floor (each cell the variant its position picks)
-inside a wall, with a soft shadow at its feet as the client drops one.
+"""The monster previews, at 2x, each monster on a lit room floor (each cell
+the variant its position picks) inside a wall, with the soft shadow the
+client drops at its feet:
+
+  docs/images/lantern_monsters.png       a hero beside the biggest monsters
+                                         (SIZE_ROW), then every monster drawn
+                                         one by one followed by its variants,
+                                         then one monster of each class the
+                                         class plans draw
+  docs/images/lantern_monsters_anim.png  animated (APNG): two rows of monsters
+                                         (ANIM_ROWS) in step through idle,
+                                         walk, attack, hurt and death
 """
 
-from palette import COLOURS, ramp_of, rgba, shift
-from sprite import TILE, hashi
+from palette import ramp_of, rgba, shift
+from sprite import TILE
 
+import apng
 import cast
 import monlist
 import pixelscale
 
-SCALE = 2
-COLS = 13
+COLS = 15
 SIZE_ROW = ["valkyrie,female", "giant,male", "mastodon,male", "red dragon,male", "umber hulk,male",
-            "kraken,male", "giant eel,male", "titan,male", "newt,male"]
+            "kraken,male", "titan,male", "horse,male", "dog,male", "gnome,male", "newt,male"]
+ANIM_ROWS = [
+    ["newt,male", "jackal,male", "giant ant,male", "killer bee,male", "floating eye,male", "acid blob,male",
+     "red mold,male", "gnome,male", "dwarf,male", "hill orc,male", "horse,male", "white unicorn,male",
+     "watchman,male", "Oracle,female"],
+    ["kobold shaman,male", "snake,male", "bat,male", "yellow light,male", "housecat,male", "forest centaur,male",
+     "soldier,male", "wood nymph,female", "owlbear,male", "red dragon,male", "lich,male", "xorn,male",
+     "purple worm,male", "titan,male"],
+]
+
+# The animated preview's script: (what, frame index, ms); idle frames take
+# their tile's own times when ms is None.
+SCRIPT = ([("idle", i, None) for i in range(4)] * 2
+          + [("walk", i, 140) for i in range(8)]
+          + [("idle", 0, 240), ("attack", 0, 260), ("attack", 1, 320), ("idle", 0, 260),
+             ("hurt", 0, 360), ("idle", 0, 300),
+             ("death", 0, 280), ("death", 1, 280), ("death", 2, 1100), ("idle", 0, 400)])
 
 
-def _pick(tiles, drawn):
-    """[[key, ...] per row] in preview order."""
-    heroes = [t for t in tiles if t.kind == "hero"]
-    male = [t.key for t in heroes if t.name.endswith(",male")]
-    female = [t.key for t in heroes if t.name.endswith(",female")]
-    early = [t.key for t in tiles if t.kind == "monster" and t.name.endswith(",male")
-             and cast.owner(t) == "monsters"]
+def _rows(tiles, drawn, variants):
+    """[[packed picture, ...] per row] in preview order."""
+    hand, classes, seen = [], [], set()
     mons = monlist.by_tile_key(tiles)
-    classes, seen = [], set()
     for t in tiles:
-        mon = mons.get(t.key)
-        if mon is None or t.kind != "monster" or not t.name.endswith(",male") or cast.owner(t) != "bestiary":
+        if t.kind != "monster" or ",female" in t.key:
             continue
-        if mon.cls not in seen:
+        if cast.owner(t) == "monsters":
+            hand.append([drawn[t.key][0]] + [list(v) for v in variants.get(t.key, [])])
+            continue
+        mon = mons.get(t.key)
+        if mon is not None and mon.cls not in seen:
             seen.add(mon.cls)
-            classes.append(t.key)
-    rows = [male[:COLS], female[:COLS], SIZE_ROW]
-    for group in (early, classes):
-        for i in range(0, len(group), COLS):
-            rows.append(group[i:i + COLS])
-    return [[k for k in r if k in drawn] for r in rows]
+            classes.append(drawn[t.key][0])
+    rows = [[drawn[k][0] for k in SIZE_ROW if k in drawn]]
+    row = []
+    for group in hand:
+        if len(row) + len(group) > COLS:
+            rows.append(row)
+            row = []
+        row += group
+    if row:
+        rows.append(row)
+    for i in range(0, len(classes), COLS):
+        rows.append(classes[i:i + COLS])
+    return rows
 
 
 def write(path, tiles, drawn, variants):
-    rows = _pick(tiles, drawn)
-    w, h = COLS + 2, len(rows) + 2
-    floor_key = "floor of a room"
-    floors = [drawn[floor_key][0]] + variants.get(floor_key, [])
-    wall = drawn["main walls horizontal"][0]
-    side = drawn["main walls vertical"][0]
-    W, H = w * TILE * SCALE, h * TILE * SCALE
-    out = [0] * (W * H)
+    import hero_preview
+    rows = _rows(tiles, drawn, variants)
+    room = hero_preview.Room(drawn, variants, COLS, len(rows))
+    cells = {(x, y): px for y, r in enumerate(rows) for x, px in enumerate(r)}
+    pixelscale.write_png(path, room.W, room.H, room.image(cells))
 
-    def put(cx, cy, px):
-        for ty in range(TILE):
-            for tx in range(TILE):
-                p = px[ty * TILE + tx]
-                if not p & 255:
-                    continue
-                for sy in range(SCALE):
-                    base = ((cy * TILE + ty) * SCALE + sy) * W + (cx * TILE + tx) * SCALE
-                    for sx in range(SCALE):
-                        out[base + sx] = p
-    by_packed = {rgba(i): i for i in range(len(COLOURS))}
 
-    for cy in range(h):
-        for cx in range(w):
-            if cy in (0, h - 1):
-                put(cx, cy, wall)
-            elif cx in (0, w - 1):
-                put(cx, cy, side)
-            else:
-                px = list(floors[hashi(cx, cy, 1) % len(floors)])
-                y = cy - 1
-                if y < len(rows) and cx - 1 < len(rows[y]):
-                    sprite = drawn[rows[y][cx - 1]][0]
-                    px = _shadow(px, sprite, by_packed)
-                    px = [s if s & 255 else f for s, f in zip(sprite, px)]
-                put(cx, cy, px)
-    pixelscale.write_png(path, W, H, out)
+def picture(look, what, n):
+    """Frame n of `what` ("idle" or an action) of a drawn Look; actions loop,
+    a missing one shows the still."""
+    if what == "idle":
+        return look[n % len(look)]
+    frames = look.actions.get(what) or [look[0]]
+    return frames[n % len(frames)] if what == "walk" else frames[min(n, len(frames) - 1)]
+
+
+def write_anim(path, tiles, drawn, variants):
+    import hero_preview
+    rows = [[k for k in r if k in drawn] for r in ANIM_ROWS]
+    room = hero_preview.Room(drawn, variants, max(len(r) for r in rows), len(rows))
+    frames = []
+    first = drawn[rows[0][0]]
+    for what, n, ms in SCRIPT:
+        cells = {(x, y): picture(drawn[k], what, n) for y, r in enumerate(rows) for x, k in enumerate(r)}
+        if ms is None:
+            ms = first.ms[n] if first.ms else 400
+        frames.append((room.image(cells), ms))
+    apng.write(path, room.W, room.H, frames)
 
 
 def _shadow(floor, sprite, by_packed):
@@ -100,4 +120,3 @@ def _shadow(floor, sprite, by_packed):
                 if v is not None and ramp_of(v)[1] > 0:
                     out[i] = rgba(shift(v, -2))
     return out
-

@@ -102,6 +102,20 @@ def scaled(rows, f):
                     for x in range(nw)) for y in range(nh)]
 
 
+def stretched(rows, fx, fy):
+    """Grid `rows` drawn `fx` times wider and `fy` times taller (each new
+    cell the letter under its centre): a bulkier body of the same
+    drawing."""
+    if fx == 1 and fy == 1:
+        return rows
+    h = len(rows)
+    w = max(len(r) for r in rows)
+    rows = [r.ljust(w, ".") for r in rows]
+    nw, nh = int(w * fx + 0.5), int(h * fy + 0.5)
+    return ["".join(rows[min(h - 1, int((y + 0.5) / fy))][min(w - 1, int((x + 0.5) / fx))]
+                    for x in range(nw)) for y in range(nh)]
+
+
 def breathe(s, hip):
     """The breath frame: every pixel above row `hip` one row lower."""
     out = Sprite(s.w, s.h)
@@ -127,3 +141,15 @@ def figure(layers, mats, hip=None, frame=0, lit=True):
     if frame and hip is not None:
         s = breathe(s, hip)
     return outline(s, lit=lit)
+
+
+def body(layers, mats, hip=None, gait="upright"):
+    """`layers` as figure() takes them, drawn as a kit material map and
+    handed back as a motion.Body: lit by the kit, posed for every frame."""
+    from kit import Mat
+    from motion import Body, paint as mpaint
+    m = Mat()
+    for layer in layers:
+        rows, x, y = layer[:3]
+        mpaint(m, rows, x, y, layer[3] if len(layer) > 3 else False)
+    return Body(m, mats, hip=hip, gait=gait)

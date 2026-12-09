@@ -4,7 +4,7 @@ client drops under an object:
   docs/images/lantern_objects.png       the objects drawn to the v0.7.0
                                         standard: the common kit, food,
                                         gold and gems, every appearance of
-                                        the shuffled families, then a few
+                                        the shuffled families, then some
                                         objects each followed by its variants
   docs/images/lantern_objects_anim.png  the rows of it that move, animated
                                         (APNG): gold, gems, wands, rings,
@@ -31,14 +31,18 @@ ROWS = [
     ["gold piece", "white / diamond", "red / ruby", "orange / jacinth", "yellow / citrine", "green / emerald",
      "blue / sapphire", "violet / amethyst", "black / black opal", "yellowish brown / topaz",
      "gray / luckstone", "rock", "boulder", "statue"],
+    ["wooden shield", "blue and green shield", "polished silver shield", "plumed helmet", "fedora",
+     "conical hat", "old gloves", "riding gloves", "hooded cloak", "robe", "opera cloak", "Hawaiian shirt",
+     "leather jacket", "tinning kit"],
 ]
 
-FAMILIES = ("potion", "ring", "wand", "amulet", "scroll")
+FAMILIES = ("potion", "ring", "wand", "amulet", "scroll", "spellbook")
 
-# Objects shown with their variants, three cells each.
-WITH_VARIANTS = ["long sword", "plate mail", "chest", "apple", "food ration", "gold piece", "red / ruby",
-                 "ruby / gain ability", "wooden / adornment", "oak / nothing", "circular / amulet of ESP",
-                 "ZELGO MER / enchant armor"]
+# Objects shown with their variants, each followed by all of its own.
+WITH_VARIANTS = ["long sword", "plate mail", "chest", "apple", "food ration", "egg", "gold piece",
+                 "red / ruby", "ruby / gain ability", "wooden / adornment", "oak / nothing",
+                 "circular / amulet of ESP", "ZELGO MER / enchant armor", "wooden shield", "fedora",
+                 "old gloves", "hooded cloak", "bag / sack"]
 
 
 def _find(tiles, start):
@@ -51,7 +55,7 @@ def _find(tiles, start):
     raise KeyError(start)
 
 
-def layout(tiles):
+def layout(tiles, variants):
     """[[(key, variant), ...] per row]: variant 0 is the tile itself."""
     rows = [[(_find(tiles, k), 0) for k in r] for r in ROWS]
     for oclass in FAMILIES:
@@ -62,12 +66,15 @@ def layout(tiles):
                 seen.add(a)
                 keys.append((t.key, 0))
         rows += [keys[i:i + COLS] for i in range(0, len(keys), COLS)]
-    cells = []
+    row = []
     for k in WITH_VARIANTS:
         key = _find(tiles, k)
-        cells += [(key, 0), (key, 1), (key, 2)]
-    per = (COLS // 3) * 3
-    rows += [cells[i:i + per] for i in range(0, len(cells), per)]
+        group = [(key, v) for v in range(1 + len(variants.get(key, [])))]
+        if len(row) + len(group) > COLS:
+            rows.append(row)
+            row = []
+        row += group
+    rows.append(row)
     return rows
 
 
@@ -81,7 +88,7 @@ def _pic(drawn, variants, key, v, frame=0):
 
 
 def write(path, tiles, drawn, variants):
-    rows = layout(tiles)
+    rows = layout(tiles, variants)
     room = Room(drawn, variants, COLS, len(rows))
     cells = {(x, y): _pic(drawn, variants, k, v) for y, r in enumerate(rows) for x, (k, v) in enumerate(r)}
     pixelscale.write_png(path, room.W, room.H, room.image(cells))
@@ -93,7 +100,7 @@ STEPS, STEP_MS = 20, 110
 def write_anim(path, tiles, drawn, variants):
     """Each animated object holds its still and plays its three short
     frames once in the loop, at a step of its own."""
-    rows = [r for r in layout(tiles) if any(len(drawn[k]) > 1 for k, v in r)]
+    rows = [r for r in layout(tiles, variants) if any(len(drawn[k]) > 1 for k, v in r)]
     room = Room(drawn, variants, COLS, len(rows))
     frames = []
     for step in range(STEPS):

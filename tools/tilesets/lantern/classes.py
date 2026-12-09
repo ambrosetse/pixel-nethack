@@ -12,6 +12,7 @@ would otherwise share another's pixels.
 """
 
 import beasts  # noqa: F401  registers the bodies with creatures.py
+import kit
 from creatures import draw
 from outfits import (AXE, BEARD, BOW, BRAID, CAPE, CLUB, DAGGER, FEDORA, FLOWERS, FUR_TRIM,
                      GREAT_HELM, HEADBAND, HOLY, HOOD, HORNED, KATANA, KITE_SHIELD, LANCE,
@@ -20,7 +21,6 @@ from outfits import (AXE, BEARD, BOW, BRAID, CAPE, CLUB, DAGGER, FEDORA, FLOWERS
                      dress)
 from early import (CAPELET, FEATHERS, MOUSTACHE, PLUME_HELM, SCIMITAR, SHORT_CLUB, SMALL_AXE,
                    SMALL_CROWN, SMALL_STAFF, WATCH_HELM, WATCH_SPEAR)
-from palette import ramp_of, shift
 from sprite import hashi
 
 # --- NetHack's colours in the palette ------------------------------------------
@@ -79,24 +79,27 @@ def markings(n, pattern=None):
     if not n:
         return None
 
-    def finish(s, ox, oy):
-        for (x, y) in sorted(s.opaque()):
-            v = s.get(x, y)
+    def finish(m, ox, oy):
+        for i, v in enumerate(m.cells):
+            if v is None or v[0] in ("ink", "white", "eye"):
+                continue
+            x, y = i % m.w, i // m.w
             if hashi(x // (1 + n % 2), y // (1 + n // 2 % 2), n, 77) % (3 + n % 3) == 0:
-                s.set(x, y, shift(v, -1 if ramp_of(v)[1] > 1 else 1))
+                m.cells[i] = (v[0], v[1] - 1 if hashi(x, y, n) % 2 else v[1] + 1)
     return finish
 
 
 # How much larger a body is drawn for each NetHack size (MZ_TINY..MZ_GIGANTIC),
-# as far as the tile allows, so a huge monster reads as huge beside a hero.
-SIZE_SCALE = {0: 1.0, 1: 1.0, 2: 1.0, 3: 1.2, 4: 1.45, 5: 1.7}
+# as far as its box (kit.BOX) allows, so a huge monster reads as huge beside a
+# hero; a drawing larger than its size's box is drawn smaller.
+SIZE_SCALE = {0: 1.0, 1: 1.0, 2: 1.0, 3: 1.25, 4: 1.6, 5: 2.0}
 _size = [2]     # the size of the monster draw_monster is drawing
 
 
 def creature(name, m, frame, bump, extra=(), scale=None, **kw):
     if scale is None:
         scale = SIZE_SCALE[_size[0]]
-    return draw(name, m, frame, extra, finish=markings(bump), scale=scale, **kw)
+    return draw(name, m, frame, extra, finish=markings(bump), scale=scale, box=kit.BOX[_size[0]], size=_size[0], **kw)
 
 
 # --- feature grids --------------------------------------------------------------
@@ -1213,14 +1216,28 @@ def plan_for(mon):
     return PLANS[mon.cls]
 
 
-def draw_monster(mon, frame, bump=0):
+def body_of(mon, bump=0):
+    """Monster `mon`'s motion.Body from its class plan."""
     _size[0] = mon.size
     try:
-        return PLANS[mon.cls](mon, frame, bump)
+        return PLANS[mon.cls](mon, 0, bump)
     finally:
         _size[0] = 2
 
 
+def draw_monster(mon, frame, bump=0):
+    """Frame `frame` of the monster's idle, a Sprite (0 its still)."""
+    return body_of(mon, bump).frame(frame)
+
+
+def anim_monster(mon, bump=0):
+    return body_of(mon, bump).anim()
+
+
+def invisible_body():
+    return draw("invisible", {"accent": ("stone", 5)})
+
+
 def draw_invisible(frame):
-    return draw("invisible", {"accent": ("stone", 5)}, frame)
+    return invisible_body().frame(frame)
 

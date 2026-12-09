@@ -168,7 +168,7 @@ falls back to NetHack's.
 
 ![Lantern terrain: walls of every style and orientation, floors and corridors with their variants, doors, stairs, furniture, water, lava and traps](images/lantern_terrain.png)
 
-![Lantern: the hero of every role, male and female, then the monsters](images/lantern_monsters.png)
+![Lantern monsters: a hero beside the biggest monsters, every monster drawn one by one followed by its variants, then one monster of each class plan](images/lantern_monsters.png)
 
 ![Lantern objects: the common kit, food, gold and gems, every appearance of potions, rings, wands, amulets and scrolls, then objects with their variants](images/lantern_objects.png)
 
@@ -193,7 +193,8 @@ every variant of the others.
 
 `lantern_heroes_anim.png` (an APNG) plays every hero through idle, walk,
 attack, hurt and death; `lantern_heroes_frames.png` lays each hero's frames
-out in a row.
+out in a row. `lantern_monsters_anim.png` plays a row of monsters the
+same way.
 
 Frames: water and the Plane of Water's water, molten lava and the wall of
 lava, the fountain and every magical trap have 4; the fire trap 3; the
@@ -201,8 +202,10 @@ sink and every altar 2. That is every feature the terrain animator gives
 an effect to ([Animated terrain](#animated-terrain)), so the tileset test
 checks each has frames. Every hero has a 4-frame idle (a breath, a
 blink, a glance) with its frame times, and walk, attack, hurt and death
-frames under `"actions"`. Every monster has 2, its picture and a breath or
-step, which the map animator shows mid-step and while idling.
+frames under `"actions"`. So does every monster, posed by its gait: wings
+beat, slimes wobble, serpents ripple, floating things bob and rooted
+things pulse. The common monsters drawn one by one have 2 or 3 variants
+each (markings, coat, scars, gear), with frames and actions of their own.
 
 **The HD tilesets** are made by the build, not committed: SCons runs
 `tools/tilesets/pixelscale.py` (Scale2x / Scale3x, pure Python, one tile at

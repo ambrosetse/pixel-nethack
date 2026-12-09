@@ -1,0 +1,89 @@
+# The opaque area (pixels, outline included) of each tiny and small monster
+# tile in v0.6.0's Lantern set, from the v0.6.0 tag's sheets: what
+# test_lantern_creatures holds the redrawn monsters at least as big as
+# (spec R3). Fixed: v0.6.0 does not change.
+giant ant,male	172
+killer bee,male	133
+soldier ant,male	175
+fire ant,male	187
+queen bee,male	142
+acid blob,male	139
+quivering blob,male	199
+chickatrice,male	133
+cockatrice,male	141
+pyrolisk,male	160
+jackal,male	189
+fox,male	189
+coyote,male	211
+werejackal,male	189
+little dog,male	220
+winter wolf cub,male	189
+hell hound pup,male	202
+gas spore,male	212
+floating eye,male	207
+freezing sphere,male	212
+flaming sphere,male	212
+shocking sphere,male	212
+beholder,male	224
+kitten,male	148
+housecat,male	218
+lynx,male	224
+large cat,male	297
+gremlin,male	125
+hobbit,male	162
+manes,male	139
+homunculus,male	125
+imp,male	129
+quasit,male	125
+tengu,male	133
+kobold,male	172
+large kobold,male	187
+kobold leader,male	200
+kobold shaman,male	196
+leprechaun,male	163
+goblin,male	166
+rock piercer,male	196
+sewer rat,male	181
+giant rat,male	251
+rabid rat,male	181
+wererat,male	181
+rock mole,male	251
+woodchuck,male	251
+cave spider,male	155
+centipede,male	173
+scorpion,male	169
+grid bug,male	98
+xan,male	109
+yellow light,male	83
+black light,male	83
+bat,male	132
+giant bat,male	132
+raven,male	133
+vampire bat,male	132
+lichen,male	151
+brown mold,male	180
+yellow mold,male	198
+green mold,male	184
+red mold,male	192
+shrieker,male	172
+violet fungus,male	180
+gnome,male	160
+gnome leader,male	160
+gnomish wizard,male	185
+gnome ruler,male	160
+kobold mummy,male	179
+gnome mummy,male	178
+garter snake,male	189
+snake,male	189
+water moccasin,male	189
+monkey,male	156
+kobold zombie,male	172
+gnome zombie,male	160
+ghoul,male	284
+jellyfish,male	130
+piranha,male	161
+newt,male	108
+gecko,male	108
+iguana,male	178
+lizard,male	176
+chameleon,male	178

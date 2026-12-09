@@ -376,6 +376,8 @@ WEAPONS = {
     "staff": {"shaft": [(-8, 9, "wood", 1)], "orb": [(11, 2, "glow")]},
     "snake staff": {"shaft": [(-8, 10, "wood", 1)], "snake": [(1, 10, "accent2")]},
     "mace": {"shaft": [(-2, 5, "wood", 1), (6, 8, "metal", 3)], "cross": [(7, 2, "metal")]},
+    "spear": {"shaft": [(-6, 10, "wood", 1), (11, 14, "metal", 2), (15, 15, "metal", 1)],
+              "cross": [(11, 1, "metal")]},
     "lance": {"shaft": [(-5, 0, "wood", 2), (3, 13, "metal", 2), (14, 16, "metal", 1)],
               "cross": [(1, 2, "metal"), (2, 2, "metal")]},
 }

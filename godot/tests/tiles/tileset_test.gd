@@ -70,7 +70,7 @@ const LANTERN_APART := [["jackal,male", "werejackal,male"], ["coyote,male", "jac
 ## Tiles with animation frames in Lantern, and how many.
 const LANTERN_FRAMES := {"fountain": 4, "pool": 4, "water": 4, "molten lava": 4, "wall of lava": 4,
 		"sink": 2, "lawful altar": 2, "fire trap": 3, "magic trap": 4,
-		"archeologist,male": 4, "grid bug,female": 2, "floating eye,male": 2, "Cerberus,male": 2}
+		"archeologist,male": 4, "grid bug,female": 4, "floating eye,male": 4, "Cerberus,male": 4}
 ## The hero roles, as the tile names spell them.
 const ROLES := ["archeologist", "barbarian", "cave dweller", "healer", "knight", "monk", "cleric",
 		"ranger", "rogue", "samurai", "tourist", "valkyrie", "wizard"]
@@ -277,17 +277,21 @@ func _check_lantern() -> void:
 		if t.frame_count(i) < 2:
 			still += 1
 	_check(still == 0, "lantern: every hero and monster has frames (%d do not)" % still)
-	# Every hero has its frame times and a full action set in map.json.
+	# Every hero and monster has its frame times and a full action set in map.json.
 	var bare := 0
 	for i in _index("invisible monster, nogender") + 1:
 		var key: String = names[i]
-		if not key.contains(",") or not ROLES.has(key.split(",")[0]):
-			continue
 		var acts: Dictionary = info.get("actions", {}).get(key, {})
 		if info.get("frame_ms", {}).get(key, []).size() != 4 \
 				or not (acts.has("walk") and acts.has("attack") and acts.has("hurt") and acts.has("death")):
 			bare += 1
-	_check(bare == 0, "lantern: every hero has frame times and walk, attack, hurt and death (%d do not)" % bare)
+	_check(bare == 0, "lantern: every hero and monster has frame times and walk, attack, hurt and death (%d do not)"
+			% bare)
+	# The common monsters drawn one by one carry variants with their own frames.
+	for key in ["newt,male", "gnome,male", "dwarf,female", "watchman,male", "horse,male", "floating eye,male"]:
+		var i := _index(key)
+		_check(t.variant_count(i) >= 2 and t.frame_count(i, 1) == 4,
+				"lantern: %s has variants with frames of their own" % key)
 	for pair: Array in LANTERN_APART:
 		_check(not _same(_pixels(t, _index(pair[0])), _pixels(t, _index(pair[1]))),
 				"lantern: %s and %s are drawn apart" % pair)

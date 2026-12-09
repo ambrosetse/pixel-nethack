@@ -14,7 +14,7 @@ goes behind the body, as does any part given as (rows, x, y, "under");
 everything else over it, in order.
 """
 
-from figure import figure
+from figure import body, figure
 
 BX, BY = 8, 6           # where the 16 x 24 body grid sits on the tile
 HIP = BY + 16           # rows above it breathe
@@ -564,5 +564,6 @@ def hero(role, gender, frame=0):
 
 
 def dress(gender, gear, mats, frame=0):
-    """A person of `gender` in `gear` with materials `mats`."""
-    return figure(_layers(gender, gear), mats, hip=HIP, frame=frame)
+    """A person of `gender` in `gear` with materials `mats`, as a
+    motion.Body (`frame` is kept for the callers' sake)."""
+    return body(_layers(gender, gear), mats, hip=HIP)

@@ -48,15 +48,28 @@ How it is organized:
   outfits.py  the people drawn before the kit: a body per gender and the
               gear that dresses it, worn by the human monsters.
   creatures.py, beasts.py
-              hand-drawn creature bodies and their second frames.
-  early.py    the early monsters, hand-drawn one by one.
+              hand-drawn creature bodies, sized to the kit's boxes.
+  motion.py   Body: a kit material map with the gait that poses it
+              (legs, upright, float, wings, slime, serpent, rooted) into
+              idle, walk, attack, hurt and death frames.
+  menagerie.py  the common monsters drawn one by one (HAND), each with
+              its variants; drawn from:
+  critters.py the small creatures' grids, materials and variants;
+  folk.py     kobolds, gnomes, hobbits and goblins;
+  beasts4.py  dogs, cats, jackals and the horse family on one rig;
+  townsfolk.py  people-bodied monsters (watch, soldiers, shopkeepers,
+              priests, nymphs, dwarves, orcs) dressed from people.py.
+  early.py    small gear grids worn by the class plans.
   classes.py  the class plans: every other monster from its class's
               body in its NetHack colour, size and features.
+  herd.py     the class-planned monsters' animations, split over the
+              bestiary sheets.
   monlist.py  NetHack's monster facts, read from monsters.h.
   cast.py     which sheet draws which monster.
   preview.py  the terrain preview image (the preview command);
   object_preview.py   the objects: a still with variants, and their sparkle;
-  monster_preview.py  the heroes-and-monsters preview image;
+  monster_preview.py  the monster previews: a still with every variant,
+              and an animation;
   hero_preview.py     the heroes: a still, a frame sheet and an animation.
   apng.py     animated PNG writing and reading, pure Python.
   wares.py    shared by the object sheets: the character legend objects
@@ -101,8 +114,11 @@ from the generator's, or one missing or left over; a sheet without its
 Godot import file; a frame, action frame or variant that is not TILE x
 TILE or is blank; any pixel colour outside the palette, or alpha other
 than 0 or 255; variants for a tile the module does not draw; two
-different monsters drawn with the same pixels, variants included; objects
-that look alike in NetHack drawn or varied differently; any kind below
+different monsters drawn with the same pixels, variants included; two of
+the common monsters drawn one by one (cast.HAND) sharing a silhouette,
+variants included (silhouette_problems), or with a variant whose main
+colour is another monster of its class's NetHack colour
+(variant_colour_problems); objects that look alike in NetHack drawn or varied differently; any kind below
 its floor; a hero, or a monster not on actions_exempt.txt, without a
 4-frame idle with its times and a full action set within anim.RULES; a
 name on actions_exempt.txt that is not a monster or is already drawn to
@@ -127,6 +143,7 @@ OUT_DIR = os.path.join(ROOT, "godot", "tilesets", "lantern")
 MAP = os.path.join(OUT_DIR, "map.json")
 PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_terrain.png")
 MONSTER_PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_monsters.png")
+MONSTER_PREVIEW_ANIM = os.path.join(ROOT, "docs", "images", "lantern_monsters_anim.png")
 PREVIEW_OBJECTS = os.path.join(ROOT, "docs", "images", "lantern_objects.png")
 PREVIEW_OBJECTS_ANIM = os.path.join(ROOT, "docs", "images", "lantern_objects_anim.png")
 PREVIEW_HEROES = os.path.join(ROOT, "docs", "images", "lantern_heroes.png")
@@ -523,6 +540,128 @@ def picture_problems(tiles, drawn, variants=None):
     return out
 
 
+# Two pictures share a silhouette when their opaque masks differ in fewer
+# than SILHOUETTE_MIN pixels or SILHOUETTE_SHARE of their union (spec R4).
+SILHOUETTE_MIN = 10
+SILHOUETTE_SHARE = 0.08
+
+
+def mask(px):
+    """The opaque pixels of a packed picture, as a set of indices."""
+    return frozenset(i for i, p in enumerate(px) if p)
+
+
+def same_silhouette(a, b):
+    diff = len(a ^ b)
+    return diff < max(SILHOUETTE_MIN, SILHOUETTE_SHARE * len(a | b))
+
+
+def silhouette_problems(tiles, drawn, variants=None, names=None):
+    """Two of the common monsters drawn one by one (`names`, by
+    monster_base; cast.HAND by default) whose pictures, variants
+    included, share a silhouette (spec R4)."""
+    if names is None:
+        import cast
+        names = set(cast.HAND)
+    variants = variants or {}
+    pics = {}
+    for t in tiles:
+        base = monster_base(t)
+        if t.kind != "monster" or base not in names or t.key not in drawn or base in pics:
+            continue
+        pics[base] = [mask(drawn[t.key][0])] + [mask(v) for v in variants.get(t.key, [])]
+    out = []
+    order = sorted(pics)
+    for i, a in enumerate(order):
+        for b in order[i + 1:]:
+            if any(same_silhouette(x, y) for x in pics[a] for y in pics[b]):
+                out.append("%s and %s share a silhouette" % (a, b))
+    return out
+
+
+# Which NetHack colour a kit ramp reads as, by the level its pixels sit
+# at: [(lowest level, CLR_...), ...], the last that applies.
+RAMP_COLOUR = {
+    "umber": [(0, "CLR_BROWN")], "leather": [(0, "CLR_BROWN")],
+    "brass": [(0, "CLR_BROWN"), (3, "CLR_YELLOW")], "saffron": [(0, "CLR_ORANGE")],
+    "crimson": [(0, "CLR_RED")], "azure": [(0, "CLR_BLUE"), (5, "CLR_CYAN")], "forest": [(0, "CLR_GREEN")],
+    "violet": [(0, "CLR_MAGENTA")], "linen": [(0, "CLR_BLACK"), (2, "CLR_GRAY"), (4, "CLR_WHITE")],
+    "ash": [(0, "CLR_BLACK"), (4, "CLR_GRAY")], "steel": [(0, "CLR_BLACK"), (2, "CLR_GRAY"), (5, "CLR_WHITE")],
+}
+
+
+def colour_name(px):
+    """The NetHack colour (CLR_...) a picture reads as: the ramp most of
+    its pixels are in and the level they sit at (RAMP_COLOUR); None for a
+    picture of skin, ink and white only."""
+    levels = {}
+    for p in px:
+        if p & 255:
+            of = _ramp_by_rgb().get((p >> 24 & 255, p >> 16 & 255, p >> 8 & 255))
+            if of and of[0] in RAMP_COLOUR:
+                levels.setdefault(of[0], []).append(of[1])
+    if not levels:
+        return None
+    ramp, ls = max(levels.items(), key=lambda kv: len(kv[1]))
+    level = sorted(ls)[len(ls) // 2]
+    return [name for lo, name in RAMP_COLOUR[ramp] if level >= lo][-1]
+
+
+_RAMPS_BY_RGB = {}
+
+
+def _ramp_by_rgb():
+    if not _RAMPS_BY_RGB:
+        for i, col in enumerate(palette.COLOURS):
+            _RAMPS_BY_RGB[col] = palette.ramp_of(i)
+    return _RAMPS_BY_RGB
+
+
+# NetHack colours that read as one family on a 32 px sprite.
+_FAMILY = {"CLR_BRIGHT_GREEN": "CLR_GREEN", "CLR_BRIGHT_BLUE": "CLR_BLUE", "CLR_BRIGHT_MAGENTA": "CLR_MAGENTA",
+           "CLR_BRIGHT_CYAN": "CLR_CYAN", "NO_COLOR": "CLR_GRAY"}
+
+
+def variant_colour_problems(tiles, drawn, variants, names=None):
+    """A variant of a common monster (`names`; cast.HAND by default) whose
+    main colour moves off its NetHack colour to that of another monster
+    of its class, so it could pass for that one (spec R10b): a white pony
+    for the white unicorn. Only a monster whose picture reads as its own
+    NetHack colour is held to it (a clothed person reads as the clothes)."""
+    import classes
+    import monlist
+    if names is None:
+        import cast
+        names = set(cast.HAND)
+    mons = monlist.by_tile_key(tiles)
+
+    def family(colour):
+        colour = classes.ALIAS.get(colour, colour)
+        return _FAMILY.get(colour, colour)
+    by_class = {}
+    for m in mons.values():
+        if not (m.has("M2_NOPOLY") or m.has("M2_PNAME")):  # quest people and named uniques
+            by_class.setdefault(m.cls, {}).setdefault(family(m.color), set()).add(m.name)
+    out, seen = [], set()
+    for t in tiles:
+        base = monster_base(t)
+        if t.kind != "monster" or base not in names or t.key not in variants or base in seen:
+            continue
+        seen.add(base)
+        mon = mons[t.key]
+        own = colour_name(drawn[t.key][0])
+        if own != family(mon.color):
+            continue
+        for i, v in enumerate(variants[t.key]):
+            colour = colour_name(v)
+            if colour == own:
+                continue
+            others = by_class.get(mon.cls, {}).get(colour, set()) - {mon.name}
+            if others:
+                out.append("%s variant %d reads as %s, the colour of %s" % (base, i + 1, colour, sorted(others)[0]))
+    return out
+
+
 def palette_problems(name, w, px):
     """The first pixel of a sheet outside the palette (or half transparent)."""
     for i, p in enumerate(px):
@@ -576,6 +715,8 @@ def generate(tiles, modules=None):
         problems += palette_problems(sheet + ".png (generated)", w, px)
     text, coverage = render(tiles, placed, vplaced)
     problems += picture_problems(tiles, drawn, variants)
+    problems += silhouette_problems(tiles, drawn, variants, None if modules is None else set())
+    problems += variant_colour_problems(tiles, drawn, variants, None if modules is None else set())
     problems += animation_problems(tiles, drawn, read_exempt() if modules is None else set())
     rows = {i: images[s][1] // TILE for i, s in enumerate(sorted(placed))}
     problems += contract_problems(json.loads(text), rows)
@@ -654,8 +795,9 @@ def main(argv):
         preview.write(PREVIEW, drawn, variants)
         print("wrote %s" % os.path.relpath(PREVIEW, ROOT))
         import monster_preview
-        monster_preview.write(MONSTER_PREVIEW, tiles, drawn, variants)
-        print("wrote %s" % os.path.relpath(MONSTER_PREVIEW, ROOT))
+        for path, write in ((MONSTER_PREVIEW, monster_preview.write), (MONSTER_PREVIEW_ANIM, monster_preview.write_anim)):
+            write(path, tiles, drawn, variants)
+            print("wrote %s" % os.path.relpath(path, ROOT))
         import object_preview
         for path, write in ((PREVIEW_OBJECTS, object_preview.write),
                             (PREVIEW_OBJECTS_ANIM, object_preview.write_anim)):

@@ -17,8 +17,9 @@ its weapon drawn as segments along a direction so it can be held at rest,
 raised or swung without being redrawn.
 
 The figure faces the viewer, lit from the top left; its right hand (the
-viewer's left) holds the weapon, its left hand a shield or a tool. A human
-fills BOX[2] of kit.py with the feet on kit.FOOT.
+viewer's left) holds the weapon, its left hand a shield or a tool. Every
+hero's still picture fits kit.BOX[2], with the feet on kit.FOOT; nothing
+in any frame reaches below the ground line.
 """
 
 from anim import Anim
@@ -679,6 +680,9 @@ def _body(look, p):
     _head(m, look, p, hy)
     # right hand's weapon (and its hand on top)
     _held(m, look, p)
+    for y in range(FOOT + 1, m.h):
+        for x in range(m.w):
+            m.set(x, y, None)
     return m
 
 

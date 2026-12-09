@@ -104,7 +104,10 @@ class Heroes(unittest.TestCase):
             s = ANIMS[t.key].frames[0]
             x0, y0, x1, y1 = kit.extent(s)
             self.assertGreaterEqual(y1 - y0, 26, t.key)
-            self.assertTrue(kit.fits(s, 2) or y1 - y0 <= 31, t.key)
+            self.assertTrue(kit.fits(s, 2), t.key)
+            a = ANIMS[t.key]
+            for f in a.frames + [g for fs in a.actions.values() for g in fs]:
+                self.assertLessEqual(kit.extent(f)[3], kit.FOOT + 2, "%s: nothing below the ground" % t.key)
             self.assertGreater(len(s.opaque()), 260, t.key)
 
     def test_the_dead_lie_on_the_ground(self):

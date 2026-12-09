@@ -39,12 +39,17 @@ Grid letters (LEGEND), three per slot -- base, lit (+1), shaded (-1):
     metal m M n  accent a A c accent2 d D x wood w W u    cloth o O l
     glow r G i   leather b B v  eye e   ink k   white *   . and space empty
 
-Size rules (NetHack size, monlist.SIZES, to the most a body may fill,
-outline included): BOX[size] = (width, height). A tiny creature stays
-small; a large or huge one fills most of the cell; a gigantic one reaches
-its edges. stand() puts a picture's feet on the ground line: its lowest
-outline row on FOOT + 1, so the client's drop shadow, drawn at the
-picture's foot, sits on the cell's ground line.
+Size rules (NetHack size, monlist.SIZES, to the most a creature's still
+picture may fill, outline and headgear included): BOX[size] = (width,
+height). A tiny creature stays small; a human stands about 30 px tall,
+hat to boots, and 28 wide with what it holds; a large one is as tall and
+wider; a huge or gigantic one reaches the cell's edges. With the feet on
+the ground line nothing can be taller than FOOT + 2 rows, so above a
+human the classes grow in width and bulk, not height. Action frames (a
+swung weapon, a fallen body) may reach further across the cell, never
+below FOOT + 1. stand() puts a picture's feet on the ground line: its
+lowest outline row on FOOT + 1, so the client's drop shadow, drawn at
+the picture's foot, sits on the cell's ground line.
 
 Mat transforms keep the light right: compose and pose in material space
 (shift, flip, rotate a fallen body), then render once.
@@ -57,7 +62,7 @@ FOOT = 29       # the cell's ground line: the row feet stand on
 RIM = 0.62      # the part of a picture, from its top, the rim light reaches
 
 # NetHack size -> (most width, most height) a creature fills, outline included.
-BOX = {0: (14, 13), 1: (22, 21), 2: (26, 28), 3: (30, 30), 4: (32, 31), 5: (32, 31)}
+BOX = {0: (14, 13), 1: (22, 22), 2: (28, 31), 3: (30, 31), 4: (32, 31), 5: (32, 31)}
 
 LEGEND = {}
 for _slot, _letters in (("skin", "sSz"), ("hair", "hHj"), ("top", "tTy"), ("bottom", "pPq"),

@@ -113,7 +113,7 @@ Each answer method returns `false`, with a warning, when the request it names
 | `conditions_changed(conditions)` | Active conditions, e.g. `["Blind", "Conf"]`. |
 | `status_flushed()` | A batch of status updates is complete. |
 | `message(text, attr)` | A message-log line. |
-| `inventory_changed(items)` | Full inventory, one Dictionary per item: `letter` (a one-character String), `text`, `glyph`, `tile`, `object_class`, `quantity`, `worn`. |
+| `inventory_changed(items)` | Full inventory, one Dictionary per item: `letter` (a one-character String), `text`, `glyph`, `tile`, `object_class`, `quantity`, `worn`, and `slots`, an Array of the slots the item is in (`[]` when not worn; names in [GAME_UI.md](GAME_UI.md#paperdoll)). |
 | `input_requested()` | NetHack waits for a command. |
 | `position_requested()` | NetHack is picking a map position (travel, jump, farlook…); the `input_requested()` that follows asks for it, and a click answers. |
 | `prompt_requested(query, choices, default_key, request_id)` | Yes/no-style question; `choices` empty means any key. |

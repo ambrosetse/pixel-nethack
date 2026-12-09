@@ -2,7 +2,8 @@
 ## signals. Values collect as they arrive and are shown on status_flushed,
 ## in English as NetHack sent them; only what is shown is translated. In the
 ## Painted style a framed portrait of the hero, the hero's tile in the chosen
-## tileset, stands at the left.
+## tileset (composed in its gear, first idle frame, where the tileset has a
+## paperdoll), stands at the left.
 class_name StatusBar
 extends PanelContainer
 
@@ -11,6 +12,8 @@ const PORTRAIT_SIZE := 64
 
 ## Where the hero's tile is read from; set by the game.
 var map_view: MapView
+## The hero's equipment, composing the portrait; set by the game.
+var paperdoll: Paperdoll
 var values := {}
 var percents := {}
 var conditions: PackedStringArray = []
@@ -92,7 +95,13 @@ func hero_tile() -> int:
 func show_hero() -> void:
 	if map_view:
 		_hero_tile = map_view.tile_at(map_view.hero_cell())
-	_portrait_icon.texture = DialogStyle.tile_icon(_hero_tile) if _hero_tile >= 0 else null
+	var composed: PaperdollLook = null
+	if paperdoll != null and map_view != null and _hero_tile >= 0:
+		composed = paperdoll.look(map_view.tileset, _hero_tile)
+	if composed != null:
+		_portrait_icon.texture = composed.icon()
+	else:
+		_portrait_icon.texture = DialogStyle.tile_icon(_hero_tile) if _hero_tile >= 0 else null
 
 
 func _make_bar(title: String, variation: String) -> Array:

@@ -299,6 +299,11 @@ void NetHackSession::emit_event(const Event &ev) {
                 d["object_class"] = it.oclass;
                 d["quantity"] = static_cast<int64_t>(it.quantity);
                 d["worn"] = it.worn;
+                Array slots;
+                for (const std::string &slot : it.slots) {
+                    slots.push_back(godot_str(slot));
+                }
+                d["slots"] = slots;
                 items.push_back(d);
             }
             emit_signal("inventory_changed", items);
@@ -834,7 +839,7 @@ void pnb_inventory_begin(void) {
 }
 
 void pnb_inventory_item(int letter, const char *text, int glyph, int tile, int oclass, long quantity,
-                        int worn) {
+                        int worn, const char *const *slots, int nslots) {
     if (NetHackSession *s = NetHackSession::active()) {
         pixelnethack::InventoryItem it;
         it.letter = letter;
@@ -844,6 +849,9 @@ void pnb_inventory_item(int letter, const char *text, int glyph, int tile, int o
         it.oclass = oclass;
         it.quantity = quantity;
         it.worn = worn != 0;
+        for (int i = 0; i < nslots; i++) {
+            it.slots.push_back(str(slots[i]));
+        }
         s->inventory_add(std::move(it));
     }
 }

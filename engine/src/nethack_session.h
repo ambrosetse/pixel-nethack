@@ -35,6 +35,7 @@ struct InventoryItem {
     int glyph = -1, tile = -1, oclass = 0;
     long quantity = 0;
     bool worn = false;
+    std::vector<std::string> slots;
 };
 
 enum class EventType {

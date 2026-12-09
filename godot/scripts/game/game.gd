@@ -72,6 +72,9 @@ var _snap_camera := true
 var _picking_by_touch := false
 ## Animates the map from what the session reports; it never sends input.
 var animator: MapAnimator
+## The hero's equipment and the hero composed from it (map, portrait and
+## the Equipment view).
+var paperdoll := Paperdoll.new()
 ## Animates the map's features (fountains, water, lava...) from what it draws.
 var terrain: TerrainAnimator
 ## The branch and depth NetHack last reported, which name the level for
@@ -89,6 +92,7 @@ func _ready() -> void:
 	session.status_flushed.connect(hud.status_bar.refresh)
 	session.message.connect(_on_message)
 	session.inventory_changed.connect(hud.quick_bar.set_inventory)
+	session.inventory_changed.connect(paperdoll.set_inventory)
 	session.position_requested.connect(func(): _position_next = true)
 	session.input_requested.connect(_on_input_requested)
 	session.prompt_requested.connect(_on_prompt)
@@ -100,6 +104,7 @@ func _ready() -> void:
 
 	hud.quick_bar.map_view = map_view
 	hud.status_bar.map_view = map_view
+	hud.status_bar.paperdoll = paperdoll
 	hud.quick_bar.use_requested.connect(func(keys): _send("item", keys))
 	hud.command_pressed.connect(run_command)
 	hud.pick_cancelled.connect(cancel_pick)
@@ -118,6 +123,9 @@ func _ready() -> void:
 	animator.name = "Animator"
 	map_view.add_child(animator)
 	animator.attach(session, camera)
+	animator.paperdoll = paperdoll
+	paperdoll.changed.connect(animator.note_outfit)
+	paperdoll.changed.connect(hud.status_bar.show_hero.call_deferred)
 	command_sent.connect(animator.note_command)
 	camera.fit_to_screen(map_view.tile_size)
 	camera.follow(map_view.cell_center(Vector2i(40, 10)), true)

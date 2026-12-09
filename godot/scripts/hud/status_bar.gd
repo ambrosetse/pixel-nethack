@@ -9,8 +9,10 @@ extends PanelContainer
 
 ## The hunger indicator was tapped.
 signal hunger_pressed
-## The hero became Hungry, Weak or Fainting: the toast's text.
+## The hero became Hungry, Weak or Fainting from a lesser state: the toast's text.
 signal hunger_alert(text: String)
+## The hunger state shown changed; "" is not hungry.
+signal hunger_changed(state: String)
 
 ## The portrait's side, frame included.
 const PORTRAIT_SIZE := 64
@@ -36,9 +38,11 @@ var _hunger_state := ""
 var _hunger_seen := false
 var _hunger_pulse := 0.0
 
-## The hunger states that raise a toast when the hero comes into them.
+## The hunger states that raise a toast when the hero gets worse into them.
 const HUNGER_ALERTS := ["Hungry", "Weak", "Fainting"]
-const HUNGER_FOOD_TILE := "food ration"
+## How bad each hunger state is; waking from a faint is no worse.
+const HUNGER_SEVERITY := {"Satiated": 0, "": 1, "Hungry": 2, "Weak": 3, "Fainting": 4,
+		"Fainted": 4, "Starved": 5}
 
 
 func _ready() -> void:
@@ -81,8 +85,10 @@ func _ready() -> void:
 	_hunger.name = "Hunger"
 	_hunger.flat = true
 	_hunger.focus_mode = Control.FOCUS_NONE
-	_hunger.custom_minimum_size = Vector2(40, 22)
-	_hunger.add_theme_constant_override("icon_max_width", 22)
+	_hunger.custom_minimum_size = Vector2(48, 28)
+	var food := CommandIcons.texture("food").get_image()
+	food.resize(CommandIcons.SIZE * 2, CommandIcons.SIZE * 2, Image.INTERPOLATE_NEAREST)
+	_hunger.icon = ImageTexture.create_from_image(food)
 	_hunger.add_theme_constant_override("h_separation", 4)
 	_hunger.pressed.connect(func(): hunger_pressed.emit())
 	bars.add_child(_hunger)
@@ -105,8 +111,6 @@ func apply_ui_style() -> void:
 ## Called by Tilesets.select(): the portrait follows the tileset.
 func apply_tileset(_tileset: MapTileset) -> void:
 	show_hero.call_deferred()
-	if _hunger:
-		_hunger.icon = CommandIcons.texture("tile:" + HUNGER_FOOD_TILE)
 
 
 ## The hero's NetHack tile, or -1 before the hero is on the map.
@@ -181,7 +185,7 @@ func refresh() -> void:
 ## shown beside the icon ("" when not hungry), and the pulse's period in
 ## seconds (0 for none). `state` is NetHack's hunger field: "" is not hungry.
 static func hunger_look(state: String, mode: String) -> Dictionary:
-	var colour := Color(DialogStyle.MUTED, 0.6)
+	var colour := Color(DialogStyle.MUTED, 0.75)
 	var pulse := 0.0
 	match state:
 		"Satiated":
@@ -220,13 +224,15 @@ func hunger_pulse() -> float:
 
 func _show_hunger() -> void:
 	var state := str(values.get("hunger", ""))
-	if state != _hunger_state and _hunger_seen and state in HUNGER_ALERTS:
+	var worse: bool = HUNGER_SEVERITY.get(state, 1) > HUNGER_SEVERITY.get(_hunger_state, 1)
+	if worse and _hunger_seen and state in HUNGER_ALERTS:
 		hunger_alert.emit(tr("Hunger: %s") % GameText.t(state))
+	var changed := state != _hunger_state
 	_hunger_state = state
 	_hunger_seen = _hunger_seen or values.has("hunger")
+	if changed:
+		hunger_changed.emit(state)
 	var look := hunger_look(state, AnimationSettings.mode())
-	if _hunger.icon == null:
-		_hunger.icon = CommandIcons.texture("tile:" + HUNGER_FOOD_TILE)
 	_hunger.text = look["word"]
 	_hunger.tooltip_text = tr("Hunger")
 	var colour: Color = look["colour"]

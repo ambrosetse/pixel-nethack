@@ -26,25 +26,33 @@ static func explanation(state: String) -> String:
 	return TranslationServer.translate("You are not hungry. Eat when the indicator says Hungry.")
 
 
-func setup(state: String) -> HungerDialog:
+## Explains `bar`'s hunger state and follows it while open. Eat is disabled
+## when `can_eat` is false: NetHack is not waiting for a command.
+func setup(bar: StatusBar, can_eat := true) -> HungerDialog:
 	max_width = 480.0
-	title_label.text = tr("Hunger: %s") % (GameText.t(state) if state != "" else tr("Not hungry"))
 	text_label = Label.new()
-	text_label.text = explanation(state)
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_label.custom_minimum_size.x = 280
 	body.add_child(text_label)
+	show_state(bar.hunger_state())
+	bar.hunger_changed.connect(show_state)
 	add_footer_button(tr("Close"), cancel)
-	add_footer_button(tr("Eat"), _eat, true)
+	add_footer_button(tr("Eat"), _eat, true).disabled = not can_eat
 	return self
 
 
+func show_state(state: String) -> void:
+	title_label.text = tr("Hunger: %s") % (GameText.t(state) if state != "" else tr("Not hungry"))
+	text_label.text = explanation(state)
+
+
 func _focus_first() -> void:
-	footer.get_child(1).grab_focus()
+	var eat: Button = footer.get_child(1)
+	(footer.get_child(0) if eat.disabled else eat).grab_focus()
 
 
 func _eat() -> void:
-	if _done:
+	if _done or footer.get_child(1).disabled:
 		return
 	finish()
 	eat_chosen.emit()

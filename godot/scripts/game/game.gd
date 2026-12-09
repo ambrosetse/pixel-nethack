@@ -340,7 +340,7 @@ func show_hunger_help() -> void:
 	if is_instance_valid(_local_dialog) and not _local_dialog.is_finished():
 		return
 	hud.close_panel()
-	var dialog := HungerDialog.new().setup(hud.status_bar.hunger_state())
+	var dialog := HungerDialog.new().setup(hud.status_bar, awaiting_command and session.is_running())
 	dialog.name = "HungerHelp"
 	dialog.eat_chosen.connect(func():
 		_local_dialog = null

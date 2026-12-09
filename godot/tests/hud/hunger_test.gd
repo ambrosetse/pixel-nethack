@@ -90,7 +90,15 @@ func _check_hud(style: String) -> void:
 	bar.hunger_alert.connect(func(t): toasts.append(t))
 	var where := "%s:" % style
 	_check(button != null and button.is_visible_in_tree(), "%s the indicator is shown" % where)
-	_check(button.icon != null, "%s the indicator has the food icon" % where)
+	var icon := button.icon
+	_check(icon != null and icon.get_image().get_pixelv(Vector2i(2, 20)) == CommandIcons.PALETTE["w"],
+			"%s the indicator has the drawn food icon, at twice its size" % where)
+	for id in Tilesets.ids():
+		Tilesets.select(id, self)
+		await _frames(2)
+		_check(button.icon == icon, "%s the icon is the same in the %s tileset" % [where, id])
+	Tilesets.select(Tilesets.ids()[0], self)
+	_check(button.size.x >= 40.0 and button.size.y >= 22.0, "%s the tap target is at least 40x22 (%s)" % [where, button.size])
 	var hp_bar := bar.find_children("*", "ProgressBar", true, false)[0] as Control
 	_check(button.get_parent() == hp_bar.get_parent().get_parent(), "%s the indicator sits beside the HP and Pw bars" % where)
 
@@ -115,6 +123,11 @@ func _check_hud(style: String) -> void:
 	var shown := overlay.get_children().slice(-3).map(func(l): return l.text)
 	_check(shown == Array(toasts) and hud.message_log.lines.is_empty(),
 			"%s the toasts show over the map and stay out of the log" % where)
+	toasts.clear()
+	for state in ["Weak", "Hungry", "Fainting", "Fainted", "Fainting"]:
+		_put(bar, state)
+	_check(toasts == PackedStringArray(["Hunger: Weak", "Hunger: Fainting"]),
+			"%s no toast on recovering or on waking from a faint (%s)" % [where, toasts])
 
 	_put(bar, "Weak")
 	_check(is_equal_approx(bar.hunger_pulse(), 1.6), "%s Weak pulses" % where)
@@ -150,10 +163,15 @@ func _put(bar: StatusBar, hunger: String, conds := [], cap := "") -> void:
 
 
 func _check_dialog() -> void:
+	var hud := Hud.new()
+	root.add_child(hud)
+	await _frames()
+	var bar := hud.status_bar
 	for lang in LANGS:
 		TranslationServer.set_locale(lang)
 		for state in STATES:
-			var d := HungerDialog.new().setup(state)
+			_put(bar, state)
+			var d := HungerDialog.new().setup(bar)
 			var eats := [0]
 			d.eat_chosen.connect(func(): eats[0] += 1)
 			root.add_child(d)
@@ -175,6 +193,29 @@ func _check_dialog() -> void:
 				buttons[0].pressed.emit()
 				_check(eats[0] == 0 and d.is_finished(), "%s Close closes without eating" % where)
 			await process_frame
+	TranslationServer.set_locale("en")
+
+	_put(bar, "Hungry")
+	var open := HungerDialog.new().setup(bar)
+	root.add_child(open)
+	await process_frame
+	_put(bar, "Weak")
+	_check(open.title_label.text == "Hunger: Weak" and open.text_label.text == HungerDialog.explanation("Weak"),
+			"the open dialog follows the state (%s)" % open.title_label.text)
+	open.cancel()
+
+	var busy := HungerDialog.new().setup(bar, false)
+	var eats := [0]
+	busy.eat_chosen.connect(func(): eats[0] += 1)
+	root.add_child(busy)
+	await process_frame
+	var eat: Button = busy.footer.get_child(1)
+	busy.confirm()
+	_check(eat.disabled and eats[0] == 0 and not busy.is_finished(),
+			"Eat is disabled while NetHack is not waiting for a command")
+	busy.cancel()
+	hud.queue_free()
+	await _frames()
 
 
 func _non_ascii(s: String) -> bool:

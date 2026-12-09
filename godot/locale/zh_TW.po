@@ -265,6 +265,33 @@ msgstr "（空欄位）"
 msgid "Empty slot"
 msgstr "空欄位"
 
+msgid "Hunger"
+msgstr "飢餓度"
+
+msgid "Hunger: %s"
+msgstr "飢餓度：%s"
+
+msgid "Not hungry"
+msgstr "不餓"
+
+msgid "You have eaten more than you need. Eating much more now could make you choke."
+msgstr "你吃得比需要的還多。現在再吃太多可能會噎到。"
+
+msgid "You are hungry. Eat soon, before you grow weak."
+msgstr "你餓了。在變得虛弱之前盡快進食。"
+
+msgid "You are weak from hunger and losing strength. Eat now."
+msgstr "你餓得虛弱，力量正在流失。現在就進食。"
+
+msgid "You are fainting from hunger and can pass out, helpless. Eat at once."
+msgstr "你餓得快昏倒，可能會失去意識、毫無防備。立刻進食。"
+
+msgid "You have starved."
+msgstr "你餓死了。"
+
+msgid "You are not hungry. Eat when the indicator says Hungry."
+msgstr "你不餓。等指示顯示「飢餓」時再進食。"
+
 msgid "Bare-handed"
 msgstr "空手"
 

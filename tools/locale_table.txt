@@ -97,6 +97,15 @@ Set|設定|设置|지정|登録
 Assign items to quick slots|將物品指定到快捷欄|将物品指定到快捷栏|퀵 슬롯에 아이템 지정|クイックスロットにアイテムを登録
 (empty slot)|（空欄位）|（空栏位）|(빈 슬롯)|（空きスロット）
 Empty slot|空欄位|空栏位|빈 슬롯|空きスロット
+Hunger|飢餓度|饥饿度|허기|空腹度
+Hunger: %s|飢餓度：%s|饥饿度：%s|허기: %s|空腹度：%s
+Not hungry|不餓|不饿|배고프지 않음|空腹ではない
+You have eaten more than you need. Eating much more now could make you choke.|你吃得比需要的還多。現在再吃太多可能會噎到。|你吃得比需要的还多。现在再吃太多可能会噎到。|필요한 것보다 많이 먹었습니다. 지금 더 많이 먹으면 목이 막힐 수 있습니다.|必要以上に食べています。今たくさん食べると喉を詰まらせるかもしれません。
+You are hungry. Eat soon, before you grow weak.|你餓了。在變得虛弱之前盡快進食。|你饿了。在变得虚弱之前尽快进食。|배고픈 상태입니다. 허약해지기 전에 곧 무언가를 드세요.|空腹です。衰弱する前に早めに食べましょう。
+You are weak from hunger and losing strength. Eat now.|你餓得虛弱，力量正在流失。現在就進食。|你饿得虚弱，力量正在流失。现在就进食。|굶주림으로 허약해져 힘이 빠지고 있습니다. 지금 드세요.|空腹で衰弱し、力が落ちています。今すぐ食べましょう。
+You are fainting from hunger and can pass out, helpless. Eat at once.|你餓得快昏倒，可能會失去意識、毫無防備。立刻進食。|你饿得快昏倒，可能会失去意识、毫无防备。立刻进食。|굶주림으로 기절 직전이며, 정신을 잃고 무방비 상태가 될 수 있습니다. 즉시 드세요.|空腹で気絶寸前です。気を失って無防備になることがあります。すぐに食べましょう。
+You have starved.|你餓死了。|你饿死了。|굶어 죽었습니다.|餓死しました。
+You are not hungry. Eat when the indicator says Hungry.|你不餓。等指示顯示「飢餓」時再進食。|你不饿。等指示显示“饥饿”时再进食。|배고프지 않습니다. 표시가 배고픔으로 바뀌면 드세요.|空腹ではありません。表示が「空腹」になったら食べましょう。
 
 # --- status conditions (GameText.CONDITIONS) ---
 Bare-handed|空手|空手|맨손|素手

@@ -60,6 +60,7 @@ func _ready() -> void:
 	message_log.name = "MessageLog"
 	message_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(message_log)
+	status_bar.hunger_alert.connect(message_log.toast)
 	pick_banner = _make_pick_banner()
 	column.add_child(pick_banner)
 

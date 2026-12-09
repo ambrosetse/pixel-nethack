@@ -38,10 +38,14 @@ func _initialize() -> void:
 		stats["status_" + field] = value)
 	stats["glyph_at"] = {}
 	stats["under"] = {}
+	stats["under_tiles"] = {}
 	session.player_moved.connect(func(x, y): stats["player"] = Vector2i(x, y))
 	# By name, so the test still loads against an engine without them.
 	if session.has_signal("map_under"):
-		session.connect("map_under", func(x, y, g, tile): stats["under"][Vector2i(x, y)] = [g, tile])
+		session.connect("map_under", func(x, y, g, tile):
+			stats["under"][Vector2i(x, y)] = [g, tile]
+			if tile >= 0:
+				stats["under_tiles"][tile] = true)
 	if session.has_signal("hero_changed"):
 		session.connect("hero_changed", func(g, tile, steed, steed_tile):
 			stats["hero"] = [g, tile, steed, steed_tile])
@@ -112,6 +116,8 @@ func _on_input() -> void:
 		var under: Array = stats["under"].get(at, [])
 		_check(under.size() == 2 and under[0] >= 0 and under[1] >= 0,
 				"map_under gives the up staircase under the hero: %s" % [under])
+		var terrain := _terrain_under()
+		_check(terrain.is_empty(), "nothing under a creature is terrain (floor, door, wall...): %s" % [terrain])
 		var slots: Dictionary = stats.get("slots", {})
 		_check(slots.get("ok", false), "every item's slots are R1 names, empty exactly when unworn")
 		_check(slots.get("weapon", 0) == 1 and slots.get("swap", 0) == 1
@@ -214,6 +220,23 @@ func _finish() -> bool:
 		print("SMOKE TEST FAILED:\n  - " + "\n  - ".join(failures))
 		quit(1)
 	return true
+
+
+## Tile names of what map_under sent that are terrain: floor, corridor,
+## doorway, door, wall, bars, tree or liquid, which have no badge.
+func _terrain_under() -> PackedStringArray:
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MapTileset.NETHACK_JSON))
+	var names: Array = meta["names"]
+	var terrain := ["no door", "vertical open door", "horizontal open door",
+		"vertical closed door", "horizontal closed door", "iron bars", "tree", "floor of a room",
+		"dark part of a room", "corridor", "lit corridor", "ice", "molten lava", "wall of lava",
+		"air", "cloud", "water", "stone"]
+	var out := PackedStringArray()
+	for tile: int in stats["under_tiles"]:
+		var name: String = names[tile] if tile < names.size() else "?"
+		if name in terrain or name.contains(" walls "):
+			out.append(name)
+	return out
 
 
 ## {slot name: how many items are in it, "[]": unworn items, "ok": whether

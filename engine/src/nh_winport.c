@@ -605,8 +605,8 @@ pnw_background(coordxy x, coordxy y, int glyph)
 
 /* What the hero sees or remembers under the creature drawn at a cell: the
    top object, boulder, trap or dungeon feature in the map memory, which
-   NetHack keeps under a seen monster and the hero. -1 for plain floor and
-   for anything but a creature. */
+   NetHack keeps under a seen monster and the hero. -1 for terrain (floor,
+   doorways, doors, walls...) and for anything but a creature. */
 static int
 pnw_under(coordxy x, coordxy y, int glyph)
 {
@@ -619,22 +619,27 @@ pnw_under(coordxy x, coordxy y, int glyph)
         return mem;
     if (!glyph_is_cmap(mem))
         return -1;
+    /* Features worth seeing under a creature; floors, corridors, liquids,
+       doorways, doors, walls, bars and trees are not. */
     switch (glyph_to_cmap(mem)) {
-    case S_stone:
-    case S_room:
-    case S_darkroom:
-    case S_corr:
-    case S_litcorr:
-    case S_ice:
-    case S_air:
-    case S_cloud:
-    case S_pool:
-    case S_water:
-    case S_lava:
-    case S_lavawall:
-        return -1;
-    default:
+    case S_engroom:
+    case S_engrcorr:
+    case S_upstair:
+    case S_dnstair:
+    case S_upladder:
+    case S_dnladder:
+    case S_brupstair:
+    case S_brdnstair:
+    case S_brupladder:
+    case S_brdnladder:
+    case S_altar:
+    case S_grave:
+    case S_throne:
+    case S_sink:
+    case S_fountain:
         return mem;
+    default:
+        return -1;
     }
 }
 

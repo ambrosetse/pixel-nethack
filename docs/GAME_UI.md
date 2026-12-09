@@ -157,8 +157,8 @@ an action frame that is blank or not 32×32; frame times not one per frame;
 and variant frames or actions out of line with the tile's variants. How the
 scripts are laid out is in the docstring of `lantern.py`: `palette.py` (the
 ramps), `sprite.py` and `shapes.py` (grids, outline, light), `kit.py` (the
-shading, rim light, outline and size rules the heroes are drawn with, and
-the monsters and items will be), `anim.py` (idle frames, frame times and
+shading, rim light, outline and size rules the heroes and items are drawn
+with, and the monsters will be), `anim.py` (idle frames, frame times and
 actions), `people.py` (the heroes), `dungeon.py` (floors, corridors and
 walls), the creature modules (`figure.py`, `outfits.py`, `creatures.py`,
 `beasts.py`, `early.py`, `classes.py`, `bodies.py`), `wares.py` for
@@ -170,7 +170,24 @@ falls back to NetHack's.
 
 ![Lantern monsters: a hero beside the biggest monsters, every monster drawn one by one followed by its variants, then one monster of each class plan](images/lantern_monsters.png)
 
-![Every distinct Lantern object picture, one block per object class](images/lantern_objects.png)
+![Lantern objects: the common kit, food, gold and gems, every appearance of potions, rings, wands, amulets and scrolls, then objects with their variants](images/lantern_objects.png)
+
+Objects drawn to the kit's standard are in `items.py` (`lay()` lights a
+material map and sets it on the ground; `ITEM_BOX` is the most an object
+fills, smaller than a human so a creature on a pile is never crowded); the
+rest go through `wares.place()`, which grows them toward that box and lifts
+them to the kit's ramps, edge light, rim light and outline. Gold, gems,
+wands, rings, amulets and potions glint or bubble: a still held for
+seconds, then three short frames under `"frame_ms"`, every variant with its
+own under `"variant_frames"`. The kit objects and every food, gold, rock
+and gem have one to three variants: another pose (a potion on its side, a
+shield lying flat), another arrangement (two or three of it, a stack) or
+another state (a box open, a cloak folded), chosen from the appearance
+only, so look-alikes share them. The tests hold every variant apart from
+the tile's other pictures (`wares.picture_difference`, which sees through a
+lean or a mirror) and every variant of a shuffled appearance apart from
+every variant of the others.
+`lantern_objects_anim.png` (an APNG) plays the sparkle.
 
 ![The Lantern heroes, every role, male above, female below](images/lantern_heroes.png)
 

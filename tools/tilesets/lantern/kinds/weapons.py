@@ -11,7 +11,9 @@ with a cold sheen. Only the appearance is drawn, so the runed broadsword
 and the runesword are one picture, as NetHack shows them.
 """
 
-from shapes import line
+from items import lay
+from kit import Mat
+from shapes import disc, line
 from sprite import Sprite
 from wares import grid, look, place
 
@@ -895,6 +897,324 @@ def ya():
 
 # --- the sheet ------------------------------------------------------------------------
 
+# --- drawn to the v0.7.0 standard (items.py) --------------------------------------------
+#
+# A weapon is laid out along a line on the floor -- `pose` 0 from the
+# bottom left up to the top right, 1 the other way, 2 flat -- as parts
+# measured along it: a blade, a guard across it, a grip, a pommel, a haft,
+# a head. Each part is a run of `w` x `w` squares stepping along the line,
+# so a part is as thick on a diagonal as on the flat, and the kit lights
+# it as one rounded thing.
+
+POSE_DIR = {0: (1, -1), 1: (-1, -1), 2: (1, 0)}
+
+KIT_METALS = {"iron": ("steel", 4), "runed": ("azure", 4), "crude": ("stone", 3), "silver": ("steel", 5),
+          "gold": ("brass", 4), "dark": ("ash", 3), "wood": ("umber", 3), "pale": ("umber", 5),
+          "leather": ("leather", 3), "red": ("crimson", 3), "black": ("ash", 2), "bamboo": ("brass", 3),
+          "string": ("linen", 4), "feather": ("linen", 4), "redfeather": ("crimson", 3),
+          "bone": ("linen", 3)}
+
+
+class Line:
+    """Points along a weapon's line: start (sx, sy), direction (dx, dy),
+    and across it (px, py)."""
+
+    def __init__(self, pose, length):
+        self.dx, self.dy = POSE_DIR[pose]
+        self.px, self.py = (1, 1) if pose == 0 else (-1, 1) if pose == 1 else (0, 1)
+        if pose == 2:
+            self.sx, self.sy = 16 - length // 2, 18
+        elif pose == 0:
+            self.sx, self.sy = 16 - length // 2, 16 + length // 2
+        else:
+            self.sx, self.sy = 16 + length // 2, 16 + length // 2
+
+    def at(self, t, across=0):
+        return (self.sx + self.dx * t + self.px * across, self.sy + self.dy * t + self.py * across)
+
+
+def run(m, line, t0, t1, w, slot, step=lambda t: 0, across=0):
+    """A part from t0 to t1 along the line, w pixels thick."""
+    for t in range(t0, t1):
+        x, y = line.at(t, across)
+        for i in range(w):
+            for j in range(w):
+                m.set(x + i, y + j, (slot, step(t)))
+
+
+def cross(m, line, t, half, w, slot):
+    """A part across the line at t: a guard, a crossbar."""
+    for a in range(-half, half + 1):
+        x, y = line.at(t, a)
+        for i in range(w):
+            for j in range(w):
+                m.set(x + i, y + j, (slot, 1 if a < 0 else 0))
+
+
+def kit_sword(pose, blade=15, width=2, guard=3, grip=4, metal="iron", hilt="gold", wrap="leather",
+              notch=False, rune=False, curve=0):
+    """A sword or dagger: pommel, wrapped grip, guard, blade to a point."""
+    n = 1 + grip + 1 + blade
+    line = Line(pose, n + width)
+    m = Mat()
+    run(m, line, 0, 1, width + 1, "hilt")
+    run(m, line, 1, 1 + grip, width, "grip", lambda t: -1 if t % 2 else 0)
+    cross(m, line, 1 + grip, guard, width, "hilt")
+    b0 = 2 + grip
+    for t in range(b0, n):
+        bend = (curve * (t - b0) * (n - t)) // max(1, (blade * blade) // 2) if curve else 0
+        w = width if t < n - 2 else 1
+        x, y = line.at(t, -bend)
+        for i in range(w):
+            for j in range(w):
+                m.set(x + i, y + j, ("blade", 0))
+        if (pose != 2 and t < n - 2) or (pose == 2 and t < n - 2):
+            # the fuller: a darker groove along the middle of the blade
+            if t < n - 4 and width >= 2:
+                m.set(x + (1 if pose != 1 else 0), y + (1 if pose == 2 else 0), ("blade", -1))
+        if rune and (t - b0) % 3 == 1 and t < n - 3:
+            m.set(x, y, ("rune", 0))
+        if notch and (t - b0) % 4 == 2:
+            m.set(x, y, None)
+    tip = line.at(n - 1)
+    m.set(tip[0], tip[1], ("white", 0))
+    mats = {"hilt": KIT_METALS[hilt], "grip": KIT_METALS[wrap], "blade": KIT_METALS[metal], "rune": ("azure", 5)}
+    return m, mats
+
+
+def kit_axe(pose, double=False):
+    n = 20
+    line = Line(pose, n)
+    m = Mat()
+    run(m, line, 0, n - 1, 2, "haft", lambda t: 1 if t % 5 == 0 else 0)
+    run(m, line, n - 1, n, 2, "haft", lambda t: -1)
+    # the head: a bearded blade on one side (both, double), the edge bright
+    for side in ((-1, 1) if double else (-1,)):
+        for a in range(1, 7):
+            lo, hi = n - 8 + max(0, (3 - a)) // 2, n - 1 + min(0, 6 - a - 3)
+            for t in range(lo - (a // 2), hi + (a // 3)):
+                x, y = line.at(t, side * (a + 1))
+                m.set(x, y, ("head", 1 if a == 6 else 0))
+                m.set(x + 1, y, ("head", 1 if a == 6 else 0))
+    run(m, line, n - 6, n - 3, 3, "socket")
+    return m, {"haft": KIT_METALS["wood"], "head": KIT_METALS["iron"], "socket": ("steel", 2)}
+
+
+def kit_mace(pose):
+    n = 20
+    line = Line(pose, n)
+    m = Mat()
+    run(m, line, 0, 2, 3, "grip")
+    run(m, line, 2, n - 5, 2, "haft")
+    hx, hy = line.at(n - 3)
+    m.fill(disc(hx + 1, hy + 1, 3.6), "head")
+    for a in range(-1, 2):
+        for b in range(-1, 2):
+            if a or b:
+                m.set(hx + 1 + 4 * a, hy + 1 + 4 * b, ("head", 1))
+    return m, {"grip": KIT_METALS["leather"], "haft": ("steel", 3), "head": KIT_METALS["iron"]}
+
+
+def kit_club(pose):
+    n = 21
+    line = Line(pose, n)
+    m = Mat()
+    run(m, line, 0, 6, 2, "haft", lambda t: -1 if t % 3 == 0 else 0)
+    run(m, line, 6, 13, 3, "haft")
+    run(m, line, 13, n, 4, "haft", lambda t: -1 if t % 4 == 1 else 0)
+    return m, {"haft": KIT_METALS["wood"]}
+
+
+def kit_staff(pose):
+    n = 25
+    line = Line(pose, n)
+    m = Mat()
+    run(m, line, 0, n, 2, "haft", lambda t: 1 if t in (6, 7, 18, 19) else 0)
+    for t in (5, 8, 17, 20):
+        run(m, line, t, t + 1, 2, "band")
+    return m, {"haft": KIT_METALS["pale"], "band": KIT_METALS["iron"]}
+
+
+def kit_spear(pose):
+    n = 25
+    line = Line(pose, n)
+    m = Mat()
+    run(m, line, 0, n - 7, 2, "haft")
+    run(m, line, n - 8, n - 6, 3, "socket")
+    for t in range(n - 6, n):
+        half = (2, 3, 3, 2, 1, 0)[t - (n - 6)]
+        for a in range(-half, half + 1):
+            x, y = line.at(t, a)
+            m.set(x + 1, y, ("head", 1 if a < 0 else 0))
+    return m, {"haft": KIT_METALS["wood"], "socket": ("steel", 2), "head": KIT_METALS["iron"]}
+
+
+def kit_lance(pose):
+    """A lance: a grip, the cone of its hand guard, a long pale haft, a
+    narrow point."""
+    n = 24
+    line = Line(pose, n)
+    m = Mat()
+    run(m, line, 0, 5, 2, "grip")
+    for t in range(5, 10):
+        half = (3, 3, 2, 2, 1)[t - 5]
+        for a in range(-half, half + 1):
+            x, y = line.at(t, a)
+            m.set(x + 1, y, ("guard", 1 if a < 0 else 0))
+            m.set(x, y, ("guard", 1 if a < 0 else 0))
+    run(m, line, 10, n - 5, 2, "haft")
+    for t in range(n - 5, n):
+        half = (1, 1, 1, 0, 0)[t - (n - 5)]
+        for a in range(-half, half + 1):
+            x, y = line.at(t, a)
+            m.set(x, y, ("head", 1 if a < 0 else 0))
+            m.set(x + 1, y, ("head", 1 if a < 0 else 0))
+    return m, {"grip": KIT_METALS["leather"], "guard": ("steel", 3), "haft": KIT_METALS["pale"],
+               "head": KIT_METALS["iron"]}
+
+
+def kit_sling(pose):
+    """A sling: two cords and the leather pouch between them, a loop at
+    one end."""
+    n = 22
+    line = Line(pose, n)
+    m = Mat()
+    run(m, line, 2, 8, 1, "cord")
+    run(m, line, 15, n, 1, "cord")
+    for t in range(8, 15):
+        half = (1, 2, 3, 3, 3, 2, 1)[t - 8]
+        for a in range(-half, half + 1):
+            x, y = line.at(t, a)
+            m.set(x, y, ("pouch", 1 if a < 0 else (-1 if a == half else 0)))
+            m.set(x + 1, y, ("pouch", 0))
+    for a in (-1, 1):
+        for t in (0, 1, 2):
+            x, y = line.at(t, a if t != 1 else a * 2)
+            m.set(x, y, ("cord", 0))
+    return m, {"cord": ("linen", 3), "pouch": KIT_METALS["leather"]}
+
+
+def kit_arrow(pose, bolt=False, metal="iron", fletch="feather", shaft="wood"):
+    n = 18 if bolt else 23
+    line = Line(pose, n)
+    m = Mat()
+    run(m, line, 0, n - 3, 1, "shaft")
+    for t in range(0, 5 if not bolt else 3):
+        for a in (-1, 1):
+            x, y = line.at(t + (1 if a > 0 else 0), a * (2 if t > 1 else 1))
+            m.set(x, y, ("fletch", 0 if a < 0 else -1))
+    for t in range(n - 3, n):
+        half = (1, 1, 0)[t - (n - 3)] if not bolt else (1, 0, 0)[t - (n - 3)]
+        for a in range(-half, half + 1):
+            x, y = line.at(t, a)
+            m.set(x, y, ("head", 1 if a < 0 else 0))
+    return m, {"shaft": KIT_METALS[shaft], "fletch": KIT_METALS[fletch], "head": KIT_METALS[metal]}
+
+
+def kit_bow(pose, wood="wood"):
+    """A bow strung, lying on its back: the stave an arc, the string a line."""
+    m = Mat()
+    pts = []
+    for k in range(-11, 12):
+        bend = 6 - (k * k) // 20
+        pts.append((k, bend))
+    for k, b in pts:
+        if pose == 2:
+            x, y = 16 + k, 21 - b
+        else:
+            x, y = 16 + k - b if pose == 0 else 16 + k + b, 16 - k - b if pose == 0 else 16 + k - b
+        m.set(x, y, ("stave", 1 if abs(k) < 3 else 0))
+        m.set(x + 1, y, ("stave", -1 if abs(k) < 3 else 0))
+        if abs(k) < 2:
+            m.set(x, y + 1, ("grip", 0))
+            m.set(x + 1, y + 1, ("grip", 0))
+    for k in range(-10, 11):
+        if pose == 2:
+            m.set(16 + k, 21, ("string", 0))
+        elif pose == 0:
+            m.set(16 + k, 16 - k, ("string", 0))
+        else:
+            m.set(16 + k, 16 + k, ("string", 0))
+    return m, {"stave": KIT_METALS[wood], "grip": KIT_METALS["leather"], "string": KIT_METALS["string"]}
+
+
+def _whip_out():
+    """The lash run out from the grip in a long slack wave."""
+    import math
+    pts = []
+    for i in range(44):
+        x = 8 + i * 0.5
+        y = 22 - i * 0.28 + math.sin(i / 5.0) * 2.2
+        p = (int(round(x)), int(round(y)))
+        if p not in pts:
+            pts.append(p)
+    return pts
+
+
+def kit_whip(pose):
+    """A bullwhip coiled (`pose` 0), coiled the other way (1), or with its
+    lash run out (2)."""
+    m = Mat()
+    pts = _whip_out() if pose == 2 else [(8, 23), (9, 22), (10, 21), (11, 20), (12, 20), (14, 21), (16, 22), (18, 22), (20, 21), (22, 19),
+           (23, 17), (23, 15), (22, 13), (20, 12), (18, 12), (16, 13), (15, 15), (16, 17), (18, 18), (21, 18)]
+    for i, (x, y) in enumerate(pts):
+        m.set(x, y, ("lash", 0))
+        if i < 12:
+            m.set(x, y + 1, ("lash", -1))
+    for x, y in ((5, 25), (6, 25), (6, 24), (7, 24), (7, 23), (8, 24)):
+        m.set(x, y, ("grip", 0))
+    if pose == 1:
+        m = m.flipped()
+    return m, {"lash": KIT_METALS["leather"], "grip": ("umber", 2)}
+
+
+# appearance -> (maker, keyword arguments)
+KIT_WEAPONS = {
+    "long sword": (kit_sword, dict(blade=17, width=2, guard=3, grip=4)),
+    "short sword": (kit_sword, dict(blade=13, width=2, guard=2, grip=3)),
+    "dagger": (kit_sword, dict(blade=9, width=2, guard=2, grip=3, hilt="iron")),
+    "runed dagger": (kit_sword, dict(blade=10, width=2, guard=2, grip=3, metal="runed", hilt="runed", rune=True)),
+    "crude dagger": (kit_sword, dict(blade=9, width=2, guard=1, grip=3, metal="crude", hilt="crude",
+                                     wrap="dark", notch=True)),
+    "runed short sword": (kit_sword, dict(blade=16, width=2, guard=2, grip=3, metal="runed", hilt="runed",
+                                          rune=True)),
+    "crude short sword": (kit_sword, dict(blade=15, width=3, guard=2, grip=3, metal="crude", hilt="crude",
+                                          wrap="dark", notch=True)),
+    "broadsword": (kit_sword, dict(blade=14, width=3, guard=3, grip=4, hilt="iron")),
+    "two-handed sword": (kit_sword, dict(blade=16, width=3, guard=4, grip=5, hilt="iron", wrap="dark")),
+    "samurai sword": (kit_sword, dict(blade=15, width=2, guard=1, grip=5, hilt="gold", wrap="black", curve=1)),
+    "long samurai sword": (kit_sword, dict(blade=17, width=2, guard=1, grip=5, hilt="gold", wrap="red",
+                                           curve=1)),
+    "curved sword": (kit_sword, dict(blade=15, width=2, guard=3, grip=4, curve=4)),
+    "scalpel": (kit_sword, dict(blade=6, width=1, guard=0, grip=6, hilt="silver", wrap="iron", metal="silver")),
+    "knife": (kit_sword, dict(blade=7, width=2, guard=0, grip=4, hilt="wood", wrap="wood")),
+    "axe": (kit_axe, {}),
+    "double-headed axe": (kit_axe, dict(double=True)),
+    "mace": (kit_mace, {}),
+    "club": (kit_club, {}),
+    "staff": (kit_staff, {}),
+    "spear": (kit_spear, {}),
+    "lance": (kit_lance, {}),
+    "sling": (kit_sling, {}),
+    "arrow": (kit_arrow, {}),
+    "runed arrow": (kit_arrow, dict(metal="runed", fletch="redfeather", shaft="pale")),
+    "crude arrow": (kit_arrow, dict(metal="crude", fletch="leather")),
+    "crossbow bolt": (kit_arrow, dict(bolt=True)),
+    "bamboo arrow": (kit_arrow, dict(shaft="bamboo", fletch="redfeather")),
+    "bow": (kit_bow, {}),
+    "long bow": (kit_bow, dict(wood="bamboo")),
+    "bullwhip": (kit_whip, {}),
+}
+
+
+def kit_weapon(word, pose=0):
+    """A weapon drawn in the kit lying in `pose` (0 the tile, 1 and 2 the
+    variants)."""
+    make, kw = KIT_WEAPONS[word]
+    m, mats = make(pose, **kw)
+    return lay(m, mats).sprite
+
+
 def _sword_family():
     return {
         "short sword": lambda: _hand(SHORT_SWORD),
@@ -1003,9 +1323,22 @@ def sprites(tiles):
         if t.oclass != "weapon":
             continue
         a = look(t)
-        if a not in make:
+        if a not in make and a not in KIT_WEAPONS:
             continue
         if a not in cache:
-            cache[a] = make[a]()
+            cache[a] = kit_weapon(a) if a in KIT_WEAPONS else make[a]()
         out[t.key] = cache[a]
+    return out
+
+
+def variants(tiles):
+    """The kit's weapons lying the other way and flat; by appearance, so
+    look-alikes share them."""
+    cache, out = {}, {}
+    for t in tiles:
+        if t.oclass == "weapon" and look(t) in KIT_WEAPONS:
+            a = look(t)
+            if a not in cache:
+                cache[a] = [kit_weapon(a, 1), kit_weapon(a, 2)]
+            out[t.key] = cache[a]
     return out

@@ -186,7 +186,8 @@ for path in sys_src:
     e = nhenv
     if path.endswith("unixmain.c"):
         e = nhenv.Clone()
-        e.Append(CPPDEFINES=[("main", "nhmain")])
+        # sys_random_seed: engine/src/nh_sys.c wraps it, for NETHACK_SEED.
+        e.Append(CPPDEFINES=[("main", "nhmain"), ("sys_random_seed", "nh_os_random_seed")])
     objects += e.SharedObject(TARGET_OBJ + "nh/" + os.path.basename(path)[:-2], nh(path))
 objects += nhenv.SharedObject(TARGET_OBJ + "nh/tile", tile_c)
 for name in port_src:

@@ -272,7 +272,9 @@ Pixel Nethack runs NetHack unmodified and uses the catalogue like this:
   own menus, text windows and prompts for what a starting Valkyrie can do. It
   fails on text on screen that is still English (by `latin_allowed.txt` and
   `miss_exempt.txt`), a character no font of its control can draw, and a
-  label cut short. CI runs it with the other headless tests.
+  label cut short. CI runs it with the other headless tests. English in the
+  message log is reported but does not fail, because what the game says on
+  the way differs from run to run.
 
   ```sh
   godot --headless --path godot -s res://tests/i18n/locale_play_check.gd -- [lang...] [--explore N]

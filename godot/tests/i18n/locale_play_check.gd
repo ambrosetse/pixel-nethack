@@ -10,11 +10,16 @@
 ## - a character no font of the control can draw (a tofu box);
 ## - a one-line label or button cut short with an ellipsis.
 ##
+## The message log is reported but does not fail: what the game says on the
+## way (a pet's fight, a trap) differs from run to run, and a check that fails
+## by chance would be ignored. Its English lines also go to NetHack's miss
+## log, user://locale_play_check/<lang>.misses.txt.
+##
 ##   godot --headless --path godot -s res://tests/i18n/locale_play_check.gd -- [lang...] [--explore N [--role R]]
 ##
 ## --explore N also runs, searches, picks up and takes the stairs for N moves
 ## after the tour (in a new game as role R, when given) and reports, but does
-## not fail on, the game text it meets: what a random level shows differs
+## not fail on, the text it meets: what a random level shows differs
 ## from run to run. Every finding is printed and written to
 ## user://locale_play_check/<lang>.txt. Exits 0 when the tour found nothing.
 extends SceneTree
@@ -311,8 +316,11 @@ func _command() -> bool:
 
 
 func _read_log() -> void:
+	var was := exploring
+	exploring = true
 	for line in game.hud.message_log.lines:
 		_check_text("message log", str(line), null)
+	exploring = was
 
 
 # --- reading what is on screen ----------------------------------------------------------
@@ -499,7 +507,7 @@ func _found(where: String, what: String) -> void:
 		explore_findings[lang].append(line)
 	else:
 		findings[lang].append(line)
-	print("  ", "(explore) " if exploring else "", line)
+	print("  ", "(reported) " if exploring else "", line)
 
 
 # --- output -----------------------------------------------------------------------------
@@ -511,7 +519,7 @@ func _write_report() -> void:
 	for line in findings[lang]:
 		f.store_line(line)
 	for line in explore_findings[lang]:
-		f.store_line("(explore) " + line)
+		f.store_line("(reported) " + line)
 
 
 func _finish() -> void:
@@ -519,7 +527,7 @@ func _finish() -> void:
 	for code in langs:
 		var n: int = findings[code].size()
 		total += n
-		print("%s: %d findings, %d while exploring" % [code, n, explore_findings[code].size()])
+		print("%s: %d findings, %d reported" % [code, n, explore_findings[code].size()])
 	print("report: ", ProjectSettings.globalize_path(DIR))
 	if total == 0:
 		print("PASS")

@@ -135,3 +135,8 @@ real	zh_TW	There is a new moon in effect.	現在是新月。
 real	ja	   29: ate for the first time - food ration	   29：初めて食事をした：食料
 real	ko	You see here a scroll labeled PHOL ENDE WODAN.	여기에 'PHOL ENDE WODAN'라고 적힌 두루마리가 있다.
 real	zh_CN	$ - a gold piece (5 in total).	$ - 金币（共 5）。
+real	ja	Hachi bites the lichen.	ハチは地衣類に噛みついた。
+real	zh_TW	The kitten yowls!	小貓慘叫了一聲！
+real	ko	The dagger slips as you throw it!	던지는 순간 단검이 미끄러졌다!
+real	ja	An altar, a fountain.	祭壇、泉。
+real	zh_CN	scroll (TEMOV)	卷轴（TEMOV）

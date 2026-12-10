@@ -167,21 +167,26 @@ async function play() {
   await screenshot("clicked");
 
   // Another language and tileset, written into user:// from a page of the
-  // same site that runs no game (a running one would sync over it).
+  // same site that runs no game (a running one would sync over it). user://
+  // is a folder of /userfs: the one the profile is in.
+  const profile = (await storedFiles()).find((f) => f.endsWith("/pixelnethack/profile.cfg"));
+  const settings = profile.slice(0, -"pixelnethack/profile.cfg".length) + "settings.cfg";
   navigating = true;
   await page.goto(new URL("index.icon.png", url).href);
-  await page.evaluate((text) => new Promise((resolve, reject) => {
+  await page.evaluate(([path, text]) => new Promise((resolve, reject) => {
     const req = indexedDB.open("/userfs");
     req.onerror = () => reject(req.error);
     req.onsuccess = () => {
       const tx = req.result.transaction("FILE_DATA", "readwrite");
       tx.objectStore("FILE_DATA").put({ timestamp: new Date(), mode: 0o100644,
-        contents: new TextEncoder().encode(text) }, "/userfs/settings.cfg");
+        contents: new TextEncoder().encode(text) }, path);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     };
-  }), '[language]\ncode="zh_TW"\n\n[tiles]\ntileset="dawnlike"\n');
+  }), [settings, '[language]\ncode="zh_TW"\n\n[tiles]\ntileset="dawnlike"\n']);
+  console.log("  wrote " + settings);
   await open();
+  check((await storedFiles()).includes(settings), "the settings are where user:// is");
   await sleep(3000);
   await screenshot("title-zh_TW");
   // Continue or New Game, whichever has the focus: a game either way.

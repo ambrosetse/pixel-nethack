@@ -126,12 +126,16 @@ scons platform=ios arch=arm64 target=template_release          # on macOS with X
 scons platform=web target=template_release                     # emsdk 4.0.20 active (source emsdk_env.sh)
 ```
 
+Add `generate_bindings=yes` to the first build after switching between a 64-bit and a 32-bit
+target (web is 32-bit) in the same checkout: godot-cpp does not regenerate its bindings for the
+word size on its own, and an extension built with the other size's crashes.
+
 The web build makes the extension and NetHack Emscripten side modules, threads on. Export it
 with the `Web` preset (the `web_dlink_release.zip` template), then
 `python3 tools/web/package.py export/web <version>` writes the itch.io zip. On a machine
 with no native C compiler, the NetHack generators can be built with Emscripten too and run
 under node: `HOST_CC=emcc HOST_LDFLAGS=-sNODERAWFS=1 HOST_RUN=node`.
-`node tools/web/browser_test.mjs` plays an export in headless Chromium (see its header).
+`node tools/web/browser_test.mjs` plays an export in Chromium or Firefox (see its header).
 
 Then export with a preset from `godot/export_presets.cfg`, for example
 `godot --headless --path godot --export-release "Linux" ../export/linux/PixelNethack.x86_64`.

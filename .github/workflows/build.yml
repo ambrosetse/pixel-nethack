@@ -326,7 +326,9 @@ jobs:
           # The editor that exports loads the extension for its own platform.
           scons -j4 target=template_debug
           source ~/emsdk/emsdk_env.sh
-          scons -j4 platform=web target=template_release
+          # godot-cpp's bindings depend on the word size, which its build does
+          # not track: regenerate them for wasm32 after the 64-bit build.
+          scons -j4 platform=web target=template_release generate_bindings=yes
           ls -l godot/bin
 
       - name: Godot and export templates cache

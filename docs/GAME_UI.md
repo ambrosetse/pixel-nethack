@@ -1045,8 +1045,8 @@ Lantern's action frames keep its tile size; and that Crypt is offered,
 saved and read back with Lantern still the default.
 `test_crypt_tileset.py` tests its generator: the 2x nearest-neighbour
 scale, mirroring, the figure window, the strip sampling, the merge with
-Lantern's map, that only creatures and the object classes left to Lantern
-point at Lantern's sheets, and that every pack-style tile is 16 px art
+Lantern's map, that only creatures point at Lantern's sheets, and that
+every pack-style tile is 16 px art
 drawn 2x. The smoke test checks the engine's
 `"slots"` on the Valkyrie's starting kit. `test_lantern_tileset.py`,
 `test_lantern_creatures.py` and `test_lantern_objects.py` test the

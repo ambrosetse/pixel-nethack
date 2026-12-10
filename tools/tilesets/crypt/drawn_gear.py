@@ -187,7 +187,7 @@ def weapons(img_cls):
     o("runed spear / elven spear", spear(["..XZ", ".xZd", "xXA.", "xx.."], tones(SV, GR), PW), "pale spear")
     o("crude spear / orcish spear", spear(["Z.XZ", ".xXx", "xXX.", "xx.x"], tones(D), DW), "barbed spear")
     o("stout spear / dwarvish spear", spear([".XZZ", "xXXZ", "xXXZ", "xxx."], tones(I)), "broad-headed spear")
-    o("silver spear", spear(["...XZ", "..XZZ", ".xXZ.", "dAd..", "Aa..."], tones(SV, G), x0=9),
+    o("silver spear", spear(["...XZ", "..XZZ", ".xXZ.", "dAd..", "Aa..."], tones(SV, G), SV, x0=9),
       "silver spear, gilt collar")
     jav = img_cls(16, 16)
     band(jav, -11, 6, 15, 15, W[1])

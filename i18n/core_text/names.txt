@@ -3386,3 +3386,8 @@ tame {1:t}|馴服的{1}|驯服的{1}|길들여진 {1}|飼いならされた{1}
 peaceful {1:t}|友好的{1}|友好的{1}|우호적인 {1}|友好的な{1}
 invisible {1:t}|隱形的{1}|隐形的{1}|투명한 {1}|透明な{1}
 saddled {1:t}|裝了鞍的{1}|装了鞍的{1}|안장을 얹은 {1}|鞍をつけた{1}
+
+# Scroll labels with no row of their own: the extra labels NetHack shuffles
+# in at the start of a game (objects.h XTRA_SCROLL_LABEL)
+scroll labeled {1}|標著「{1}」的卷軸|标着「{1}」的卷轴|'{1}'라고 적힌 두루마리|「{1}」と書かれた巻物
+scrolls labeled {1}|標著「{1}」的卷軸|标着「{1}」的卷轴|'{1}'라고 적힌 두루마리|「{1}」と書かれた巻物

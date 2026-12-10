@@ -65,7 +65,7 @@ fixture	ko	It is called 영원.	영원이라고 불린다.
 fixture	ko	It is called Agnes.	Agnes(이)라고 불린다.
 fixture	ja	The newt turns to water.	イモリは水に変わった。
 real	zh_TW	You have no money.	你沒有錢。
-real	ja	What do you want to eat? [fg or ?*]	何を食べる？ [fg or ?*]
+real	ja	What do you want to eat? [fg or ?*]	何を食べる？ [fg か ?*]
 real	zh_CN	Your movements are slowed slightly because of your load.	你的行动因负重而稍微变慢了。
 real	zh_TW	You hear 3 tumblers click.	你聽到 3 個鎖簧喀嚓作響。
 real	ko	There are 5 objects here.	여기에 물건이 5개 있다.
@@ -115,9 +115,9 @@ real	ko	It is written in the Book of Amaterasu Omikami:	아마테라스 오미�
 real	ko	You are wielding a dagger.	단검을 장비하고 있다.
 real	ko	You are wielding a long sword.	롱소드를 장비하고 있다.
 real	zh_TW	Your hands tingle even more.	你的雙手更加刺痛了。
-real	ja	What do you want to ready? [abc or ?*]	何を準備する？ [abc or ?*]
-real	zh_CN	What do you want to dip the long sword into? [abc or ?*]	你要把长剑浸到什么里？ [abc or ?*]
-real	ko	What kinds of thing do you want to pick up? [$a%B or ?*]	어떤 종류의 물건을 집겠습니까? [$a%B or ?*]
+real	ja	What do you want to ready? [abc or ?*]	何を準備する？ [abc か ?*]
+real	zh_CN	What do you want to dip the long sword into? [abc or ?*]	你要把长剑浸到什么里？ [abc 或 ?*]
+real	ko	What kinds of thing do you want to pick up? [$a%B or ?*]	어떤 종류의 물건을 집겠습니까? [$a%B 또는 ?*]
 real	zh_TW	This newt corpse tastes terrible!	這個蠑螈的屍體難吃極了！
 real	ko	This jackal corpse is stringy.	이 자칼의 시체는 질기고 힘줄이 많다.
 real	zh_TW	You are beginning to feel hungry.	你開始覺得餓了。
@@ -126,3 +126,12 @@ real	ja	You feel weak.	衰弱した。
 real	zh_CN	You have a little trouble lifting d - a boulder.	你举起 d - 一块巨石 有点吃力。
 real	zh_TW	You have much trouble lifting a boulder.  Continue? [ynq] (q)	你舉起一塊巨石非常吃力。要繼續嗎？ [ynq] (q)
 real	ja	Your potion of healing dilutes.	治癒の薬が薄まった。
+real	ja	dagger [Basic]	短剣 [基本]
+real	zh_TW	What do you want to drop? [abcd or ?*]	你要丟下什麼？ [abcd 或 ?*]
+real	ko	Total elapsed playing time is 1 second.	총 플레이 시간: 1초.
+real	zh_CN	Total elapsed playing time is 5 minutes and 3 seconds.	总游玩时间：5 分钟 3 秒。
+real	ja	Total elapsed playing time is 1 hour, 2 minutes and 3 seconds.	総プレイ時間：1時間2分3秒。
+real	zh_TW	There is a new moon in effect.	現在是新月。
+real	ja	   29: ate for the first time - food ration	   29：初めて食事をした：食料
+real	ko	You see here a scroll labeled PHOL ENDE WODAN.	여기에 'PHOL ENDE WODAN'라고 적힌 두루마리가 있다.
+real	zh_CN	$ - a gold piece (5 in total).	$ - 金币（共 5）。

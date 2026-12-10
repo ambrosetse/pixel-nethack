@@ -176,7 +176,7 @@ msgid "Extended command"
 msgstr "扩展命令"
 
 msgid "pray, loot, offer…"
-msgstr "pray、loot、offer…"
+msgstr "例：pray（祈祷）、loot（搜刮）、offer（献祭）…"
 
 msgid "Menu"
 msgstr "菜单"
@@ -899,7 +899,7 @@ msgid "name a monster, specific object, or type of object"
 msgstr "为怪物、特定物品或物品种类命名"
 
 msgid "same as call; name a monster or object or object type"
-msgstr "与 call 相同；为怪物、物品或物品种类命名"
+msgstr "与命名命令（#call）相同；为怪物、物品或物品种类命名"
 
 msgid "show all equipment in use"
 msgstr "显示所有使用中的装备"
@@ -1013,7 +1013,7 @@ msgid "save the game configuration"
 msgstr "保存游戏设置"
 
 msgid "toggle the 'autopickup' option on/off"
-msgstr "开启/关闭“autopickup”选项"
+msgstr "开启/关闭自动拾取（autopickup）选项"
 
 msgid "redraw screen"
 msgstr "重绘画面"

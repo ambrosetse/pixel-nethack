@@ -65,7 +65,7 @@ self (.)|自己 (.)|自己 (.)|자신 (.)|自分 (.)
 Up  <|上  <|上  <|위  <|上  <
 Down  >|下  >|下  >|아래  >|下  >
 Extended command|擴充指令|扩展命令|확장 명령|拡張コマンド
-pray, loot, offer…|pray、loot、offer…|pray、loot、offer…|pray, loot, offer…|pray、loot、offer…
+pray, loot, offer…|例：pray（祈禱）、loot（搜刮）、offer（獻祭）…|例：pray（祈祷）、loot（搜刮）、offer（献祭）…|예: pray(기도), loot(뒤지기), offer(제물)…|例：pray（祈る）、loot（あさる）、offer（捧げる）…
 Menu|選單|菜单|메뉴|メニュー
 Game menu|遊戲選單|游戏菜单|게임 메뉴|ゲームメニュー
 Game|遊戲|游戏|게임|ゲーム
@@ -172,7 +172,7 @@ Run|奔跑|奔跑|달리기|走る
 Rush|衝刺|冲刺|돌진|突進
 Move only|只移動|只移动|이동만|移動のみ
 Travel|前往|前往|찾아가기|目的地へ
-Travel again|再次前往|再次前往|다시 찾아가기|もう一度目的地へ
+Travel again|再次前往|再次前往|다시 찾아가기|もう一度移動
 Up|上樓|上楼|올라가기|上る
 Down|下樓|下楼|내려가기|下りる
 Jump|跳躍|跳跃|뛰기|跳ぶ
@@ -314,7 +314,7 @@ dip an object into something|把物品浸入某物中|把物品浸入某物中|�
 rub a lamp or a stone|摩擦燈或石頭|摩擦灯或石头|램프나 돌 문지르기|ランプか石をこする
 adjust inventory letters|調整物品欄字母|调整物品栏字母|소지품 문자 조정|持ち物の文字を並べ替える
 name a monster, specific object, or type of object|為怪物、特定物品或物品種類命名|为怪物、特定物品或物品种类命名|괴물, 특정 물건, 물건 종류에 이름 붙이기|怪物、特定の物体、物体の種類に名前を付ける
-same as call; name a monster or object or object type|與 call 相同；為怪物、物品或物品種類命名|与 call 相同；为怪物、物品或物品种类命名|call과 같음; 괴물, 물건, 물건 종류에 이름 붙이기|call と同じ。怪物、物体、物体の種類に名前を付ける
+same as call; name a monster or object or object type|與命名指令（#call）相同；為怪物、物品或物品種類命名|与命名命令（#call）相同；为怪物、物品或物品种类命名|이름 붙이기(#call)와 같음; 괴물, 물건, 물건 종류에 이름 붙이기|名付けコマンド（#call）と同じ。怪物、物体、物体の種類に名前を付ける
 show all equipment in use|顯示所有使用中的裝備|显示所有使用中的装备|사용 중인 모든 장비 보기|使用中の装備をすべて表示
 show the weapon currently wielded|顯示目前揮舞的武器|显示当前挥舞的武器|장비 중인 무기 보기|装備中の武器を表示
 show your equipment: the hero in their gear, and every slot|顯示裝備：身穿裝備的角色與每個欄位|显示装备：身穿装备的角色与每个栏位|장비 보기: 장비를 갖춘 영웅과 모든 칸|装備を表示：装備した姿とすべての枠
@@ -352,7 +352,7 @@ list all extended commands|列出所有擴充指令|列出所有扩展命令|모
 show option settings|顯示選項設定|显示选项设置|옵션 설정 보기|オプション設定を表示
 show all option settings, possibly change them|顯示所有選項設定，並可修改|显示所有选项设置，并可修改|모든 옵션 설정 보기 (변경 가능)|すべてのオプション設定を表示し、変更もできる
 save the game configuration|儲存遊戲設定|保存游戏设置|게임 설정 저장|ゲーム設定を保存
-toggle the 'autopickup' option on/off|開啟／關閉「autopickup」選項|开启/关闭“autopickup”选项|'autopickup' 옵션 켜기/끄기|「autopickup」オプションの切り替え
+toggle the 'autopickup' option on/off|開啟／關閉自動拾取（autopickup）選項|开启/关闭自动拾取（autopickup）选项|자동 줍기(autopickup) 옵션 켜기/끄기|自動拾い（autopickup）オプションの切り替え
 redraw screen|重繪畫面|重绘画面|화면 다시 그리기|画面を再描画
 show version and date+time program was built|顯示版本與程式建置的日期時間|显示版本与程序构建的日期时间|버전과 프로그램 빌드 날짜, 시간 보기|バージョンとプログラムのビルド日時を表示
 list compile time options for this version of NetHack|列出此版本 NetHack 編譯時的選項|列出此版本 NetHack 编译时的选项|이 버전 NetHack의 컴파일 옵션 목록|この版の NetHack のコンパイル時オプションを表示

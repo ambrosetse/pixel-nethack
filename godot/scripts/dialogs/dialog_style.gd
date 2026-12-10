@@ -73,6 +73,25 @@ static var _art := {}
 
 
 ## The chosen style: the saved one, or Painted.
+## Let `label`, the text of a list row, wrap, and keep `row` tall enough for
+## every line: a long item name, or a translated one with no spaces to cut
+## at, is shown whole instead of cut short with an ellipsis.
+static func wrap_row(row: Control, label: Label) -> void:
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.clip_text = false
+	label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	label.resized.connect(fit_row.bind(row, label))
+
+
+## Size `row` to `label`'s lines now; call it after changing the text.
+static func fit_row(row: Control, label: Label) -> void:
+	if not is_instance_valid(row) or not is_instance_valid(label) or label.size.x <= 1.0:
+		return
+	var lines := label.get_line_count()
+	var want := lines * label.get_line_height() + 12.0
+	row.custom_minimum_size.y = maxf(ROW_HEIGHT, want)
+
+
 static func style_id() -> String:
 	if _style == "":
 		var cfg := ConfigFile.new()

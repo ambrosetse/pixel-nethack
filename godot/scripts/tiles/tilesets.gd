@@ -95,6 +95,13 @@ static func current_id() -> String:
 	return _current_id
 
 
+## Small textures of `tiles` in tileset `tileset_id`, for previews, without
+## loading the tileset (MapTileset.preview_textures()).
+static func preview_textures(tileset_id: String, tiles: Array[int]) -> Array[Texture2D]:
+	var source: String = CHOICES[tileset_id][2] if CHOICES.has(tileset_id) else "nethack:1"
+	return MapTileset.preview_textures(source, tiles)
+
+
 static func current() -> MapTileset:
 	return get_tileset(current_id())
 

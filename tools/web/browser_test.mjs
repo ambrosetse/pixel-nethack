@@ -9,17 +9,22 @@
 //       page, continue, then a tap and a click on the map; then, with
 //       Traditional Chinese and the DawnLike tileset chosen, the title and a
 //       new game; a screenshot at each step
+//   BROWSER=webkit node tools/web/browser_test.mjs touch http://127.0.0.1:8060/ SCREENS_DIR
+//       the "Web" export on an emulated iPhone (WebKit, touch only): taps
+//       Settings, a tileset, Close, About and New Game on the title, then
+//       the map, checking the page never reloads or crashes; prints the wasm
+//       heap, the canvas and WebKit's own memory at the title and in a game
 //
 // Needs the playwright package and its browsers (npx playwright install
-// --with-deps chromium firefox). Exits 0 on pass.
+// --with-deps chromium firefox webkit). Exits 0 on pass.
 
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { chromium, firefox } from "playwright";
+import { chromium, devices, firefox, webkit } from "playwright";
 
 const [mode, url, screens = "web-screens"] = process.argv.slice(2);
-if (!["smoke", "play"].includes(mode) || !url) {
-  console.error("usage: browser_test.mjs smoke|play URL [SCREENS_DIR]");
+if (!["smoke", "play", "touch"].includes(mode) || !url) {
+  console.error("usage: browser_test.mjs smoke|play|touch URL [SCREENS_DIR]");
   process.exit(2);
 }
 
@@ -36,9 +41,31 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const headless = !process.env.HEADED;
 const browser = process.env.BROWSER === "firefox"
   ? await firefox.launch({ headless, firefoxUserPrefs: { "webgl.force-enabled": true } })
+  : process.env.BROWSER === "webkit"
+  ? await webkit.launch({ headless })
   : await chromium.launch({ headless, args: ["--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"] });
-const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+// The touch run is an iPhone held landscape, as itch.io opens the game on a
+// phone: its screen, pixel ratio and touch, and no mouse.
+const context = await browser.newContext(mode === "touch"
+  ? devices["iPhone 15 landscape"]
+  : { viewport: { width: 1280, height: 800 }, hasTouch: true });
+// Every wasm memory the page makes, to read the heap's size from.
+await context.addInitScript(() => {
+  const Memory = WebAssembly.Memory;
+  self.__wasmMemories = [];
+  WebAssembly.Memory = function (desc) {
+    const m = new Memory(desc);
+    self.__wasmMemories.push(m);
+    return m;
+  };
+  WebAssembly.Memory.prototype = Memory.prototype;
+});
 const page = await context.newPage();
+let crashed = false;
+page.on("crash", () => {
+  crashed = true;
+  console.log("  [crash] the page's web process died");
+});
 page.on("console", (m) => {
   log.push(m.text());
   console.log("  [page] " + m.text());
@@ -202,8 +229,88 @@ async function play() {
   }
 }
 
+// WebKit's web content processes' resident memory, current and peak, in MB
+// (Linux /proc; empty elsewhere). It includes the canvas and WebGL textures
+// headless WebKit keeps in that process.
+function webkitMemory() {
+  const out = [];
+  try {
+    for (const pid of readdirSync("/proc").filter((d) => /^\d+$/.test(d))) {
+      try {
+        const status = readFileSync(`/proc/${pid}/status`, "utf8");
+        if (!/^Name:\s+(WPE|WebKit)WebProces/m.test(status)) continue;
+        const kb = (k) => Number((status.match(new RegExp(`^${k}:\\s+(\\d+)`, "m")) || [])[1] || 0);
+        out.push({ rss: Math.round(kb("VmRSS") / 1024), peak: Math.round(kb("VmHWM") / 1024) });
+      } catch { /* the process ended */ }
+    }
+  } catch { /* no /proc */ }
+  return out.sort((a, b) => b.rss - a.rss)[0];
+}
+
+async function memory(when) {
+  const m = await page.evaluate(() => {
+    const c = document.getElementById("canvas");
+    return {
+      heap: Math.max(0, ...(self.__wasmMemories || []).map((x) => x.buffer.byteLength)) / 1048576,
+      canvas: c ? `${c.width}x${c.height} at ${devicePixelRatio}x` : "none",
+    };
+  });
+  const w = webkitMemory();
+  console.log(`  memory, ${when}: wasm heap ${m.heap.toFixed(0)} MB, canvas ${m.canvas}`
+    + (w ? `, WebKit web process ${w.rss} MB (peak ${w.peak} MB)` : ""));
+}
+
+// Taps at a point given as fractions of the screen, then checks the page is
+// the same page: not reloaded (the marker set after it opened is still
+// there), not crashed, the engine still up.
+async function tap(fx, fy, what, wait = 3000) {
+  const vp = page.viewportSize();
+  await page.touchscreen.tap(Math.round(vp.width * fx), Math.round(vp.height * fy));
+  await sleep(wait);
+  const same = !crashed && await page.evaluate(() => self.__sameDocument === true).catch(() => false);
+  check(same, what + ": the page does not reload");
+  await screenshot(what.toLowerCase().replace(/[^a-z]+/g, "-"));
+  return same;
+}
+
+// The title's controls, as fractions of the iPhone's landscape screen.
+const TITLE = { random: [0.62, 0.48], newGame: [0.5, 0.57], settings: [0.5, 0.67], about: [0.5, 0.77] };
+
+async function touch() {
+  await open();
+  if (failures.length) return;
+  await page.evaluate(() => { self.__sameDocument = true; });
+  await sleep(3000);
+  await screenshot("title");
+  await memory("title");
+
+  if (!await tap(...TITLE.settings, "Tap Settings")) return;
+  await memory("Settings open");
+  // Lantern's row, then Close at the bottom.
+  if (!await tap(0.5, 0.73, "Tap a tileset")) return;
+  if (!await tap(0.5, 0.94, "Tap Close")) return;
+  if (!await tap(...TITLE.about, "Tap About")) return;
+  if (!await tap(0.5, 0.94, "Close About")) return;
+  await waitFor(async () => (await storedFiles()).some((f) => f.endsWith("/settings.cfg")),
+                15000, "the tileset chosen by touch is stored");
+
+  if (!await tap(...TITLE.random, "Tap Random character", 1500)) return;
+  if (!await tap(...TITLE.newGame, "Tap New Game", 10000)) return;
+  check((await storedFiles()).some((f) => f.endsWith("/pixelnethack/profile.cfg")),
+        "a game started by touch stores the player profile");
+  await memory("in a game");
+  // The intro's Close, "No, just start play" to the tutorial question, then
+  // a step on the map.
+  if (!await tap(0.77, 0.78, "Close the intro", 2000)) return;
+  if (!await tap(0.5, 0.44, "Skip the tutorial", 2000)) return;
+  if (!await tap(0.6, 0.5, "Tap the map", 2000)) return;
+  await memory("after playing");
+  const errors = log.filter((l) => /NetHackSession:|SCRIPT ERROR|pageerror|Aborted\(/.test(l));
+  check(errors.length === 0, "a game starts and plays by touch" + (errors.length ? ": " + errors[0] : ""));
+}
+
 try {
-  await (mode === "smoke" ? smoke() : play());
+  await ({ smoke, play, touch })[mode]();
 } catch (e) {
   check(false, "error: " + e.message);
 } finally {

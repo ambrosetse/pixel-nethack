@@ -17,6 +17,10 @@ config/icon="res://icon.png"
 run/main_loop_type.smoke_test="SmokeTestMain"
 run/main_loop_type.save_names_test="SaveNamesTestMain"
 
+[audio]
+
+driver/driver.web="Dummy"
+
 [autoload]
 
 PromptRouter="*res://scripts/dialogs/prompt_router.gd"

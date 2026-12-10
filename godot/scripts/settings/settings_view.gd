@@ -151,10 +151,9 @@ func _add_tileset_section() -> void:
 		credit.theme_type_variation = "MutedLabel"
 		credit.add_theme_font_size_override("font_size", DialogStyle.SMALL_FONT_SIZE)
 		text.add_child(credit)
-		var tileset := Tilesets.get_tileset(id)
-		for tile in preview:
+		for texture in Tilesets.preview_textures(id, preview):
 			var icon := TextureRect.new()
-			icon.texture = tileset.tile_texture(tile)
+			icon.texture = texture
 			icon.custom_minimum_size = Vector2(DialogStyle.ICON_SIZE, DialogStyle.ICON_SIZE)
 			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

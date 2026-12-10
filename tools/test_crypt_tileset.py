@@ -85,12 +85,13 @@ class Merge(unittest.TestCase):
         self.assertTrue(all(img.w == 64 and img.h == 64 for img in self.b.acts))
         self.assertTrue(all(img.w == 32 and img.h == 32 for img in self.b.cells))
 
-    def test_only_creatures_and_pending_classes_are_lanterns(self):
-        for key, _name, section, oclass in ct.dawnlike.nethack_tiles():
+    def test_only_creatures_are_lanterns(self):
+        for key, _name, section, _oclass in ct.dawnlike.nethack_tiles():
             kind = ct.dawnlike.tile_class(key.split("#")[0], section)
-            if kind in ("monster", "hero") or oclass in ct.LANTERN_CLASSES:
+            if kind in ("monster", "hero"):
                 continue
             self.assertLess(self.m["tiles"][key][0], ct.OWN_SHEETS, key)
+        self.assertEqual(ct.sources(self.b)["object"]["lantern"], 0)
 
     def test_pack_style_tiles_are_16_px_art_drawn_2x(self):
         for key in self.b.drawn:
@@ -122,6 +123,69 @@ class Merge(unittest.TestCase):
 
     def test_committed_files_are_current(self):
         self.assertEqual(ct.problems(), [])
+
+
+class Gear(unittest.TestCase):
+    """drawn_gear.py: weapons, armour, food, tools and the generic icons."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.b = ct.build_entries()
+        cls.names = {k: n for k, n, _s, _c in ct.dawnlike.nethack_tiles()}
+        cls.classes = {k: c for k, _n, _s, c in ct.dawnlike.nethack_tiles()}
+
+    def cell(self, key):
+        return tuple(self.b.tiles[key])
+
+    def test_every_object_of_its_classes_is_pack_or_pack_style(self):
+        for key, oclass in self.classes.items():
+            if oclass in ct.drawn_gear.CLASSES:
+                self.assertIn(key, self.b.tiles, key)
+        self.assertIn("long sword", self.b.drawn)
+        self.assertNotIn("chest", self.b.drawn, "the pack's own chest is not redrawn")
+
+    def test_pictures_are_outlined(self):
+        outline = ct.drawn_gear.PAL["O"]
+        for key, (img, _note, variants) in ct.drawn_gear.pictures(ct.Img).items():
+            for pic in [img] + variants:
+                for y in range(16):
+                    for x in range(16):
+                        p = pic.get(x, y)
+                        if not p or p == outline:
+                            continue
+                        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                            self.assertTrue(pic.get(x + dx, y + dy), "%s: bare edge at %d,%d" % (key, x, y))
+
+    def test_look_alikes_share_a_picture(self):
+        for group in (["lamp / oil lamp", "lamp / magic lamp"],
+                      ["wooden shield / small shield", "wooden shield / shield of drain resistance",
+                       "wooden shield / shield of shock resistance"],
+                      ["bag / sack", "bag / bag of holding", "bag / bag of tricks", "bag / oilskin sack"],
+                      ["conical hat / cornuthaum", "conical hat / dunce cap"],
+                      ["runed broadsword / elven broadsword", "runed broadsword / runesword"]):
+            self.assertEqual(len({self.cell(k) for k in group}), 1, group)
+
+    def test_appearances_are_told_apart(self):
+        for word in ("cloak", "boots", "shoes", "helm", "gloves", "gauntlets", "shield", "mail", "sword"):
+            keys = [k for k, c in self.classes.items()
+                    if c in ("armor", "weapon") and word in self.names[k]]
+            looks = {}
+            for k in keys:
+                looks.setdefault(ct.dawnlike.appearance(self.names[k]), set()).add(self.cell(k))
+            cells = [next(iter(v)) for v in looks.values()]
+            self.assertEqual(len(cells), len(set(cells)), word)
+
+    def test_corpse_and_egg_have_two_piles(self):
+        for key in ("corpse", "egg"):
+            self.assertEqual(len(self.b.variants[key]), 2, key)
+            self.assertEqual(len({tuple(v) for v in self.b.variants[key]} | {self.cell(key)}), 3, key)
+
+    def test_the_book_of_the_dead_is_its_own(self):
+        book = self.cell("papyrus / Book of the Dead")
+        others = {self.cell(k) for k, c in self.classes.items()
+                  if c == "spellbook" and k != "papyrus / Book of the Dead"}
+        self.assertNotIn(book, others)
+        self.assertIn("papyrus / Book of the Dead", self.b.drawn)
 
 
 if __name__ == "__main__":

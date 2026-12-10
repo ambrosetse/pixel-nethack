@@ -15,6 +15,10 @@ class CoreLibrary {
 public:
     ~CoreLibrary() { unload(); }
 
+    // Called once while the extension loads. On the web it loads the core
+    // for good (see nh_corelib.cpp); elsewhere it does nothing.
+    static bool preload();
+
     bool load(std::string &error);
     void unload();
     pnh_run_fn run() const { return run_; }

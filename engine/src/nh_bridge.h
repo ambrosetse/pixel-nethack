@@ -102,6 +102,11 @@ typedef struct pnb_host {
 typedef int (*pnh_run_fn)(const pnb_host *host, int argc, char **argv,
                           int *game_over, int *saved);
 
+/* The address of one of the core's statics: lets the host check that the
+   memory it resets between games (on the web) holds the core's data. */
+#define PNH_DATA_PROBE_SYMBOL "pnh_data_probe"
+typedef const void *(*pnh_data_probe_fn)(void);
+
 #ifdef __cplusplus
 }
 #endif

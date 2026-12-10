@@ -4,6 +4,7 @@
 #include <godot_cpp/godot.hpp>
 
 #include "nethack_session.h"
+#include "nh_corelib.h"
 
 using namespace godot;
 
@@ -23,6 +24,8 @@ extern "C" {
 GDExtensionBool GDE_EXPORT pixelnethack_library_init(GDExtensionInterfaceGetProcAddress get_proc_address,
                                                      GDExtensionClassLibraryPtr library,
                                                      GDExtensionInitialization *initialization) {
+    // Before anything else starts threads that a dlopen() must wait for.
+    pixelnethack::CoreLibrary::preload();
     GDExtensionBinding::InitObject init_obj(get_proc_address, library, initialization);
     init_obj.register_initializer(initialize_pixelnethack);
     init_obj.register_terminator(uninitialize_pixelnethack);

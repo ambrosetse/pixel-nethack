@@ -28,7 +28,9 @@ How it is organized:
               flipped, rotated), then render(mat, {slot: (ramp, level)})
               lights it the one way -- form light from the top left with
               up to five tones a material, cast shadows under other
-              materials, a rim light on the right of the upper body, the
+              materials, surface detail by material (kit.detail: metal
+              glints and sheen, cloth creases, hair strands, grain, fur),
+              a rim light on the right of the upper body, the
               selective outline. Size rules: kit.BOX[NetHack size] is the
               most a creature fills (monlist.SIZES), kit.fits() tests it,
               kit.stand() puts the feet on kit.FOOT, the cell's ground
@@ -41,7 +43,8 @@ How it is organized:
               and the poses of every frame.
   bodies.py   per-class parametric creature bodies.
   dungeon.py  floors, corridors, rock and three-quarter walls, shared by
-              the sheets that stand things on a floor.
+              the sheets that stand things on a floor; weather(), the
+              stone texture of furniture and traps.
   figure.py   material grids: hand-drawn grids whose letters are a
               material and a shade, so one drawing is dressed and
               recoloured; the breath frame.

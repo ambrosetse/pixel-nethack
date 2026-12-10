@@ -111,10 +111,15 @@ cloud of their colour); the rest stay NetHack's.
 
 **Lantern** is the default, and the project's own art: 32 px pixel art,
 drawn on a 32×32 grid and shown crisp (nearest filtering, whole-step zoom,
-see **Crisp 32 px** below). Every pixel is one of a 49-colour master
+see **Crisp 32 px** below). Every pixel is one of a 122-colour master
 palette of hue-shifted ramps (shadows lean cool, highlights warm), lit
 from the top left, with selective outlines coloured by each sprite's own
-ramp, no anti-aliasing and no gradients. Walls are three-quarter view, a
+ramp, no anti-aliasing and no gradients. Each surface is drawn as its
+material: flagstones worn, stained, pitted, cracked and mossy in the grout;
+masonry with recessed mortar, chisel marks and grain; polished metal with a
+specular glint, a sheen streak and light bounced up into its lower edge;
+cloth hanging in creases, hair in strands, wood and leather grained, and
+creatures' hides tufted (`kit.detail()`, `dungeon.weather()`). Walls are three-quarter view, a
 lit top face over a darker front of stone courses, drawn for every wall
 orientation in each wall style (main, Mines, Gehennom, Fort Ludios,
 Sokoban). Room floors (lit and dark) have 5 pictures, corridors 3 and

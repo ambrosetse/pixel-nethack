@@ -73,9 +73,19 @@ def stairs(up, branch=False):
                     steps.set(x, y, c("stone", 2 if i < 4 else 3))      # riser
                 steps.set(x, y0 + 4, c("stone", 1))
             steps.set(x0, y0 + 2, c("stone", 3))
+            # the riser's joints, staggered step to step, and the tread
+            # worn pale in the middle where feet fall
+            for jx in range(x0 + 3 + (i % 2) * 3, x1 - 2, 7):
+                steps.set(jx, y0 + 2, c("stone", 1))
+                steps.set(jx, y0 + 3, c("stone", 1))
+            for x in range(13 + i // 2, 19 - i // 2):
+                steps.set(x, y0 + 1, c("stone", 5))
+            if i < 4:
+                steps.set(x1 - 2, y0, c("stone", 3))     # a chipped edge
         for x in range(9, 23):
             steps.set(x, 26, c("stone", 2))
             steps.set(x, 27, c("stone", 1))
+        dungeon.weather(steps, seed=1)
         s.paste(outline(steps))
         arrow = Sprite.from_grid(["..w..", ".www.", "ww.ww"], {"w": ("gold", 3)})
         s.paste(outline(arrow), 14, 2)
@@ -93,9 +103,14 @@ def stairs(up, branch=False):
                     s.set(x, y0 + 1, c("stone", max(0, lv)))
                     if lv >= 1:
                         s.set(x, y0 + 2, c("stone", lv - 1))
+        for y in range(7, 27):          # the stairwell's left wall, in shade
+            for x in range(5, 5 + max(0, (y - 5) // 4)):
+                s.set(x, y, c("stone", 1 if (x + y) % 3 else 0))
         rim = rect(4, 5, 28, 29) - rect(5, 6, 27, 28)
         for x, y in rim:
             s.set(x, y, c("stone", 5 if (y == 5 or x == 4) else 2))
+        for x in range(6, 27, 5):       # the rim's stones
+            s.set(x, 5, c("stone", 3))
         for x in range(5, 28):
             s.set(x, 29, c("stone", 2))
         arrow = Sprite.from_grid(["ww.ww", ".www.", "..w.."], {"w": ("gold", 3)})
@@ -184,6 +199,9 @@ def altar(alignment, frame):
     for y in range(19, 25):
         a.set(10, y, c("stone", 2))
         a.set(21, y, c("stone", 4))
+    dungeon.weather(a, seed=2)
+    for x, y in ((6, 13), (7, 14), (25, 20), (24, 21), (24, 22)):     # old chips
+        a.set(x, y, c("stone", 2))
     cloth, trim = ALTAR_CLOTH[alignment]
     if cloth:
         lv_hi = 0 if cloth == "white" else 2
@@ -191,6 +209,10 @@ def altar(alignment, frame):
             for x in range(8, 24):
                 if y < 17 or 11 <= x < 21:
                     lv = lv_hi if cloth == "white" else (lv_hi if y < 17 else lv_hi - 1)
+                    if cloth != "white" and y >= 17 and x in (13, 18):
+                        lv -= 1                 # the hanging cloth's folds
+                    elif cloth != "white" and y < 17 and x == 9:
+                        lv += 1                 # its lit edge
                     a.set(x, y, c(cloth, lv))
         for x in range(11, 21):
             a.set(x, 21, c(trim, 2 if trim != "stone" else 5))
@@ -240,7 +262,15 @@ def grave():
         y = 19 + int(hash2(i, 1, 5) * 8)
         if (x, y) in mound:
             s.set(x, y, c("moss", 2))
+    for x, y in mound:                  # clods in the turned earth
+        if hash2(x, y, 7) < 0.1:
+            s.set(x, y, c("earth", 0 if y > 23 else 4))
     stone = Sprite.from_grid(GRAVE, {"a": ("stone", 6), "b": ("stone", 4), "c": ("stone", 2), "d": ("stone", 2)})
+    dungeon.weather(stone, seed=3)
+    for x, y in ((9, 7), (10, 8), (10, 9)):     # a crack down its face
+        stone.set(x, y, c("stone", 2))
+    for x, y in ((3, 10), (4, 10), (3, 9), (10, 10)):  # lichen at its foot
+        stone.set(x, y, c("moss", 2 if y == 10 else 3))
     s.paste(outline(stone), 9, 4)
     return s
 
@@ -271,6 +301,12 @@ def throne():
     _shadow(s, 16, 28, 12, 3)
     t = Sprite.from_grid(THRONE, {"g": ("gold", 2), "G": ("gold", 3), "r": ("blood", 1), "R": ("blood", 2),
                                   "d": ("gold", 0)})
+    for x, y in ((5, 9), (1, 9), (11, 9), (5, 1)):     # polished gold catches the light
+        t.set(x, y, c("gold", 3) if (x, y) != (5, 1) else c("white", 0))
+    for x in range(2, 11, 4):           # studs along the seat
+        t.set(x, 11, c("gold", 3))
+    for y in (3, 5):                    # the back's quilting
+        t.set(7, y, c("blood", 0))
     s.paste(outline(t), 9, 9)
     s.set(15, 9, c("blood", 3))
     return s
@@ -307,6 +343,7 @@ def sink(frame):
                                  "w": ("water", 2), "W": ("water", 4)})
     for x, y in ((7, 8), (8, 8), (9, 9), (12, 9)) if frame else ((9, 8), (10, 8), (5, 9), (13, 7)):
         sk.set(x, y, c("water", 3))
+    dungeon.weather(sk, seed=4)
     s.paste(outline(sk), 6, 7)
     return s
 
@@ -344,6 +381,13 @@ def fountain(frame):
     for y in range(13, 19):         # water running down the column
         if (y + frame) % 3 == 0:
             f.set(15, y, c("water", 4))
+    for y in (15, 16):              # a carved band round the column
+        for x in range(14, 18):
+            f.set(x, y, c("stone", 6 if x == 14 else 3 if x < 17 else 1))
+    dungeon.weather(f, seed=5)
+    for x, y in ((9 + frame, 17), (22 - frame, 21), (12, 22 - (frame % 2))):
+        if (x, y) in pool:          # glints on the water
+            f.set(x, y, c("water", 5))
     s.paste(outline(f))
     return s
 

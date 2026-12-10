@@ -171,6 +171,25 @@ class Ground(unittest.TestCase):
         dark = dungeon.floor(Sprite(), False)
         self.assertGreater(sum(map(lum, lit.px)), sum(map(lum, dark.px)) * 1.3)
 
+    def test_floor_and_wall_texture(self):
+        # More than the four bevel tones: wear, stain, pits and grout moss.
+        lit = dungeon.floor(Sprite(), True)
+        self.assertGreaterEqual(len(set(lit.px)), 6)
+        self.assertTrue(any(palette.ramp_of(v)[0] == "moss" for v in lit.px), "moss in the grout")
+        face = dungeon.wall(Sprite(), "main", dungeon.JOINS["horizontal"])
+        self.assertGreaterEqual(len({face.get(x, y) for x in range(TILE) for y in range(13, TILE)}), 5)
+
+    def test_weather_keeps_edges(self):
+        s = Sprite()
+        s.fill(rect(4, 4, 24, 24), c("stone", 3))
+        w = dungeon.weather(s.copy(), seed=1)
+        self.assertNotEqual(w.px, s.px, "pits and glints inside")
+        for x in range(4, 24):
+            for y in (4, 23):
+                self.assertEqual(w.get(x, y), s.get(x, y), "the edge is left clean")
+                self.assertEqual(w.get(y, x), s.get(y, x))
+        self.assertEqual(dungeon.weather(s.copy(), "earth").px, s.px, "only the ramp asked for")
+
     def test_floor_variants_join(self):
         # The slab joints are where every variant has them, so any variant
         # joins any other.

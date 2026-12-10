@@ -101,8 +101,12 @@ def _planks(s, x0, y0, x1, y1, vertical=True):
         lv = 3
         if u % 5 == 0:
             lv = 1
+        elif u % 5 == 1:
+            lv = 4                      # each plank's lit edge
         elif hash2(x // 2 if not vertical else x, y if not vertical else y // 3, 5) < 0.12:
             lv = 2
+        elif hash2(x if vertical else x // 4, y // 4 if vertical else y, 7) < 0.08:
+            lv = 2                      # the grain's streaks
         s.set(x, y, c(WOOD, lv))
     bevel(s, leaf, 1, -1)
     for t in (0.25, 0.72):
@@ -111,8 +115,9 @@ def _planks(s, x0, y0, x1, y1, vertical=True):
             for x in range(x0, x1):
                 s.set(x, yy, c("stone", 2))
                 s.set(x, yy + 1, c("stone", 1))
-            for x in (x0 + 2, x1 - 3):
+            for x in range(x0 + 2, x1 - 2, 5):     # a nail in each plank
                 s.set(x, yy, c("stone", 5))
+                s.set(x, yy + 1, c("stone", 3))
         else:
             xx = x0 + int((x1 - x0) * t)
             for y in range(y0, y1):

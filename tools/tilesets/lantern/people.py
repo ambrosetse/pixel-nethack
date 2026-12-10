@@ -36,9 +36,9 @@ MALE_HEAD = [
     "hhhhhhhhhh",
     "hhshhssshh",
     "hssjssjssh",
+    "ss*esse*ss",
     "sssessesss",
-    "sssessesss",
-    ".sssszsss.",
+    ".sssSzsss.",
     ".ssszzsss.",
     "..ssssss..",
 ]
@@ -49,9 +49,9 @@ FEMALE_HEAD = [
     "hhhhhhhhhh",
     "hhhhhssshh",
     "hssjssjssh",
+    "hs*esse*sh",
     "hssessessh",
-    "hssessessh",
-    "hsssszsssh",
+    "hsssSzsssh",
     "hsssdzsssh",
     "hhssssssh.",
 ]

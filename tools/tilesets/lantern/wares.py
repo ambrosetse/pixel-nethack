@@ -33,7 +33,7 @@ import zlib
 
 import dawnlike
 from kit import RIM
-from palette import COLOURS as COLOURS_RGB, INK, KIT, WHITE, c, ramp, shift
+from palette import COLOURS as COLOURS_RGB, INK, KIT, WHITE, c, ramp, ramp_of, shift
 from sprite import TILE, Sprite, outline
 
 GROUND = 28        # the lowest row an object's body reaches (its outline: 29)
@@ -166,6 +166,14 @@ KIT_OF = {"earth": "umber", "gold": "brass", "blood": "crimson", "water": "azure
           "magic": "violet", "skin": "flesh", "fire": "saffron"}
 
 
+# Ramps a lifted object shines in: a polished highlight two tones up where
+# its top and left edges meet, a brighter rim, and light bounced up into
+# its lower edge instead of a shadow.
+GLOSSY = ("steel", "brass")
+# Ramps a lifted object shows a grain in: short dark streaks inside it.
+GRAINED = ("umber", "leather")
+
+
 def lift(s, rim=True):
     """An object drawn flat in the first ramps, lit the kit's way
     (kit.py): moved to the kit's longer ramps, its top-left edge a tone
@@ -186,13 +194,22 @@ def lift(s, rim=True):
             continue
         up, left = (x, y - 1) in pts, (x - 1, y) in pts
         down, right = (x, y + 1) in pts, (x + 1, y) in pts
+        glossy = ramp_of(v)[0] in GLOSSY
         d = 0
         if not up or not left:
-            d += 1
+            d += 2 if glossy and not up and not left else 1
         if not down:
-            d -= 1
+            d -= 0 if glossy and up else 1
+        elif (x, y + 2) not in pts and up and d == 0 and not glossy:
+            d = -1                  # the soft shadow before the bottom edge
         if rim and y < rim_to and not right and up and left:
-            d = 1
+            d = 2 if glossy else 1
+        elif d == 0 and up and left and down and right:
+            name = ramp_of(v)[0]
+            if glossy and (x - y) % 7 == 3:
+                d = 1               # a sheen streak across the polish
+            elif name in GRAINED and (zlib.crc32(b"%d,%d" % (x // 2, y)) % 7) == 0:
+                d = -1              # leather and wood grain
         if d:
             out.set(x, y, shift(v, d))
     return out

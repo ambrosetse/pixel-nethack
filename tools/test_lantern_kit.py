@@ -88,6 +88,27 @@ class Kit(unittest.TestCase):
         with self.assertRaises(KeyError):
             kit.render(m, {})
 
+    def test_surface_detail(self):
+        m = kit.Mat()
+        m.fill(rect(4, 4, 16, 24), "top")
+        m.fill(rect(18, 4, 28, 14), "metal")
+        mats = {"top": ("crimson", 3), "metal": ("steel", 3)}
+        auto = kit.light(m)
+        more = kit.detail(m, mats, auto)
+        self.assertEqual(kit.detail(m, mats, auto), more, "deterministic")
+        creases = [x for x in range(4, 16) if more.get((x, 19)) == -1]
+        self.assertEqual(creases, [7, 11, 13], "cloth hangs in creases")
+        self.assertEqual([x for x in creases if more.get((x, 5))], [], "but not from the shoulders")
+        self.assertEqual(more.get((18, 4)), 1, "polished metal: a specular glint at its lit corner")
+        lit = kit.render(m, mats)
+        flat = kit.render(m, mats, surface=False)
+        self.assertNotEqual(lit.px, flat.px)
+        self.assertEqual(lit.opaque(), flat.opaque(), "detail never changes the silhouette")
+        self.assertEqual(lit.get(18, 4), c("steel", 6), "the glint is the ramp's lightest steel")
+        self.assertEqual(kit._kind("glow", "brass"), "plain", "a glow keeps its own pulse")
+        self.assertEqual(kit._kind("body", "brass"), "plain")
+        self.assertEqual(kit._kind("hair", "umber"), "strand")
+
     def test_more_tones_per_material(self):
         import people
         s = people.hero_still("knight", "male")

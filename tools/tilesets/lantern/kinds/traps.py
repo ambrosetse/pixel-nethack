@@ -7,6 +7,8 @@ from palette import INK, c
 from shapes import bevel, disc, ellipse, line, polygon, polyline, rect, shade_round
 from sprite import Sprite, hash2, outline
 
+import dungeon
+
 MAGIC_FRAMES = 4
 FIRE_FRAMES = 3
 
@@ -21,6 +23,13 @@ def _plate(s, cx=16, cy=22, w=9, h=4):
     for x, y in m:
         s.set(x, y, c("stone", 3))
     bevel(s, m, 1, -2)
+    for x in range(cx - w + 3, cx + w - 3):      # a groove round its middle
+        s.set(x, cy - h + 3, c("stone", 2))
+        s.set(x, cy + h - 3, c("stone", 4))
+    for x, y in ((cx - w + 2, cy - h + 1), (cx + w - 3, cy - h + 1),
+                 (cx - w + 2, cy + h - 2), (cx + w - 3, cy + h - 2)):
+        s.set(x, y, c("stone", 5))              # rivets, each with its shadow
+        s.set(x + 1, y + 1, c("stone", 1))
     for x in (cx - w + 2, cx + w - 3):
         s.set(x, cy, c("stone", 5))
 
@@ -218,9 +227,19 @@ def pit(spiked=False):
     inner_wall = ellipse(16, 18, 13, 10) - ellipse(16, 20, 12, 8)
     for x, y in inner_wall:
         if y < 18:
-            s.set(x, y, c("earth", 2 if y < 13 else 1))
+            lv = 2 if y < 13 else 1
+            if (y + x // 4) % 3 == 0:
+                lv -= 1                         # the earth's strata
+            elif hash2(x, y, 9) < 0.12:
+                lv += 1                         # a stone in the wall
+            s.set(x, y, c("earth", lv))
+    for x, y in ((9, 10), (10, 11), (10, 12), (22, 9), (22, 10), (23, 11)):
+        s.set(x, y, c("umber", 4))              # roots hanging in
     for x, y in ellipse(16, 18, 14, 11) - m:
-        s.set(x, y, c("earth", 4 if y < 18 else 2))
+        lv = 4 if y < 18 else 2
+        if hash2(x, y, 11) < 0.2:
+            lv -= 1                             # crumbling lip
+        s.set(x, y, c("earth", lv))
     for x, y in ellipse(16, 18, 15, 12) - ellipse(16, 18, 14, 11):
         s.set(x, y, c("earth", 0))
     if spiked:
@@ -241,7 +260,10 @@ def hole():
         s.set(x, y, INK)
     edge = polygon([(x + (1 if x > 16 else -1), y + (1 if y > 16 else -1)) for x, y in pts]) - m
     for x, y in edge:
-        s.set(x, y, c("stone", 4 if y < 17 else 1))
+        lv = 4 if y < 17 else 1
+        if hash2(x, y, 13) < 0.25:
+            lv += -1 if y < 17 else 1           # broken, jagged flags
+        s.set(x, y, c("stone", lv))
     for x, y in polyline([(6, 16), (10, 11), (16, 9), (23, 11), (26, 16)]):
         if (x, y) in m:
             s.set(x, y, c("stone", 1))
@@ -252,7 +274,12 @@ def trap_door():
     s = _new()
     m = rect(6, 6, 26, 26)
     for x, y in m:
-        s.set(x, y, c("earth", 3 if (x - 6) % 5 else 1))
+        lv = 3 if (x - 6) % 5 else 1
+        if (x - 6) % 5 == 1:
+            lv = 4                              # each plank's lit edge
+        elif lv == 3 and hash2(x, y // 3, 15) < 0.12:
+            lv = 2                              # grain
+        s.set(x, y, c("earth", lv))
     bevel(s, m, 1, -1)
     for y in (10, 21):
         for x in range(6, 26):
@@ -448,5 +475,9 @@ def sprites(tiles):
     out = {}
     for tile in tiles:
         if tile.section == "other" and tile.name in table and tile.key not in out:
-            out[tile.key] = table[tile.name]()
+            v = table[tile.name]()
+            for f in (v if isinstance(v, list) else [v]):
+                dungeon.weather(f, "stone", seed=7)
+                dungeon.weather(f, "earth", seed=8)
+            out[tile.key] = v
     return out

@@ -73,8 +73,13 @@ nhlua_h = env.Command(GEN_INC.File("nhlua.h"), LUA.File("lua.h"), write_nhlua_h)
 
 # --- host generators: makedefs and tilemap ----------------------------------
 
+# HOST_LDFLAGS and HOST_RUN let a machine with no native C toolchain build
+# the generators with Emscripten and run them under node:
+#   HOST_CC=emcc HOST_LDFLAGS=-sNODERAWFS=1 HOST_RUN=node
 host_cc = os.environ.get("HOST_CC") or os.environ.get("CC") or "cc"
+host_run = os.environ.get("HOST_RUN", "").split()
 host = Environment(tools=["default"], CC=host_cc, ENV=os.environ.copy())
+host.Append(LINKFLAGS=os.environ.get("HOST_LDFLAGS", "").split())
 host.Append(CPPDEFINES=NH_DEFINES, CPPPATH=NH_CPPPATH, CFLAGS=["-std=gnu11", "-O1", "-w"])
 
 
@@ -102,7 +107,7 @@ def run_in_util(args):
     import subprocess
 
     def action(target, source, env):
-        cmd = [source[0].abspath] + args
+        cmd = host_run + [source[0].abspath] + args
         return subprocess.call(cmd, cwd=util_dir.abspath)
 
     return Action(action, "Running %s %s" % ("$SOURCE", " ".join(args)))

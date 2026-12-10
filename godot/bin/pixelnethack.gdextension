@@ -17,6 +17,8 @@ android.debug.x86_64 = "res://bin/libpixelnethack.android.template_debug.x86_64.
 android.release.x86_64 = "res://bin/libpixelnethack.android.template_release.x86_64.so"
 ios.debug = "res://bin/libpixelnethack.ios.template_debug.arm64.dylib"
 ios.release = "res://bin/libpixelnethack.ios.template_release.arm64.dylib"
+web.debug.threads.wasm32 = "res://bin/libpixelnethack.web.template_debug.wasm32.wasm"
+web.release.threads.wasm32 = "res://bin/libpixelnethack.web.template_release.wasm32.wasm"
 
 [dependencies]
 
@@ -57,4 +59,10 @@ ios.debug = {
 }
 ios.release = {
   "res://bin/libnethackcore.ios.template_release.arm64.dylib": ""
+}
+web.debug.threads.wasm32 = {
+  "res://bin/libnethackcore.web.template_debug.wasm32.wasm": ""
+}
+web.release.threads.wasm32 = {
+  "res://bin/libnethackcore.web.template_release.wasm32.wasm": ""
 }

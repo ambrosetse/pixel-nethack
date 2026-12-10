@@ -74,7 +74,7 @@ jobs:
         run: |
           ls -l dist
           for f in windows-x86_64.zip linux-x86_64.tar.gz macos-universal.zip android.apk \
-                   ios-unsigned.ipa ios-xcode-project.zip source.tar.gz; do
+                   ios-unsigned.ipa ios-xcode-project.zip web.zip source.tar.gz; do
             test -s "dist/PixelNethack-$VERSION-$f" || { echo "missing: $f"; exit 1; }
           done
 

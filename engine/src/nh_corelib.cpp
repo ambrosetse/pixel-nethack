@@ -170,7 +170,12 @@ bool file_exists(const std::string &path) {
 } // namespace
 
 std::string CoreLibrary::default_path() {
-#if defined(__ANDROID__)
+#if defined(__EMSCRIPTEN__)
+    // The web export preloads every GDExtension library, dependencies
+    // included, at the root of the in-memory file system. A closed side
+    // module is never unloaded, so each later game loads a copy (above).
+    return std::string("/") + PN_CORE_LIB_NAME;
+#elif defined(__ANDROID__)
     // Android loads the app's libraries from its package, often straight out
     // of the APK; the bare name finds the core in the app's library path.
     return PN_CORE_LIB_NAME;

@@ -61,6 +61,27 @@ None of the builds are signed, so each system asks you to confirm once:
   such as AltStore or Sideloadly; or open `…-ios-xcode-project.zip` in Xcode, set your team
   under Signing & Capabilities, and run it on your device.
 
+- **Web** (`…-web.zip`): see below.
+
+### Play in the browser / upload to itch.io
+
+`…-web.zip` is the game for a web page, with `index.html` at its root. It runs NetHack on its
+own thread, so the page must be cross-origin isolated (SharedArrayBuffer). It works in current
+Chrome, Edge and Firefox, on desktop and mobile. Saves and settings stay in the browser's
+storage (IndexedDB) for that site.
+
+- **Locally:** unzip it and run `python3 tools/web/serve.py <folder>`, then open
+  <http://127.0.0.1:8060/>. A plain file server will not do, because the page needs the
+  `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers that this script sends.
+- **On itch.io:** create a project of kind **HTML**, upload the zip, and tick
+  **This file will be played in the browser**. Under *Embed options*:
+  - **SharedArrayBuffer support:** on. Without it the game stops at a cross-origin isolation
+    error.
+  - **Viewport dimensions:** 1280 × 720. The game fills whatever size it gets, so any
+    landscape size works.
+  - **Fullscreen button:** on.
+  - **Mobile friendly:** on, orientation *Landscape*. Phones then open it full screen.
+
 Each release also includes the full source (`…-source.tar.gz`, NetHack included). The Windows,
 Linux, macOS and iOS Xcode archives carry `LICENSE` and `THIRD-PARTY-NOTICES.txt`; the app shows
 both under **About and licence**.
@@ -85,7 +106,15 @@ scons platform=windows use_mingw=yes target=template_release   # on Linux, MinGW
 scons platform=android arch=arm64 target=template_release      # ANDROID_HOME with NDK 28.1.13356709
 scons platform=macos arch=universal target=template_release    # on macOS
 scons platform=ios arch=arm64 target=template_release          # on macOS with Xcode
+scons platform=web target=template_release                     # emsdk 4.0.20 active (source emsdk_env.sh)
 ```
+
+The web build makes the extension and NetHack Emscripten side modules, threads on. Export it
+with the `Web` preset (the `web_dlink_release.zip` template), then
+`python3 tools/web/package.py export/web <version>` writes the itch.io zip. On a machine
+with no native C compiler, the NetHack generators can be built with Emscripten too and run
+under node: `HOST_CC=emcc HOST_LDFLAGS=-sNODERAWFS=1 HOST_RUN=node`.
+`node tools/web/browser_test.mjs` plays an export in headless Chromium (see its header).
 
 Then export with a preset from `godot/export_presets.cfg`, for example
 `godot --headless --path godot --export-release "Linux" ../export/linux/PixelNethack.x86_64`.

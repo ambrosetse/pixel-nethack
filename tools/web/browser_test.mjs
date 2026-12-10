@@ -1,0 +1,162 @@
+// Plays a web export in headless Chromium (Playwright). Serve the export with
+// tools/web/serve.py first: the threaded build needs its COOP/COEP headers.
+//
+//   node tools/web/browser_test.mjs smoke http://127.0.0.1:8061/
+//       the "Web smoke test" export: waits for the smoke test's verdict
+//   node tools/web/browser_test.mjs play http://127.0.0.1:8060/ SCREENS_DIR
+//       the "Web" export: title, new game, a few moves, save, reload the
+//       page, continue, then a tap and a click on the map; a screenshot at
+//       each step
+//
+// Needs the playwright package and its Chromium (npx playwright install
+// --with-deps chromium). Exits 0 on pass.
+
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "playwright";
+
+const [mode, url, screens = "web-screens"] = process.argv.slice(2);
+if (!["smoke", "play"].includes(mode) || !url) {
+  console.error("usage: browser_test.mjs smoke|play URL [SCREENS_DIR]");
+  process.exit(2);
+}
+
+const log = [];
+const failures = [];
+const check = (cond, what) => {
+  console.log((cond ? "  ok   " : "  FAIL ") + what);
+  if (!cond) failures.push(what);
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"] });
+const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+const page = await context.newPage();
+page.on("console", (m) => {
+  log.push(m.text());
+  console.log("  [page] " + m.text());
+});
+page.on("pageerror", (e) => {
+  log.push("pageerror: " + e.message);
+  console.log("  [pageerror] " + e.message);
+});
+
+async function waitFor(pred, ms, what) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (await pred()) return true;
+    await sleep(250);
+  }
+  check(false, what + " (timed out)");
+  return false;
+}
+
+// Godot's page shell hides #status once the engine is running.
+async function open() {
+  await page.goto(url, { waitUntil: "load" });
+  check(await page.evaluate(() => self.crossOriginIsolated), "the page is cross-origin isolated");
+  await waitFor(() => page.evaluate(() => {
+    const s = document.getElementById("status");
+    return !s || getComputedStyle(s).display === "none" || s.style.visibility === "hidden";
+  }), 120000, "the engine starts");
+}
+
+// user:// is Emscripten's IDBFS mounted at /userfs: its IndexedDB database.
+function storedFiles() {
+  return page.evaluate(() => new Promise((resolve, reject) => {
+    const req = indexedDB.open("/userfs");
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains("FILE_DATA")) return resolve([]);
+      const keys = db.transaction("FILE_DATA", "readonly").objectStore("FILE_DATA").getAllKeys();
+      keys.onsuccess = () => resolve(keys.result.map(String));
+      keys.onerror = () => reject(keys.error);
+    };
+  }));
+}
+
+let shot = 0;
+async function screenshot(name) {
+  mkdirSync(screens, { recursive: true });
+  const file = join(screens, String(++shot).padStart(2, "0") + "-" + name + ".png");
+  await page.screenshot({ path: file });
+  console.log("  screenshot " + file);
+}
+
+async function key(k, wait = 600) {
+  await page.keyboard.press(k);
+  await sleep(wait);
+}
+
+async function smoke() {
+  await open();
+  await waitFor(() => log.some((l) => /SMOKE TEST (PASSED|FAILED)/.test(l)), 300000, "the smoke test finishes");
+  check(log.some((l) => l.includes("SMOKE TEST PASSED")), "the smoke test passes in the browser");
+}
+
+async function play() {
+  await open();
+  await sleep(3000);
+  const canvas = page.locator("#canvas");
+  const box = await canvas.boundingBox();
+  await screenshot("title");
+
+  // New Game has the focus on a first run: Random character is the control
+  // before it, so no role menus come up.
+  await key("Shift+Tab");
+  await key("Space");
+  await key("Tab");
+  await key("Enter", 8000);
+  await screenshot("new-game");
+  check((await storedFiles()).some((f) => f.endsWith("/pixelnethack/profile.cfg")),
+        "the player profile is stored in IndexedDB");
+
+  // The intro text, then a few steps.
+  await key("Escape", 1500);
+  await screenshot("intro-closed");
+  for (const k of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "ArrowRight"]) await key(k, 700);
+  await screenshot("moved");
+
+  // NetHack's save command, confirmed; the game ends and the title returns.
+  await key("Shift+S", 1500);
+  await screenshot("save-prompt");
+  await key("y", 8000);
+  await screenshot("saved");
+  await waitFor(async () => (await storedFiles()).some((f) => f.includes("/nethack/save/")),
+                15000, "the save file reaches IndexedDB");
+
+  await page.reload({ waitUntil: "load" });
+  await open();
+  await sleep(3000);
+  await screenshot("reloaded-title");
+  const kept = await storedFiles();
+  check(kept.some((f) => f.includes("/nethack/save/")), "the save survives a page reload");
+  check(kept.some((f) => f.endsWith("/pixelnethack/profile.cfg")), "the profile survives a page reload");
+
+  // Continue has the focus when there is a save.
+  await key("Enter", 10000);
+  await screenshot("restored");
+  await key("Escape", 1000);
+
+  // Touch, then mouse: a tap and a click beside the hero (the map follows it).
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  await page.touchscreen.tap(cx + 64, cy);
+  await sleep(1500);
+  await screenshot("tapped");
+  await page.mouse.click(cx - 64, cy);
+  await sleep(1500);
+  await screenshot("clicked");
+}
+
+try {
+  await (mode === "smoke" ? smoke() : play());
+} catch (e) {
+  check(false, "error: " + e.message);
+} finally {
+  const errors = log.filter((l) => /NetHackSession:|SCRIPT ERROR|pageerror|Aborted\(/.test(l));
+  check(errors.length === 0, "no engine or script errors in the console" + (errors.length ? ": " + errors.slice(0, 5).join(" | ") : ""));
+  await browser.close();
+}
+console.log(failures.length ? "BROWSER TEST FAILED" : "BROWSER TEST PASSED");
+process.exit(failures.length ? 1 : 0);

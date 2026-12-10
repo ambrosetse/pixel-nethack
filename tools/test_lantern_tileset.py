@@ -54,7 +54,7 @@ def lum(index):
 
 class Palette(unittest.TestCase):
     def test_size_and_ramps(self):
-        self.assertTrue(40 <= len(palette.COLOURS) <= 128, len(palette.COLOURS))
+        self.assertTrue(40 <= len(palette.COLOURS) <= 160, len(palette.COLOURS))
         self.assertEqual(len(set(palette.COLOURS)), len(palette.COLOURS), "no colour twice")
         for name in palette.RAMPS:
             levels = ramp(name)
@@ -171,6 +171,46 @@ class Ground(unittest.TestCase):
         dark = dungeon.floor(Sprite(), False)
         self.assertGreater(sum(map(lum, lit.px)), sum(map(lum, dark.px)) * 1.3)
 
+    def test_floor_and_wall_texture(self):
+        lit = dungeon.floor(Sprite(), True)
+        self.assertGreaterEqual(len(set(lit.px)), 6)
+        self.assertTrue(any(palette.ramp_of(v)[0] == "moss" for v in lit.px), "moss in the grout")
+        face = dungeon.wall(Sprite(), "main", dungeon.JOINS["horizontal"])
+        self.assertGreaterEqual(len({face.get(x, y) for x in range(TILE) for y in range(13, TILE)}), 5)
+
+    def test_highlight_steps_keep_spans(self):
+        for name in palette.HIGHLIGHT:
+            self.assertEqual(palette.span(name), len(ramp(name)) - 1)
+            self.assertLess(lum(ramp(name)[-2]), lum(ramp(name)[-1]), name)
+            r, g, b = palette.COLOURS[ramp(name)[-1]]
+            self.assertGreaterEqual(r, b, "%s: the highlight is not cool" % name)
+        s = Sprite()
+        s.fill(rect(0, 0, 6, 1), c("earth", 5))
+        self.assertEqual(s.recoloured({"earth": "umber"}).get(0, 0), c("umber", 5),
+                         "a recoloured top stays at the span's top, below the highlight")
+
+    def test_liquids_join(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("terrain_kind", os.path.join(
+            HERE, "tilesets", "lantern", "kinds", "terrain.py"))
+        terrain = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(terrain)
+        for ph in (0.0, 0.25):
+            for y in range(TILE):
+                self.assertEqual(terrain._ripple(0, y, ph), terrain._ripple(TILE, y, ph))
+                self.assertEqual(terrain._ripple(y, 0, ph), terrain._ripple(y, TILE, ph))
+
+    def test_weather_keeps_edges(self):
+        s = Sprite()
+        s.fill(rect(4, 4, 24, 24), c("stone", 3))
+        w = dungeon.weather(s.copy(), seed=1)
+        self.assertNotEqual(w.px, s.px, "pits and glints inside")
+        for x in range(4, 24):
+            for y in (4, 23):
+                self.assertEqual(w.get(x, y), s.get(x, y), "the edge is left clean")
+                self.assertEqual(w.get(y, x), s.get(y, x))
+        self.assertEqual(dungeon.weather(s.copy(), "earth").px, s.px, "only the ramp asked for")
+
     def test_floor_variants_join(self):
         # The slab joints are where every variant has them, so any variant
         # joins any other.
@@ -209,6 +249,17 @@ class Rules(unittest.TestCase):
         text, coverage = lantern.render(tiles, {"t.png": where}, {"t.png": vwhere})
         self.assertIn('"shadows": true', text)
         self.assertIn('"floor of a room": [[0, 1, 0], [0, 2, 0]]', text)
+        late = {lantern.identity("variant", "floor of a room", 0)}
+        w, h, px, where, vwhere = lantern.layout(sheets["t"], extras["t"], late)
+        self.assertEqual(where["floor of a room"], [(0, 0)])
+        self.assertEqual(vwhere["floor of a room"], [(2, 0), (1, 0)], "a late picture goes after the rest")
+
+    def test_late_cells_listed(self):
+        late = lantern.read_late()
+        self.assertTrue(late)
+        roles = {"frame", "action", "variant", "vframe", "vaction"}
+        for name in late:
+            self.assertIn(name.split("\t")[0], roles, name)
 
     def test_palette_rule(self):
         good = [palette.rgba(c("stone", 2)), 0]

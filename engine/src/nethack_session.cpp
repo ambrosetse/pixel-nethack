@@ -28,13 +28,38 @@ namespace {
 // NetHack's globals are process-wide, so only one session can run at a time.
 std::atomic<NetHackSession *> g_active{nullptr};
 
+// NetHack's PL_NSIZ (include/global.h), less the terminating NUL.
+constexpr int kNameBytes = 31;
+
 std::string utf8(const String &s) {
     CharString cs = s.utf8();
     return std::string(cs.get_data(), cs.length());
 }
 
+// NetHack counts bytes, not characters: a name cut to fit its buffer, or an
+// engraving rubbed out one byte at a time (' ' or '?' in place of a byte),
+// leaves pieces of a multibyte character. Those pieces are dropped, so the
+// character is cut or rubbed out whole instead of showing as U+FFFD.
+std::string valid_utf8(const std::string &s) {
+    std::string out;
+    out.reserve(s.size());
+    size_t i = 0;
+    while (i < s.size()) {
+        unsigned char c = static_cast<unsigned char>(s[i]);
+        size_t n = c < 0x80 ? 1 : (c >> 5) == 0x6 ? 2 : (c >> 4) == 0xE ? 3 : (c >> 3) == 0x1E ? 4 : 0;
+        bool ok = n > 0 && i + n <= s.size();
+        for (size_t k = 1; ok && k < n; k++)
+            ok = (static_cast<unsigned char>(s[i + k]) & 0xC0) == 0x80;
+        if (ok)
+            out.append(s, i, n);
+        i += ok ? n : 1;
+    }
+    return out;
+}
+
 String godot_str(const std::string &s) {
-    return String::utf8(s.c_str(), static_cast<int>(s.size()));
+    std::string v = valid_utf8(s);
+    return String::utf8(v.c_str(), static_cast<int>(v.size()));
 }
 
 std::string safe(const char *s) {
@@ -138,7 +163,16 @@ bool NetHackSession::prepare_playground(const Dictionary &options, std::string &
     static const char *const opts[] = {"name", "role", "race", "gender", "align"};
     for (int i = 0; i < 5; i++) {
         if (options.has(keys[i])) {
-            rc += String("OPTIONS=") + opts[i] + ":" + String(options[keys[i]]) + "\n";
+            String value = options[keys[i]];
+            // NetHack keeps the name in kNameBytes bytes, and cuts a longer one
+            // inside a character, which also names the save file: cut it
+            // here at a whole character instead.
+            if (i == 0) {
+                while (value.utf8().length() > kNameBytes) {
+                    value = value.substr(0, value.length() - 1);
+                }
+            }
+            rc += String("OPTIONS=") + opts[i] + ":" + value + "\n";
         }
     }
     Array extra = options.get("options", Array());

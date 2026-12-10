@@ -178,7 +178,7 @@ jobs:
           python3 -I tools/tilesets/crypt/crypt_tiles.py check
           python3 -I tools/ui/painted_art.py check
           python3 -I tools/ui/fetch_font.py --check
-          for t in smoke_test title/save_names_test dialogs/prompt_router_test dialogs/equipment_view_test game/game_scene_test game/map_animator_test game/under_rider_test game/action_frames_test game/terrain_animator_test game/map_look_test i18n/i18n_test tiles/tileset_test tiles/crypt_test tiles/paperdoll_test hud/command_catalogue_test hud/hunger_test ui/ui_style_test; do
+          for t in smoke_test title/save_names_test dialogs/prompt_router_test dialogs/equipment_view_test game/game_scene_test game/map_animator_test game/under_rider_test game/action_frames_test game/terrain_animator_test game/map_look_test i18n/i18n_test i18n/locale_play_check tiles/tileset_test tiles/crypt_test tiles/paperdoll_test hud/command_catalogue_test hud/hunger_test ui/ui_style_test; do
             echo "::group::$t"
             timeout 300 ~/godot/godot --headless --path godot -s "res://tests/$t.gd" > test.log 2>&1 \
                 || { cat test.log; exit 1; }
@@ -186,6 +186,11 @@ jobs:
             # The animator runs every frame: an engine error there floods the log
             # and slows the timing checks, so it fails the test.
             if { [ "$t" = game/map_animator_test ] || [ "$t" = game/under_rider_test ]; } && grep -m5 'ERROR:' test.log; then
+              exit 1
+            fi
+            # Bytes of a character cut apart reach the screen as U+FFFD, and
+            # Godot logs the bad UTF-8 as it decodes it.
+            if [ "$t" = i18n/locale_play_check ] && grep -m5 'Unicode parsing error' test.log; then
               exit 1
             fi
             echo "::endgroup::"

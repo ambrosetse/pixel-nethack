@@ -133,6 +133,9 @@ msgstr "Crypt"
 msgid "2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence"
 msgstr "2D Pixel Dungeon Asset Pack v2.0 與 Enemy Animations Set，作者 Pixel_Poem（pixel-poem.itch.io），依素材授權使用"
 
+msgid "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0"
+msgstr "Dungeon Crawl Stone Soup 圖塊（crawl/tiles），CC0 1.0"
+
 msgid "Close"
 msgstr "關閉"
 
@@ -185,7 +188,7 @@ msgid "Extended command"
 msgstr "擴充指令"
 
 msgid "pray, loot, offer…"
-msgstr "pray、loot、offer…"
+msgstr "例：pray（祈禱）、loot（搜刮）、offer（獻祭）…"
 
 msgid "Menu"
 msgstr "選單"
@@ -908,7 +911,7 @@ msgid "name a monster, specific object, or type of object"
 msgstr "為怪物、特定物品或物品種類命名"
 
 msgid "same as call; name a monster or object or object type"
-msgstr "與 call 相同；為怪物、物品或物品種類命名"
+msgstr "與命名指令（#call）相同；為怪物、物品或物品種類命名"
 
 msgid "show all equipment in use"
 msgstr "顯示所有使用中的裝備"
@@ -1022,7 +1025,7 @@ msgid "save the game configuration"
 msgstr "儲存遊戲設定"
 
 msgid "toggle the 'autopickup' option on/off"
-msgstr "開啟／關閉「autopickup」選項"
+msgstr "開啟／關閉自動拾取（autopickup）選項"
 
 msgid "redraw screen"
 msgstr "重繪畫面"

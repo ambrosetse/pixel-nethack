@@ -74,6 +74,37 @@ class Scripts(unittest.TestCase):
                     '\ty = TranslationServer.translate("Gold")\n')
         self.assertEqual(sorted(check_translations.used_keys(self.dir)), ["Gold", "Use letters"])
 
+    def test_english_left_in_a_translation_fails(self):
+        allowed = {"NetHack", "autopickup"}
+        rows = [("Save and quit", ["存檔並離開", "Save 并退出", "저장 후 종료", "セーブして終了"]),
+                ("Pray", ["Pray", "祈祷", "기도", "祈る"]),
+                ("Toggle %s autopickup", ["切換 %s autopickup", "切换 %s 自动拾取", "%s 토글", "%s 切替"]),
+                ("NetHack's tiles", ["NetHack 圖塊", "NetHack 图块", "NetHack's 타일", "NetHack タイル"]),
+                ("See github.com/x", ["見 github.com/x", "见 github.com/x", "github.com/x 참조", "github.com/x 参照"])]
+        problems = check_translations.english_left(rows, allowed)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("zh_CN", problems[0])
+        self.assertIn("Save", problems[0])
+        self.assertIn("zh_TW", problems[1])
+        self.assertIn("Pray", problems[1])
+
+    def test_english_copied_unchanged_fails(self):
+        allowed = {"HP", "SIL Open Font License"}
+        rows = [("No", ["否", "否", "No", "いいえ"]),
+                ("HP", ["HP", "HP", "HP", "HP"]),
+                ("Open", ["打開", "打开", "열기", "Open"]),
+                ("Font: SIL Open Font License", ["字型：SIL Open Font License", "字体：SIL Open Font License",
+                                                 "글꼴: SIL Open Font License", "フォント：SIL Open Font License"])]
+        problems = check_translations.english_left(rows, allowed)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("ko: the translation of 'No' is the English unchanged", problems[0])
+        self.assertIn("ja", problems[1])
+        self.assertIn("Open", problems[1])
+
+    def test_shipped_translations_keep_no_english(self):
+        rows = build_locale.read_table(build_locale.DEFAULT_TABLE)
+        self.assertEqual(check_translations.english_left(rows, check_translations.allowed_latin()), [])
+
     def test_engrave_is_not_staged(self):
         self.assertIn("engrave.txt", i18n_dat.STAGE_EXCLUDED)
 

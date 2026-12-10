@@ -120,9 +120,8 @@ func _add_row(item: Dictionary) -> void:
 	label.text = GameText.t(text)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	label.clip_text = true
 	hb.add_child(label)
+	DialogStyle.wrap_row(row, label)
 	var n := _leading_number(text)
 	if how == PICK_ANY and n > 1:
 		_max_counts[idx] = n

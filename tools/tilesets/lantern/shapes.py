@@ -21,7 +21,7 @@ The house light comes from the top left:
                                        no dither), lightest at the top left
 """
 
-from palette import c, ramp as ramp_indices
+from palette import c, span
 from sprite import TILE
 
 
@@ -146,7 +146,7 @@ def shade_round(s, mask, ramp, levels, cx=None, cy=None, rx=None, ry=None):
         cy = (min(ys) + max(ys) + 1) / 2.0
         ry = (max(ys) - min(ys) + 1) / 2.0
     lo, hi = levels
-    n = len(ramp_indices(ramp))
+    n = span(ramp)
     for x, y in mask:
         nx = (x + 0.5 - cx) / rx
         ny = (y + 0.5 - cy) / ry

@@ -33,7 +33,7 @@ LEAVES = ["d.D.d", ".DdD.", "d.d.d"]
 PLUME = ["..dD", ".dD.", "dD.."]
 SCAR = ["k.", ".k", "..k"]
 RAGS = ["l.l.l.l.l"]
-TUSKS = ["*....*"]
+TUSKS = ["*....*", "*....*"]
 EARS = ["s..........s", "ss........ss", ".s........s."]
 WARPAINT = ["d......d", "d......d"]
 
@@ -94,19 +94,19 @@ LOOKS = {
                   hat="skull cap", beard="long", weapon="pick", over=[("belts",)]),
     "hill orc": look(mats=dict(skin=("forest", 3), hair=("ash", 1), top=("brass", 2), bottom=("leather", 1),
                                feet=("leather", 0), accent=("leather", 2), metal=("steel", 3), eye=("crimson", 4)),
-                     hair="wild", weapon="axe", over=[("belts",)], extra=[(TUSKS, 13, 11), (EARS, 9, 7)]),
+                     hair="wild", weapon="axe", over=[("belts",)], extra=[(TUSKS, 13, 10), (EARS, 9, 7)]),
     "Mordor orc": look(mats=dict(skin=("forest", 2), hair=("ash", 0), top=("azure", 1), bottom=("ash", 2),
                                  feet=("ash", 1), accent=("azure", 2), metal=("steel", 4), eye=("crimson", 4),
                                  cloth=("azure", 0)),
-                       hat="skull cap", weapon="katana", skirt="cloth", extra=[(TUSKS, 13, 11), (EARS, 9, 7)]),
+                       hat="skull cap", weapon="katana", skirt="cloth", extra=[(TUSKS, 13, 10), (EARS, 9, 7)]),
     "Uruk-hai": look(mats=dict(skin=("ash", 3), hair=("ash", 0), top=("ash", 2), bottom=("ash", 1), feet=("ash", 1),
                                accent=("crimson", 2), accent2=("ash", 3), metal=("steel", 3), eye=("crimson", 4),
                                cloth=("crimson", 1)),
                      hat="great helm", weapon="sword", shield="round", over=[("chain",)],
-                     extra=[(TUSKS, 13, 11)]),
+                     extra=[(TUSKS, 13, 10)]),
     "hobgoblin": look(mats=dict(skin=("umber", 3), hair=("crimson", 1), top=("leather", 2), bottom=("ash", 2),
                                 feet=("leather", 0), accent=("ash", 3), wood=("leather", 3), eye=("brass", 4)),
-                      hat="headband", weapon="club", extra=[(TUSKS, 13, 11)]),
+                      hat="headband", weapon="club", extra=[(TUSKS, 13, 10)]),
 }
 
 # Variants: changes to the look (coat shade, hair, beard, a scar, gear).
@@ -128,8 +128,8 @@ VARY = {
     "wererat#2": [dict(mats={"hair": ("umber", 1)}), dict(extra=[(RAGS, 12, 26), (SCAR, 13, 7)])],
     "werejackal#2": [dict(mats={"cloth": ("ash", 2), "top": ("ash", 3)}), dict(mats={"hair": ("ash", 2)})],
     "dwarf": [dict(mats={"hair": ("ash", 4)}, beard="beard"), dict(mats={"top": ("leather", 3), "hair": ("crimson", 2)})],
-    "hill orc": [dict(mats={"skin": ("forest", 4)}), dict(extra=[(TUSKS, 13, 11), (EARS, 9, 7), (SCAR, 17, 7)])],
-    "Mordor orc": [dict(mats={"skin": ("forest", 1)}), dict(extra=[(TUSKS, 13, 11), (EARS, 9, 7), (WARPAINT, 12, 8)])],
+    "hill orc": [dict(mats={"skin": ("forest", 4)}), dict(extra=[(TUSKS, 13, 10), (EARS, 9, 7), (SCAR, 17, 7)])],
+    "Mordor orc": [dict(mats={"skin": ("forest", 1)}), dict(extra=[(TUSKS, 13, 10), (EARS, 9, 7), (WARPAINT, 12, 8)])],
     "Uruk-hai": [dict(mats={"accent": ("linen", 4)}), dict(mats={"skin": ("forest", 2)})],
     "hobgoblin": [dict(mats={"skin": ("leather", 4)}), dict(mats={"top": ("umber", 2), "accent": ("crimson", 2)})],
 }

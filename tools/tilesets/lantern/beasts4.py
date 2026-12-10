@@ -17,20 +17,21 @@ from shapes import ellipse, line, polygon
 # --- dogs, cats and the beetle, as grids --------------------------------------------
 
 S["jackal"] = Spec([
+    "..S.S.............",
     "..s.s.............",
     "..bbbb............",
-    ".bbbbbb...........",
+    ".bb*bbb...........",
     "bbbebbb...........",
     "kbbbbbbbbbbbbbbb..",
     ".zpbbbbbbbbbbbbbbb",
     "...pbbbbbbbbbbbb.h",
-    "....pbbbbbbbbbb..h",
-    "....bb.b...b.bb..h",
-    "....b..b...b..b...",
-    "....b..b...b..b...",
-    "...ff.ff..ff.ff...",
+    "....pvvvvvvvvvv..h",
+    "....bb.v...v.bb..h",
+    "....b..v...v..b..h",
+    "....b..v...v..b...",
+    "...ff.gg..gg.ff...",
 ], M(body=("leather", 4), bottom=("leather", 5), skin=("flesh", 3), hair=("leather", 2), feet=("leather", 3)),
-    hip=8, vary=[{"mats": {"body": ("leather", 3)}}, {"over": [(["hhhh"], 7, 4)]}])
+    hip=9, vary=[{"mats": {"body": ("leather", 3)}}, {"over": [(["hhhh"], 7, 5)]}])
 
 S["coyote"] = Spec([
     "...s.s..............",

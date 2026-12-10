@@ -73,3 +73,23 @@ error(const char *s, ...)
     raw_print(buf);
     exit(EXIT_FAILURE); /* pnh_exit: ends the session, not the app */
 }
+
+unsigned long nh_os_random_seed(void);
+
+/* NETHACK_SEED, a number, fixes the game's random seed, so a test can play
+ * the same level and the same events every run; unset, the seed is the
+ * system's, as in NetHack. */
+unsigned long
+sys_random_seed(void)
+{
+    const char *fixed = getenv("NETHACK_SEED");
+    char *end;
+    unsigned long seed;
+
+    if (fixed && *fixed) {
+        seed = strtoul(fixed, &end, 10);
+        if (*end == '\0')
+            return seed;
+    }
+    return nh_os_random_seed();
+}

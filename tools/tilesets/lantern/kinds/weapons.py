@@ -11,11 +11,18 @@ with a cold sheen. Only the appearance is drawn, so the runed broadsword
 and the runesword are one picture, as NetHack shows them.
 """
 
-from items import lay
+from items import lay, polished
 from kit import Mat
 from shapes import disc, line
 from sprite import Sprite
-from wares import grid, look, place
+from wares import grid, look
+from wares import place as _place
+
+def place(s, **kw):
+    """wares.place with a weapon's edges drawn in: lit along the side
+    facing the light, shaded along the far one, wood grained."""
+    return _place(s, edges=True, **kw)
+
 
 # --- hand-drawn -------------------------------------------------------------------
 
@@ -1212,7 +1219,7 @@ def kit_weapon(word, pose=0):
     variants)."""
     make, kw = KIT_WEAPONS[word]
     m, mats = make(pose, **kw)
-    return lay(m, mats).sprite
+    return lay(polished(m, mats), mats).sprite
 
 
 def _sword_family():

@@ -26,16 +26,16 @@ Nothing here sees what the object really is, so two objects NetHack shows
 alike can only be drawn alike, and an unidentified one gives nothing away.
 """
 
-from items import bright_spot, bubbles, glint, hold_for, lay, pair, stacked
+from items import bright_spot, bubbles, glint, hold_for, lay, pair, polished, stacked
 from kit import LEGEND, Mat
-from palette import c, ramp
+from palette import c, span
 from shapes import disc, ellipse, polygon, rect
 from sprite import Sprite
 from wares import COLOURS, grid, look, place, seed
 
 
 def _lv(name, level):
-    n = len(ramp(name))
+    n = span(name)
     return c(name, max(0, min(n - 1, level)))
 
 
@@ -507,6 +507,29 @@ def _lying(pts):
     return {(21 - y, x) for x, y in pts}
 
 
+def _refraction(liquid):
+    """{(x, y): hand step} of the light bent through a flask's liquid: a
+    lit streak a pixel in from its left wall, where the glass's curve
+    gathers the light, and a caustic -- a bright pool -- on the bottom
+    in from the right, where the focused light lands."""
+    if len(liquid) < 6:
+        return {}
+    out = {}
+    rows = {}
+    for x, y in liquid:
+        rows.setdefault(y, []).append(x)
+    ys = sorted(rows)
+    for y in ys[1:-1]:
+        x0 = min(rows[y])
+        if (x0 + 1, y) in liquid:
+            out[(x0 + 1, y)] = 2
+    bottom = ys[-1] if len(rows[ys[-1]]) >= 3 else ys[-2]
+    xs = sorted(rows[bottom])
+    for x in xs[len(xs) // 2:len(xs) // 2 + 2]:
+        out[(x, bottom)] = 2
+    return out
+
+
 def potion_map(word, lying=False):
     """(material map, mats) of a potion: its flask by POTION_FLASK, the
     liquid by POTION_LIQUID, the marks by _marks(). `lying`: the flask on
@@ -535,6 +558,8 @@ def potion_map(word, lying=False):
         m.set(p[0] + ox, p[1] + oy, ("air", 0))
     for p in sorted(liquid):
         m.set(p[0] + ox, p[1] + oy, ("liquid", 1 if p[1] == surface else 0))
+    for (x, y), step in _refraction(liquid).items():
+        m.set(x + ox, y + oy, ("liquid", step))
     for (x, y), v in _marks(word, liquid, air).items():
         m.set(x + ox, y + oy, v)
     # the glass's glints: the bulb's lit shoulder and the neck
@@ -986,7 +1011,7 @@ def wand_laid(word, pose=0):
         m = m.flipped()
     elif pose == 2:
         m = _levelled(m)
-    return lay(m, mats)
+    return lay(polished(m, mats, every=True), mats)
 
 
 def _levelled(m):

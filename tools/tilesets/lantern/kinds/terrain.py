@@ -6,6 +6,7 @@ wall of lava have animation frames; floors, corridors and walls have
 variants."""
 
 import dungeon
+import volume
 from dungeon import CAP, E, N, S, W
 from palette import INK, c, shift
 from shapes import bevel, disc, ellipse, polygon, polyline, rect, shade_round, wave
@@ -101,8 +102,12 @@ def _planks(s, x0, y0, x1, y1, vertical=True):
         lv = 3
         if u % 5 == 0:
             lv = 1
+        elif u % 5 == 1:
+            lv = 4                      # each plank's lit edge
         elif hash2(x // 2 if not vertical else x, y if not vertical else y // 3, 5) < 0.12:
             lv = 2
+        elif hash2(x if vertical else x // 4, y // 4 if vertical else y, 7) < 0.08:
+            lv = 2                      # the grain's streaks
         s.set(x, y, c(WOOD, lv))
     bevel(s, leaf, 1, -1)
     for t in (0.25, 0.72):
@@ -111,8 +116,9 @@ def _planks(s, x0, y0, x1, y1, vertical=True):
             for x in range(x0, x1):
                 s.set(x, yy, c("stone", 2))
                 s.set(x, yy + 1, c("stone", 1))
-            for x in (x0 + 2, x1 - 3):
+            for x in range(x0 + 2, x1 - 2, 5):     # a nail in each plank
                 s.set(x, yy, c("stone", 5))
+                s.set(x, yy + 1, c("stone", 3))
         else:
             xx = x0 + int((x1 - x0) * t)
             for y in range(y0, y1):
@@ -245,31 +251,69 @@ def iron_bars():
     return s
 
 
-def tree():
-    """A tree on a patch of grass: a trunk and a round crown of leaf
-    clumps, lit from the top left, outlined in deep green."""
-    s = _new()
+def _grass(s):
+    """Grass under a tree: two tones of turf with blades standing out of
+    it, each lit at its tip, and the odd flower."""
     for y in range(TILE):
         for x in range(TILE):
             h = hash2(x, y, 81)
             s.set(x, y, c("moss", 1 if h < 0.6 else (2 if h < 0.93 else 0)))
+    for i in range(22):
+        bx, by = hashi(i, 0, 84) % TILE, hashi(i, 1, 84) % TILE
+        s.set_wrap(bx, by, c("moss", 2))
+        s.set_wrap(bx, by - 1, c("moss", 3))
+    for i in range(3):
+        fx, fy = hashi(i, 2, 84) % TILE, 22 + hashi(i, 3, 84) % 9
+        s.set_wrap(fx, fy, c("gold", 3) if i % 2 else c("white", 0))
+
+
+def _trunk(s):
+    """The trunk: bark in vertical furrows, lit on the left, with roots
+    spreading into the grass."""
+    for x, y in rect(14, 17, 19, 29):
+        lv = 3 if x == 14 else (1 if x == 18 else 2)
+        if (x + y // 3) % 3 == 0 and 14 < x < 18:
+            lv -= 1
+        s.set(x, y, c("earth", lv))
+    for x, y in ((13, 28), (12, 29), (19, 28), (20, 29), (16, 29)):
+        s.set(x, y, c("earth", 1))
+    s.set(13, 27, c("earth", 3))
+
+
+def _leaves(crown):
+    """Leaf texture on a crown: small lit leaf tips on its upper side, dark
+    gaps between leaf clusters on its lower side."""
+    pts = crown.opaque()
+    for x, y in sorted(pts):
+        if (x, y - 1) not in pts or (x, y + 1) not in pts:
+            continue
+        k = hashi(x // 2, y, 85) % 6
+        v = crown.get(x, y)
+        if k == 0:
+            crown.set(x, y, shift(v, 1 if y < 12 else -1))
+        elif k == 1 and y >= 12:
+            crown.set(x, y, shift(v, -1))
+
+
+def tree():
+    """A tree on a patch of grass: a furrowed trunk and a round crown of
+    leaf clumps, each clump lit from the top left with leaves picked out,
+    the crown's underside in its own shade, outlined in deep green."""
+    s = _new()
+    _grass(s)
     for x, y in ellipse(17, 28, 10, 3):
         s.set(x, y, c("moss", 0))
-    trunk = rect(14, 18, 19, 29)
-    for x, y in trunk:
-        s.set(x, y, c("earth", 2 if x > 15 else 3))
-    s.set(13, 28, c("earth", 1))
-    s.set(19, 28, c("earth", 1))
+    _trunk(s)
     crown = Sprite()
     clumps = [(16, 11, 9), (9, 14, 6), (23, 14, 6), (12, 7, 5), (20, 7, 5), (16, 17, 6)]
     for cx, cy, r in clumps:
-        shade_round(crown, disc(cx, cy, r), "moss", (1, 4), 13, 8, 14, 13)
-    for i in range(18):
-        x = 7 + int(hash2(i, 0, 83) * 18)
-        y = 3 + int(hash2(i, 1, 83) * 16)
-        if crown.get(x, y) is not None and crown.get(x, y + 1) is not None:
-            crown.set(x, y, shift(crown.get(x, y), -1))
-            crown.set(x, y - 1, shift(crown.get(x, y), 2))
+        shade_round(crown, disc(cx, cy, r), "forest", (1, 5), 13, 8, 14, 13)
+    for cx, cy, r in clumps:            # each clump's own lit crest
+        for x, y in disc(cx - r // 3, cy - r // 2, max(1, r // 3)):
+            v = crown.get(x, y)
+            if v is not None:
+                crown.set(x, y, shift(v, 1))
+    _leaves(crown)
     s.paste(outline(crown))
     return s
 
@@ -291,17 +335,37 @@ def _dashes(seed, n, lo, hi):
     return out
 
 
+def _ripple(x, y, ph):
+    """The tone step of a liquid's surface at (x, y): +1 on a thin bright
+    ripple line, -1 on a thin dark trough line, 0 between. Both families
+    of lines undulate across the tile and repeat every TILE pixels, so
+    every cell joins every other; `ph` (0 .. 1) rolls them."""
+    crest = wave(3 * y / float(TILE) + 0.4 * wave(x / float(TILE) + ph) + ph)
+    trough = wave(2 * y / float(TILE) - 0.5 * wave(2 * x / float(TILE) - ph) + 0.5 + ph)
+    if crest > RIPPLE:
+        return 1
+    if trough < -TROUGH:
+        return -1
+    return 0
+
+
+RIPPLE = 0.93      # how near its peak a crest line is drawn: higher, thinner lines
+TROUGH = 0.95
+
+
 def water(frame, frames, deep=False, layout=0):
-    """Water: a calm body with ripples on it -- long, faint swell lines and
-    short bright crests -- placed by `layout` (the variants differ only
-    there, so any cell joins any other). The crests rise and fall through
-    the frames."""
-    s = _new(c("water", 1 if deep else 2))
+    """Water: ripple lines rolling across it (the same everywhere, so any
+    cell joins any other), long faint swell lines and short bright crests
+    placed by `layout`, and a sparkle. The ripples roll and the crests
+    rise and fall through the frames."""
     base = 1 if deep else 2
+    ph = frame / float(frames)
+    s = _new()
+    for y in range(TILE):
+        for x in range(TILE):
+            s.set(x, y, c("water", base + _ripple(x, y, ph)))
     seed = (85 if deep else 81) + 7 * layout
     for x, y, n in _dashes(seed, 8, 4, 11):
-        for k in range(n):
-            s.set(x + k, y, c("water", base + 1))
         for k in range(1, n - 1):
             s.set(x + k, y + 1, c("water", base - 1))
     for i, (x, y, n) in enumerate(_dashes(seed + 3, 5, 2, 4)):
@@ -309,18 +373,30 @@ def water(frame, frames, deep=False, layout=0):
         for k in range(n):
             lift = 1 if (0 < k < n - 1 and up) else 0
             s.set(x + k, y - lift, c("water", base + 2 + (1 if lift and not deep else 0)))
+    gx, gy = hashi(frame, layout, 86) % 28 + 2, hashi(frame, layout, 87) % 28 + 2
+    s.set(gx, gy, c("white", 0) if not deep else c("water", 4))
     return s
 
 
+def _frost(x, y):
+    """The ice's frosting at (x, y), -1 .. 1, repeating every TILE pixels."""
+    return 0.6 * wave((2 * x + y) / float(TILE)) + 0.4 * wave((x - 3 * y) / float(TILE) + 0.3)
+
+
+FROST = 0.82      # how far from even the ice must be to show frosted or clear
+
+
 def ice():
+    """Ice: frosted and clear patches, a polished streak, cracks with a
+    white lip, bubbles frozen in it and the odd glint."""
     s = _new()
     for y in range(TILE):
         for x in range(TILE):
-            band = (x + 2 * y) % 32
-            lv = 4
-            if band < 3:
+            f = _frost(x, y)
+            lv = 4 if f > -FROST else 3
+            if f > FROST or (x + 2 * y) % 32 < 2:
                 lv = 5
-            elif hash2(x, y, 87) < 0.08:
+            elif hash2(x, y, 87) < 0.05:
                 lv = 3
             s.set(x, y, c("water", lv))
     for pts in ([(3, 9), (9, 12), (13, 10), (17, 15)], [(9, 12), (10, 19), (15, 23)],
@@ -331,6 +407,12 @@ def ice():
         for x, y in crack:
             if (x + 1, y + 1) not in crack:
                 s.set(x + 1, y + 1, c("white", 0))
+    for bx, by in ((6, 22), (25, 6), (18, 27)):
+        s.set(bx, by, c("water", 3))
+        s.set(bx + 1, by, c("water", 3))
+        s.set(bx, by - 1, c("white", 0))
+    for gx, gy in ((12, 4), (28, 19)):
+        s.set(gx, gy, c("white", 0))
     return s
 
 
@@ -367,7 +449,7 @@ def lava(frame, frames, wall=False, layout=0):
         for y in range(TILE):
             for x in range(TILE):
                 heat = 0.5 + 0.5 * wave(x / 8.0 + 0.3 * wave((y + ph * 32) / 32.0) - ph)
-                s.set(x, y, c("fire", 2 + int(heat * 3.99)))
+                s.set(x, y, c("fire", max(2, 2 + int(heat * 3.99) + _ripple(y, x, ph))))
         for x0 in (2, 18):
             for y in range(TILE):
                 for x in range(x0, x0 + 6):
@@ -376,7 +458,9 @@ def lava(frame, frames, wall=False, layout=0):
                 s.set(x0, y, c("fire", 1))
                 s.set(x0 + 6, y, c("fire", 2))
         return s
-    s.fill([(x, y) for y in range(TILE) for x in range(TILE)], c("fire", 3))
+    for y in range(TILE):
+        for x in range(TILE):
+            s.set(x, y, c("fire", 3 + _ripple(x, y, ph)))
     seed = 61 + 5 * layout
     for i, (x, y, n) in enumerate(_dashes(seed, 16, 3, 10)):
         hot = wave(ph + i / 6.0) > 0
@@ -388,18 +472,30 @@ def lava(frame, frames, wall=False, layout=0):
     crust = set()
     for shape in _plates(layout):
         crust |= polygon(shape)
-    for x, y in crust:
-        s.set(x, y, c("fire", 1) if hash2(x, y, 95 + layout) > 0.12 else c("stone", 2))
-    for x, y in crust:
-        if (x, y - 1) not in crust or (x - 1, y) not in crust:
-            s.set(x, y, c("stone", 3))
-        elif (x, y + 1) not in crust or (x + 1, y) not in crust:
-            s.set(x, y, c("fire", 0))
+    _crust(s, crust, layout)
     for x, y in crust:          # the hottest melt hugs each plate
         for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
             if (x + dx, y + dy) not in crust:
                 s.set(x + dx, y + dy, c("fire", 5 if wave(ph + (x + y) / 24.0) > -0.2 else 4))
     return s
+
+
+def _crust(s, crust, layout):
+    """Plates of cooling crust: each rounded by the volume light in the
+    stone's dark tones, rimmed in dull red where it is thin, and split by
+    a glowing seam across the larger plates."""
+    form = volume.steps(crust, 3, flat=1.2)
+    for (x, y), k in form.items():
+        s.set(x, y, c("stone", 2 + max(-1, min(1, k))))
+        if hash2(x, y, 95 + layout) < 0.1:
+            s.set(x, y, c("fire", 1))
+    for x, y in crust:
+        if (x, y + 1) not in crust or (x + 1, y) not in crust:
+            s.set(x, y, c("fire", 0))
+    for x, y in crust:
+        if form[(x, y)] >= 0 and (x - y + layout) % 9 == 0 and all(
+                q in crust for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))):
+            s.set(x, y, c("fire", 4))
 
 
 def air():

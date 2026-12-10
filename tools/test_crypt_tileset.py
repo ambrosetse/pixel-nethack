@@ -102,6 +102,19 @@ class Merge(unittest.TestCase):
                     self.assertEqual({p, img.get(x + 1, y), img.get(x, y + 1), img.get(x + 1, y + 1)},
                                      {p}, key)
 
+    def test_told_apart_needs_a_visible_difference(self):
+        base = ct.Img(32, 32, [RED] * 1024)
+        self.assertFalse(ct.told_apart(base, ct.Img(32, 32, [RED] * 1024)))
+        self.assertFalse(ct.told_apart(base, ct.Img(32, 32, [0xFA0000FF] * 1024)))
+        self.assertTrue(ct.told_apart(base, ct.Img(32, 32, [BLUE] * 1024)))
+        mark = ct.Img(32, 32, [RED] * 1000 + [BLUE] * 24)
+        self.assertTrue(ct.told_apart(base, mark))
+
+    def test_same_appearance_alone_may_look_alike(self):
+        self.assertEqual(ct.appearance("gray / luckstone"), ct.appearance("gray / flint"))
+        self.assertNotEqual(ct.appearance("rock"), ct.appearance("gray / flint"))
+        self.assertEqual(ct.appearance("silver / polymorph#2"), "silver")
+
     def test_sources_add_up(self):
         for kind, n in ct.sources(self.b).items():
             self.assertEqual(sum(n.values()), self.m["coverage"][kind][1], kind)

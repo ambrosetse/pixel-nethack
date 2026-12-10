@@ -1,8 +1,9 @@
 """Objects the packs do not draw whose class shares one shape: potions,
 rings, amulets, scrolls, spellbooks, wands, gems and stones, boulders and
 statues, the iron ball and venom. Each class is one picture in the packs'
-style (pack_style), coloured and marked by the object's appearance, so no
-two appearances look alike."""
+style (pack_style), coloured and marked by the object's appearance, so
+every appearance NetHack tells apart can be told apart here too
+(crypt_tiles.py check enforces it)."""
 
 import zlib
 
@@ -16,7 +17,8 @@ def _r(letters):
 COLOURS = {
     "ruby": _r("rRY"), "red": _r("rRY"), "pink": [0xB0566EFF, 0xE08AA0FF, 0xF6C4CEFF],
     "orange": _r("BoG"), "yellow": _r("gGY"), "golden": [0xA0702AFF, 0xD8A040FF, 0xFFE08AFF], "gold": _r("gGY"),
-    "emerald": _r("eEj"), "green": _r("eEj"), "dark green": [0x253D2AFF, 0x3F5A3CFF, 0x5F8A4AFF],
+    "emerald": [0x2E8A4AFF, 0x46C066FF, 0x9AE8A8FF], "green": _r("eEj"),
+    "dark green": [0x2A5030FF, 0x3E7A46FF, 0x64A86AFF],
     "light green": [0x5F8A4AFF, 0x9CBF6AFF, 0xD3E6A0FF], "jade": [0x3F6A55FF, 0x5F9A78FF, 0x9CCFA8FF],
     "cyan": [0x2E7A86FF, 0x56B8C4FF, 0xA6E2E8FF], "turquoise": [0x2E7A86FF, 0x56B8C4FF, 0xA6E2E8FF],
     "sky blue": _r("lLH"), "light blue": _r("lLH"), "brilliant blue": [0x2A4FA0FF, 0x4A7BDAFF, 0x9AB8F0FF],
@@ -24,24 +26,43 @@ COLOURS = {
     "indigo": [0x2A2460FF, 0x463E8EFF, 0x7468C0FF], "magenta": [0x8A2E7AFF, 0xC04AAEFF, 0xE89AD8FF],
     "purple": _r("uUi"), "violet": _r("uUi"), "purple-red": [0x7A2440FF, 0xB03A5AFF, 0xD87A8EFF],
     "puce": [0x7A5560FF, 0xA87A84FF, 0xD0AAB0FF], "milky": _r("CQY"), "white": _r("SHY"),
-    "black": [0x1E1616FF, 0x362030FF, 0x593756FF], "dark": [0x25131AFF, 0x3D253BFF, 0x4C2F49FF],
+    "black": [0x101010FF, 0x262626FF, 0x444444FF], "dark": [0x1E2A3AFF, 0x2E4258FF, 0x4A6480FF],
     "brown": _r("nWb"), "tan": _r("cCQ"), "light brown": _r("WbB"), "dark brown": [0x3A241AFF, 0x523B40FF, 0x724736FF],
-    "gray": _r("sSH"), "grey": _r("sSH"), "murky": [0x3F3A26FF, 0x6A6440FF, 0x919173FF],
+    "gray": _r("sSH"), "grey": _r("sSH"), "murky": [0x4A4434FF, 0x726A52FF, 0x9C947AFF],
     "clear": [0x90919EFF, 0xADC1CFFF, 0xCAE6F5FF], "yellowish brown": _r("gbG"),
-    "silver": _r("sSH"), "steel": _r("sSH"), "iron": [0x52525EFF, 0x7A7A88FF, 0xADC1CFFF],
+    "silver": _r("sSH"), "steel": [0x4E5C6EFF, 0x7C8CA0FF, 0xB4C2D4FF], "iron": [0x3E3E48FF, 0x62626EFF, 0x8A8A96FF],
     "platinum": [0x9AA4ACFF, 0xC8D2DAFF, 0xEEF4F8FF], "tin": [0x7A8088FF, 0xA4AAB2FF, 0xD0D4DAFF],
-    "aluminum": [0x8A9098FF, 0xB8BEC6FF, 0xE2E6EAFF], "zinc": [0x6E7880FF, 0x98A2AAFF, 0xC6CED4FF],
-    "iridium": [0x4A5A78FF, 0x7088A8FF, 0xA8BCD8FF], "uranium": [0x4A6A2AFF, 0x7AA040FF, 0xB8D870FF],
-    "brass": _r("gGY"), "bronze": [0x7A4A24FF, 0xB0703AFF, 0xD8A060FF],
-    "copper": [0x8A3E24FF, 0xC0643AFF, 0xE89A6AFF], "glass": _r("lLH"), "crystal": _r("SHY"),
-    "marble": _r("SHY"), "wooden": _r("wWb"), "balsa": _r("cCQ"), "maple": _r("WbB"),
+    "aluminum": [0x9A9A90FF, 0xC4C4B8FF, 0xE8E8DCFF], "zinc": [0x6E7880FF, 0x98A2AAFF, 0xC6CED4FF],
+    "iridium": [0x5A4A78FF, 0x8270A8FF, 0xB4A4D8FF], "uranium": [0x4A6A2AFF, 0x7AA040FF, 0xB8D870FF],
+    "brass": [0x7E7024FF, 0xB8A844FF, 0xE4DA8AFF], "bronze": [0x6E5A2AFF, 0xA08A48FF, 0xCCB878FF],
+    "copper": [0x8A3E24FF, 0xC0643AFF, 0xE89A6AFF], "glass": _r("lLH"), "crystal": [0x7E9CB4FF, 0xD4ECF8FF, 0xFFFFFFFF],
+    "marble": [0xA8948EFF, 0xD8CCC4FF, 0xF4EEE8FF], "wooden": _r("wWb"), "balsa": _r("cCQ"), "maple": _r("WbB"),
     "pine": _r("bBQ"), "redwood": [0x6A2A20FF, 0x9A3E30FF, 0xC06A50FF], "oak": _r("nWb"),
-    "ebony": [0x1E1616FF, 0x2E2228FF, 0x4C3A44FF], "granite": _r("ksS"), "opal": [0x9AB8D0FF, 0xD0E6F0FF, 0xFFF1CCFF],
+    "ebony": [0x1E1616FF, 0x2E2228FF, 0x4C3A44FF], "granite": _r("ksS"), "opal": [0x9A7AB8FF, 0xD8B8E8FF, 0xFFE8F4FF],
     "clay": _r("WBo"), "coral": [0xB0564AFF, 0xE0806AFF, 0xF6B49AFF], "black onyx": [0x1E1616FF, 0x362030FF, 0x6E6A78FF],
     "moonstone": [0x8A9AB8FF, 0xC0CCE0FF, 0xF0F4FFFF], "tiger eye": _r("ngG"), "agate": _r("Bor"),
     "topaz": _r("gGY"), "sapphire": [0x2A4FA0FF, 0x4A7BDAFF, 0x9AB8F0FF], "diamond": _r("SHY"),
-    "pearl": [0xC8C0B8FF, 0xF0E8E0FF, 0xFFFFFFFF], "ivory": _r("CQY"), "twisted": _r("sSH"),
-    "wire": _r("sSH"), "engagement": _r("gGY"), "shiny": _r("SHY"),
+    "pearl": [0xB8A890FF, 0xE8DCC8FF, 0xFFF8ECFF], "ivory": _r("CQY"), "twisted": _r("sSH"),
+    "wire": [0x6A665CFF, 0x96928AFF, 0xC8C4B8FF], "engagement": _r("gGY"), "shiny": _r("SHY"),
+}
+
+
+# Spellbook covers whose names would otherwise share a colour with another
+# book's: each its own, so every appearance can be told apart.
+BOOK_COVERS = {
+    "parchment": [0xA89878FF, 0xD8CCA8FF, 0xF4ECD0FF], "plain": [0x7E7064FF, 0xA89888FF, 0xCCC0B0FF],
+    "vellum": [0xC0B496FF, 0xEAE2CCFF, 0xFFFCEEFF], "turquoise": [0x2E8A78FF, 0x4CC0A8FF, 0x9AE8D6FF],
+    "violet": [0x6A3A9AFF, 0xA070D8FF, 0xD0B0F4FF], "silver": [0x9AA4B0FF, 0xD0D8E0FF, 0xFFFFFFFF],
+    "dull": [0x5E5A60FF, 0x86828AFF, 0xA8A4ACFF], "gold": [0xA87A20FF, 0xE0B040FF, 0xFFE070FF],
+    "paperback": [0xB45E34FF, 0xE48A5AFF, 0xF8C098FF],
+    "leathery": [0x6A3A24FF, 0x94583AFF, 0xBC8860FF], "dog eared": [0x9A7A5AFF, 0xC8A882FF, 0xEAD2B4FF],
+    "cloth": [0x2E5A4AFF, 0x467E68FF, 0x7AAA92FF], "dusty": [0x7A7060FF, 0xA09684FF, 0xC8BEAAFF],
+    "thick": [0x4A2A3AFF, 0x6E4256FF, 0x9A6A7EFF],
+}
+
+# Potions whose liquid is named for a look, not a colour.
+POTION_LIQUIDS = {
+    "bubbly": [0x7A9A2AFF, 0xB0D040FF, 0xE0F088FF], "cloudy": [0x8890A0FF, 0xB8C0CCFF, 0xE0E6EEFF],
 }
 
 
@@ -76,9 +97,9 @@ def draw(b, pk, img_cls, keys_by_class):
              "smoky": [(3, 0), (4, -1), (5, 0)], "cloudy": [(2, 5), (3, 5), (5, 6), (6, 6)]}
     for key in keys_by_class.get("potion", []):
         look = key.split(" / ")[0]
-        base = {"bubbly": "light blue", "fizzy": "orange", "effervescent": "yellow", "swirly": "magenta",
-                "smoky": "gray", "cloudy": "white", "dark": "dark", "clear": "clear"}.get(look, look)
-        c = colour(base)
+        base = {"fizzy": "orange", "effervescent": "yellow", "swirly": "magenta",
+                "smoky": "gray", "dark": "dark", "clear": "clear"}.get(look, look)
+        c = POTION_LIQUIDS.get(look) or colour(base)
         img = grid(flask, img_cls, tones(c))
         for x, y in marks.get(look, []):
             img.px[(3 + y) * 16 + 4 + x] = PAL["H"] if look != "smoky" else PAL["s"]
@@ -131,23 +152,26 @@ def draw(b, pk, img_cls, keys_by_class):
     for key in keys_by_class.get("amulet", []):
         look = key.split(" / ")[0]
         if look == "Amulet of Yendor":
-            shape, c, chain = pendants["circular"], colour("blue"), colour("gold")
+            shape = [".XXXX.", "XZbbXx", "XbbbXx", "XbbbXx", "XXXXxx", ".xxxx."]
+            c, chain = colour("gold") + [], colour("gold")
         else:
             shape, c, chain = pendants[look], colour(["gold", "silver", "copper", "ruby", "jade",
                                                       "sapphire", "amethyst"][seeded(look, 7)]), colour("gold")
         rows = ["..s.....s..", "...s...s...", "....s.s....", ".....s....."]
         top = grid(rows, img_cls, {"s": chain[1]})
-        pend = grid(shape, img_cls, tones(c))
+        pend = grid(shape, img_cls, dict(tones(c), b=colour("sapphire")[1]))
         img = img_cls(16, 16).over(top, 0, -4).over(pend, 0, 2)
         put(key, outlined(img), "%s amulet" % look)
 
     # Scrolls: a rolled sheet, its writing and its seal from the label.
-    seals = ["r", "l", "E", "U", "G", "B"]
-    for key in keys_by_class.get("scroll", []):
+    seals = ["r", "l", "E", "G", "K", "H"]
+    papers = [{}, {"Q": PAL["Y"], "C": PAL["g"]}, {"Q": PAL["C"], "C": PAL["c"]}]
+    for n, key in enumerate(keys_by_class.get("scroll", [])):
         label = key.split(" / ")[0]
+        paper, seal_at, corner = papers[n % 3], seals[(n // 3) % 6], (n // 18) % 3
         rows = [".QQQQQQQQQ.", "CQQQQQQQQQC", "CQQQQQQQQQC", "CQQQQQQQQQC", "CQQQQQQQQQC",
                 "CQQQQQQQQQC", ".CCCCCCCCC."]
-        img = grid(rows, img_cls, {})
+        img = grid(rows, img_cls, paper)
         if label == "stamped":
             img = grid(["QQQQQQQQQQQ", "QCQQQQQQQCQ", "QQCQQQQQCQQ", "QQQCQrQCQQQ", "QQQQCCCQQQQ",
                         "QQQQQQQQQQQ", "CCCCCCCCCCC"], img_cls, {})
@@ -157,12 +181,10 @@ def draw(b, pk, img_cls, keys_by_class):
                 for x in range(7):
                     if (h >> (line * 7 + x)) & 1 and x % 4 != 3:
                         img.px[(6 + line * 2) * 16 + 5 + x] = PAL["c"]
-            seal = PAL[seals[h % len(seals)]]
-            for x, y in ((11, 10), (12, 10), (11, 11), (12, 11)):
+            seal = PAL[seal_at]
+            sx, sy = ((9, 10), (3, 10), (9, 5))[corner]
+            for x, y in ((sx + i, sy + j) for i in range(3) for j in range(2)):
                 img.px[y * 16 + x] = seal
-            if (h >> 24) & 1:
-                for y in range(6, 13):
-                    img.px[y * 16 + 3] = seal
         put(key, outlined(img), "scroll, %s" % label.lower())
 
     # Spellbooks: a closed book, its cover in the appearance's colour.
@@ -176,7 +198,7 @@ def draw(b, pk, img_cls, keys_by_class):
                 "papyrus": "yellowish brown"}
     for key in keys_by_class.get("spellbook", []):
         look = key.split(" / ")[0]
-        c = colour(cover_of.get(look, look))
+        c = BOOK_COVERS.get(look) or colour(cover_of.get(look, look))
         thick = look in ("thick", "papyrus")
         rows = ["xXXXXXXXXX", "xXZZZZZZXX", "xXZXXXXZXX", "xXZZZZZZXX", "xXXXXXXXXX",
                 "xXXXXXXXXX", "xXXXXXXXXX", "xQQQQQQQQQ" if not thick else "xQcQcQcQcQ",
@@ -229,7 +251,9 @@ def draw(b, pk, img_cls, keys_by_class):
     for key in keys_by_class.get("gem", []):
         look = key.split(" / ")[0]
         if key == "rock":
-            put(key, outlined(grid(stone, img_cls, tones(colour("gray")))), "rock")
+            rock = ["...XXx..", ".XZXXxx.", "XZXXxXxx", "XXxXXxxx", ".xxxx.x."]
+            put(key, outlined(grid(rock, img_cls, tones([0x5A4A44FF, 0x7E6E66FF, 0xA89890FF]))),
+                "rock")
             continue
         shape = stone if look == "gray" else gem
         put(key, outlined(grid(shape, img_cls, tones(colour(look)))), "%s stone" % look)

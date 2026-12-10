@@ -133,6 +133,9 @@ msgstr "Crypt"
 msgid "2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence"
 msgstr "2D Pixel Dungeon Asset Pack v2.0 및 Enemy Animations Set, 제작 Pixel_Poem(pixel-poem.itch.io), 에셋 라이선스에 따라 사용"
 
+msgid "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0"
+msgstr "Dungeon Crawl Stone Soup 타일(crawl/tiles), CC0 1.0"
+
 msgid "Close"
 msgstr "닫기"
 
@@ -185,7 +188,7 @@ msgid "Extended command"
 msgstr "확장 명령"
 
 msgid "pray, loot, offer…"
-msgstr "pray, loot, offer…"
+msgstr "예: pray(기도), loot(뒤지기), offer(제물)…"
 
 msgid "Menu"
 msgstr "메뉴"
@@ -908,7 +911,7 @@ msgid "name a monster, specific object, or type of object"
 msgstr "괴물, 특정 물건, 물건 종류에 이름 붙이기"
 
 msgid "same as call; name a monster or object or object type"
-msgstr "call과 같음; 괴물, 물건, 물건 종류에 이름 붙이기"
+msgstr "이름 붙이기(#call)와 같음; 괴물, 물건, 물건 종류에 이름 붙이기"
 
 msgid "show all equipment in use"
 msgstr "사용 중인 모든 장비 보기"
@@ -1022,7 +1025,7 @@ msgid "save the game configuration"
 msgstr "게임 설정 저장"
 
 msgid "toggle the 'autopickup' option on/off"
-msgstr "'autopickup' 옵션 켜기/끄기"
+msgstr "자동 줍기(autopickup) 옵션 켜기/끄기"
 
 msgid "redraw screen"
 msgstr "화면 다시 그리기"

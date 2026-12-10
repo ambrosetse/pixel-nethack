@@ -185,20 +185,22 @@ GEM_KIT = {
     "violet": ("violet", 3),
 }
 
-# A cut stone seen from the side: crown, table and pavilion, each facet a
-# hand step of the stone's light.
+# A cut stone seen from the side: the crown's table and star facets above
+# the girdle, the pavilion's facets running down to the point below, each
+# facet a hand step of the stone's light (the kit leaves FACETED slots
+# unrounded, so the cut stays crisp), and a glint on the table.
 GEM_ROWS = [
-    "....cAAAAAc....",
-    "...cAAAAAAAc...",
-    "..cA*AaaaaAAc..",
-    ".cA*aaaaaaaaAc.",
-    "caaaaaaaaaaaaac",
-    "vaaaaaaavvvvvvv",
-    ".vaaaaaavvvvvv.",
-    "..vaaaaavvvvv..",
-    "...vaaaavvvv...",
-    "....vaaavvv....",
-    ".....vaavv.....",
+    "....CCCCCcx....",
+    "...C*CCCCccx...",
+    "..CC*CCCcccxx..",
+    ".CCCCCCcccccxx.",
+    "AAAAaAAaaAavvvv",
+    "vAAaAAaaAavaavv",
+    ".vAaAaaAavaavv.",
+    "..vAaAaavaavv..",
+    "...vAAaavavv...",
+    "....vAaavvv....",
+    ".....vAavv.....",
     "......vav......",
     ".......v.......",
 ]

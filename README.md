@@ -98,8 +98,11 @@ iOS export a team id; never commit either.
 ## The Lantern tileset
 
 Lantern is made entirely by `tools/tilesets/lantern/` (pure Python, no image library): 32 px
-pixel art in one 49-colour palette of hue-shifted ramps, lit from the top left, with selective
-outlines. Room floors, corridors and walls have variants (5, 3 and 3 pictures) the map picks
+pixel art in one 132-colour palette of hue-shifted ramps, lit from the top left as rounded
+solids (a highlight, a core shadow, reflected light and a rim), with selective outlines, and each
+surface drawn as its material: worn, cracked and mossy flagstones, masonry with mortar and chisel
+marks, rippling water and lava, polished metal with a glint and a sheen, cut gems, glass that
+bends the light, cloth in creases, hair in strands, grained wood and leather. Room floors, corridors and walls have variants (5, 3 and 3 pictures) the map picks
 per cell from a stable hash, so a cell always shows the same one, and the map draws soft
 shadows under walls, creatures and objects. After changing a script there, redraw the sheets
 and `map.json` and commit them:
@@ -147,13 +150,14 @@ Animations Set's frames, drawn 64 px and centred on their square; ghosts, priest
 archeologist heroes and a shopkeeper idle. Walls, floors, doors, stairs, traps (arrow, spikes,
 flamethrower), coins, chests, boxes, keys, candlesticks and four potions come from the packs, a
 chest opens when you loot it, and lit rooms get the pack's torches and banners. The rest of the
-map (other walls, features, every trap and effect) and the objects whose class shares a shape
-(potions, scrolls, spellbooks, rings, amulets, wands, gems) are drawn new in the packs' style by
-`tools/tilesets/crypt/drawn_*.py`. Every other monster and hero, each role in both genders, and
-the paperdoll's bodies and gear layers are drawn new in the packs' style by
+map (other walls, features, every trap and effect) and every other object (weapons, armour,
+food, tools, potions, scrolls, spellbooks, rings, amulets, wands, gems) are drawn new in the packs'
+style by `tools/tilesets/crypt/drawn_*.py`. Every other monster and hero, each role in both genders,
+and the paperdoll's bodies and gear layers are drawn new in the packs' style by
 `tools/tilesets/crypt/crypt_creatures/`, with an idle loop and walk, attack, hurt and death frames.
-For now weapons, armour, food and tools are Lantern's, read from Lantern's own sheets: rebuild
-Crypt after Lantern changes (`check` fails until then). More in [docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
+No picture is Lantern's; the paperdoll's layer order and families are read from Lantern's map.json,
+so rebuild Crypt after Lantern changes (`check` fails until then). More in
+[docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
 
 ![A Crypt room](docs/images/crypt_room_anim.png)
 

@@ -90,6 +90,8 @@ static func _load_rows() -> Array:
 class Matcher extends RefCounted:
 	const KO := 2
 	const POSSESSIVE := ["的", "的", "의", "の"]
+	## " or " in a choice suffix ("[abc or ?*]")
+	const OR_WORD := [" 或 ", " 或 ", " 또는 ", " か "]
 	## characters of literal text a pattern is indexed by
 	const KEY := 6
 	## nesting of {n:t} captures through patterns
@@ -486,4 +488,24 @@ class Matcher extends RefCounted:
 			t = _patterns_match(_normalise(body), li, 0)
 		if t == null:
 			return null
-		return line.substr(0, a) + t + suffix + line.substr(b)
+		return line.substr(0, a) + t + _suffix(suffix, li) + line.substr(b)
+
+	## A choice suffix in the language: " or " in a list of keys, and a
+	## bracketed value with a row of its own ("[Basic]", "[(2 currently
+	## set)]"). Keys and values with no row stay as they are.
+	func _suffix(suffix: String, li: int) -> String:
+		var open := suffix.find("[")
+		var close := suffix.rfind("]")
+		if open < 0 or close < open:
+			return suffix
+		var inner := suffix.substr(open + 1, close - open - 1)
+		var shown: Variant = null
+		if inner.contains(" or "):
+			shown = inner.replace(" or ", OR_WORD[li])
+		elif not inner.strip_edges().is_empty():
+			shown = _lookup(inner, li)
+			if shown == null:
+				shown = _patterns_match(_normalise(inner), li, 0)
+		if shown == null:
+			return suffix
+		return suffix.substr(0, open + 1) + str(shown) + suffix.substr(close)

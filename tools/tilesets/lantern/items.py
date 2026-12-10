@@ -36,8 +36,10 @@ through a potion and pops in a spray. SPARKLE_MS holds the still a long time and
 blink, so a floor of loot is mostly still.
 """
 
+import zlib
+
 from anim import Anim
-from kit import Mat, render
+from kit import FIXED, Mat, render
 from palette import COLOURS, WHITE, c, ramp_of, shift
 from sprite import TILE, Sprite
 from wares import GROUND, bounds, seed
@@ -80,6 +82,53 @@ class Laid:
         m = self.mat
         return [(i % m.w + self.dx, i // m.w + self.dy) for i, v in enumerate(m.cells)
                 if v is not None and v[0] == slot]
+
+
+SHINY = ("steel", "brass", "azure")   # ramps a long thing's metal is polished in
+GRAINY = ("umber", "leather")          # ramps its wood shows a grain in
+EDGE, SPINE = 1, -1                    # the lit edge and the far edge, in hand steps
+STAR_AT = 3                            # the glint sits a third of the way down the lit edge
+STAR_FROM = 6                          # lit edges shorter than this take no glint
+
+
+def _grained(x, y):
+    return zlib.crc32(b"%d:%d" % (x, y)) % 4 == 0
+
+
+def polished(m, mats, every=False):
+    """A long thing's material map (a blade, a haft, a wand) with its light
+    drawn in, so it reads at 32 px: polished metal (every material, with
+    `every`) a step up on the edge facing the light and a step down on the
+    far one, with one star glint on the lit edge; wood grained in dark
+    flecks; feathers barred."""
+    out = m.copy()
+    lit = []
+    for y in range(m.h):
+        for x in range(m.w):
+            v = m.get(x, y)
+            if v is None or v[0] in FIXED:
+                continue
+            slot, step = v
+            ramp = mats.get(slot, ("ink", 0))[0]
+            if every or ramp in SHINY:
+                if m.get(x, y - 1) is None or m.get(x - 1, y) is None:
+                    out.set(x, y, (slot, max(step, 0) + EDGE))
+                    lit.append((y, -x, slot))
+                elif m.get(x + 1, y) is None or m.get(x, y + 1) is None:
+                    out.set(x, y, (slot, min(step, 0) + SPINE))
+            elif slot == "fletch" and (x - y) % 3 == 0:
+                out.set(x, y, (slot, step - 1))
+            elif ramp in GRAINY and _grained(x, y):
+                out.set(x, y, (slot, step - 1))
+    if len(lit) >= STAR_FROM:
+        y, nx, slot = sorted(lit)[len(lit) // STAR_AT]
+        x = -nx
+        out.set(x, y, ("white", 0))
+        for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            v = out.get(*q)
+            if v is not None and v[0] == slot:
+                out.set(q[0], q[1], (slot, v[1] + 1))
+    return out
 
 
 def lay(m, mats, ground=GROUND, cx=16, rim=True):
@@ -147,12 +196,12 @@ def folded(m, x0=None, x1=None, at=0.5):
 def kit_colour(ramp_name, level):
     """A colour of the first ramps (ramp, level) as the kit's (ramp,
     level): the same place on the longer ramp wares.lift() moves it to."""
-    from palette import KIT, ramp as ramp_of_name
+    from palette import KIT, span
     from wares import KIT_OF
     if ramp_name in KIT or ramp_name not in KIT_OF:
         return ramp_name, level
     k = KIT_OF[ramp_name]
-    n0, n1 = len(ramp_of_name(ramp_name)), len(ramp_of_name(k))
+    n0, n1 = span(ramp_name), span(k)
     level = max(0, min(n0 - 1, level))
     return k, int(round(level * (n1 - 1) / float(n0 - 1)))
 

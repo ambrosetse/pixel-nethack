@@ -8,6 +8,9 @@ TranslationServer.translate) has a non-empty msgstr in every
 godot/locale/<lang>.po, the .po files are current with
 tools/locale_table.txt (tools/build_locale.py), and no Control text, button
 label, tooltip or placeholder is set from a bare literal (check_ui_strings).
+No translation keeps English: a word of three or more Latin letters in a
+zh_TW, zh_CN, ko or ja column must be one i18n/latin_allowed.txt lists
+(english_left).
 
 Also checks the core-text catalogue (i18n/core_text: every row has every
 language, placeholders match the English, no pattern row is shadowed by one
@@ -85,6 +88,51 @@ def check_ui_strings(godot_dir):
     return problems
 
 
+LATIN_WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9_']*[A-Za-z0-9]")
+# Placeholders, addresses and #commands are not words of the translation.
+NOT_WORDS_RE = re.compile(r"%[-0-9.]*[a-z]|\{[^}]*\}|[A-Za-z0-9.-]+\.(?:com|org|net|io)(?:/[^\s，、）)]*)?|#[a-z]+")
+ALLOWED_LATIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "i18n", "latin_allowed.txt")
+
+
+def allowed_latin(path=ALLOWED_LATIN):
+    """The names and phrases allowed to stay in Latin letters."""
+    with open(path, encoding="utf-8") as f:
+        return {l.strip() for l in f if l.strip() and not l.startswith("#")}
+
+
+def _without_allowed(text, allowed):
+    for phrase in sorted(allowed, key=len, reverse=True):
+        text = re.sub(r"(?<![A-Za-z0-9_])%s(?:'s)?(?![A-Za-z0-9_])" % re.escape(phrase), " ", text)
+    return text
+
+
+def latin_words(text, allowed):
+    """The English words left in a translation: words of three or more Latin
+    letters outside the allowed names and phrases."""
+    out = []
+    for w in LATIN_WORD_RE.findall(_without_allowed(NOT_WORDS_RE.sub(" ", text), allowed)):
+        if len(w) < 3 or re.fullmatch(r"[IVXLC]+", w):
+            continue
+        out.append(w)
+    return out
+
+
+def english_left(rows, allowed):
+    """Problems for interface translations that still hold English: a word of
+    it, or the English unchanged (which catches "OK" and "No")."""
+    problems = []
+    for english, translations in rows:
+        for lang, text in zip(LANGS[1:], translations):
+            if text.strip() == english.strip() and _without_allowed(english, allowed).strip(" .,:;!?<>()-+/"):
+                problems.append("%s: the translation of %r is the English unchanged" % (lang, english))
+                continue
+            words = latin_words(text, allowed)
+            if words:
+                problems.append("%s: English left in the translation of %r: %s"
+                                % (lang, english, ", ".join(words)))
+    return problems
+
+
 def po_entries(path):
     with open(path, encoding="utf-8") as f:
         text = f.read()
@@ -98,9 +146,11 @@ def check(godot_dir):
     sys.path.insert(0, here)
     import build_locale
     try:
-        rendered = build_locale.outputs(build_locale.read_table(build_locale.DEFAULT_TABLE))
+        table = build_locale.read_table(build_locale.DEFAULT_TABLE)
     except ValueError as e:
         return keys, problems + ["locale table: %s" % e]
+    rendered = build_locale.outputs(table)
+    problems += english_left(table, allowed_latin())
     for name, want in rendered.items():
         path = os.path.join(godot_dir, "locale", name)
         try:

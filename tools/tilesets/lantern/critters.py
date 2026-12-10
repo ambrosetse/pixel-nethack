@@ -57,12 +57,12 @@ def M(**kw):
 # --- tiny things (kit.BOX[0]: 12 x 11 inside the outline) -----------------------
 
 S["newt"] = Spec([
-    "..bbb.......",
-    ".bbbbb......",
-    "bebbbhbbb...",
-    "kbbbbbbbbhbb",
-    ".pppppppbb.b",
-    ".f..f..f..f.",
+    "..bbb........",
+    ".bbbbb.......",
+    "be*bbhbbb....",
+    "kbbbbbbbbhbbb",
+    ".qqqqqqqbb..b",
+    ".f..g..f..g..",
 ], M(body=("brass", 3), bottom=("saffron", 4), hair=("saffron", 3), feet=("brass", 2)), hip=4,
     vary=[{"mats": {"hair": ("crimson", 3)}},
           {"mats": {"body": ("brass", 2), "bottom": ("saffron", 3)}, "over": [(["h.h"], 6, 1)]}])
@@ -80,16 +80,18 @@ S["gecko"] = Spec([
           {"over": [(["h..h..h"], 2, 2)]}])
 
 S["sewer rat"] = Spec([
+    "....S.......",
     "...ss.......",
     "..sbbbbbb...",
-    ".bebbbbbbbb.",
+    ".be*bbbbbbb.",
     "kbbbbbbbbbb.",
-    ".zpppbbbbbbs",
-    "..f.f..f.f.s",
+    ".zpppvvvvvvs",
+    "..g.f..g.f.s",
     "..........s.",
+    "...........s",
 ], M(body=("leather", 3), bottom=("leather", 4), skin=("flesh", 4), feet=("flesh", 3), eye=("crimson", 4)),
-    hip=5, vary=[{"mats": {"body": ("leather", 2), "bottom": ("leather", 3)}},
-                 {"over": [(["hh"], 6, 2), (["h"], 8, 3)], "mats": {"hair": ("leather", 2)}}])
+    hip=6, vary=[{"mats": {"body": ("leather", 2), "bottom": ("leather", 3)}},
+                 {"over": [(["hh"], 6, 3), (["h"], 8, 4)], "mats": {"hair": ("leather", 2)}}])
 
 S["giant rat"] = Spec([
     "..sss.......",
@@ -137,16 +139,17 @@ S["grid bug"] = Spec([
           {"over": [(["hhh"], 4, 6)]}])
 
 S["giant ant"] = Spec([
+    "d..d........",
     "d.d.........",
     ".d.d........",
     ".bbb.bb..bb.",
-    "bebbbbbbbbbb",
+    "be*bbbbbbbbb",
     "cbbbbbbbbbbb",
-    "..f.ff..bbb.",
-    ".f.f..f.....",
-    "f..f...f....",
-], M(body=("umber", 2), accent=("umber", 1), accent2=("umber", 1), feet=("umber", 1), eye=("ash", 0)), hip=5,
-    vary=[{"mats": {"body": ("umber", 3)}}, {"over": [(["hh"], 9, 3)], "mats": {"hair": ("saffron", 2)}}])
+    "..g.fg..vvv.",
+    ".g.f..g.....",
+    "g..f...g....",
+], M(body=("umber", 2), accent=("umber", 1), accent2=("umber", 1), feet=("umber", 1), eye=("ash", 0)), hip=6,
+    vary=[{"mats": {"body": ("umber", 3)}}, {"over": [(["hh"], 9, 4)], "mats": {"hair": ("saffron", 2)}}])
 
 S["soldier ant"] = Spec([
     "d..d........",
@@ -331,26 +334,26 @@ S["snake"] = Spec([
 
 S["lichen"] = Spec([
     "....h.......h.......",
-    "...hbh..h..hbh..h...",
-    "..bbbbbbhbbbbbbbbh..",
-    ".bbbhbbbbbbbbhbbbbb.",
-    "bbbbbbbbbhbbbbbbbbbb",
-    ".bbhbbbbbbbbbbbhbbb.",
-    "bbbbbbbbbbbbbbbbbbbb",
-    ".b.b.b.bb.b.b.bb.b.b",
+    "...hBh..h..hBh..h...",
+    "..bBBbbbhbBBbbbbbh..",
+    ".bBBhbbbbbBbbhbbbbv.",
+    "bBbbbb*bbhbbbb*bbbbv",
+    ".bbhbbbbbbbbbbbhbbv.",
+    "vbbbbbbbbbbbbbbbbbvv",
+    ".v.v.v.vv.v.v.vv.v.v",
 ], M(body=("forest", 4), hair=("forest", 5)), gait="rooted",
     vary=[{"mats": {"body": ("forest", 3), "hair": ("brass", 4)}}, {"mats": {"hair": ("linen", 4)}}])
 
 S["brown mold"] = Spec([
-    ".....bbbbbbbb.....",
-    "..bbbbbbbbbbbbbb..",
-    "bbbbbbbbbbbbbbbbbb",
+    ".....BBBbbbbb.....",
+    "..BBBb*bbbbbb*bv..",
+    "bBbbbbbbbbbbbbbbbv",
     ".qqqqqqqqqqqqqqqq.",
-    "...bbbbbbbbbbbb...",
-    ".bbbbbbbbbbbbbbbb.",
+    "...Bbbbb*bbbbbv...",
+    ".Bbbbbbbbbbbbbbbv.",
     "..qqqqqqqqqqqqqq..",
-    "....bbbbbbbbbb....",
-    "...bbbbbbbbbbbb...",
+    "....Bbbbbbbbbv....",
+    "...Bbbbbbbbbbbv...",
     "..pppppppppppppp..",
 ], M(body=("leather", 3), bottom=("leather", 4)), gait="rooted",
     vary=[{"mats": {"body": ("umber", 3)}}, {"over": [(["h.h..h"], 6, 1)], "mats": {"hair": ("linen", 4)}}])
@@ -358,23 +361,23 @@ S["brown mold"] = Spec([
 S["yellow mold"] = Spec([
     "..r.....G....r..",
     ".....bb....r....",
-    "r...bbbb.bb.....",
-    "...bbbbbbbbbb..G",
-    ".bb.bbbbbbbbbb..",
-    "bbbbbbbbbbbbbbb.",
-    "bbbbbbbbbbbbbbbb",
-    ".bbbbbbbbbbbbbb.",
+    "r...BBbb.bb.....",
+    "...BB*bbbbbbb..G",
+    ".bB.bbbbbb*bbb..",
+    "bBbbbbbbbbbbbbv.",
+    "bbbbbbbbbbbbbbbv",
+    ".vvbbbbbbbbbbvv.",
 ], M(body=("brass", 3), glow=("brass", 5)), gait="rooted",
     vary=[{"mats": {"body": ("brass", 4)}}, {"mats": {"glow": ("saffron", 5), "hair": ("brass", 1)},
                                              "over": [(["h", ".h"], 6, 4)]}])
 
 S["green mold"] = Spec([
-    "....bbbbbbbb....",
-    "..bbbbbbbbbbbb..",
-    ".bbbbbbbbbbbbbb.",
-    "bbbbbbbbbbbbbbbb",
-    "bbbbbbbbbbbbbbbb",
-    "b.bb.bbbbb.bb.bb",
+    "....BBBBbbbb....",
+    "..BBB*bbbbbbbb..",
+    ".BBbbbbbbb*bbbv.",
+    "Bbbbbbbbbbbbbbbv",
+    "bbbbbbbbbbbbbbbv",
+    "b.bb.bbbbb.bb.bv",
     "b..b..bb.b..b..b",
     "r..r...b.r..r..r",
 ], M(body=("forest", 3), glow=("forest", 5)), gait="rooted",
@@ -383,11 +386,11 @@ S["green mold"] = Spec([
 S["red mold"] = Spec([
     "...r....r.....r.",
     "..rG...rGr...rG.",
-    "..bb..bbbb..bbb.",
-    ".bbbb.bbbbbbbbbb",
-    "bbbbbbbbbbbbbbbb",
-    "bbbbbbbbbbbbbbbb",
-    ".bbbbbbbbbbbbbb.",
+    "..BB..BBbb..Bbb.",
+    ".BBbb.Bb*bbbbbbv",
+    "bBbbbbbbbbbb*bbv",
+    "bbbbbbbbbbbbbbbv",
+    ".vbbbbbbbbbbbbv.",
 ], M(body=("crimson", 3), glow=("saffron", 4)), gait="rooted",
     vary=[{"mats": {"body": ("crimson", 2)}}, {"mats": {"glow": ("brass", 5)}}])
 

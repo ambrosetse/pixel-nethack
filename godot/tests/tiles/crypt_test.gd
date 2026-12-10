@@ -24,12 +24,11 @@ const PACK := ["floor of a room", "main walls horizontal", "main walls tlcorn", 
 		"staircase down", "spiked pit", "gold piece", "chest", "ruby / gain ability",
 		"skeleton,male", "vampire leader,female", "ghost,male", "aligned cleric,male", "cleric,female",
 		"fountain", "mines walls tlcorn", "fire zap 2 0", "nothing", "white / diamond",
-		"orange / confusion", "ZELGO MER / enchant armor", "explosion fiery middle center"]
+		"orange / confusion", "ZELGO MER / enchant armor", "explosion fiery middle center",
+		"long sword", "apple", "plate mail", "lamp / magic lamp", "weapon / generic weapon"]
 ## Monsters and heroes drawn in the packs' style, one of several body plans.
 const CREATURES := ["newt,male", "wizard,female", "soldier ant,male", "red dragon,male",
 		"Death,male", "gnome,male", "floating eye,male", "jackal,female", "valkyrie,male"]
-## Tiles left to Lantern, one of each kind.
-const LANTERN := ["long sword", "apple"]
 const SKELETON_GLYPH := 9100
 const HERO_GLYPH := 9000
 
@@ -79,16 +78,6 @@ func _test_tileset() -> void:
 		_check(int(where[0]) == 0 and _same(_pixels(crypt, i),
 				sheet.get_region(Rect2i(Vector2i(int(where[1]), int(where[2])) * 32, Vector2i(32, 32)))),
 				"%s is drawn from crypt.png" % key)
-	for key in LANTERN:
-		var i := _index(key)
-		var same := _same(_pixels(crypt, i), _pixels(lantern, i)) \
-				and crypt.frame_count(i) == lantern.frame_count(i) \
-				and crypt.variant_count(i) == lantern.variant_count(i)
-		for a in MapTileset.ACTIONS:
-			same = same and crypt.action_count(i, a) == lantern.action_count(i, a)
-		if crypt.frame_count(i) > 1:
-			same = same and _same(_frame_pixels(crypt, i, 1), _frame_pixels(lantern, i, 1))
-		_check(same, "%s is Lantern's: picture, frames, variants and actions" % key)
 	for key in CREATURES:
 		var i := _index(key)
 		var where: Array = info["tiles"][key]
@@ -133,6 +122,14 @@ func _test_tileset() -> void:
 			"coins, flasks and the flamethrower animate")
 	_check(not _same(_pixels(crypt, _index("ruby / gain ability")), _pixels(crypt, _index("pink / restore ability"))),
 			"potion appearances are drawn apart")
+	_check(_same(_pixels(crypt, _index("lamp / oil lamp")), _pixels(crypt, _index("lamp / magic lamp")))
+			and not _same(_pixels(crypt, _index("opera cloak / cloak of invisibility")),
+					_pixels(crypt, _index("ornamental cope / cloak of magic resistance"))),
+			"gear NetHack shows alike is drawn alike, and other appearances apart")
+	var corpse := _index("corpse")
+	_check(crypt.variant_count(corpse) == 2 and crypt.shows_variants(corpse)
+			and crypt.variant_count(_index("egg")) == 2,
+			"the corpse and the egg lie in piles as their variants")
 	_check(crypt.decor_count("torch") == 4 and crypt.decor_count("banner") == 4
 			and crypt.decor_texture != null and crypt.decor_region("torch", 1).size == Vector2i(32, 32),
 			"it gives a torch and a banner of four frames")

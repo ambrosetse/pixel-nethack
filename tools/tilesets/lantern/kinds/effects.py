@@ -12,7 +12,7 @@ pixel is a palette colour or clear: glow is drawn as bands of a ramp,
 never as transparency.
 """
 
-from palette import INK, c, ramp
+from palette import INK, c, span
 from sprite import TILE, Sprite, hashi, outline
 from wares import KIT_OF
 
@@ -20,7 +20,7 @@ N = TILE
 
 
 def _lv(name, level):
-    n = len(ramp(name))
+    n = span(name)
     return c(name, max(0, min(n - 1, level)))
 
 
@@ -262,7 +262,7 @@ def explosion(kind):
     W = 3 * N
     s = Sprite(W, W)
     cx = cy = W / 2.0
-    n = len(ramp(main))
+    n = span(main)
     salt = sum(ord(ch) for ch in kind)
     for y in range(W):
         for x in range(W):
@@ -285,7 +285,7 @@ def explosion(kind):
             else:
                 band = 3
             if band == 0:
-                v = c("white", 0) if core == "white" else (INK if core == "ink" else _lv(core, len(ramp(core)) - 1))
+                v = c("white", 0) if core == "white" else (INK if core == "ink" else _lv(core, span(core) - 1))
             else:
                 lv = n - band
                 v = _lv(main, lv)

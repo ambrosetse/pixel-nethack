@@ -132,6 +132,9 @@ msgstr ""
 msgid "2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence"
 msgstr ""
 
+msgid "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0"
+msgstr ""
+
 msgid "Close"
 msgstr ""
 

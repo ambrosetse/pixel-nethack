@@ -62,7 +62,7 @@ out for each seen cell; walls and unseen cells get none.
 | DawnLike | 16 px | DawnLike |
 | Dungeon Crawl | 32 px | Dungeon Crawl Stone Soup's tiles (CC0) |
 | Lantern (default) | 32 px | Original pixel art for Pixel Nethack, made by its own scripts (CC BY-SA 4.0) |
-| Crypt | 32 px | Pixel_Poem's dungeon packs at 2x, the rest of the map, the creatures and objects drawn in their style, Lantern for some objects |
+| Crypt | 32 px | Pixel_Poem's dungeon packs at 2x, the rest of the map, the objects and the creatures drawn in their style |
 | NetHack HD | 48 px | NetHack's own tiles, scaled 3x with Scale3x |
 | NetHack | 16 px | NetHack's own tiles |
 
@@ -112,10 +112,19 @@ cloud of their colour); the rest stay NetHack's.
 
 **Lantern** is the default, and the project's own art: 32 px pixel art,
 drawn on a 32×32 grid and shown crisp (nearest filtering, whole-step zoom,
-see **Crisp 32 px** below). Every pixel is one of a 49-colour master
+see **Crisp 32 px** below). Every pixel is one of a 132-colour master
 palette of hue-shifted ramps (shadows lean cool, highlights warm), lit
 from the top left, with selective outlines coloured by each sprite's own
-ramp, no anti-aliasing and no gradients. Walls are three-quarter view, a
+ramp, no anti-aliasing and no gradients. Creatures, heroes and objects
+are lit as rounded solids (`volume.py`): a highlight, a lit side, a half
+tone, a core shadow inside the edge and reflected light on it, with a
+rim light behind. Each surface is drawn as its material: flagstones
+worn, stained, pitted, cracked and mossy in the grout; masonry with
+recessed mortar, chisel marks and grain; polished metal with a specular
+glint and a sheen streak;
+cut gems in facets, potions with light bent through the glass, water and
+lava rippling, ice frosted; cloth hanging in creases, hair in strands, wood
+and leather grained (`kit.detail()`, `dungeon.weather()`). Walls are three-quarter view, a
 lit top face over a darker front of stone courses, drawn for every wall
 orientation in each wall style (main, Mines, Gehennom, Fort Ludios,
 Sokoban). Room floors (lit and dark) have 5 pictures, corridors 3 and
@@ -262,8 +271,21 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   seven times the smallest difference an eye can see. Wands of close
   materials carry bands of different colours or places. Only objects of one class and one appearance look
   alike, as in NetHack: the white gems, the gray stones (a rock is drawn
-  apart from them), and the real and imitation Amulets. `check` fails if any of
-  these tiles falls back to Lantern.
+  apart from them), and the real and imitation Amulets.
+- **Gear drawn in the packs' style.** `drawn_gear.py` draws every weapon,
+  armour, food and tool the packs lack, and each class's generic icon, in
+  families: blades by length (daggers, short, broad, long, two-handed and
+  curved swords), polearms by their heads, bows, missiles, clubs and
+  maces; helmets, cloaks, boots, gloves and shields by appearance, body
+  armour by material (plate, chain, ring, scale, splint, banded, mithril,
+  leather, the dragon mails and scales); food by shape; tools by kind. The
+  long sword (Excalibur's), the unicorn horn, the Bell of Opening, the Book
+  of the Dead, the crystal ball, the lamp and the tinning kit are one-off
+  drawings, and the corpse and the egg have two piles each as variants, as
+  Lantern's do. Objects NetHack shows alike share one picture (the magic
+  lamp is the oil lamp, the three wooden shields one shield), and `check`
+  fails if they do not. It also fails if any object or map tile falls
+  back to Lantern.
 - **Creatures drawn in the packs' style.** Every monster and hero the
   packs do not draw is drawn new by `tools/tilesets/crypt/crypt_creatures/`
   onto `crypt_creatures*.png`, from constants measured on the packs
@@ -282,12 +304,13 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   the objects' rule), or if a grown pet or steed is not drawn a size step
   bigger than its young. The heroes (`heroes.py`) are every role in both genders with
   their role gear.
-- **Lantern's for the rest.** Until their own pack-style art, weapons,
-  armour, food, tools and the generic object icons keep Lantern's
-  pictures. The build reads
-  `godot/tilesets/lantern/map.json` and names Lantern's own sheets
-  (`"../lantern/terrain.png"`, ...), so those tiles have Lantern's
-  picture, frames, actions and variants. A rebuild picks up any change to Lantern, and
+- **What still comes from Lantern.** No picture: the build reads
+  `godot/tilesets/lantern/map.json` for the paperdoll's layer order,
+  families and two-handed weapons, and Crypt draws its own bodies and gear
+  layers for them. map.json lists Lantern's own sheets
+  (`"../lantern/terrain.png"`, ...), the fallback for a tile Crypt does
+  not draw (its picture, frames, actions and variants); `coverage` counts
+  any such tile and `check` fails on it. A rebuild picks up any change to Lantern, and
   `check` fails while Crypt is stale.
 - **Coverage.** `crypt_tiles.py coverage` counts, per kind, the tiles from
   the packs, drawn in their style, and Lantern's:
@@ -296,7 +319,7 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   |---|---|---|---|
   | monster | 20 | 743 | 0 |
   | hero | 4 | 22 | 0 |
-  | object | 15 | 219 | 249 (weapons, armour, food, tools, generic icons) |
+  | object | 15 | 468 | 0 |
   | feature | 29 | 93 | 0 |
   | effect | 0 | 118 | 0 |
   | other | 0 | 3 | 0 |
@@ -1061,8 +1084,8 @@ Lantern's action frames keep its tile size; and that Crypt is offered,
 saved and read back with Lantern still the default.
 `test_crypt_tileset.py` tests its generator: the 2x nearest-neighbour
 scale, mirroring, the figure window, the strip sampling, the merge with
-Lantern's map, that only creatures and the object classes left to Lantern
-point at Lantern's sheets, and that every pack-style tile is 16 px art
+Lantern's map, that no tile points at Lantern's sheets, and that
+every pack-style tile is 16 px art
 drawn 2x. The smoke test checks the engine's
 `"slots"` on the Valkyrie's starting kit. `test_lantern_tileset.py`,
 `test_lantern_creatures.py` and `test_lantern_objects.py` test the

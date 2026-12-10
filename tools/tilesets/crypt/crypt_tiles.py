@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Crypt: a 32 px tileset from Pixel_Poem's "2D Pixel Dungeon Asset Pack
 v2.0" and "Enemy Animations Set" (pixel-poem.itch.io), used under the asset
-licence, with Lantern's art for every tile the packs do not draw.
+licence. What the packs do not draw is drawn in their style (drawn_*.py,
+crypt_creatures/).
 
     crypt_tiles.py build      # write godot/tilesets/crypt/ (sheets, map.json)
     crypt_tiles.py check      # CI: fail if anything is stale or wrong
@@ -25,11 +26,12 @@ same amount, so it does not jump when it starts or ends an action.
 expects the art to face left; the pack's characters face right, so every
 creature picture is mirrored.
 
-**Fallback.** Every tile the packs do not draw is Lantern's: the build
-reads godot/tilesets/lantern/map.json and names Lantern's own sheets
-(../lantern/*.png), so Lantern's pictures, frames, actions, variants and
-paperdoll are used as they are. Rebuild after Lantern changes; `check`
-fails until then.
+**Fallback.** The build reads godot/tilesets/lantern/map.json: the
+paperdoll's layer order, families and two-handed list come from it, and a
+tile Crypt did not draw would take Lantern's picture, frames, actions and
+variants from Lantern's own sheets (../lantern/*.png), which map.json
+lists. `coverage` counts any such tile. Rebuild after Lantern changes;
+`check` fails until then.
 """
 
 import hashlib
@@ -48,6 +50,7 @@ import dawnlike  # noqa: E402  (NetHack's tile list)
 import drawn_terrain  # noqa: E402  (what the packs lack, in their style)
 import drawn_effects  # noqa: E402
 import drawn_objects  # noqa: E402
+import drawn_gear  # noqa: E402
 from pack_style import delta_e  # noqa: E402
 from crypt_creatures import creatures  # noqa: E402  (pack-style monsters and heroes)
 from crypt_creatures import preview as creature_preview  # noqa: E402
@@ -356,6 +359,7 @@ def build_entries():
     by_class = {}
     for key, _name, _section, oclass in dawnlike.nethack_tiles():
         by_class.setdefault(oclass, []).append(key)
+    drawn_gear.draw(b, Img, by_class)
     drawn_objects.draw(b, pk, Img, by_class)
 
     # Creatures: mirrored, see the docstring --------------------------------
@@ -512,10 +516,6 @@ def build_map(b, lantern):
     return creatures.resolve(m, base)
 
 
-# Object classes still drawn by Lantern, until their own pack-style art.
-LANTERN_CLASSES = ("weapon", "armor", "food", "tool", "generic")
-
-
 def source_of(b, key):
     """Where `key`'s picture comes from: the packs, drawn in their style
     here, or Lantern."""
@@ -573,9 +573,11 @@ are vendored unmodified in tools/tilesets/crypt/source/. They are used and
 redistributed in Pixel Nethack under the asset licence the project holds
 for the packs; they are not under Pixel Nethack's own licence.
 
-Every tile the packs do not draw is drawn from the Lantern tileset's sheets
-in ../lantern/, under CC BY-SA 4.0 (see ../lantern/LICENSE.txt); map.json
-says which picture draws each tile.
+map.json lists the Lantern tileset's sheets in ../lantern/ and takes the
+paperdoll's layer order and families from Lantern, but no tile is drawn
+from those sheets; any picture that were would be Lantern's, under
+CC BY-SA 4.0 (see ../lantern/LICENSE.txt). map.json says which picture
+draws each tile.
 """
 
 
@@ -676,6 +678,16 @@ def problems():
         other = seen.setdefault(tuple(cell), who)
         if other != who:
             out.append("%s and %s are drawn alike" % (other, who))
+    # Objects NetHack shows alike, of the classes drawn_gear draws, share
+    # one picture (an unidentified magic lamp is an oil lamp).
+    alike = {}
+    for key, cell in b.tiles.items():
+        section, oclass = sections[key]
+        if section == "objects" and oclass in drawn_gear.CLASSES:
+            who = "%s %s" % (oclass, appearance(key))
+            pic = (tuple(cell),) + tuple(tuple(v) for v in b.variants.get(key, []))
+            if alike.setdefault(who, pic) != pic:
+                out.append("%s: objects that look alike in NetHack are drawn differently" % who)
     # And within a class they differ enough to tell by eye.
     looks = {}
     for key, _name, section, oclass in dawnlike.nethack_tiles():
@@ -701,11 +713,10 @@ def problems():
     for key, cells in b.frames.items():
         if len(b.frame_ms.get(key, [])) != len(cells) + 1:
             out.append("%s: frame times are not one per frame" % key)
-    # Only creatures, and the object classes left to Lantern, are Lantern's.
-    for key, _name, section, oclass in dawnlike.nethack_tiles():
+    # No object or map tile is Lantern's; only creatures may be.
+    for key, _name, section, _oclass in dawnlike.nethack_tiles():
         kind = dawnlike.tile_class(key.split("#")[0], section)
-        if key not in b.tiles and kind not in ("monster", "hero") \
-                and oclass not in LANTERN_CLASSES:
+        if key not in b.tiles and kind not in ("monster", "hero"):
             out.append("%s has no pack or pack-style picture" % key)
     # Lantern draws every tile, so the merge leaves none to NetHack.
     total = sum(v[1] for v in m["coverage"].values())
@@ -751,12 +762,6 @@ def print_coverage(b):
     print("%-8s %6s %10s %8s" % ("kind", "pack", "pack style", "Lantern"))
     for kind, n in sources(b).items():
         print("%-8s %6d %10d %8d" % (kind, n["pack"], n["pack style"], n["lantern"]))
-    pending = {}
-    for key, _name, _section, oclass in dawnlike.nethack_tiles():
-        if oclass in LANTERN_CLASSES and key not in b.tiles:
-            pending[oclass] = pending.get(oclass, 0) + 1
-    print("Lantern objects, pending S3b: %s" % ", ".join(
-        "%s %d" % (c, pending[c]) for c in LANTERN_CLASSES if c in pending))
     creatures.print_coverage(b)
 
 

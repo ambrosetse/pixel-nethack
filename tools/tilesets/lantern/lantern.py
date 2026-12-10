@@ -26,9 +26,14 @@ How it is organized:
               picture flat as a material map (Mat: grids in kit.LEGEND
               letters, or masks filled with a slot), pose it (shifted,
               flipped, rotated), then render(mat, {slot: (ramp, level)})
-              lights it the one way -- form light from the top left with
-              up to five tones a material, cast shadows under other
-              materials, a rim light on the right of the upper body, the
+              lights it the one way -- the volume light (volume.py: each
+              figure and each of its materials read as a rounded solid,
+              lit from the top left, with a core shadow and reflected
+              light) in up to five tones a material, cast shadows under
+              other materials, surface detail by material (kit.detail:
+              metal glints and sheen, cloth creases, hair strands,
+              grain, fur),
+              a rim light on the right of the upper body, the
               selective outline. Size rules: kit.BOX[NetHack size] is the
               most a creature fills (monlist.SIZES), kit.fits() tests it,
               kit.stand() puts the feet on kit.FOOT, the cell's ground
@@ -41,7 +46,8 @@ How it is organized:
               and the poses of every frame.
   bodies.py   per-class parametric creature bodies.
   dungeon.py  floors, corridors, rock and three-quarter walls, shared by
-              the sheets that stand things on a floor.
+              the sheets that stand things on a floor; weather(), the
+              stone texture of furniture and traps.
   figure.py   material grids: hand-drawn grids whose letters are a
               material and a shade, so one drawing is dressed and
               recoloured; the breath frame.
@@ -104,6 +110,10 @@ How it is organized:
   floors.txt  the coverage floor per kind of tile, in percent.
   actions_exempt.txt  monsters let off the animation rules until they
               are redrawn; temporary, it only shrinks.
+  late_cells.txt  pictures placed at the end of their sheet: a frame
+              that comes to differ from the picture it shared a cell
+              with goes here, so no existing cell moves (other
+              tilesets copy Lantern's cells).
 
 map.json is in the format of the other tilesets (see
 tools/tilesets/dawnlike.py), so MapTileset.from_map() loads it, plus
@@ -157,6 +167,7 @@ ROOT = os.path.dirname(os.path.dirname(TOOLS))
 KINDS = os.path.join(HERE, "kinds")
 FLOORS = os.path.join(HERE, "floors.txt")
 EXEMPT = os.path.join(HERE, "actions_exempt.txt")
+LATE = os.path.join(HERE, "late_cells.txt")
 OUT_DIR = os.path.join(ROOT, "godot", "tilesets", "lantern")
 MAP = os.path.join(OUT_DIR, "map.json")
 PREVIEW = os.path.join(ROOT, "docs", "images", "lantern_terrain.png")
@@ -321,18 +332,27 @@ def draw_all(tiles, modules=None):
     return sheets, extras, problems
 
 
-def layout(drawn, extra=None):
+def layout(drawn, extra=None, late=frozenset()):
     """Place one sheet's sprites: each distinct picture once, COLUMNS to a
     row: tiles and their frames, then their actions, then variants with
     their frames and actions. Gives (width, height, pixels) and a Spots
     with {key: [(col, row) per frame]} as `.frames`, and the same for
-    actions, variants, variant frames and variant actions."""
-    cells = OrderedDict()
+    actions, variants, variant frames and variant actions.
 
-    def place(pics):
+    A picture named in `late` (by identity(), see LATE) is placed after
+    every other, so a frame that comes to differ from its neighbours takes
+    a new cell at the sheet's end instead of moving the cells after it."""
+    cells = OrderedDict()
+    deferred = []
+
+    def place(pics, *name):
         spots = []
-        for px in pics:
+        for i, px in enumerate(pics):
             t = tuple(px)
+            if identity(*name, i) in late and t not in cells:
+                deferred.append((spots, len(spots), t))
+                spots.append(None)
+                continue
             if t not in cells:
                 cells[t] = len(cells)
             n = cells[t]
@@ -340,17 +360,23 @@ def layout(drawn, extra=None):
         return spots
     where = Spots()
     for key, frames in drawn.items():
-        where[key] = place(frames)
+        where[key] = place(frames, "frame", key)
     for key, frames in drawn.items():
         acts = getattr(frames, "actions", None)
         if acts:
-            where.actions[key] = OrderedDict((name, place(f)) for name, f in acts.items())
+            where.actions[key] = OrderedDict((name, place(f, "action", key, name)) for name, f in acts.items())
     vwhere = Spots()
     for key, pics in (extra or {}).items():
-        vwhere[key] = place(pics)
-        vwhere.frames_of[key] = [place(getattr(p, "more", ())) for p in pics]
-        vwhere.actions_of[key] = [OrderedDict((name, place(f)) for name, f in getattr(p, "actions", {}).items())
-                                  for p in pics]
+        vwhere[key] = place(pics, "variant", key)
+        vwhere.frames_of[key] = [place(getattr(p, "more", ()), "vframe", key, v) for v, p in enumerate(pics)]
+        vwhere.actions_of[key] = [OrderedDict((name, place(f, "vaction", key, v, name))
+                                              for name, f in getattr(p, "actions", {}).items())
+                                  for v, p in enumerate(pics)]
+    for spots, i, t in deferred:
+        if t not in cells:
+            cells[t] = len(cells)
+        n = cells[t]
+        spots[i] = (n % COLUMNS, n // COLUMNS)
     rows = max(1, (len(cells) + COLUMNS - 1) // COLUMNS)
     w, h = COLUMNS * TILE, rows * TILE
     out = [0] * (w * h)
@@ -362,6 +388,26 @@ def layout(drawn, extra=None):
         if getattr(frames, "ms", None) is not None:
             where.ms[key] = list(frames.ms)
     return w, h, out, where, vwhere
+
+
+def identity(*parts):
+    """One placed picture's name in LATE: its role ("frame", "action",
+    "variant", "vframe" or "vaction"), the tile key, then the variant
+    number and action name where they apply, and its frame number."""
+    return "\t".join(str(p) for p in parts)
+
+
+def read_late(path=LATE):
+    """The pictures layout() places at the end of their sheet."""
+    out = set()
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if line and not line.startswith("#"):
+                out.add(line)
+    return out
 
 
 class Spots(OrderedDict):
@@ -790,11 +836,12 @@ def sheet_problems(images):
 
 def generate(tiles, modules=None):
     sheets, extras, problems = draw_all(tiles, modules)
+    late = read_late() if modules is None else frozenset()
     images, placed, vplaced, drawn, variants = OrderedDict(), OrderedDict(), OrderedDict(), {}, {}
     for sheet, sprites in sheets.items():
         if not sprites:
             continue
-        w, h, px, where, vwhere = layout(sprites, extras.get(sheet))
+        w, h, px, where, vwhere = layout(sprites, extras.get(sheet), late)
         images[sheet + ".png"] = (w, h, px)
         placed[sheet + ".png"] = where
         vplaced[sheet + ".png"] = vwhere

@@ -66,6 +66,7 @@ RAMPS = {
     "floorish": _ramp("362030", "3D253B", "4C2F49", "6E4A48"),
     # the same steps for hues the pack lacks
     "green": _ramp("26402A", "3E6B3A", "5E9447", "9CC46A"),
+    "yellow": _ramp("6E5A14", "B39A22", "EBD33A", "FFF59A"),
     "lime": _ramp("3E6B3A", "5E9447", "8FC75A", "C8E68A"),
     "moss": _ramp("313B35", "44504F", "5E7050", "8A9A6A"),
     "cyan": _ramp("2E5A63", "4C8C8F", "6FC3C0", "B5E8E0"),

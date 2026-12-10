@@ -1,7 +1,8 @@
 """Crypt's creatures wired into crypt_tiles.py's build: every monster and
-hero tile the packs do not draw gets a pack-style picture, its 4-frame
-idle and its walk, attack, hurt and death frames; every role gets a
-paperdoll body, and every gear family a layer.
+hero tile the packs do not draw gets a pack-style picture, its idle loop
+and its walk, attack, hurt and death frames (rig.FRAMES, and the action
+contract in docs/GAME_UI.md); every role gets a paperdoll body, and every
+gear family a layer.
 
     store = add(b, Img)        # after the pack's own creatures are placed
     store.sheets()             # [(file name, [32 px Img, ...]), ...]
@@ -18,6 +19,8 @@ mirrored, as the map expects art facing left.
 import importlib.util
 import os
 from collections import OrderedDict, namedtuple
+
+from pack_style import delta_e
 
 from . import animate, bestiary, dolls, features, plans, style
 from .heroes import ROLES, hero_look
@@ -80,7 +83,7 @@ def resolve(obj, base):
 
 # --- drawing one creature -------------------------------------------------------
 
-def plan_canvas(d, bump=0):
+def plan_canvas(d):
     c = plans.canvas(d.plan)
     legs = plans.P[d.plan]["legs"]
     if d.scale != 1:
@@ -89,21 +92,17 @@ def plan_canvas(d, bump=0):
         if legs is not None:
             legs = int(y1 + 1 - (y1 + 1 - legs) * d.scale)
     features.apply(c, d.features)
-    if bump:
-        c = features.mark(c, bump)
     return c, legs
 
 
-def frames_of(d, bump=0):
+def frames_of(d):
     """{action: [16 px pixel lists]} for design `d`."""
     if d.kind == "plan":
-        c, legs = plan_canvas(d, bump)
+        c, legs = plan_canvas(d)
         fr = animate.plan_frames(c, plans.P[d.plan]["gait"], legs)
         mats = d.mats
     else:
         fr = animate.rig_frames(d.look)
-        if bump:
-            fr = {a: [(features.mark(cv, bump), fl) for cv, fl in v] for a, v in fr.items()}
         mats = d.look.mats()
     return {a: [cv.render(mats, flash=fl) for cv, fl in v] for a, v in fr.items()}
 
@@ -122,6 +121,7 @@ class Result:
     def __init__(self):
         self.drawn = OrderedDict()      # tile key -> note
         self.pack = set()
+        self.copies = []                # (creature, the one it is drawn exactly like)
 
 
 def add(b, Img, tiles=None):
@@ -132,11 +132,11 @@ def add(b, Img, tiles=None):
         tiles = [Tile(k, n, s) for k, n, s, _c in dawnlike.nethack_tiles()]
     mons = _monlist().by_tile_key(tiles)
     store = Store(Img)
-    taken = set()
+    taken = {}
     # The pack's own creature stills, so no new picture copies one.
     pack_keys = [t.key for t in tiles if t.section == "monsters" and t.key in b.tiles]
     for img in b.cells:
-        taken.add(img.key())
+        taken.setdefault(img.key(), "a pack picture")
     res = Result()
     res.pack = set(pack_keys)
     done = {}
@@ -154,14 +154,11 @@ def add(b, Img, tiles=None):
                 d = bestiary.design(mons[t.key])
             else:
                 d = _invisible()
-            bump = 0
-            while True:
-                fr = frames_of(d, bump)
-                still = Img(16, 16, fr["idle"][0]).mirrored().scaled(2).key()
-                if still not in taken:
-                    break
-                bump += 1
-            taken.add(still)
+            fr = frames_of(d)
+            still = Img(16, 16, fr["idle"][0]).mirrored().scaled(2).key()
+            if still in taken:
+                res.copies.append((who, taken[still]))
+            taken.setdefault(still, who)
             done[who] = (fr, d.note or (d.plan if d.kind == "plan" else "humanoid"))
         fr, note = done[who]
         cells = {a: [store.cell(px) for px in v] for a, v in fr.items()}
@@ -224,9 +221,113 @@ def coverage(b, tiles=None):
 COUNTS = (("idle", 4), ("walk", 4), ("attack", 2), ("hurt", 1), ("death", 3))
 
 
+def stills(b, tiles=None):
+    """{creature: (class, 32 px still)} for every monster and hero with a
+    Crypt picture: one per monster, one per hero gender."""
+    import dawnlike
+    if tiles is None:
+        tiles = [Tile(k, n, s) for k, n, s, _c in dawnlike.nethack_tiles()]
+    mons = _monlist().by_tile_key(tiles)
+    out = OrderedDict()
+    for t in tiles:
+        cell = b.tiles.get(t.key)
+        if t.section != "monsters" or cell is None:
+            continue
+        base = t.name.rsplit(",", 1)[0]
+        if base in ROLES:
+            who, cls = t.key, "hero"
+        elif t.key.endswith(",female") or "#" in t.key:
+            continue
+        else:
+            who, cls = base, (mons[t.key].cls if t.key in mons else "invisible")
+        if cell[0] == TAG:
+            img = b.store.imgs[cell[1]]
+        elif cell[0] == 0:
+            img = b.cells[cell[1] + cell[2] * COLS]
+        else:
+            continue
+        out.setdefault(who, (cls, img))
+    return out
+
+
+def _size(img):
+    xs = [i % img.w for i, p in enumerate(img.px) if p & 255]
+    ys = [i // img.w for i, p in enumerate(img.px) if p & 255]
+    return (max(xs) - min(xs) + 1) + (max(ys) - min(ys) + 1) if xs else 0
+
+
+# Two creatures can be told apart when at least TOLD_APART_PIXELS of their
+# 16 px source pixels differ in shape, or in colour by at least
+# TOLD_APART_DELTA_E (CIE L*a*b*). Stricter than the objects' rule in
+# crypt_tiles.py: a creature is read in motion and beside its kin, and
+# markings one tone apart or two greys a ramp step apart do not tell them.
+TOLD_APART_DELTA_E = 20
+TOLD_APART_PIXELS = 18
+
+
+def told_apart(a, c, _seen={}):
+    differ = 0
+    for y in range(0, a.h, 2):
+        for x in range(0, a.w, 2):
+            p, q = a.get(x, y), c.get(x, y)
+            if not (p & 255 or q & 255):
+                continue
+            if (p & 255) != (q & 255):
+                differ += 1
+            elif p != q:
+                if (p, q) not in _seen:
+                    _seen[(p, q)] = delta_e(p, q) >= TOLD_APART_DELTA_E
+                differ += _seen[(p, q)]
+    return differ >= TOLD_APART_PIXELS
+
+
+def alike(b):
+    """Creatures a player could take for one another: two of one class, or
+    two of one silhouette in any class, that told_apart() cannot tell
+    apart; and a grown pet or steed not drawn a size step bigger than its
+    young. Pairs that are both the pack's own pictures are the pack's
+    choice and are left alone."""
+    out = []
+    pics = stills(b)
+    groups = {}
+    for who, (cls, img) in pics.items():
+        groups.setdefault(("class", cls), []).append((who, img))
+        groups.setdefault(("shape", tuple(bool(p & 255) for p in img.px)), []).append((who, img))
+    seen = set()
+    for items in groups.values():
+        for i, (one, a) in enumerate(items):
+            for other, c in items[i + 1:]:
+                # a role's two genders may share a build, as the pack's own do
+                if one.split(",")[0] == other.split(",")[0]:
+                    continue
+                if _is_pack(b, one) and _is_pack(b, other):
+                    continue
+                if (one, other) not in seen and not told_apart(a, c):
+                    seen.add((one, other))
+                    out.append("%s and %s look alike" % (one, other))
+    for chain in GROWS:
+        for young, grown in zip(chain, chain[1:]):
+            if _size(pics[grown][1]) < _size(pics[young][1]) + 2 * STEP:
+                out.append("%s is not drawn a size step bigger than %s" % (grown, young))
+    return out
+
+
+def _is_pack(b, who):
+    return who not in b.creatures.drawn and who + ",male" not in b.creatures.drawn
+
+
+# Growth chains: each stage at least STEP source pixels taller or wider.
+GROWS = [("little dog", "dog", "large dog"), ("kitten", "housecat", "large cat"),
+         ("pony", "horse", "warhorse")]
+STEP = 2
+
+
 def problems(b, m):
     """What is wrong with the creatures in builder `b` and map `m`."""
     out = []
+    for who, other in getattr(b, "creatures", Result()).copies:
+        out.append("%s is drawn exactly like %s" % (who, other))
+    out += alike(b)
     for n, img in enumerate(b.store.imgs):
         if img.blank():
             out.append("%s cell %d is blank" % (SHEET_NAME % "", n))

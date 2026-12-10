@@ -276,8 +276,11 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   Mines and early monsters, soldier ants, dragons, liches, the Riders and
   the major demons are designed one by one (`bestiary.py`). Each creature
   idles on 4 frames and has 4 walk, 2 attack, 1 hurt and 3 death frames
-  on 32 px cells; no two look alike, and `check` fails if one falls back
-  to Lantern. The heroes (`heroes.py`) are every role in both genders with
+  on 32 px cells. `check` fails if one falls back to Lantern, if two of
+  a class, or two of one silhouette, cannot be told apart (at least 18
+  source pixels differing in shape or by ΔE 20 in colour, stricter than
+  the objects' rule), or if a grown pet or steed is not drawn a size step
+  bigger than its young. The heroes (`heroes.py`) are every role in both genders with
   their role gear.
 - **Lantern's for the rest.** Until their own pack-style art, weapons,
   armour, food, tools and the generic object icons keep Lantern's

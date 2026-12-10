@@ -1,6 +1,5 @@
 """Features drawn onto a body plan (plans.py) to make one monster of a
-template its own: a crown, a horn, flames, three heads... and the
-markings that keep two monsters from sharing a picture.
+template its own: a crown, a horn, flames, three heads...
 
 Each works on the shaded Canvas, finding the head from the eye.
 """
@@ -252,28 +251,3 @@ def apply(c, names):
     for n in names:
         FEATURES[n](c)
     return c
-
-
-def mark(c, k):
-    """Markings number `k` (1, 2, ...): a pattern of darker or lighter
-    patches over the body that sets this picture apart from one drawn
-    alike. The pattern for each k is fixed, so the build is repeatable."""
-    out = c.copy()
-    px = [(x, y) for y in range(c.h) for x in range(c.w)
-          if c.get(x, y) is not None and c.get(x, y)[0] not in ("ink",)
-          and not c.get(x, y)[0].startswith("#")]
-    if not px:
-        return out
-    step = -1 if k % 2 else 1
-    period = 5 + (k // 2) % 4
-    hit = False
-    for x, y in px:
-        if (x * (k + 2) + y * (k + 3)) % period == k % period:
-            v = c.get(x, y)
-            out.set(x, y, (v[0], v[1] + step))
-            hit = True
-    if not hit:
-        x, y = px[k % len(px)]
-        v = c.get(x, y)
-        out.set(x, y, (v[0], v[1] + step))
-    return out

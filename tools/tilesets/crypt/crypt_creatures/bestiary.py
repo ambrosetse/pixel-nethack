@@ -60,26 +60,28 @@ HUMANS = {
     "werejackal": dict(top="rust", hair="black", hair_style="wild", eyes="red", bottom="cloth"),
     "werewolf": dict(top="steel", hair="cloth", hair_style="wild", eyes="red", bottom="leather"),
     "doppelganger": dict(top="magenta", bottom="ash", hair="ash", face="ash", eyes="dark"),
-    "guard": dict(top="steel", outfit={"helmet": "closed helm", "body": "plate", "weapon": "long sword",
-                                       "shield": "large kite"}),
+    "guard": dict(top="steel", outfit={"helmet": "closed helm", "body": "bronze plate",
+                                       "weapon": "spear"}),
     "prisoner": dict(top="sand", bottom="sand", hair="brown", hair_style="wild", beard=True,
                      extras={"chains"}),
     "Oracle": dict(top="blue", bottom="blue", robe=True, hair="white", hair_style="long",
                    extras={"halo"}, outfit={"weapon": "staff"}),
     "soldier": dict(top="green", bottom="leather", outfit={"helmet": "open helm", "body": "mail",
                                                            "weapon": "spear"}),
-    "sergeant": dict(top="red", bottom="leather", outfit={"helmet": "open helm", "body": "mail",
-                                                          "weapon": "axe"}),
+    "sergeant": dict(top="red", bottom="leather", outfit={"helmet": "iron cap", "body": "crude mail",
+                                                          "weapon": "axe", "shield": "small round"}),
     "nurse": dict(top="white", bottom="white", robe=True, hair="gold", hair_style="bun",
                   extras={"redcross"}),
     "lieutenant": dict(top="green", bottom="leather", outfit={"helmet": "iron cap", "body": "plate",
-                                                              "weapon": "long sword"}),
+                                                              "weapon": "long sword",
+                                                              "cloak": "green cloak"}),
     "captain": dict(top="blue", bottom="leather", outfit={"helmet": "horned helm", "body": "plate",
                                                           "weapon": "long sword",
                                                           "cloak": "blue cloak"}),
     "watchman": dict(top="green", bottom="leather", outfit={"helmet": "iron cap", "weapon": "club"}),
-    "watch captain": dict(top="lime", bottom="leather", outfit={"helmet": "open helm", "body": "mail",
-                                                                "weapon": "long sword"}),
+    "watch captain": dict(top="lime", bottom="leather", outfit={"helmet": "hard hat",
+                                                                "weapon": "long sword",
+                                                                "shield": "small round"}),
     "Medusa": dict(top="green", bottom="green", robe=True, face="moss", hair="lime",
                    hair_style="wild", eyes="red", extras={"snakehair"}),
     "Wizard of Yendor": dict(top="violet", bottom="violet", robe=True, hair="white", beard=True,
@@ -123,7 +125,14 @@ def design(mon):
 
 
 def _scale(mon, base=0):
-    return SCALE[max(0, min(5, mon.size + base))]
+    return GROWTH.get(mon.name, SCALE[max(0, min(5, mon.size + base))])
+
+
+# Pets and steeds that grow up: each stage a size step bigger than the last,
+# not only NetHack's size class, which several stages share.
+GROWTH = {"little dog": 0.68, "dog": 0.84, "large dog": 1.0,
+          "kitten": 0.62, "housecat": 0.8, "large cat": 1.0,
+          "pony": 0.74, "horse": 0.88, "warhorse": 1.0}
 
 
 def ants(mon, c):
@@ -155,7 +164,9 @@ def dogs(mon, c):
     if "winter" in mon.name:
         feats.append("frost")
     if mon.name.startswith("were"):
-        feats.append("redeye")
+        feats += ["redeye", "claws", "tall"]
+    if mon.name == "fox":
+        c = "orange"
     return P("dog", c, accent="sand" if c not in ("white", "sand") else "steel",
              scale=_scale(mon, 1), features=feats)
 
@@ -167,7 +178,10 @@ def eyes(mon, c):
         return P("eye", "blue", accent="blue", scale=0.9)
     if mon.name == "beholder":
         return P("beholder", "magenta", accent="red", scale=1.0)
-    return P("sphere", c, accent={"red": "fire", "white": "ice"}.get(c, "ice"), scale=0.85)
+    feats = {"flaming sphere": ["flames"], "freezing sphere": ["frost"],
+             "shocking sphere": ["sparks"]}.get(mon.name, [])
+    return P("sphere", c, accent={"red": "fire", "white": "ice"}.get(c, "gold"), scale=0.85,
+             features=feats)
 
 
 def felines(mon, c):
@@ -184,7 +198,7 @@ def gremlins(mon, c):
     return R(face="stone", hair="stone", head="blank", top="stone", bottom="stone",
              feet="stone", eyes="red", bare=True, skin="stone",
              extras={"horns", "batwings"} if "winged" in mon.name else {"horns"},
-             wing="stone", extra="stone")
+             wing="night", extra="stone", size="large" if "winged" in mon.name else "normal")
 
 
 def humanoids(mon, c):
@@ -197,14 +211,18 @@ def humanoids(mon, c):
                "weapon": "pick-axe" if n == "dwarf" else "two-handed axe" if n == "dwarf ruler"
                else "axe"}
         if n != "dwarf":
-            kit["body"] = "mail"
+            kit["body"] = "mail" if n == "dwarf leader" else "plate"
+        if n == "dwarf ruler":
+            kit["cloak"] = "dark cloak"
         return R(size="small", top="red" if n == "dwarf" else c, bottom="leather", hair="rust",
                  beard=True, extras={"crown"} if n == "dwarf ruler" else set(), outfit=kit)
     if n == "bugbear":
         return R(head="beast", hair="rust", face="sand", top="leather", bottom="leather",
                  outfit={"weapon": "mace"})
+    master = n.startswith("master")
     return R(head="tentacle", face="magenta", hair_style="bald", top=c, bottom=c, robe=True,
-             eyes="pale", extras={"mantle"} if n.startswith("master") else set(), extra="violet")
+             size="large" if master else "normal", eyes="red" if master else "pale",
+             extras={"mantle", "crown"} if master else set(), extra="black")
 
 
 def imps(mon, c):
@@ -212,7 +230,7 @@ def imps(mon, c):
     base = dict(size="small", face=c, skin=c, bare=True, bottom=c, top=c, hair_style="none",
                 eyes="red")
     if n == "manes":
-        return R(extras={"horns"}, **base)
+        return R(hover=True, extras={"rags"}, **base)
     if n == "homunculus":
         return R(extras={"batwings"}, wing="green", ears="pointed", **base)
     if n == "imp":
@@ -245,7 +263,10 @@ def leprechauns(mon, c):
 
 
 def mimics(mon, c):
-    return P("mimic", "wood", accent="bone", metal="steel", scale=_scale(mon, 0))
+    n = mon.name
+    scale = {"small mimic": 0.7, "large mimic": 0.85, "giant mimic": 1.0}[n]
+    return P("mimic", "wood" if n != "giant mimic" else "leather", accent="bone", metal="steel",
+             scale=scale, features=["teeth"] if n == "giant mimic" else [])
 
 
 def nymphs(mon, c):
@@ -280,8 +301,9 @@ def piercers(mon, c):
 def quadrupeds(mon, c):
     n = mon.name
     if n in ("mumak", "mastodon", "titanothere"):
-        return P("elephant", c, accent="white",
-                 features=["tusks"] if n != "titanothere" else ["horn"])
+        if n == "titanothere":
+            return P("ox", c, accent="sand", features=["horn"])
+        return P("elephant", c, accent="white", features=["tusks"])
     if n == "leocrotta":
         return P("horse", "white", accent="steel", features=["teeth"])
     if n == "baluchitherium":
@@ -291,10 +313,12 @@ def quadrupeds(mon, c):
 
 
 def rodents(mon, c):
-    feats = ["redeye"] if mon.name in ("rabid rat", "wererat") else []
-    if mon.name == "rock mole":
-        feats.append("claws")
-    return P("rodent", c, accent="sand", scale=_scale(mon, 2), features=feats)
+    n = mon.name
+    feats = {"rabid rat": ["redeye", "teeth"], "wererat": ["redeye", "claws"],
+             "rock mole": ["claws"]}.get(n, [])
+    body = {"rabid rat": "rot", "wererat": "black"}.get(n, c)
+    return P("rodent", body, accent="sand", scale=1.0 if n == "wererat" else _scale(mon, 2),
+             features=feats)
 
 
 def spiders(mon, c):
@@ -324,12 +348,15 @@ def vortices(mon, c):
     if n == "fog cloud":
         return P("cloud", "steel", accent="white", scale=0.9)
     acc = {"dust vortex": "sand", "ice vortex": "white", "energy vortex": "gold",
-           "steam vortex": "white", "fire vortex": "fire"}[n]
-    return P("vortex", c, accent=acc, features=["sparks"] if "energy" in n else [])
+           "steam vortex": "steel", "fire vortex": "fire"}[n]
+    feats = {"energy vortex": ["sparks"], "ice vortex": ["frost"]}.get(n, [])
+    return P("vortex", c, accent=acc, features=feats)
 
 
 def worms(mon, c):
-    return P("worm", c, accent="red", scale=_scale(mon, 0))
+    baby = mon.name.startswith("baby")
+    return P("worm", c, accent="red", scale=0.75 if baby else 1.0,
+             features=[] if baby else ["teeth"])
 
 
 def xans(mon, c):
@@ -369,16 +396,17 @@ def bats(mon, c):
 
 def centaurs(mon, c):
     hair = {"plains centaur": "rust", "forest centaur": "black", "mountain centaur": "brown"}[mon.name]
-    return P("centaur", {"forest centaur": "leather"}.get(mon.name, "rust"), accent="black",
-             hair=hair, top=c, features=["bow"])
+    body = {"forest centaur": "leather", "mountain centaur": "stone"}.get(mon.name, "rust")
+    return P("centaur", body, accent="black", hair=hair, top=c,
+             features=["bow"] if mon.name != "mountain centaur" else ["horns"])
 
 
-DRAGON_COLOURS = {"gray": "steel", "gold": "gold", "silver": "silver", "shimmering": "pink",
+DRAGON_COLOURS = {"gray": "iron", "gold": "gold", "silver": "silver", "shimmering": "pink",
                   "red": "red", "white": "white", "orange": "orange", "black": "black",
-                  "blue": "blue", "green": "green", "yellow": "lime"}
-DRAGON_BELLY = {"gray": "white", "gold": "orange", "silver": "ice", "shimmering": "glass",
+                  "blue": "blue", "green": "green", "yellow": "yellow"}
+DRAGON_BELLY = {"gray": "stone", "gold": "orange", "silver": "cyan", "shimmering": "glass",
                 "red": "gold", "white": "ice", "orange": "gold", "black": "steel", "blue": "ice",
-                "green": "lime", "yellow": "gold"}
+                "green": "lime", "yellow": "white"}
 
 
 def dragons(mon, c):
@@ -390,12 +418,13 @@ def dragons(mon, c):
     hue = n.replace("baby ", "").replace(" dragon", "")
     body = DRAGON_COLOURS[hue]
     belly = DRAGON_BELLY[hue]
+    wing = {"silver": "cyan", "black": "night"}.get(hue, body)
     if n.startswith("baby"):
-        return P("baby dragon", body, accent=belly, accent2=body, scale=0.9)
+        return P("baby dragon", "cyan" if hue == "silver" else body, accent=belly, accent2=wing, scale=0.9,
+                 features=["shimmer"] if hue == "silver" else [])
     feats = {"red": ["flames"], "white": ["frost"], "blue": ["sparks"], "shimmering": ["shimmer"],
              "silver": ["shimmer"]}.get(hue, [])
-    return P("dragon", body, accent=belly, accent2=body if body != "black" else "night",
-             features=feats)
+    return P("dragon", body, accent=belly, accent2=wing, features=feats)
 
 
 def elementals(mon, c):
@@ -468,10 +497,12 @@ def jabberwocks(mon, c):
 
 def kops(mon, c):
     n = mon.name
-    rank = {"Keystone Kop": set(), "Kop Sergeant": {"stripe"}, "Kop Lieutenant": {"stripe", "badge"},
-            "Kop Kaptain": {"stripe", "badge", "crown"}}[n]
-    return R(top="blue", bottom="blue", hair="rust", extras={"kophat"} | rank,
-             outfit={"weapon": "club"})
+    rank = {"Keystone Kop": set(), "Kop Sergeant": {"stripe"},
+            "Kop Lieutenant": {"stripe", "badge", "mantle"},
+            "Kop Kaptain": {"stripe", "badge", "crown", "mantle"}}[n]
+    size = "large" if n == "Kop Kaptain" else ("small" if n == "Keystone Kop" else "normal")
+    return R(size=size, top=c, bottom="blue", hair="rust", extras={"kophat"} | rank, extra="gold",
+             outfit={"weapon": "club" if n != "Kop Kaptain" else "long sword"})
 
 
 def liches(mon, c):
@@ -489,10 +520,16 @@ def mummies(mon, c):
     race = mon.name.split()[0]
     size = {"kobold": "small", "gnome": "small", "dwarf": "small", "ettin": "large",
             "giant": "large"}.get(race, "normal")
-    return R(size=size, head="wrapped", face="bone", top="bone", bottom="bone", feet="bone",
-             skin="bone", hair_style="none", eyes="red" if race in ("giant", "ettin") else "dark",
-             outfit={"cloak": "mummy wrapping"},
-             extras={"twohead"} if race == "ettin" else set())
+    # Each race keeps what shows through its wrappings: its build, its ears,
+    # its beard, its hat, and the tint of its bandages.
+    wraps = {"kobold": "sand", "gnome": "khaki", "dwarf": "bone", "orc": "ash", "elf": "paper",
+             "human": "bone", "ettin": "stone", "giant": "sand"}[race]
+    extras = {"ettin": {"twohead"}, "gnome": {"cone"}, "kobold": {"tail"}}.get(race, set())
+    return R(size=size, head="orc" if race == "orc" else "wrapped", face=wraps, top=wraps,
+             bottom=wraps, feet=wraps, skin=wraps, hair_style="none", hair=wraps,
+             eyes="red" if race in ("giant", "ettin", "orc") else "dark",
+             ears="pointed" if race in ("elf", "kobold") else None, beard=race == "dwarf",
+             outfit={"cloak": "mummy wrapping"}, extras=extras)
 
 
 def nagas(mon, c):
@@ -509,7 +546,9 @@ def ogres(mon, c):
     return R(size="large", face="clay", skin="clay", bare=True, top="clay", bottom="leather",
              hair="black", hair_style="wild", eyes="red" if n != "ogre" else "pale",
              extras={"crown"} if n == "ogre tyrant" else ({"fur"} if n == "ogre leader" else set()),
-             outfit={"weapon": "club"})
+             outfit={"ogre": {"weapon": "club"},
+                     "ogre leader": {"weapon": "axe", "helmet": "iron cap"},
+                     "ogre tyrant": {"weapon": "two-handed axe", "cloak": "dark cloak"}}[n])
 
 
 def puddings(mon, c):
@@ -518,8 +557,11 @@ def puddings(mon, c):
 
 
 def quantmechs(mon, c):
+    if mon.name == "genetic engineer":
+        return R(top="green", bottom="green", hair="gold", hair_style="bun",
+                 outfit={"cloak": "apron", "gloves": "gloves"}, extras={"badge"})
     return R(top="white", bottom=c, hair="black", outfit={"cloak": "apron"},
-             extras={"goggles"} if mon.name == "quantum mechanic" else set())
+             extras={"goggles"})
 
 
 def rustmonsters(mon, c):
@@ -527,9 +569,13 @@ def rustmonsters(mon, c):
 
 
 def snakes(mon, c):
-    feats = ["hood"] if mon.name == "cobra" else []
-    return P("snake", c, accent="sand" if c not in ("sand",) else "leather",
-             scale=_scale(mon, 1), features=feats)
+    n = mon.name
+    feats = {"cobra": ["hood"], "pit viper": ["stripes"]}.get(n, [])
+    accent = "gold" if n == "pit viper" else ("sand" if c != "sand" else "leather")
+    if n == "pit viper":
+        c = "teal"
+    return P("snake", c, accent=accent, scale=1.0 if n == "cobra" else _scale(mon, 1),
+             features=feats)
 
 
 def trolls(mon, c):
@@ -581,12 +627,13 @@ def zombies(mon, c):
     size = {"kobold": "small", "gnome": "small", "dwarf": "small", "ettin": "large",
             "giant": "large"}.get(race, "normal")
     head = {"kobold": "snout", "orc": "orc"}.get(race, "human")
+    extras = {"ettin": {"twohead"}, "gnome": {"rags", "cone"}, "kobold": {"rags", "tail"}}
     return R(size=size, head=head, face="rot", skin="rot", top=c, bottom="cloth", hair="cloth",
              hair_style="wild", eyes="red", ears="pointed" if race in ("elf", "orc") else None,
-             beard=race == "dwarf", extras={"twohead"} if race == "ettin" else {"rags"})
+             beard=race == "dwarf", extras=extras.get(race, {"rags"}))
 
 
-GOLEM = {"straw golem": "straw", "paper golem": "paper", "rope golem": "leather",
+GOLEM = {"straw golem": "straw", "paper golem": "paper", "rope golem": "sand",
          "gold golem": "gold", "leather golem": "leather", "wood golem": "wood",
          "flesh golem": "flesh", "clay golem": "clay", "stone golem": "stone",
          "glass golem": "glass", "iron golem": "iron"}
@@ -596,10 +643,13 @@ def golems(mon, c):
     m = GOLEM[mon.name]
     big = mon.name in ("clay golem", "stone golem", "glass golem", "iron golem")
     feats = {"straw golem": {"straws"}, "rope golem": {"ropes"}, "paper golem": {"runes"},
-             "flesh golem": {"stitches"}}.get(mon.name, set())
-    return R(size="large" if big else "normal", head="blank", face=m, skin=m, bare=True, top=m,
+             "flesh golem": {"stitches"}, "stone golem": {"runes", "cone"},
+             "iron golem": {"spikes"}, "wood golem": {"flower", "horns"}}.get(mon.name, set())
+    return R(size="large" if big else ("small" if mon.name == "rope golem" else "normal"),
+             head="blank", face=m, skin=m, bare=True, top=m,
              bottom=m, feet=m, hair_style="none", eyes="dark" if m != "iron" else "red",
-             extras=feats)
+             extras=feats | ({"chains", "stitches"} if mon.name == "leather golem" else set()),
+             outfit={"weapon": "club"} if mon.name == "wood golem" else {})
 
 
 def eels(mon, c):
@@ -611,7 +661,9 @@ def eels(mon, c):
     if n in ("piranha", "shark"):
         return P("fish", c, accent="white", scale=0.75 if n == "piranha" else 1.0,
                  features=["fin", "teeth"] if n == "shark" else ["teeth"])
-    return P("eel", c, accent="gold", features=["sparks"] if "electric" in n else [])
+    if "electric" in n:
+        return P("eel", "gold", accent="blue", features=["sparks"])
+    return P("eel", c, accent="gold", features=["fin"])
 
 
 def lizards(mon, c):
@@ -711,9 +763,9 @@ DEMONS = {
                   extras={"cowl"}, hair="black"),
     "Pestilence": dict(head="hood", hair="green", top="green", bottom="moss", robe=True,
                        hover=True, eyes="red", outfit={"weapon": "flail"}, extras={"flies"}),
-    "Famine": dict(head="skull", face="sand", top="leather", bottom="leather", robe=True,
-                   hover=True, eyes="pale", outfit={"weapon": "scythe"}, extras={"cowl", "scales"},
-                   hair="leather"),
+    "Famine": dict(skin="ash", face="ash", hair="white", hair_style="wild", top="sand",
+                   bottom="sand", robe=True, hover=True, eyes="pale",
+                   extras={"scales", "rags"}),
 }
 
 

@@ -1,6 +1,6 @@
-"""Frames for a creature, the pack's way: a 4-frame idle (style.IDLE_MS) and
-walk (4), attack (2), hurt (1) and death (3) frames for the map's action
-contract.
+"""Frames for a creature, the pack's way: an idle loop (style.IDLE_MS) and
+walk, attack, hurt and death frames for the map's action contract
+(rig.FRAMES; docs/GAME_UI.md).
 
 A humanoid is posed by the rig (rig.FRAMES). Any other body plan is moved
 by its gait (plans.py): every frame is a Canvas, coloured and outlined

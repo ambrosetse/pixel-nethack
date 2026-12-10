@@ -1,7 +1,6 @@
 """Crypt's paperdoll: a pack-style body for every role and gender, and a
-gear layer for every family the paperdoll draws, in the 14 poses of the
-paperdoll contract (rig.FRAMES: idle 4, walk 4, attack 2, hurt 1,
-death 3; docs/GAME_UI.md, "Paperdoll").
+gear layer for every family the paperdoll draws, in the poses of the
+paperdoll contract (rig.FRAMES; docs/GAME_UI.md, "Paperdoll").
 
 A body is the role's hero (heroes.body_look) in its underclothes. A layer
 is what one piece of gear adds to a probe body in each pose: the rig

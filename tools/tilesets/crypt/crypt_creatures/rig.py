@@ -11,8 +11,8 @@ A Look says what the figure is: its size, head, hair, clothes, gear by
 paperdoll slot and family (the same families map.json's paperdoll uses)
 and extras (wings, a tail, horns, a crown...). A pose says where its
 parts are: the upper body's lift and lean, the legs, the front arm,
-whether it blinks, kneels or lies. FRAMES is the paperdoll's 14 poses:
-idle 4, walk 4, attack 2, hurt 1, death 3.
+whether it blinks, kneels or lies. FRAMES is the paperdoll's poses, by
+action, in the order docs/GAME_UI.md gives them.
 """
 
 from . import style

@@ -67,6 +67,29 @@ class Built(unittest.TestCase):
             self.assertIn(key, self.b.creatures.pack)
             self.assertNotIn(key, self.b.creatures.drawn)
 
+    def test_kin_are_told_apart(self):
+        self.assertEqual(creatures.alike(self.b), [])
+
+    def test_the_likeness_rule_catches_a_marking_and_a_size_step(self):
+        a = self.b.store.imgs[self.m_cell("dog")]
+        speckled = ct.Img(a.w, a.h, list(a.px))
+        n = 0
+        for y in range(0, 32, 2):
+            for x in range(0, 32, 2):
+                p = a.get(x, y)
+                if p & 255 and p != OUTLINE and n < 12:
+                    for dy in (0, 1):
+                        for dx in (0, 1):
+                            speckled.px[(y + dy) * 32 + x + dx] = p ^ 0x08080800
+                    n += 1
+        self.assertEqual(n, 12)
+        self.assertFalse(creatures.told_apart(a, speckled), "markings a tone apart are not enough")
+        grown = self.b.store.imgs[self.m_cell("large dog")]
+        self.assertGreaterEqual(creatures._size(grown), creatures._size(a) + 2 * creatures.STEP)
+
+    def m_cell(self, name):
+        return self.b.tiles[name + ",male"][1]
+
     def test_no_two_creatures_look_alike(self):
         stills = {}
         for key in self.b.creatures.drawn:

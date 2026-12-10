@@ -19,7 +19,7 @@ import math
 
 from pack_style import PAL, grid, outlined
 
-# The object classes drawn here; crypt_tiles checks their look-alikes.
+# The object classes drawn here.
 CLASSES = ("weapon", "armor", "food", "tool", "generic")
 
 # Materials: three tones, dark to light.
@@ -177,17 +177,18 @@ def weapons(img_cls):
                          "....xxxxxx"], img_cls, tones(W)), "boomerang")
 
     # Spears: a shaft and a head.
-    def spear(head_rows, pal, wood=W, top=2, butt=-13):
+    def spear(head_rows, pal, wood=W, top=2, butt=-13, x0=10):
         img = img_cls(16, 16)
         shaft(img, butt, top, wood)
-        paste(img, head_rows, pal, 10, 1)
+        paste(img, head_rows, pal, x0, 1)
         return img
     leaf = ["..XZ", ".xXZ", "xXX.", "xx.."]
     o("spear", spear(leaf, tones(S)), "spear")
     o("runed spear / elven spear", spear(["..XZ", ".xZd", "xXA.", "xx.."], tones(SV, GR), PW), "pale spear")
     o("crude spear / orcish spear", spear(["Z.XZ", ".xXx", "xXX.", "xx.x"], tones(D), DW), "barbed spear")
     o("stout spear / dwarvish spear", spear([".XZZ", "xXXZ", "xXXZ", "xxx."], tones(I)), "broad-headed spear")
-    o("silver spear", spear(leaf, tones(SV)), "silver spear")
+    o("silver spear", spear(["...XZ", "..XZZ", ".xXZ.", "dAd..", "Aa..."], tones(SV, G), x0=9),
+      "silver spear, gilt collar")
     jav = img_cls(16, 16)
     band(jav, -11, 6, 15, 15, W[1])
     paste(jav, [".Z", "X."], tones(S), 12, 2)
@@ -437,7 +438,8 @@ def armour(img_cls):
     for colour in DRAGONS:
         m = dragon(colour)
         o("%s dragon scale mail" % colour,
-          shape(CUIRASS, m, fn=lambda x, y: 0 if y % 2 == 0 and (x + y // 2) % 3 == 0 else None),
+          paste(shape(CUIRASS, m, fn=lambda x, y: 0 if y % 2 == 0 and (x + y // 2) % 3 == 0 else
+                      (2 if x in (7, 8) else None)), ["Z..Z", ".ZZ."], tones(m), 6, 2),
           "%s dragon scale mail" % colour)
         o("%s dragon scales" % colour, shape(["...xXZ......", "..xXXZZ.....", ".xXXXXZ.xXZ.",
                                               ".xXXXXXxXXZZ", "..xxXxXXXXXZ", "xXZ.xxXXXXX.",
@@ -559,11 +561,12 @@ def armour(img_cls):
     o("jungle boots / water walking boots", shape(BOOT_MID, MAT["green"], MAT["dark green"]), "jungle boots")
     o("hiking boots / jumping boots", shape(BOOT_MID, MAT["brown"], MAT["red"],
                                             lambda x, y: 2 if x == 7 and y % 2 == 1 else None), "hiking boots")
-    o("mud boots / elven boots", shape(BOOT_HIGH, MAT["olive"], MAT["brown"],
-                                       lambda x, y: 0 if y > 9 and (x + y) % 3 else None), "muddy boots")
-    buckled = shape(BOOT_MID, MAT["brown"], MAT["black"])
-    paste(buckled, ["GG", "G."], {}, 6, 7)
-    o("buckled boots / kicking boots", buckled, "boots with a buckle")
+    mud = shape(BOOT_MID, MAT["dark wood"], MAT["olive"])
+    paste(mud, ["v.v..vv", "vvv.vvvv"], {}, 3, 9)
+    o("mud boots / elven boots", mud, "mud-caked boots")
+    buckled = shape(BOOT_MID, [0x5A2028FF, 0x8A3A40FF, 0xB86068FF], MAT["black"])
+    paste(buckled, ["GGG", "G.G", "GGG"], {}, 5, 6)
+    o("buckled boots / kicking boots", buckled, "oxblood boots with a buckle")
     riding = shape(BOOT_HIGH, MAT["dark wood"], MAT["black"])
     paste(riding, ["Y"], {}, 3, 12)
     o("riding boots / fumble boots", riding, "riding boots with a spur")
@@ -839,7 +842,7 @@ def generic(img_cls):
     return out
 
 
-# --- one-offs in classes drawn_objects draws by shape ---------------------------
+# --- one-offs in other classes -------------------------------------------------
 
 def book_of_the_dead(img_cls):
     """The Book of the Dead: black, a bone skull on its cover, papyrus
@@ -866,8 +869,7 @@ def pictures(img_cls):
 
 def draw(b, img_cls, keys_by_class):
     """Every picture above into the builder `b`, as a still tile drawn in
-    the packs' style. Runs before drawn_objects, so a one-off here (the
-    Book of the Dead) is the picture its class's shared shape would be."""
+    the packs' style. Keys already in `b` keep their pictures."""
     known = {k for keys in keys_by_class.values() for k in keys}
     for key, (img, note, variants) in pictures(img_cls).items():
         if key not in known:

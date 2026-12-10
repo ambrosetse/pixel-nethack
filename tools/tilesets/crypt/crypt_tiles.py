@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Crypt: a 32 px tileset from Pixel_Poem's "2D Pixel Dungeon Asset Pack
 v2.0" and "Enemy Animations Set" (pixel-poem.itch.io), used under the asset
-licence. What the packs do not draw is drawn in their style (drawn_*.py),
-except creatures, which are Lantern's.
+licence. What the packs do not draw is drawn in their style (drawn_*.py);
+any picture map.json still takes from ../lantern/ is Lantern's.
 
     crypt_tiles.py build      # write godot/tilesets/crypt/ (sheets, map.json)
     crypt_tiles.py check      # CI: fail if anything is stale or wrong
@@ -26,7 +26,8 @@ same amount, so it does not jump when it starts or ends an action.
 expects the art to face left; the pack's characters face right, so every
 creature picture is mirrored.
 
-**Fallback.** Every creature the packs do not draw is Lantern's: the build
+**Fallback.** Creatures, and paperdoll bodies and gear layers, that Crypt
+does not draw itself are Lantern's: the build
 reads godot/tilesets/lantern/map.json and names Lantern's own sheets
 (../lantern/*.png), so Lantern's pictures, frames, actions, variants and
 paperdoll are used as they are. Rebuild after Lantern changes; `check`
@@ -50,6 +51,7 @@ import drawn_terrain  # noqa: E402  (what the packs lack, in their style)
 import drawn_effects  # noqa: E402
 import drawn_objects  # noqa: E402
 import drawn_gear  # noqa: E402
+from pack_style import delta_e  # noqa: E402
 
 SRC = os.path.join(HERE, "source")
 SOURCE_TXT = os.path.join(HERE, "SOURCE.txt")
@@ -561,8 +563,9 @@ are vendored unmodified in tools/tilesets/crypt/source/. They are used and
 redistributed in Pixel Nethack under the asset licence the project holds
 for the packs; they are not under Pixel Nethack's own licence.
 
-Every creature the packs do not draw is drawn from the Lantern tileset's sheets
-in ../lantern/, under CC BY-SA 4.0 (see ../lantern/LICENSE.txt); map.json
+Any picture map.json takes from the Lantern tileset's sheets in ../lantern/
+(creatures, and paperdoll bodies and gear layers, that Crypt does not draw
+itself) is Lantern's, under CC BY-SA 4.0 (see ../lantern/LICENSE.txt); map.json
 says which picture draws each tile.
 """
 
@@ -697,7 +700,7 @@ def problems():
     for key, cells in b.frames.items():
         if len(b.frame_ms.get(key, [])) != len(cells) + 1:
             out.append("%s: frame times are not one per frame" % key)
-    # Only creatures are Lantern's.
+    # No object or map tile is Lantern's; only creatures may be.
     for key, _name, section, _oclass in dawnlike.nethack_tiles():
         kind = dawnlike.tile_class(key.split("#")[0], section)
         if key not in b.tiles and kind not in ("monster", "hero"):
@@ -710,22 +713,30 @@ def problems():
     return out
 
 
+# Two pictures are told apart when at least TOLD_APART_PIXELS of their pack
+# pixels differ by TOLD_APART_DELTA_E or more (CIE 1976 colour difference in
+# L*a*b*, where about 2 is just noticeable), or are there in one and not
+# the other.
+TOLD_APART_DELTA_E = 15
+TOLD_APART_PIXELS = 6
+
+
 def told_apart(a, c):
-    """Whether two pictures can be told apart at a glance: their colours
-    differ by a clear margin on average, or enough of their pixels differ
-    strongly (a mark, a seal, a shape)."""
-    def dist(p, q):
-        if (p & 255) != (q & 255):
-            return 255
-        return min(255, sum(abs(((p >> s) & 255) - ((q >> s) & 255)) for s in (24, 16, 8)))
-    total = covered = strong = 0
+    """Whether two pictures can be told apart at a glance: enough of their
+    pixels differ visibly in colour, or in shape (see TOLD_APART_DELTA_E)."""
+    seen = {}
+    differ = 0
     for p, q in zip(a.px, c.px):
-        if p & 255 or q & 255:
-            d = dist(p, q)
-            covered += 1
-            total += d
-            strong += d > 90
-    return total / max(covered, 1) >= 12 or strong // (SCALE * SCALE) >= 6
+        if not (p & 255 or q & 255):
+            continue
+        if (p & 255) != (q & 255):
+            differ += 1
+            continue
+        if p != q:
+            if (p, q) not in seen:
+                seen[(p, q)] = delta_e(p, q) >= TOLD_APART_DELTA_E
+            differ += seen[(p, q)]
+    return differ // (SCALE * SCALE) >= TOLD_APART_PIXELS
 
 
 def appearance(key):

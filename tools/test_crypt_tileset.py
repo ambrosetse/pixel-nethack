@@ -107,6 +107,9 @@ class Merge(unittest.TestCase):
         base = ct.Img(32, 32, [RED] * 1024)
         self.assertFalse(ct.told_apart(base, ct.Img(32, 32, [RED] * 1024)))
         self.assertFalse(ct.told_apart(base, ct.Img(32, 32, [0xFA0000FF] * 1024)))
+        # Grays a mean of RGB would pass, but an eye barely tells apart.
+        self.assertFalse(ct.told_apart(ct.Img(32, 32, [0x8A9098FF] * 1024),
+                                       ct.Img(32, 32, [0x9098A0FF] * 1024)))
         self.assertTrue(ct.told_apart(base, ct.Img(32, 32, [BLUE] * 1024)))
         mark = ct.Img(32, 32, [RED] * 1000 + [BLUE] * 24)
         self.assertTrue(ct.told_apart(base, mark))

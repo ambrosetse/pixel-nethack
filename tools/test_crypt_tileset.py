@@ -6,7 +6,8 @@
 `crypt_tiles.py check` (run in CI) compares the committed files with what
 the build writes; these test the rules it builds them by: the pixel scale,
 the mirroring and alignment of creature frames, the sampling of the enemy
-strips, and the merge with Lantern's map.
+strips, the merge with Lantern's map, and that the export check
+resolves the sheets Crypt borrows from Lantern.
 """
 
 import os
@@ -83,6 +84,18 @@ class Merge(unittest.TestCase):
         self.assertEqual(self.m["cell_sizes"], {"1": 64})
         self.assertTrue(all(img.w == 64 and img.h == 64 for img in self.b.acts))
         self.assertTrue(all(img.w == 32 and img.h == 32 for img in self.b.cells))
+
+    def test_the_chest_opens_on_32_px_cells(self):
+        frames = self.m["actions"]["chest"]["open"]
+        self.assertEqual(len(frames), 4)
+        self.assertTrue(all(c[0] == 0 for c in frames))
+
+    def test_the_export_check_finds_lanterns_sheets(self):
+        sys.path.insert(0, HERE)
+        import check_export
+        files = check_export.tileset_files()
+        self.assertFalse([f for f in files if ".." in f.split("/")])
+        self.assertIn("tilesets/lantern/" + self.lantern["sheets"][0], files)
 
     def test_committed_files_are_current(self):
         self.assertEqual(ct.problems(), [])

@@ -14,7 +14,7 @@
 ## times where the map gives them (`timed_frame()`); some have variants,
 ## other pictures the map may show for them on some cells: `variant_count()`
 ## and `variant_region()`, each with frames of its own; and some have frames
-## for a creature's walk, attack, hurt and death: `action_count()`,
+## for a creature's walk, attack, hurt and death, and a container's open: `action_count()`,
 ## `action_texture()` and `action_region()` (docs/GAME_UI.md).
 ##
 ## Action frames may be larger than a tile, from a sheet the map gives its
@@ -34,7 +34,7 @@ const NETHACK_JSON := "res://nethack/tiles.json"
 const NETHACK_SCALED_PNG := "res://nethack/tiles_x%d.png"
 const SCALED_FACTORS: Array[int] = [2, 3]
 ## The events a tile may have frames for, under map.json "actions".
-const ACTIONS: Array[String] = ["walk", "attack", "hurt", "death"]
+const ACTIONS: Array[String] = ["walk", "attack", "hurt", "death", "open"]
 ## Action frames are packed into textures at most this many pixels a side.
 const PAGE_PX := 4096
 ## The frame lists of a paperdoll set, in the order a composed hero keeps them.

@@ -229,6 +229,43 @@ func _test_animator() -> void:
 			"through its 64 px death frames, centred on its cell")
 	anim.finish_all()
 
+	print("== a chest opens when looted")
+	var chest := _index("chest")
+	var last := crypt.action_count(chest, "open") - 1
+	_check(last == 3, "the chest has four open frames")
+	map.set_under(hero.x, hero.y, chest)
+	var badge_tile := func() -> AtlasTexture:
+		var badge := map.under_badge(hero)
+		return badge.get_node("Tile").texture as AtlasTexture if badge != null else null
+	var open_last := func() -> bool:
+		var t: AtlasTexture = badge_tile.call()
+		return t != null and t.atlas == crypt.action_texture(chest, "open", last) \
+				and t.region == Rect2(crypt.action_region(chest, "open", last))
+	anim.note_waiting()
+	anim.note_question("There is a chest here, loot it?")
+	_check(badge_tile.call() == crypt.tile_texture(chest), "another question leaves it shut")
+	AnimationSettings.set_mode("reduced")
+	anim.note_question("Do what with the chest?")
+	_check(open_last.call(), "asked what to do with it, it shows open at once (reduced)")
+	anim.note_message("You put nothing in.")
+	_check(badge_tile.call() == crypt.tile_texture(chest), "and shuts at the next update")
+	AnimationSettings.set_mode("on")
+	anim.note_waiting()
+	anim.note_question("The chest is empty.  Do what with it?")
+	await create_timer(MapAnimator.OPEN_FRAME_SEC * (last + 3)).timeout
+	_check(open_last.call(), "it opens through its frames and stays open (on)")
+	anim.note_message("Never mind.")
+	AnimationSettings.set_mode("off")
+	anim.note_waiting()
+	anim.note_question("Do what with the chest?")
+	_check(badge_tile.call() == crypt.tile_texture(chest), "with animation off it stays shut")
+	AnimationSettings.set_mode("on")
+	map.set_under(hero.x, hero.y, _index("large box"))
+	anim.note_question("Do what with the large box?")
+	_check(map.under_badge(hero).get_node("Tile").texture == crypt.tile_texture(_index("large box")),
+			"a box without open frames is left as it is")
+	map.set_under(hero.x, hero.y, -1)
+
 	print("== torches and banners")
 	var terrain := TerrainAnimator.new()
 	map.add_child(terrain)

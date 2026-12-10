@@ -64,8 +64,8 @@ CREDIT = ("2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Po
           "(pixel-poem.itch.io), used under the asset licence")
 
 # How many frames of each enemy strip the map keeps, evenly spaced (death
-# keeps its last). The map plays a walk across a 0.14 s step and a death at
-# 0.12 s a frame, so the full strips would be a blur or a long wait.
+# keeps its last). The map plays a walk within one step and a death in a
+# moment, so the full strips would be a blur or a long wait.
 KEEP = {"walk": 4, "attack": 6, "hurt": 4, "death": 8}
 
 
@@ -315,6 +315,7 @@ def build_entries():
     # Objects -----------------------------------------------------------------
     b.animated("gold piece", Pack.frames("props/coin"), [1800, 90, 90, 90], "coin")
     b.animated("chest", Pack.frames("props/chest"), [2400, 110, 110, 110], "chest")
+    b.actions["chest"] = {"open": [b.cell(f) for f in Pack.frames("props/chest_open")]}
     b.animated("large box", Pack.frames("props/box_2"), [2600, 110, 110, 110], "wooden box")
     b.animated("ice box", Pack.frames("props/box_1"), [2600, 110, 110, 110], "iron box")
     b.animated("key / skeleton key", Pack.frames("props/keys_2"), [2000, 110, 110, 110], "key")
@@ -621,8 +622,13 @@ def problems():
         other = seen.setdefault(tuple(cell), who)
         if other != who:
             out.append("%s and %s are drawn alike" % (other, who))
-    # Every pack creature with actions has all four, and frames have times.
+    # Every pack creature with actions has all four, the chest opens, and
+    # frames have times.
+    if len(b.actions.get("chest", {}).get("open", [])) != 4:
+        out.append("chest has no open frames")
     for key, acts in b.actions.items():
+        if key == "chest":
+            continue
         for action in ("walk", "attack", "hurt", "death"):
             if not acts.get(action):
                 out.append("%s has no %s frames" % (key, action))
@@ -736,6 +742,8 @@ def cmd_preview():
     for action in ("walk", "attack", "hurt", "death"):
         line += [pic(c, ACTION) for c in sv[action]]
     rows_out.append(line)
+    rows_out.append([Img(ACTION, ACTION).over(pic(c), 16, 16) for c in
+                     [m["tiles"]["chest"]] + m["actions"]["chest"]["open"]])
     width = max(len(r) for r in rows_out) * ACTION
     canvas = Img(width, len(rows_out) * ACTION, [0x2A1F2EFF] * (width * len(rows_out) * ACTION))
     for y, line in enumerate(rows_out):

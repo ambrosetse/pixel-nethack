@@ -248,8 +248,13 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   picture, frames, actions and variants, and the heroes of the other roles
   Lantern's paperdoll. A rebuild picks up any change to Lantern, and
   `check` fails while Crypt is stale.
-- **Not drawn:** chests do not open when looted, since the hero stands on
-  the chest and hides it; the pack's open-chest frames are left out.
+- **Chests open.** The chest has the pack's four open frames as its
+  `"open"` action. When NetHack asks what to do with the container under
+  the hero ("Do what with the chest?"), the badge that shows it in front of
+  the hero opens through them and stays open until the next update.
+- **Priest and Archeologist heroes** are the pack's own pictures, so they
+  have no paperdoll body and worn armour and weapons are not drawn on
+  them. The other roles keep Lantern's paperdoll and show their gear.
 
 `crypt_room_anim.png` (an APNG) shows a room, and `crypt_creatures.png`
 every action frame of the animated creatures:
@@ -343,7 +348,9 @@ event, each list `[sheet, col, row]` cells in order:
 `walk` plays across a move's glide in place of the hop and second frame,
 `attack` across the wind-up and lunge, `hurt` across the recoil and hit
 flash, and `death` where a creature the hero killed stood, then the sprite
-fades (see [Animations](#animations)). A missing list keeps today's motion
+fades (see [Animations](#animations)). An object's tile may have `open`:
+a container under the hero plays it on its badge when NetHack asks what to
+do with it, holds the last frame and shuts at the next update. A missing list keeps today's motion
 for that event, so DawnLike, Dungeon Crawl and NetHack's tiles, which give
 none, animate exactly as before. `MapTileset` packs every action frame into
 textures at most 4096 px a side, each sheet cell once however many tiles
@@ -360,7 +367,7 @@ the frame's own size. A sheet path may climb out of the map's folder
 
 | Call | Gives |
 |---|---|
-| `action_count(tile, action, variant = 0) -> int` | How many frames `action` (`walk`, `attack`, `hurt` or `death`) has; 0 for none. |
+| `action_count(tile, action, variant = 0) -> int` | How many frames `action` (`walk`, `attack`, `hurt`, `death` or `open`) has; 0 for none. |
 | `action_texture(tile, action, i, variant = 0) -> Texture2D` | The texture holding frame `i`; `i` wraps around. |
 | `action_region(tile, action, i, variant = 0) -> Rect2i` | Frame `i`'s region in it. |
 
@@ -975,7 +982,10 @@ paperdoll); a skeleton's six idle frames and 64 px walk, attack, hurt and
 death frames, its scythe variant's own actions, the vampires told apart,
 animated props and potions drawn apart; the animator walking a skeleton
 on a 64 px frame centred on its square, its attack and hurt frames and,
-after `You destroy the skeleton!`, its death frames where it stood; the
+after `You destroy the skeleton!`, its death frames where it stood; a
+chest under the hero opening on its badge when asked `Do what with the
+chest?` (at once in **Reduced**, not in **Off**) and shutting at the next
+update, a box without open frames left as it is; the
 tileset's torch and banner on a lit room's wall, flickering in **On**,
 still in **Reduced**, and the animator's own torch and no banner after a
 switch to Lantern; that the other tilesets give no decorations and

@@ -145,8 +145,8 @@ Each pack pixel is drawn 2×2, so the 16 px art fills a 32 px tile. Skeletons (w
 scythe on some cells) and the vampires idle, walk, attack, flinch and die through the Enemy
 Animations Set's frames, drawn 64 px and centred on their square; ghosts, priests, the Priest and
 archeologist heroes and a shopkeeper idle. Walls, floors, doors, stairs, traps (arrow, spikes,
-flamethrower), coins, chests, boxes, keys, candlesticks and four potions come from the packs, and
-lit rooms get the pack's torches and banners. Everything else is Lantern's, read from Lantern's
+flamethrower), coins, chests, boxes, keys, candlesticks and four potions come from the packs, a
+chest opens when you loot it, and lit rooms get the pack's torches and banners. Everything else is Lantern's, read from Lantern's
 own sheets: rebuild Crypt after Lantern changes (`check` fails until then). More in
 [docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
 

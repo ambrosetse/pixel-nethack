@@ -1,8 +1,9 @@
 ## Screenshots of the Crypt tileset, for reviewing it: a real game started
 ## with Crypt chosen, and a staged lit room with the pack's creatures,
 ## objects, traps, torches and banners, a skeleton and a vampire caught in
-## their walk, attack, hurt and death frames, and the Settings view. Needs a
-## display (it renders), so it is not one of the headless tests:
+## their walk, attack, hurt and death frames, a looted chest opening, and
+## the Settings view. Needs a display (it renders), so it is not one of the
+## headless tests:
 ##
 ##   godot --path godot --resolution 1280x720 -s res://tests/game/crypt_screenshots.gd -- <out dir> [game [0|1|2]|room]
 ##
@@ -167,6 +168,14 @@ func _room() -> void:
 	# A skeleton and a vampire next to the hero, caught in each action.
 	for foe_name in ["skeleton,male", "vampire,male"]:
 		await _actions(hero, foe_name)
+
+	# The chest under the hero opens when NetHack asks what to do with it.
+	map.set_under(hero.x, hero.y, _tile("chest"))
+	await _shot("chest-shut.png")
+	anim.note_waiting()
+	anim.note_question("Do what with the chest?")
+	await create_timer(MapAnimator.OPEN_FRAME_SEC * 6).timeout
+	await _shot("chest-open.png")
 
 	var settings: Control = load("res://scenes/settings/settings.tscn").instantiate()
 	root.add_child(settings)

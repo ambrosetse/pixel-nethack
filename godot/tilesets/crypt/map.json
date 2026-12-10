@@ -2338,33 +2338,33 @@
   ],
   "vampire,male": [
    0,
-   8,
-   6
+   10,
+   30
   ],
   "vampire,female": [
    0,
-   8,
-   6
+   10,
+   30
   ],
   "vampire leader,male": [
    0,
-   13,
-   6
+   15,
+   30
   ],
   "vampire leader,female": [
    0,
-   13,
-   6
+   15,
+   30
   ],
   "vampire mage,male": [
    0,
-   2,
-   7
+   4,
+   31
   ],
   "vampire mage,female": [
    0,
-   2,
-   7
+   4,
+   31
   ],
   "Vlad the Impaler,male": [
    4,
@@ -2548,13 +2548,13 @@
   ],
   "ghoul,male": [
    0,
-   7,
-   7
+   9,
+   31
   ],
   "ghoul,female": [
    0,
-   7,
-   7
+   9,
+   31
   ],
   "giant zombie,male": [
    4,
@@ -2568,13 +2568,13 @@
   ],
   "skeleton,male": [
    0,
-   15,
-   5
+   1,
+   30
   ],
   "skeleton,female": [
    0,
-   15,
-   5
+   1,
+   30
   ],
   "straw golem,male": [
    4,
@@ -2798,13 +2798,13 @@
   ],
   "shopkeeper,male": [
    0,
-   14,
-   8
+   0,
+   33
   ],
   "shopkeeper,female": [
    0,
-   14,
-   8
+   0,
+   33
   ],
   "guard,male": [
    5,
@@ -2838,23 +2838,23 @@
   ],
   "aligned cleric,male": [
    0,
-   0,
-   8
+   2,
+   32
   ],
   "aligned cleric,female": [
    0,
-   0,
-   8
+   2,
+   32
   ],
   "high cleric,male": [
    0,
-   4,
-   8
+   6,
+   32
   ],
   "high cleric,female": [
    0,
-   4,
-   8
+   6,
+   32
   ],
   "soldier,male": [
    12,
@@ -2968,23 +2968,23 @@
   ],
   "ghost,male": [
    0,
-   11,
-   7
+   13,
+   31
   ],
   "ghost,female": [
    0,
-   11,
-   7
+   13,
+   31
   ],
   "shade,male": [
    0,
-   15,
-   7
+   1,
+   32
   ],
   "shade,female": [
    0,
-   15,
-   7
+   1,
+   32
   ],
   "water demon,male": [
    5,
@@ -3408,13 +3408,13 @@
   ],
   "archeologist,male": [
    0,
-   12,
-   8
+   14,
+   32
   ],
   "archeologist,female": [
    0,
-   12,
-   8
+   14,
+   32
   ],
   "barbarian,male": [
    9,
@@ -3468,13 +3468,13 @@
   ],
   "cleric,male": [
    0,
-   8,
-   8
+   10,
+   32
   ],
   "cleric,female": [
    0,
-   8,
-   8
+   10,
+   32
   ],
   "ranger,male": [
    9,
@@ -4847,209 +4847,209 @@
    5
   ],
   "wooden / adornment": [
-   10,
    0,
-   0
+   5,
+   20
   ],
   "granite / gain strength": [
-   10,
-   4,
-   0
+   0,
+   6,
+   20
   ],
   "opal / gain constitution": [
-   10,
-   8,
-   0
+   0,
+   7,
+   20
   ],
   "clay / increase accuracy": [
-   10,
-   12,
-   0
+   0,
+   8,
+   20
   ],
   "coral / increase damage": [
-   10,
    0,
-   1
+   9,
+   20
   ],
   "black onyx / protection": [
+   0,
    10,
-   4,
-   1
+   20
   ],
   "moonstone / regeneration": [
-   10,
-   8,
-   1
+   0,
+   11,
+   20
   ],
   "tiger eye / searching": [
-   10,
+   0,
    12,
-   1
+   20
   ],
   "jade / stealth": [
-   10,
    0,
-   2
+   13,
+   20
   ],
   "bronze / sustain ability": [
-   10,
-   4,
-   2
+   0,
+   14,
+   20
   ],
   "agate / levitation": [
-   10,
-   8,
-   2
+   0,
+   15,
+   20
   ],
   "topaz / hunger": [
-   10,
-   12,
-   2
+   0,
+   0,
+   21
   ],
   "sapphire / aggravate monster": [
-   10,
    0,
-   3
+   1,
+   21
   ],
   "ruby / conflict": [
-   10,
-   4,
-   3
+   0,
+   2,
+   21
   ],
   "diamond / warning": [
-   10,
-   8,
-   3
+   0,
+   3,
+   21
   ],
   "pearl / poison resistance": [
-   10,
-   12,
-   3
+   0,
+   4,
+   21
   ],
   "iron / fire resistance": [
-   10,
    0,
-   4
+   5,
+   21
   ],
   "brass / cold resistance": [
-   10,
-   4,
-   4
+   0,
+   6,
+   21
   ],
   "copper / shock resistance": [
-   10,
-   8,
-   4
+   0,
+   7,
+   21
   ],
   "twisted / free action": [
-   10,
-   12,
-   4
+   0,
+   8,
+   21
   ],
   "steel / slow digestion": [
-   10,
    0,
-   5
+   9,
+   21
   ],
   "silver / teleportation": [
-   10,
-   4,
-   5
+   0,
+   9,
+   21
   ],
   "gold / teleport control": [
-   10,
-   8,
-   5
+   0,
+   6,
+   21
   ],
   "ivory / polymorph": [
+   0,
    10,
-   12,
-   5
+   21
   ],
   "emerald / polymorph control": [
-   10,
    0,
-   6
+   11,
+   21
   ],
   "wire / invisibility": [
-   10,
-   4,
-   6
+   0,
+   9,
+   21
   ],
   "engagement / see invisible": [
-   10,
-   8,
-   6
+   0,
+   12,
+   21
   ],
   "shiny / protection from shape changers": [
-   10,
-   12,
-   6
+   0,
+   13,
+   21
   ],
   "circular / amulet of ESP": [
-   10,
    0,
-   7
+   14,
+   21
   ],
   "spherical / amulet of life saving": [
-   10,
-   4,
-   7
+   0,
+   15,
+   21
   ],
   "oval / amulet of strangulation": [
-   10,
-   8,
-   7
+   0,
+   0,
+   22
   ],
   "triangular / amulet of restful sleep": [
-   10,
-   12,
-   7
+   0,
+   1,
+   22
   ],
   "pyramidal / amulet versus poison": [
-   10,
    0,
-   8
+   2,
+   22
   ],
   "square / amulet of change": [
-   10,
-   4,
-   8
+   0,
+   3,
+   22
   ],
   "concave / amulet of unchanging": [
-   10,
-   8,
-   8
+   0,
+   4,
+   22
   ],
   "hexagonal / amulet of reflection": [
-   10,
-   12,
-   8
+   0,
+   5,
+   22
   ],
   "octagonal / amulet of magical breathing": [
-   10,
    0,
-   9
+   6,
+   22
   ],
   "perforated / amulet of guarding": [
-   10,
-   4,
-   9
+   0,
+   7,
+   22
   ],
   "cubical / amulet of flying": [
-   10,
+   0,
    8,
-   9
+   22
   ],
   "Amulet of Yendor / cheap plastic imitation of the Amulet of Yendor": [
-   10,
-   12,
-   9
+   0,
+   9,
+   22
   ],
   "Amulet of Yendor / Amulet of Yendor": [
-   10,
-   12,
-   9
+   0,
+   9,
+   22
   ],
   "large box": [
    0,
@@ -5477,29 +5477,29 @@
    4
   ],
   "orange / confusion": [
-   10,
-   8,
-   10
+   0,
+   15,
+   18
   ],
   "yellow / blindness": [
-   10,
-   12,
-   10
+   0,
+   0,
+   19
   ],
   "emerald / paralysis": [
-   10,
    0,
-   11
+   1,
+   19
   ],
   "dark green / speed": [
-   10,
-   4,
-   11
+   0,
+   2,
+   19
   ],
   "cyan / levitation": [
-   10,
-   8,
-   11
+   0,
+   3,
+   19
   ],
   "sky blue / hallucination": [
    0,
@@ -5512,664 +5512,664 @@
    5
   ],
   "magenta / see invisible": [
-   10,
+   0,
    4,
-   12
+   19
   ],
   "purple-red / healing": [
-   10,
-   8,
-   12
+   0,
+   5,
+   19
   ],
   "puce / extra healing": [
-   10,
-   12,
-   12
+   0,
+   6,
+   19
   ],
   "milky / gain level": [
-   10,
    0,
-   13
+   7,
+   19
   ],
   "swirly / enlightenment": [
-   10,
-   4,
-   13
+   0,
+   8,
+   19
   ],
   "bubbly / monster detection": [
-   10,
-   8,
-   13
+   0,
+   9,
+   19
   ],
   "smoky / object detection": [
+   0,
    10,
-   12,
-   13
+   19
   ],
   "cloudy / gain energy": [
-   10,
    0,
-   14
+   11,
+   19
   ],
   "effervescent / sleeping": [
-   10,
-   4,
-   14
+   0,
+   12,
+   19
   ],
   "black / full healing": [
-   10,
-   8,
-   14
+   0,
+   13,
+   19
   ],
   "golden / polymorph": [
-   10,
-   12,
-   14
+   0,
+   14,
+   19
   ],
   "brown / booze": [
-   10,
    0,
-   15
+   15,
+   19
   ],
   "fizzy / sickness": [
-   10,
-   4,
-   15
+   0,
+   0,
+   20
   ],
   "dark / fruit juice": [
-   10,
-   8,
-   15
+   0,
+   1,
+   20
   ],
   "white / acid": [
-   10,
-   12,
-   15
+   0,
+   2,
+   20
   ],
   "murky / oil": [
-   10,
    0,
-   16
+   3,
+   20
   ],
   "clear / water": [
-   10,
+   0,
    4,
-   16
+   20
   ],
   "ZELGO MER / enchant armor": [
+   0,
    10,
-   8,
-   16
+   22
   ],
   "JUYED AWK YACC / destroy armor": [
-   10,
-   9,
-   16
+   0,
+   11,
+   22
   ],
   "NR 9 / confuse monster": [
-   10,
-   10,
-   16
+   0,
+   12,
+   22
   ],
   "XIXAXA XOXAXA XUXAXA / scare monster": [
-   10,
-   11,
-   16
+   0,
+   13,
+   22
   ],
   "PRATYAVAYAH / remove curse": [
-   10,
-   12,
-   16
+   0,
+   14,
+   22
   ],
   "DAIYEN FOOELS / enchant weapon": [
-   10,
-   13,
-   16
+   0,
+   15,
+   22
   ],
   "LEP GEX VEN ZEA / create monster": [
-   10,
-   14,
-   16
+   0,
+   0,
+   23
   ],
   "PRIRUTSENIE / taming": [
-   10,
-   15,
-   16
+   0,
+   1,
+   23
   ],
   "ELBIB YLOH / genocide": [
-   10,
    0,
-   17
+   2,
+   23
   ],
   "VERR YED HORRE / light": [
-   10,
-   1,
-   17
+   0,
+   3,
+   23
   ],
   "VENZAR BORGAVVE / teleportation": [
-   10,
-   2,
-   17
+   0,
+   4,
+   23
   ],
   "THARR / gold detection": [
-   10,
-   3,
-   17
+   0,
+   5,
+   23
   ],
   "YUM YUM / food detection": [
-   10,
-   4,
-   17
+   0,
+   6,
+   23
   ],
   "KERNOD WEL / identify": [
-   10,
-   5,
-   17
+   0,
+   7,
+   23
   ],
   "ELAM EBOW / magic mapping": [
-   10,
-   6,
-   17
+   0,
+   8,
+   23
   ],
   "DUAM XNAHT / amnesia": [
-   10,
-   7,
-   17
+   0,
+   9,
+   23
   ],
   "ANDOVA BEGARIN / fire": [
+   0,
    10,
-   8,
-   17
+   23
   ],
   "KIRJE / earth": [
-   10,
-   9,
-   17
+   0,
+   11,
+   23
   ],
   "VE FORBRYDERNE / punishment": [
-   10,
-   10,
-   17
+   0,
+   12,
+   23
   ],
   "HACKEM MUCHE / charging": [
-   10,
-   11,
-   17
+   0,
+   13,
+   23
   ],
   "VELOX NEB / stinking cloud": [
-   10,
-   12,
-   17
+   0,
+   14,
+   23
   ],
   "FOOBIE BLETCH": [
-   10,
-   13,
-   17
+   0,
+   15,
+   23
   ],
   "TEMOV": [
-   10,
-   14,
-   17
+   0,
+   0,
+   24
   ],
   "GARVEN DEH": [
-   10,
-   15,
-   17
+   0,
+   1,
+   24
   ],
   "READ ME": [
-   10,
    0,
-   18
+   2,
+   24
   ],
   "ETAOIN SHRDLU": [
-   10,
-   1,
-   18
+   0,
+   3,
+   24
   ],
   "LOREM IPSUM": [
-   10,
-   2,
-   18
+   0,
+   4,
+   24
   ],
   "FNORD": [
-   10,
-   3,
-   18
+   0,
+   5,
+   24
   ],
   "KO BATE": [
-   10,
-   4,
-   18
+   0,
+   6,
+   24
   ],
   "ABRA KA DABRA": [
-   10,
-   5,
-   18
+   0,
+   7,
+   24
   ],
   "ASHPD SODALG": [
-   10,
-   6,
-   18
+   0,
+   8,
+   24
   ],
   "ZLORFIK": [
-   10,
-   7,
-   18
+   0,
+   9,
+   24
   ],
   "GNIK SISI VLE": [
+   0,
    10,
-   8,
-   18
+   24
   ],
   "HAPAX LEGOMENON": [
-   10,
-   9,
-   18
+   0,
+   11,
+   24
   ],
   "EIRIS SAZUN IDISI": [
-   10,
-   10,
-   18
+   0,
+   12,
+   24
   ],
   "PHOL ENDE WODAN": [
-   10,
-   11,
-   18
+   0,
+   13,
+   24
   ],
   "GHOTI": [
-   10,
-   12,
-   18
+   0,
+   14,
+   24
   ],
   "MAPIRO MAHAMA DIROMAT": [
-   10,
-   13,
-   18
+   0,
+   15,
+   24
   ],
   "VAS CORP BET MANI": [
-   10,
-   14,
-   18
+   0,
+   0,
+   25
   ],
   "XOR OTA": [
-   10,
-   15,
-   18
+   0,
+   1,
+   25
   ],
   "STRC PRST SKRZ KRK": [
-   10,
    0,
-   19
+   2,
+   25
   ],
   "stamped / mail": [
-   10,
-   1,
-   19
+   0,
+   3,
+   25
   ],
   "unlabeled / blank paper": [
-   10,
-   2,
-   19
+   0,
+   4,
+   25
   ],
   "parchment / dig": [
-   10,
-   3,
-   19
+   0,
+   5,
+   25
   ],
   "vellum / magic missile": [
-   10,
-   4,
-   19
+   0,
+   6,
+   25
   ],
   "ragged / fireball": [
-   10,
-   5,
-   19
+   0,
+   7,
+   25
   ],
   "dog eared / cone of cold": [
-   10,
-   6,
-   19
+   0,
+   8,
+   25
   ],
   "mottled / sleep": [
-   10,
-   7,
-   19
+   0,
+   9,
+   25
   ],
   "stained / finger of death": [
+   0,
    10,
-   8,
-   19
+   25
   ],
   "cloth / light": [
-   10,
-   9,
-   19
+   0,
+   11,
+   25
   ],
   "leathery / detect monsters": [
-   10,
-   10,
-   19
+   0,
+   12,
+   25
   ],
   "white / healing": [
-   10,
-   11,
-   19
+   0,
+   6,
+   25
   ],
   "pink / knock": [
-   10,
-   12,
-   19
+   0,
+   13,
+   25
   ],
   "red / force bolt": [
-   10,
-   13,
-   19
+   0,
+   14,
+   25
   ],
   "orange / confuse monster": [
-   10,
-   14,
-   19
+   0,
+   15,
+   25
   ],
   "yellow / cure blindness": [
-   10,
-   15,
-   19
+   0,
+   0,
+   26
   ],
   "velvet / drain life": [
-   10,
    0,
-   20
+   1,
+   26
   ],
   "light green / slow monster": [
-   10,
-   1,
-   20
+   0,
+   2,
+   26
   ],
   "dark green / wizard lock": [
-   10,
-   2,
-   20
+   0,
+   3,
+   26
   ],
   "turquoise / create monster": [
-   10,
-   3,
-   20
+   0,
+   4,
+   26
   ],
   "cyan / detect food": [
-   10,
+   0,
    4,
-   20
+   26
   ],
   "light blue / cause fear": [
-   10,
+   0,
    5,
-   20
+   26
   ],
   "dark blue / clairvoyance": [
-   10,
+   0,
    6,
-   20
+   26
   ],
   "indigo / cure sickness": [
-   10,
+   0,
    7,
-   20
+   26
   ],
   "magenta / charm monster": [
-   10,
+   0,
    8,
-   20
+   26
   ],
   "purple / haste self": [
-   10,
+   0,
    9,
-   20
+   26
   ],
   "violet / detect unseen": [
-   10,
-   10,
-   20
+   0,
+   9,
+   26
   ],
   "tan / levitation": [
-   10,
-   11,
-   20
+   0,
+   5,
+   25
   ],
   "plaid / extra healing": [
+   0,
    10,
-   12,
-   20
+   26
   ],
   "light brown / restore ability": [
-   10,
-   13,
-   20
+   0,
+   11,
+   26
   ],
   "dark brown / invisibility": [
-   10,
-   14,
-   20
+   0,
+   12,
+   26
   ],
   "gray / detect treasure": [
-   10,
-   15,
-   20
+   0,
+   13,
+   26
   ],
   "wrinkled / remove curse": [
-   10,
    0,
-   21
+   14,
+   26
   ],
   "dusty / magic mapping": [
-   10,
-   1,
-   21
+   0,
+   15,
+   26
   ],
   "bronze / identify": [
-   10,
-   2,
-   21
+   0,
+   0,
+   27
   ],
   "copper / turn undead": [
-   10,
-   3,
-   21
+   0,
+   1,
+   27
   ],
   "silver / polymorph": [
-   10,
-   4,
-   21
+   0,
+   13,
+   26
   ],
   "gold / teleport away": [
-   10,
-   5,
-   21
+   0,
+   0,
+   26
   ],
   "glittering / create familiar": [
-   10,
-   6,
-   21
+   0,
+   2,
+   27
   ],
   "shining / cancellation": [
-   10,
-   7,
-   21
+   0,
+   3,
+   27
   ],
   "dull / protection": [
-   10,
-   8,
-   21
+   0,
+   13,
+   26
   ],
   "thin / jumping": [
-   10,
-   9,
-   21
+   0,
+   4,
+   27
   ],
   "thick / stone to flesh": [
-   10,
-   10,
-   21
+   0,
+   5,
+   27
   ],
   "checkered / chain lightning": [
-   10,
-   11,
-   21
+   0,
+   6,
+   27
   ],
   "plain / blank paper": [
-   10,
-   12,
-   21
+   0,
+   5,
+   25
   ],
   "paperback / novel": [
-   10,
-   13,
-   21
+   0,
+   15,
+   25
   ],
   "papyrus / Book of the Dead": [
-   10,
-   14,
-   21
+   0,
+   7,
+   27
   ],
   "glass / light": [
-   10,
-   15,
-   21
+   0,
+   8,
+   27
   ],
   "balsa / secret door detection": [
-   10,
-   3,
-   22
+   0,
+   9,
+   27
   ],
   "crystal / enlightenment": [
+   0,
    10,
-   7,
-   22
+   27
   ],
   "maple / create monster": [
-   10,
+   0,
    11,
-   22
+   27
   ],
   "pine / wishing": [
-   10,
-   15,
-   22
+   0,
+   12,
+   27
   ],
   "redwood / stasis": [
-   10,
-   3,
-   23
+   0,
+   13,
+   27
   ],
   "oak / nothing": [
-   10,
-   7,
-   23
+   0,
+   14,
+   27
   ],
   "ebony / striking": [
-   10,
-   11,
-   23
+   0,
+   15,
+   27
   ],
   "marble / make invisible": [
+   0,
    10,
-   15,
-   23
+   27
   ],
   "tin / slow monster": [
-   10,
-   3,
-   24
+   0,
+   0,
+   28
   ],
   "brass / speed monster": [
-   10,
-   7,
-   24
+   0,
+   1,
+   28
   ],
   "copper / undead turning": [
-   10,
-   11,
-   24
+   0,
+   2,
+   28
   ],
   "silver / polymorph#2": [
-   10,
-   15,
-   24
+   0,
+   3,
+   28
   ],
   "platinum / cancellation": [
-   10,
-   3,
-   25
+   0,
+   4,
+   28
   ],
   "iridium / teleportation": [
-   10,
-   7,
-   25
+   0,
+   5,
+   28
   ],
   "zinc / opening": [
-   10,
-   11,
-   25
+   0,
+   6,
+   28
   ],
   "aluminum / locking": [
-   10,
-   15,
-   25
+   0,
+   7,
+   28
   ],
   "uranium / probing": [
-   10,
-   3,
-   26
+   0,
+   8,
+   28
   ],
   "iron / digging": [
-   10,
-   7,
-   26
+   0,
+   9,
+   28
   ],
   "steel / magic missile": [
-   10,
-   11,
-   26
+   0,
+   3,
+   28
   ],
   "hexagonal / fire": [
+   0,
    10,
-   15,
-   26
+   28
   ],
   "short / cold": [
-   10,
-   3,
-   27
+   0,
+   11,
+   28
   ],
   "runed / sleep": [
-   10,
-   7,
-   27
+   0,
+   12,
+   28
   ],
   "long / death": [
-   10,
-   11,
-   27
+   0,
+   13,
+   28
   ],
   "curved / lightning": [
-   10,
-   15,
-   27
+   0,
+   14,
+   28
   ],
   "forked": [
-   10,
-   3,
+   0,
+   15,
    28
   ],
   "spiked": [
-   10,
-   7,
-   28
+   0,
+   0,
+   29
   ],
   "jeweled": [
-   10,
-   11,
-   28
+   0,
+   1,
+   29
   ],
   "gold piece": [
    0,
@@ -6177,199 +6177,199 @@
    2
   ],
   "white / dilithium crystal": [
-   14,
-   6,
-   1
+   0,
+   2,
+   29
   ],
   "white / diamond": [
-   14,
-   6,
-   1
+   0,
+   2,
+   29
   ],
   "red / ruby": [
-   14,
-   9,
-   1
+   0,
+   3,
+   29
   ],
   "orange / jacinth": [
-   14,
-   13,
-   1
+   0,
+   4,
+   29
   ],
   "blue / sapphire": [
-   14,
-   1,
-   2
+   0,
+   5,
+   29
   ],
   "black / black opal": [
-   14,
-   5,
-   2
+   0,
+   6,
+   29
   ],
   "green / emerald": [
-   14,
-   9,
-   2
+   0,
+   7,
+   29
   ],
   "green / turquoise": [
-   14,
-   9,
-   2
+   0,
+   7,
+   29
   ],
   "yellow / citrine": [
-   14,
-   13,
-   2
+   0,
+   8,
+   29
   ],
   "green / aquamarine": [
-   14,
-   9,
-   2
+   0,
+   7,
+   29
   ],
   "yellowish brown / amber": [
-   14,
-   1,
-   3
+   0,
+   9,
+   29
   ],
   "yellowish brown / topaz": [
-   14,
-   1,
-   3
+   0,
+   9,
+   29
   ],
   "black / jet": [
-   14,
-   5,
-   2
+   0,
+   6,
+   29
   ],
   "white / opal": [
-   14,
-   6,
-   1
+   0,
+   2,
+   29
   ],
   "yellow / chrysoberyl": [
-   14,
-   13,
-   2
+   0,
+   8,
+   29
   ],
   "red / garnet": [
-   14,
-   9,
-   1
+   0,
+   3,
+   29
   ],
   "violet / amethyst": [
-   14,
-   5,
-   3
+   0,
+   10,
+   29
   ],
   "red / jasper": [
-   14,
-   9,
-   1
+   0,
+   3,
+   29
   ],
   "violet / fluorite": [
-   14,
-   5,
-   3
+   0,
+   10,
+   29
   ],
   "black / obsidian": [
-   14,
-   5,
-   2
+   0,
+   6,
+   29
   ],
   "orange / agate": [
-   14,
-   13,
-   1
+   0,
+   4,
+   29
   ],
   "green / jade": [
-   14,
-   9,
-   2
+   0,
+   7,
+   29
   ],
   "white / worthless piece of white glass": [
-   14,
-   6,
-   1
+   0,
+   2,
+   29
   ],
   "blue / worthless piece of blue glass": [
-   14,
-   1,
-   2
+   0,
+   5,
+   29
   ],
   "red / worthless piece of red glass": [
-   14,
-   9,
-   1
+   0,
+   3,
+   29
   ],
   "yellowish brown / worthless piece of yellowish brown glass": [
-   14,
-   1,
-   3
+   0,
+   9,
+   29
   ],
   "orange / worthless piece of orange glass": [
-   14,
-   13,
-   1
+   0,
+   4,
+   29
   ],
   "yellow / worthless piece of yellow glass": [
-   14,
-   13,
-   2
+   0,
+   8,
+   29
   ],
   "black / worthless piece of black glass": [
-   14,
-   5,
-   2
+   0,
+   6,
+   29
   ],
   "green / worthless piece of green glass": [
-   14,
-   9,
-   2
+   0,
+   7,
+   29
   ],
   "violet / worthless piece of violet glass": [
-   14,
-   5,
-   3
+   0,
+   10,
+   29
   ],
   "gray / luckstone": [
-   14,
-   9,
-   3
+   0,
+   11,
+   29
   ],
   "gray / loadstone": [
-   14,
-   9,
-   3
+   0,
+   11,
+   29
   ],
   "gray / touchstone": [
-   14,
-   9,
-   3
+   0,
+   11,
+   29
   ],
   "gray / flint": [
-   14,
-   9,
-   3
+   0,
+   11,
+   29
   ],
   "rock": [
-   14,
-   10,
-   3
+   0,
+   11,
+   29
   ],
   "boulder": [
-   14,
-   11,
-   3
+   0,
+   12,
+   29
   ],
   "statue": [
-   14,
-   12,
-   3
+   0,
+   13,
+   29
   ],
   "heavy iron ball": [
+   0,
    14,
-   13,
-   3
+   29
   ],
   "iron chain": [
    0,
@@ -6377,19 +6377,19 @@
    4
   ],
   "splash of venom / splash of blinding venom": [
-   14,
+   0,
    15,
-   3
+   29
   ],
   "splash of venom / splash of acid venom": [
-   14,
-   15,
-   3
+   0,
+   0,
+   30
   ],
   "stone": [
-   15,
    0,
-   0
+   3,
+   8
   ],
   "main walls vertical": [
    0,
@@ -6472,14 +6472,14 @@
    1
   ],
   "iron bars": [
-   15,
-   1,
-   1
+   0,
+   4,
+   8
   ],
   "tree": [
-   15,
-   2,
-   1
+   0,
+   5,
+   8
   ],
   "floor of a room": [
    0,
@@ -6492,9 +6492,9 @@
    0
   ],
   "engraving in a room": [
-   15,
-   5,
-   1
+   0,
+   6,
+   8
   ],
   "corridor": [
    0,
@@ -6507,9 +6507,9 @@
    0
   ],
   "engraving in a corridor": [
-   15,
-   8,
-   1
+   0,
+   7,
+   8
   ],
   "staircase up": [
    0,
@@ -6522,134 +6522,134 @@
    1
   ],
   "ladder up": [
-   8,
-   2,
-   0
+   0,
+   11,
+   1
   ],
   "ladder down": [
-   8,
-   3,
-   0
+   0,
+   12,
+   1
   ],
   "branch staircase up": [
+   0,
    8,
-   4,
-   0
+   8
   ],
   "branch staircase down": [
-   8,
-   5,
-   0
+   0,
+   9,
+   8
   ],
   "branch ladder up": [
+   0,
    8,
-   6,
-   0
+   8
   ],
   "branch ladder down": [
-   8,
-   7,
-   0
+   0,
+   9,
+   8
   ],
   "unaligned altar": [
-   8,
-   8,
-   0
+   0,
+   10,
+   8
   ],
   "chaotic altar": [
-   8,
-   10,
-   0
+   0,
+   11,
+   8
   ],
   "neutral altar": [
-   8,
+   0,
    12,
-   0
+   8
   ],
   "lawful altar": [
-   8,
-   14,
-   0
+   0,
+   13,
+   8
   ],
   "other altar": [
-   8,
    0,
-   1
+   14,
+   8
   ],
   "grave": [
-   8,
-   2,
-   1
+   0,
+   15,
+   8
   ],
   "throne": [
-   8,
-   3,
-   1
+   0,
+   0,
+   9
   ],
   "sink": [
-   8,
-   4,
-   1
+   0,
+   1,
+   9
   ],
   "fountain": [
-   8,
-   6,
-   1
+   0,
+   2,
+   9
   ],
   "pool": [
-   15,
-   9,
-   1
+   0,
+   4,
+   9
   ],
   "ice": [
-   15,
-   13,
-   1
+   0,
+   12,
+   9
   ],
   "molten lava": [
-   15,
-   14,
-   1
+   0,
+   13,
+   9
   ],
   "wall of lava": [
-   15,
-   2,
-   2
+   0,
+   0,
+   10
   ],
   "vertical open drawbridge": [
-   15,
-   6,
-   2
+   0,
+   3,
+   10
   ],
   "horizontal open drawbridge": [
-   15,
-   7,
-   2
+   0,
+   3,
+   10
   ],
   "vertical closed drawbridge": [
-   15,
-   8,
-   2
+   0,
+   9,
+   1
   ],
   "horizontal closed drawbridge": [
-   15,
+   0,
    9,
-   2
+   1
   ],
   "air": [
-   15,
-   10,
-   2
+   0,
+   4,
+   10
   ],
   "cloud": [
-   15,
-   11,
-   2
+   0,
+   5,
+   10
   ],
   "water": [
-   15,
-   12,
-   2
+   0,
+   8,
+   9
   ],
   "arrow trap": [
    0,
@@ -6657,44 +6657,44 @@
    1
   ],
   "dart trap": [
-   17,
-   1,
-   0
+   0,
+   6,
+   10
   ],
   "falling rock trap": [
-   17,
-   2,
-   0
+   0,
+   7,
+   10
   ],
   "squeaky board": [
-   17,
-   3,
-   0
+   0,
+   8,
+   10
   ],
   "bear trap": [
-   17,
-   4,
-   0
+   0,
+   9,
+   10
   ],
   "land mine#2": [
-   17,
-   5,
-   0
+   0,
+   10,
+   10
   ],
   "rolling boulder trap": [
-   17,
-   6,
-   0
+   0,
+   11,
+   10
   ],
   "sleeping gas trap": [
-   17,
-   7,
-   0
+   0,
+   12,
+   10
   ],
   "rust trap": [
-   17,
-   8,
-   0
+   0,
+   13,
+   10
   ],
   "fire trap": [
    0,
@@ -6702,9 +6702,9 @@
    2
   ],
   "pit": [
-   17,
-   12,
-   0
+   0,
+   14,
+   10
   ],
   "spiked pit": [
    0,
@@ -6717,24 +6717,24 @@
    1
   ],
   "trap door": [
-   17,
+   0,
    15,
-   0
+   10
   ],
   "teleportation trap": [
-   17,
    0,
-   1
+   0,
+   11
   ],
   "level teleporter": [
-   17,
-   4,
-   1
+   0,
+   1,
+   11
   ],
   "magic portal": [
-   17,
-   8,
-   1
+   0,
+   2,
+   11
   ],
   "web": [
    0,
@@ -6742,864 +6742,864 @@
    2
   ],
   "statue trap": [
-   17,
-   13,
-   1
+   0,
+   3,
+   11
   ],
   "magic trap": [
-   17,
-   14,
-   1
+   0,
+   4,
+   11
   ],
   "anti-magic field": [
-   17,
-   2,
-   2
+   0,
+   5,
+   11
   ],
   "polymorph trap": [
-   17,
+   0,
    6,
-   2
+   11
   ],
   "vibrating square": [
-   17,
-   10,
-   2
+   0,
+   7,
+   11
   ],
   "trapped door": [
-   17,
-   11,
-   2
+   0,
+   9,
+   1
   ],
   "trapped chest": [
-   17,
-   12,
+   0,
+   13,
    2
   ],
   "missile zap 1 0": [
-   6,
    0,
-   0
+   8,
+   11
   ],
   "missile zap 1 1": [
-   6,
-   1,
-   0
+   0,
+   9,
+   11
   ],
   "missile zap 1 2": [
-   6,
-   2,
-   0
+   0,
+   10,
+   11
   ],
   "missile zap 1 3": [
-   6,
-   3,
-   0
+   0,
+   11,
+   11
   ],
   "fire zap 2 0": [
-   6,
-   4,
-   0
+   0,
+   12,
+   11
   ],
   "fire zap 2 1": [
-   6,
-   5,
-   0
+   0,
+   13,
+   11
   ],
   "fire zap 2 2": [
-   6,
-   6,
-   0
+   0,
+   14,
+   11
   ],
   "fire zap 2 3": [
-   6,
-   7,
-   0
+   0,
+   15,
+   11
   ],
   "frost zap 3 0": [
-   6,
-   8,
-   0
+   0,
+   0,
+   12
   ],
   "frost zap 3 1": [
-   6,
-   9,
-   0
+   0,
+   1,
+   12
   ],
   "frost zap 3 2": [
-   6,
-   10,
-   0
+   0,
+   2,
+   12
   ],
   "frost zap 3 3": [
-   6,
-   11,
-   0
+   0,
+   3,
+   12
   ],
   "sleep zap 4 0": [
-   6,
-   12,
-   0
+   0,
+   4,
+   12
   ],
   "sleep zap 4 1": [
-   6,
-   13,
-   0
+   0,
+   5,
+   12
   ],
   "sleep zap 4 2": [
+   0,
    6,
-   14,
-   0
+   12
   ],
   "sleep zap 4 3": [
-   6,
-   15,
-   0
+   0,
+   7,
+   12
   ],
   "death zap 5 0": [
-   6,
    0,
-   1
+   8,
+   12
   ],
   "death zap 5 1": [
-   6,
-   1,
-   1
+   0,
+   9,
+   12
   ],
   "death zap 5 2": [
-   6,
-   2,
-   1
+   0,
+   10,
+   12
   ],
   "death zap 5 3": [
-   6,
-   3,
-   1
+   0,
+   11,
+   12
   ],
   "lightning zap 6 0": [
-   6,
-   4,
-   1
+   0,
+   12,
+   12
   ],
   "lightning zap 6 1": [
-   6,
-   5,
-   1
+   0,
+   13,
+   12
   ],
   "lightning zap 6 2": [
-   6,
-   6,
-   1
+   0,
+   14,
+   12
   ],
   "lightning zap 6 3": [
-   6,
-   7,
-   1
+   0,
+   15,
+   12
   ],
   "poison gas zap 7 0": [
-   6,
-   8,
-   1
+   0,
+   0,
+   13
   ],
   "poison gas zap 7 1": [
-   6,
-   9,
-   1
+   0,
+   1,
+   13
   ],
   "poison gas zap 7 2": [
-   6,
-   10,
-   1
+   0,
+   2,
+   13
   ],
   "poison gas zap 7 3": [
-   6,
-   11,
-   1
+   0,
+   3,
+   13
   ],
   "acid zap 8 0": [
-   6,
-   12,
-   1
+   0,
+   4,
+   13
   ],
   "acid zap 8 1": [
-   6,
-   13,
-   1
+   0,
+   5,
+   13
   ],
   "acid zap 8 2": [
+   0,
    6,
-   14,
-   1
+   13
   ],
   "acid zap 8 3": [
-   6,
-   15,
-   1
+   0,
+   7,
+   13
   ],
   "dig beam": [
-   6,
    0,
-   2
+   8,
+   13
   ],
   "flash beam": [
-   6,
-   1,
-   2
+   0,
+   9,
+   13
   ],
   "boom left": [
-   6,
-   2,
-   2
+   0,
+   10,
+   13
   ],
   "boom right": [
-   6,
-   3,
-   2
+   0,
+   11,
+   13
   ],
   "shield1": [
-   6,
-   4,
-   2
+   0,
+   12,
+   13
   ],
   "shield2": [
-   6,
-   5,
-   2
+   0,
+   13,
+   13
   ],
   "shield3": [
-   6,
-   6,
-   2
+   0,
+   14,
+   13
   ],
   "shield4": [
-   6,
-   7,
-   2
+   0,
+   15,
+   13
   ],
   "poison cloud": [
-   6,
-   8,
-   2
+   0,
+   0,
+   14
   ],
   "valid position": [
-   15,
    0,
-   3
+   14,
+   18
   ],
   "swallow top left": [
-   6,
-   9,
-   2
+   0,
+   1,
+   14
   ],
   "swallow top center": [
-   6,
-   10,
-   2
+   0,
+   2,
+   14
   ],
   "swallow top right": [
-   6,
-   11,
-   2
+   0,
+   3,
+   14
   ],
   "swallow middle left": [
-   6,
-   12,
-   2
+   0,
+   4,
+   14
   ],
   "swallow middle right": [
-   6,
-   13,
-   2
+   0,
+   5,
+   14
   ],
   "swallow bottom left": [
+   0,
    6,
-   14,
-   2
+   14
   ],
   "swallow bottom center": [
-   6,
-   15,
-   2
+   0,
+   7,
+   14
   ],
   "swallow bottom right": [
-   6,
    0,
-   3
+   8,
+   14
   ],
   "explosion dark top left": [
-   6,
-   1,
-   3
+   0,
+   9,
+   14
   ],
   "explosion dark top center": [
-   6,
-   2,
-   3
+   0,
+   10,
+   14
   ],
   "explosion dark top right": [
-   6,
-   3,
-   3
+   0,
+   11,
+   14
   ],
   "explosion dark middle left": [
-   6,
-   4,
-   3
+   0,
+   12,
+   14
   ],
   "explosion dark middle center": [
-   6,
-   5,
-   3
+   0,
+   13,
+   14
   ],
   "explosion dark middle right": [
-   6,
-   6,
-   3
+   0,
+   14,
+   14
   ],
   "explosion dark bottom left": [
-   6,
-   7,
-   3
+   0,
+   15,
+   14
   ],
   "explosion dark bottom center": [
-   6,
-   8,
-   3
+   0,
+   0,
+   15
   ],
   "explosion dark bottom right": [
-   6,
-   9,
-   3
+   0,
+   1,
+   15
   ],
   "explosion noxious top left": [
-   6,
-   10,
-   3
+   0,
+   2,
+   15
   ],
   "explosion noxious top center": [
-   6,
-   11,
-   3
+   0,
+   3,
+   15
   ],
   "explosion noxious top right": [
-   6,
-   12,
-   3
+   0,
+   4,
+   15
   ],
   "explosion noxious middle left": [
-   6,
-   13,
-   3
+   0,
+   5,
+   15
   ],
   "explosion noxious middle center": [
+   0,
    6,
-   14,
-   3
+   15
   ],
   "explosion noxious middle right": [
-   6,
-   15,
-   3
+   0,
+   7,
+   15
   ],
   "explosion noxious bottom left": [
-   6,
    0,
-   4
+   8,
+   15
   ],
   "explosion noxious bottom center": [
-   6,
-   1,
-   4
+   0,
+   9,
+   15
   ],
   "explosion noxious bottom right": [
-   6,
-   2,
-   4
+   0,
+   10,
+   15
   ],
   "explosion muddy top left": [
-   6,
-   3,
-   4
+   0,
+   11,
+   15
   ],
   "explosion muddy top center": [
-   6,
-   4,
-   4
+   0,
+   12,
+   15
   ],
   "explosion muddy top right": [
-   6,
-   5,
-   4
+   0,
+   13,
+   15
   ],
   "explosion muddy middle left": [
-   6,
-   6,
-   4
+   0,
+   14,
+   15
   ],
   "explosion muddy middle center": [
-   6,
-   7,
-   4
+   0,
+   15,
+   15
   ],
   "explosion muddy middle right": [
-   6,
-   8,
-   4
+   0,
+   0,
+   16
   ],
   "explosion muddy bottom left": [
-   6,
-   9,
-   4
+   0,
+   1,
+   16
   ],
   "explosion muddy bottom center": [
-   6,
-   10,
-   4
+   0,
+   2,
+   16
   ],
   "explosion muddy bottom right": [
-   6,
-   11,
-   4
+   0,
+   3,
+   16
   ],
   "explosion wet top left": [
-   6,
-   12,
-   4
+   0,
+   4,
+   16
   ],
   "explosion wet top center": [
-   6,
-   13,
-   4
+   0,
+   5,
+   16
   ],
   "explosion wet top right": [
+   0,
    6,
-   14,
-   4
+   16
   ],
   "explosion wet middle left": [
-   6,
-   15,
-   4
+   0,
+   7,
+   16
   ],
   "explosion wet middle center": [
-   6,
    0,
-   5
+   8,
+   16
   ],
   "explosion wet middle right": [
-   6,
-   1,
-   5
+   0,
+   9,
+   16
   ],
   "explosion wet bottom left": [
-   6,
-   2,
-   5
+   0,
+   10,
+   16
   ],
   "explosion wet bottom center": [
-   6,
-   3,
-   5
+   0,
+   11,
+   16
   ],
   "explosion wet bottom right": [
-   6,
-   4,
-   5
+   0,
+   12,
+   16
   ],
   "explosion magical top left": [
-   6,
-   5,
-   5
+   0,
+   13,
+   16
   ],
   "explosion magical top center": [
-   6,
-   6,
-   5
+   0,
+   14,
+   16
   ],
   "explosion magical top right": [
-   6,
-   7,
-   5
+   0,
+   15,
+   16
   ],
   "explosion magical middle left": [
-   6,
-   8,
-   5
+   0,
+   0,
+   17
   ],
   "explosion magical middle center": [
-   6,
-   9,
-   5
+   0,
+   1,
+   17
   ],
   "explosion magical middle right": [
-   6,
-   10,
-   5
+   0,
+   2,
+   17
   ],
   "explosion magical bottom left": [
-   6,
-   11,
-   5
+   0,
+   3,
+   17
   ],
   "explosion magical bottom center": [
-   6,
-   12,
-   5
+   0,
+   4,
+   17
   ],
   "explosion magical bottom right": [
-   6,
-   13,
-   5
+   0,
+   5,
+   17
   ],
   "explosion fiery top left": [
+   0,
    6,
-   14,
-   5
+   17
   ],
   "explosion fiery top center": [
-   6,
-   15,
-   5
+   0,
+   7,
+   17
   ],
   "explosion fiery top right": [
-   6,
    0,
-   6
+   8,
+   17
   ],
   "explosion fiery middle left": [
-   6,
-   1,
-   6
+   0,
+   9,
+   17
   ],
   "explosion fiery middle center": [
-   6,
-   2,
-   6
+   0,
+   10,
+   17
   ],
   "explosion fiery middle right": [
-   6,
-   3,
-   6
+   0,
+   11,
+   17
   ],
   "explosion fiery bottom left": [
-   6,
-   4,
-   6
+   0,
+   12,
+   17
   ],
   "explosion fiery bottom center": [
-   6,
-   5,
-   6
+   0,
+   13,
+   17
   ],
   "explosion fiery bottom right": [
-   6,
-   6,
-   6
+   0,
+   14,
+   17
   ],
   "explosion frosty top left": [
-   6,
-   7,
-   6
+   0,
+   15,
+   17
   ],
   "explosion frosty top center": [
-   6,
-   8,
-   6
+   0,
+   0,
+   18
   ],
   "explosion frosty top right": [
-   6,
-   9,
-   6
+   0,
+   1,
+   18
   ],
   "explosion frosty middle left": [
-   6,
-   10,
-   6
+   0,
+   2,
+   18
   ],
   "explosion frosty middle center": [
-   6,
-   11,
-   6
+   0,
+   3,
+   18
   ],
   "explosion frosty middle right": [
-   6,
-   12,
-   6
+   0,
+   4,
+   18
   ],
   "explosion frosty bottom left": [
-   6,
-   13,
-   6
+   0,
+   5,
+   18
   ],
   "explosion frosty bottom center": [
+   0,
    6,
-   14,
-   6
+   18
   ],
   "explosion frosty bottom right": [
+   0,
+   7,
+   18
+  ],
+  "warning 0": [
+   0,
+   8,
+   18
+  ],
+  "warning 1": [
+   0,
+   9,
+   18
+  ],
+  "warning 2": [
+   0,
+   10,
+   18
+  ],
+  "warning 3": [
+   0,
+   11,
+   18
+  ],
+  "warning 4": [
+   0,
+   12,
+   18
+  ],
+  "warning 5": [
+   0,
+   13,
+   18
+  ],
+  "unexplored": [
+   0,
+   13,
+   1
+  ],
+  "nothing": [
+   0,
+   13,
+   1
+  ],
+  "mines walls vertical": [
+   0,
+   2,
+   6
+  ],
+  "mines walls horizontal": [
+   0,
+   15,
+   5
+  ],
+  "mines walls tlcorn": [
+   0,
+   4,
+   6
+  ],
+  "mines walls trcorn": [
+   0,
+   5,
+   6
+  ],
+  "mines walls blcorn": [
+   0,
    6,
+   6
+  ],
+  "mines walls brcorn": [
+   0,
+   7,
+   6
+  ],
+  "mines walls cross wall": [
+   0,
+   15,
+   5
+  ],
+  "mines walls tuwall": [
+   0,
+   15,
+   5
+  ],
+  "mines walls tdwall": [
+   0,
+   15,
+   5
+  ],
+  "mines walls tlwall": [
+   0,
+   2,
+   6
+  ],
+  "mines walls trwall": [
+   0,
+   2,
+   6
+  ],
+  "gehennom walls vertical": [
+   0,
+   11,
+   6
+  ],
+  "gehennom walls horizontal": [
+   0,
+   8,
+   6
+  ],
+  "gehennom walls tlcorn": [
+   0,
+   13,
+   6
+  ],
+  "gehennom walls trcorn": [
+   0,
+   14,
+   6
+  ],
+  "gehennom walls blcorn": [
+   0,
    15,
    6
   ],
-  "warning 0": [
-   6,
-   0,
-   7
-  ],
-  "warning 1": [
-   6,
-   1,
-   7
-  ],
-  "warning 2": [
-   6,
-   2,
-   7
-  ],
-  "warning 3": [
-   6,
-   3,
-   7
-  ],
-  "warning 4": [
-   6,
-   4,
-   7
-  ],
-  "warning 5": [
-   6,
-   5,
-   7
-  ],
-  "unexplored": [
-   15,
-   1,
-   3
-  ],
-  "nothing": [
-   15,
-   2,
-   3
-  ],
-  "mines walls vertical": [
-   15,
-   3,
-   3
-  ],
-  "mines walls horizontal": [
-   15,
-   4,
-   3
-  ],
-  "mines walls tlcorn": [
-   15,
-   5,
-   3
-  ],
-  "mines walls trcorn": [
-   15,
-   6,
-   3
-  ],
-  "mines walls blcorn": [
-   15,
-   7,
-   3
-  ],
-  "mines walls brcorn": [
-   15,
-   8,
-   3
-  ],
-  "mines walls cross wall": [
-   15,
-   9,
-   3
-  ],
-  "mines walls tuwall": [
-   15,
-   10,
-   3
-  ],
-  "mines walls tdwall": [
-   15,
-   11,
-   3
-  ],
-  "mines walls tlwall": [
-   15,
-   12,
-   3
-  ],
-  "mines walls trwall": [
-   15,
-   13,
-   3
-  ],
-  "gehennom walls vertical": [
-   15,
-   14,
-   3
-  ],
-  "gehennom walls horizontal": [
-   15,
-   15,
-   3
-  ],
-  "gehennom walls tlcorn": [
-   15,
-   0,
-   4
-  ],
-  "gehennom walls trcorn": [
-   15,
-   1,
-   4
-  ],
-  "gehennom walls blcorn": [
-   15,
-   2,
-   4
-  ],
   "gehennom walls brcorn": [
-   15,
-   3,
-   4
+   0,
+   0,
+   7
   ],
   "gehennom walls cross wall": [
-   15,
-   4,
-   4
+   0,
+   8,
+   6
   ],
   "gehennom walls tuwall": [
-   15,
-   5,
-   4
+   0,
+   8,
+   6
   ],
   "gehennom walls tdwall": [
-   15,
-   6,
-   4
+   0,
+   8,
+   6
   ],
   "gehennom walls tlwall": [
-   15,
-   7,
-   4
+   0,
+   11,
+   6
   ],
   "gehennom walls trwall": [
-   15,
-   8,
-   4
+   0,
+   11,
+   6
   ],
   "knox walls vertical": [
-   15,
-   9,
-   4
+   0,
+   4,
+   7
   ],
   "knox walls horizontal": [
-   15,
-   10,
-   4
+   0,
+   1,
+   7
   ],
   "knox walls tlcorn": [
-   15,
-   11,
-   4
+   0,
+   6,
+   7
   ],
   "knox walls trcorn": [
-   15,
-   12,
-   4
+   0,
+   7,
+   7
   ],
   "knox walls blcorn": [
-   15,
-   13,
-   4
+   0,
+   8,
+   7
   ],
   "knox walls brcorn": [
-   15,
-   14,
-   4
+   0,
+   9,
+   7
   ],
   "knox walls cross wall": [
-   15,
-   15,
-   4
+   0,
+   1,
+   7
   ],
   "knox walls tuwall": [
-   15,
    0,
-   5
+   1,
+   7
   ],
   "knox walls tdwall": [
-   15,
+   0,
    1,
-   5
+   7
   ],
   "knox walls tlwall": [
-   15,
-   2,
-   5
+   0,
+   4,
+   7
   ],
   "knox walls trwall": [
-   15,
-   3,
-   5
+   0,
+   4,
+   7
   ],
   "sokoban walls vertical": [
-   15,
-   4,
-   5
+   0,
+   13,
+   7
   ],
   "sokoban walls horizontal": [
-   15,
-   5,
-   5
+   0,
+   10,
+   7
   ],
   "sokoban walls tlcorn": [
+   0,
    15,
-   6,
-   5
+   7
   ],
   "sokoban walls trcorn": [
-   15,
-   7,
-   5
+   0,
+   0,
+   8
   ],
   "sokoban walls blcorn": [
-   15,
-   8,
-   5
+   0,
+   1,
+   8
   ],
   "sokoban walls brcorn": [
-   15,
-   9,
-   5
+   0,
+   2,
+   8
   ],
   "sokoban walls cross wall": [
-   15,
+   0,
    10,
-   5
+   7
   ],
   "sokoban walls tuwall": [
-   15,
-   11,
-   5
+   0,
+   10,
+   7
   ],
   "sokoban walls tdwall": [
-   15,
-   12,
-   5
+   0,
+   10,
+   7
   ],
   "sokoban walls tlwall": [
-   15,
+   0,
    13,
-   5
+   7
   ],
   "sokoban walls trwall": [
-   15,
-   14,
-   5
+   0,
+   13,
+   7
   ]
  },
  "frames": {
@@ -15460,163 +15460,163 @@
   "vampire,male": [
    [
     0,
-    9,
-    6
-   ],
-   [
-    0,
-    10,
-    6
-   ],
-   [
-    0,
-    10,
-    6
-   ],
-   [
-    0,
     11,
-    6
+    30
    ],
    [
     0,
     12,
-    6
+    30
+   ],
+   [
+    0,
+    12,
+    30
+   ],
+   [
+    0,
+    13,
+    30
+   ],
+   [
+    0,
+    14,
+    30
    ]
   ],
   "vampire,female": [
    [
     0,
-    9,
-    6
-   ],
-   [
-    0,
-    10,
-    6
-   ],
-   [
-    0,
-    10,
-    6
-   ],
-   [
-    0,
     11,
-    6
+    30
    ],
    [
     0,
     12,
-    6
+    30
+   ],
+   [
+    0,
+    12,
+    30
+   ],
+   [
+    0,
+    13,
+    30
+   ],
+   [
+    0,
+    14,
+    30
    ]
   ],
   "vampire leader,male": [
    [
     0,
-    14,
-    6
-   ],
-   [
     0,
-    15,
-    6
-   ],
-   [
-    0,
-    15,
-    6
-   ],
-   [
-    0,
-    0,
-    7
+    31
    ],
    [
     0,
     1,
-    7
+    31
+   ],
+   [
+    0,
+    1,
+    31
+   ],
+   [
+    0,
+    2,
+    31
+   ],
+   [
+    0,
+    3,
+    31
    ]
   ],
   "vampire leader,female": [
    [
     0,
-    14,
-    6
-   ],
-   [
     0,
-    15,
-    6
-   ],
-   [
-    0,
-    15,
-    6
-   ],
-   [
-    0,
-    0,
-    7
+    31
    ],
    [
     0,
     1,
-    7
+    31
+   ],
+   [
+    0,
+    1,
+    31
+   ],
+   [
+    0,
+    2,
+    31
+   ],
+   [
+    0,
+    3,
+    31
    ]
   ],
   "vampire mage,male": [
    [
     0,
-    3,
-    7
-   ],
-   [
-    0,
-    4,
-    7
-   ],
-   [
-    0,
-    4,
-    7
-   ],
-   [
-    0,
     5,
-    7
+    31
    ],
    [
     0,
     6,
-    7
+    31
+   ],
+   [
+    0,
+    6,
+    31
+   ],
+   [
+    0,
+    7,
+    31
+   ],
+   [
+    0,
+    8,
+    31
    ]
   ],
   "vampire mage,female": [
    [
     0,
-    3,
-    7
-   ],
-   [
-    0,
-    4,
-    7
-   ],
-   [
-    0,
-    4,
-    7
-   ],
-   [
-    0,
     5,
-    7
+    31
    ],
    [
     0,
     6,
-    7
+    31
+   ],
+   [
+    0,
+    6,
+    31
+   ],
+   [
+    0,
+    7,
+    31
+   ],
+   [
+    0,
+    8,
+    31
    ]
   ],
   "Vlad the Impaler,male": [
@@ -16234,35 +16234,35 @@
   "ghoul,male": [
    [
     0,
-    8,
-    7
-   ],
-   [
-    0,
-    9,
-    7
-   ],
-   [
-    0,
     10,
-    7
+    31
+   ],
+   [
+    0,
+    11,
+    31
+   ],
+   [
+    0,
+    12,
+    31
    ]
   ],
   "ghoul,female": [
    [
     0,
-    8,
-    7
-   ],
-   [
-    0,
-    9,
-    7
-   ],
-   [
-    0,
     10,
-    7
+    31
+   ],
+   [
+    0,
+    11,
+    31
+   ],
+   [
+    0,
+    12,
+    31
    ]
   ],
   "giant zombie,male": [
@@ -16302,55 +16302,55 @@
   "skeleton,male": [
    [
     0,
-    0,
-    6
-   ],
-   [
-    0,
-    1,
-    6
-   ],
-   [
-    0,
-    1,
-    6
-   ],
-   [
-    0,
     2,
-    6
+    30
    ],
    [
     0,
-    15,
-    5
+    3,
+    30
+   ],
+   [
+    0,
+    3,
+    30
+   ],
+   [
+    0,
+    4,
+    30
+   ],
+   [
+    0,
+    1,
+    30
    ]
   ],
   "skeleton,female": [
    [
     0,
-    0,
-    6
-   ],
-   [
-    0,
-    1,
-    6
-   ],
-   [
-    0,
-    1,
-    6
-   ],
-   [
-    0,
     2,
-    6
+    30
    ],
    [
     0,
-    15,
-    5
+    3,
+    30
+   ],
+   [
+    0,
+    3,
+    30
+   ],
+   [
+    0,
+    4,
+    30
+   ],
+   [
+    0,
+    1,
+    30
    ]
   ],
   "straw golem,male": [
@@ -17104,15 +17104,15 @@
   "shopkeeper,male": [
    [
     0,
-    15,
-    8
+    1,
+    33
    ]
   ],
   "shopkeeper,female": [
    [
     0,
-    15,
-    8
+    1,
+    33
    ]
   ],
   "guard,male": [
@@ -17220,69 +17220,69 @@
   "aligned cleric,male": [
    [
     0,
-    1,
-    8
-   ],
-   [
-    0,
-    2,
-    8
-   ],
-   [
-    0,
     3,
-    8
+    32
+   ],
+   [
+    0,
+    4,
+    32
+   ],
+   [
+    0,
+    5,
+    32
    ]
   ],
   "aligned cleric,female": [
    [
     0,
-    1,
-    8
-   ],
-   [
-    0,
-    2,
-    8
-   ],
-   [
-    0,
     3,
-    8
+    32
+   ],
+   [
+    0,
+    4,
+    32
+   ],
+   [
+    0,
+    5,
+    32
    ]
   ],
   "high cleric,male": [
    [
     0,
-    5,
-    8
-   ],
-   [
-    0,
-    6,
-    8
-   ],
-   [
-    0,
     7,
-    8
+    32
+   ],
+   [
+    0,
+    8,
+    32
+   ],
+   [
+    0,
+    9,
+    32
    ]
   ],
   "high cleric,female": [
    [
     0,
-    5,
-    8
-   ],
-   [
-    0,
-    6,
-    8
-   ],
-   [
-    0,
     7,
-    8
+    32
+   ],
+   [
+    0,
+    8,
+    32
+   ],
+   [
+    0,
+    9,
+    32
    ]
   ],
   "soldier,male": [
@@ -17662,35 +17662,35 @@
   "ghost,male": [
    [
     0,
-    12,
-    7
-   ],
-   [
-    0,
-    13,
-    7
-   ],
-   [
-    0,
     14,
-    7
+    31
+   ],
+   [
+    0,
+    15,
+    31
+   ],
+   [
+    0,
+    0,
+    32
    ]
   ],
   "ghost,female": [
    [
     0,
-    12,
-    7
-   ],
-   [
-    0,
-    13,
-    7
-   ],
-   [
-    0,
     14,
-    7
+    31
+   ],
+   [
+    0,
+    15,
+    31
+   ],
+   [
+    0,
+    0,
+    32
    ]
   ],
   "water demon,male": [
@@ -19124,15 +19124,15 @@
   "archeologist,male": [
    [
     0,
-    13,
-    8
+    15,
+    32
    ]
   ],
   "archeologist,female": [
    [
     0,
-    13,
-    8
+    15,
+    32
    ]
   ],
   "barbarian,male": [
@@ -19308,35 +19308,35 @@
   "cleric,male": [
    [
     0,
-    9,
-    8
-   ],
-   [
-    0,
-    10,
-    8
-   ],
-   [
-    0,
     11,
-    8
+    32
+   ],
+   [
+    0,
+    12,
+    32
+   ],
+   [
+    0,
+    13,
+    32
    ]
   ],
   "cleric,female": [
    [
     0,
-    9,
-    8
-   ],
-   [
-    0,
-    10,
-    8
-   ],
-   [
-    0,
     11,
-    8
+    32
+   ],
+   [
+    0,
+    12,
+    32
+   ],
+   [
+    0,
+    13,
+    32
    ]
   ],
   "ranger,male": [
@@ -21022,703 +21022,6 @@
     24
    ]
   ],
-  "wooden / adornment": [
-   [
-    10,
-    1,
-    0
-   ],
-   [
-    10,
-    2,
-    0
-   ],
-   [
-    10,
-    3,
-    0
-   ]
-  ],
-  "granite / gain strength": [
-   [
-    10,
-    5,
-    0
-   ],
-   [
-    10,
-    6,
-    0
-   ],
-   [
-    10,
-    7,
-    0
-   ]
-  ],
-  "opal / gain constitution": [
-   [
-    10,
-    9,
-    0
-   ],
-   [
-    10,
-    10,
-    0
-   ],
-   [
-    10,
-    11,
-    0
-   ]
-  ],
-  "clay / increase accuracy": [
-   [
-    10,
-    13,
-    0
-   ],
-   [
-    10,
-    14,
-    0
-   ],
-   [
-    10,
-    15,
-    0
-   ]
-  ],
-  "coral / increase damage": [
-   [
-    10,
-    1,
-    1
-   ],
-   [
-    10,
-    2,
-    1
-   ],
-   [
-    10,
-    3,
-    1
-   ]
-  ],
-  "black onyx / protection": [
-   [
-    10,
-    5,
-    1
-   ],
-   [
-    10,
-    6,
-    1
-   ],
-   [
-    10,
-    7,
-    1
-   ]
-  ],
-  "moonstone / regeneration": [
-   [
-    10,
-    9,
-    1
-   ],
-   [
-    10,
-    10,
-    1
-   ],
-   [
-    10,
-    11,
-    1
-   ]
-  ],
-  "tiger eye / searching": [
-   [
-    10,
-    13,
-    1
-   ],
-   [
-    10,
-    14,
-    1
-   ],
-   [
-    10,
-    15,
-    1
-   ]
-  ],
-  "jade / stealth": [
-   [
-    10,
-    1,
-    2
-   ],
-   [
-    10,
-    2,
-    2
-   ],
-   [
-    10,
-    3,
-    2
-   ]
-  ],
-  "bronze / sustain ability": [
-   [
-    10,
-    5,
-    2
-   ],
-   [
-    10,
-    6,
-    2
-   ],
-   [
-    10,
-    7,
-    2
-   ]
-  ],
-  "agate / levitation": [
-   [
-    10,
-    9,
-    2
-   ],
-   [
-    10,
-    10,
-    2
-   ],
-   [
-    10,
-    11,
-    2
-   ]
-  ],
-  "topaz / hunger": [
-   [
-    10,
-    13,
-    2
-   ],
-   [
-    10,
-    14,
-    2
-   ],
-   [
-    10,
-    15,
-    2
-   ]
-  ],
-  "sapphire / aggravate monster": [
-   [
-    10,
-    1,
-    3
-   ],
-   [
-    10,
-    2,
-    3
-   ],
-   [
-    10,
-    3,
-    3
-   ]
-  ],
-  "ruby / conflict": [
-   [
-    10,
-    5,
-    3
-   ],
-   [
-    10,
-    6,
-    3
-   ],
-   [
-    10,
-    7,
-    3
-   ]
-  ],
-  "diamond / warning": [
-   [
-    10,
-    9,
-    3
-   ],
-   [
-    10,
-    10,
-    3
-   ],
-   [
-    10,
-    11,
-    3
-   ]
-  ],
-  "pearl / poison resistance": [
-   [
-    10,
-    13,
-    3
-   ],
-   [
-    10,
-    14,
-    3
-   ],
-   [
-    10,
-    15,
-    3
-   ]
-  ],
-  "iron / fire resistance": [
-   [
-    10,
-    1,
-    4
-   ],
-   [
-    10,
-    2,
-    4
-   ],
-   [
-    10,
-    3,
-    4
-   ]
-  ],
-  "brass / cold resistance": [
-   [
-    10,
-    5,
-    4
-   ],
-   [
-    10,
-    6,
-    4
-   ],
-   [
-    10,
-    7,
-    4
-   ]
-  ],
-  "copper / shock resistance": [
-   [
-    10,
-    9,
-    4
-   ],
-   [
-    10,
-    10,
-    4
-   ],
-   [
-    10,
-    11,
-    4
-   ]
-  ],
-  "twisted / free action": [
-   [
-    10,
-    13,
-    4
-   ],
-   [
-    10,
-    14,
-    4
-   ],
-   [
-    10,
-    15,
-    4
-   ]
-  ],
-  "steel / slow digestion": [
-   [
-    10,
-    1,
-    5
-   ],
-   [
-    10,
-    2,
-    5
-   ],
-   [
-    10,
-    3,
-    5
-   ]
-  ],
-  "silver / teleportation": [
-   [
-    10,
-    5,
-    5
-   ],
-   [
-    10,
-    6,
-    5
-   ],
-   [
-    10,
-    7,
-    5
-   ]
-  ],
-  "gold / teleport control": [
-   [
-    10,
-    9,
-    5
-   ],
-   [
-    10,
-    10,
-    5
-   ],
-   [
-    10,
-    11,
-    5
-   ]
-  ],
-  "ivory / polymorph": [
-   [
-    10,
-    13,
-    5
-   ],
-   [
-    10,
-    14,
-    5
-   ],
-   [
-    10,
-    15,
-    5
-   ]
-  ],
-  "emerald / polymorph control": [
-   [
-    10,
-    1,
-    6
-   ],
-   [
-    10,
-    2,
-    6
-   ],
-   [
-    10,
-    3,
-    6
-   ]
-  ],
-  "wire / invisibility": [
-   [
-    10,
-    5,
-    6
-   ],
-   [
-    10,
-    6,
-    6
-   ],
-   [
-    10,
-    7,
-    6
-   ]
-  ],
-  "engagement / see invisible": [
-   [
-    10,
-    9,
-    6
-   ],
-   [
-    10,
-    10,
-    6
-   ],
-   [
-    10,
-    11,
-    6
-   ]
-  ],
-  "shiny / protection from shape changers": [
-   [
-    10,
-    13,
-    6
-   ],
-   [
-    10,
-    14,
-    6
-   ],
-   [
-    10,
-    15,
-    6
-   ]
-  ],
-  "circular / amulet of ESP": [
-   [
-    10,
-    1,
-    7
-   ],
-   [
-    10,
-    2,
-    7
-   ],
-   [
-    10,
-    3,
-    7
-   ]
-  ],
-  "spherical / amulet of life saving": [
-   [
-    10,
-    5,
-    7
-   ],
-   [
-    10,
-    6,
-    7
-   ],
-   [
-    10,
-    7,
-    7
-   ]
-  ],
-  "oval / amulet of strangulation": [
-   [
-    10,
-    9,
-    7
-   ],
-   [
-    10,
-    10,
-    7
-   ],
-   [
-    10,
-    11,
-    7
-   ]
-  ],
-  "triangular / amulet of restful sleep": [
-   [
-    10,
-    13,
-    7
-   ],
-   [
-    10,
-    14,
-    7
-   ],
-   [
-    10,
-    15,
-    7
-   ]
-  ],
-  "pyramidal / amulet versus poison": [
-   [
-    10,
-    1,
-    8
-   ],
-   [
-    10,
-    2,
-    8
-   ],
-   [
-    10,
-    3,
-    8
-   ]
-  ],
-  "square / amulet of change": [
-   [
-    10,
-    5,
-    8
-   ],
-   [
-    10,
-    6,
-    8
-   ],
-   [
-    10,
-    7,
-    8
-   ]
-  ],
-  "concave / amulet of unchanging": [
-   [
-    10,
-    9,
-    8
-   ],
-   [
-    10,
-    10,
-    8
-   ],
-   [
-    10,
-    11,
-    8
-   ]
-  ],
-  "hexagonal / amulet of reflection": [
-   [
-    10,
-    13,
-    8
-   ],
-   [
-    10,
-    14,
-    8
-   ],
-   [
-    10,
-    15,
-    8
-   ]
-  ],
-  "octagonal / amulet of magical breathing": [
-   [
-    10,
-    1,
-    9
-   ],
-   [
-    10,
-    2,
-    9
-   ],
-   [
-    10,
-    3,
-    9
-   ]
-  ],
-  "perforated / amulet of guarding": [
-   [
-    10,
-    5,
-    9
-   ],
-   [
-    10,
-    6,
-    9
-   ],
-   [
-    10,
-    7,
-    9
-   ]
-  ],
-  "cubical / amulet of flying": [
-   [
-    10,
-    9,
-    9
-   ],
-   [
-    10,
-    10,
-    9
-   ],
-   [
-    10,
-    11,
-    9
-   ]
-  ],
-  "Amulet of Yendor / cheap plastic imitation of the Amulet of Yendor": [
-   [
-    10,
-    13,
-    9
-   ],
-   [
-    10,
-    14,
-    9
-   ],
-   [
-    10,
-    15,
-    9
-   ]
-  ],
-  "Amulet of Yendor / Amulet of Yendor": [
-   [
-    10,
-    13,
-    9
-   ],
-   [
-    10,
-    14,
-    9
-   ],
-   [
-    10,
-    15,
-    9
-   ]
-  ],
   "large box": [
    [
     0,
@@ -21872,91 +21175,6 @@
     5
    ]
   ],
-  "orange / confusion": [
-   [
-    10,
-    9,
-    10
-   ],
-   [
-    10,
-    10,
-    10
-   ],
-   [
-    10,
-    11,
-    10
-   ]
-  ],
-  "yellow / blindness": [
-   [
-    10,
-    13,
-    10
-   ],
-   [
-    10,
-    14,
-    10
-   ],
-   [
-    10,
-    15,
-    10
-   ]
-  ],
-  "emerald / paralysis": [
-   [
-    10,
-    1,
-    11
-   ],
-   [
-    10,
-    2,
-    11
-   ],
-   [
-    10,
-    3,
-    11
-   ]
-  ],
-  "dark green / speed": [
-   [
-    10,
-    5,
-    11
-   ],
-   [
-    10,
-    6,
-    11
-   ],
-   [
-    10,
-    7,
-    11
-   ]
-  ],
-  "cyan / levitation": [
-   [
-    10,
-    9,
-    11
-   ],
-   [
-    10,
-    10,
-    11
-   ],
-   [
-    10,
-    11,
-    11
-   ]
-  ],
   "sky blue / hallucination": [
    [
     0,
@@ -21991,771 +21209,6 @@
     5
    ]
   ],
-  "magenta / see invisible": [
-   [
-    10,
-    5,
-    12
-   ],
-   [
-    10,
-    6,
-    12
-   ],
-   [
-    10,
-    7,
-    12
-   ]
-  ],
-  "purple-red / healing": [
-   [
-    10,
-    9,
-    12
-   ],
-   [
-    10,
-    10,
-    12
-   ],
-   [
-    10,
-    11,
-    12
-   ]
-  ],
-  "puce / extra healing": [
-   [
-    10,
-    13,
-    12
-   ],
-   [
-    10,
-    14,
-    12
-   ],
-   [
-    10,
-    15,
-    12
-   ]
-  ],
-  "milky / gain level": [
-   [
-    10,
-    1,
-    13
-   ],
-   [
-    10,
-    2,
-    13
-   ],
-   [
-    10,
-    3,
-    13
-   ]
-  ],
-  "swirly / enlightenment": [
-   [
-    10,
-    5,
-    13
-   ],
-   [
-    10,
-    6,
-    13
-   ],
-   [
-    10,
-    7,
-    13
-   ]
-  ],
-  "bubbly / monster detection": [
-   [
-    10,
-    9,
-    13
-   ],
-   [
-    10,
-    10,
-    13
-   ],
-   [
-    10,
-    11,
-    13
-   ]
-  ],
-  "smoky / object detection": [
-   [
-    10,
-    13,
-    13
-   ],
-   [
-    10,
-    14,
-    13
-   ],
-   [
-    10,
-    15,
-    13
-   ]
-  ],
-  "cloudy / gain energy": [
-   [
-    10,
-    1,
-    14
-   ],
-   [
-    10,
-    2,
-    14
-   ],
-   [
-    10,
-    3,
-    14
-   ]
-  ],
-  "effervescent / sleeping": [
-   [
-    10,
-    5,
-    14
-   ],
-   [
-    10,
-    6,
-    14
-   ],
-   [
-    10,
-    7,
-    14
-   ]
-  ],
-  "black / full healing": [
-   [
-    10,
-    9,
-    14
-   ],
-   [
-    10,
-    10,
-    14
-   ],
-   [
-    10,
-    11,
-    14
-   ]
-  ],
-  "golden / polymorph": [
-   [
-    10,
-    13,
-    14
-   ],
-   [
-    10,
-    14,
-    14
-   ],
-   [
-    10,
-    15,
-    14
-   ]
-  ],
-  "brown / booze": [
-   [
-    10,
-    1,
-    15
-   ],
-   [
-    10,
-    2,
-    15
-   ],
-   [
-    10,
-    3,
-    15
-   ]
-  ],
-  "fizzy / sickness": [
-   [
-    10,
-    5,
-    15
-   ],
-   [
-    10,
-    6,
-    15
-   ],
-   [
-    10,
-    7,
-    15
-   ]
-  ],
-  "dark / fruit juice": [
-   [
-    10,
-    9,
-    15
-   ],
-   [
-    10,
-    10,
-    15
-   ],
-   [
-    10,
-    11,
-    15
-   ]
-  ],
-  "white / acid": [
-   [
-    10,
-    13,
-    15
-   ],
-   [
-    10,
-    14,
-    15
-   ],
-   [
-    10,
-    15,
-    15
-   ]
-  ],
-  "murky / oil": [
-   [
-    10,
-    1,
-    16
-   ],
-   [
-    10,
-    2,
-    16
-   ],
-   [
-    10,
-    3,
-    16
-   ]
-  ],
-  "clear / water": [
-   [
-    10,
-    5,
-    16
-   ],
-   [
-    10,
-    6,
-    16
-   ],
-   [
-    10,
-    7,
-    16
-   ]
-  ],
-  "glass / light": [
-   [
-    10,
-    0,
-    22
-   ],
-   [
-    10,
-    1,
-    22
-   ],
-   [
-    10,
-    2,
-    22
-   ]
-  ],
-  "balsa / secret door detection": [
-   [
-    10,
-    4,
-    22
-   ],
-   [
-    10,
-    5,
-    22
-   ],
-   [
-    10,
-    6,
-    22
-   ]
-  ],
-  "crystal / enlightenment": [
-   [
-    10,
-    8,
-    22
-   ],
-   [
-    10,
-    9,
-    22
-   ],
-   [
-    10,
-    10,
-    22
-   ]
-  ],
-  "maple / create monster": [
-   [
-    10,
-    12,
-    22
-   ],
-   [
-    10,
-    13,
-    22
-   ],
-   [
-    10,
-    14,
-    22
-   ]
-  ],
-  "pine / wishing": [
-   [
-    10,
-    0,
-    23
-   ],
-   [
-    10,
-    1,
-    23
-   ],
-   [
-    10,
-    2,
-    23
-   ]
-  ],
-  "redwood / stasis": [
-   [
-    10,
-    4,
-    23
-   ],
-   [
-    10,
-    5,
-    23
-   ],
-   [
-    10,
-    6,
-    23
-   ]
-  ],
-  "oak / nothing": [
-   [
-    10,
-    8,
-    23
-   ],
-   [
-    10,
-    9,
-    23
-   ],
-   [
-    10,
-    10,
-    23
-   ]
-  ],
-  "ebony / striking": [
-   [
-    10,
-    12,
-    23
-   ],
-   [
-    10,
-    13,
-    23
-   ],
-   [
-    10,
-    14,
-    23
-   ]
-  ],
-  "marble / make invisible": [
-   [
-    10,
-    0,
-    24
-   ],
-   [
-    10,
-    1,
-    24
-   ],
-   [
-    10,
-    2,
-    24
-   ]
-  ],
-  "tin / slow monster": [
-   [
-    10,
-    4,
-    24
-   ],
-   [
-    10,
-    5,
-    24
-   ],
-   [
-    10,
-    6,
-    24
-   ]
-  ],
-  "brass / speed monster": [
-   [
-    10,
-    8,
-    24
-   ],
-   [
-    10,
-    9,
-    24
-   ],
-   [
-    10,
-    10,
-    24
-   ]
-  ],
-  "copper / undead turning": [
-   [
-    10,
-    12,
-    24
-   ],
-   [
-    10,
-    13,
-    24
-   ],
-   [
-    10,
-    14,
-    24
-   ]
-  ],
-  "silver / polymorph#2": [
-   [
-    10,
-    0,
-    25
-   ],
-   [
-    10,
-    1,
-    25
-   ],
-   [
-    10,
-    2,
-    25
-   ]
-  ],
-  "platinum / cancellation": [
-   [
-    10,
-    4,
-    25
-   ],
-   [
-    10,
-    5,
-    25
-   ],
-   [
-    10,
-    6,
-    25
-   ]
-  ],
-  "iridium / teleportation": [
-   [
-    10,
-    8,
-    25
-   ],
-   [
-    10,
-    9,
-    25
-   ],
-   [
-    10,
-    10,
-    25
-   ]
-  ],
-  "zinc / opening": [
-   [
-    10,
-    12,
-    25
-   ],
-   [
-    10,
-    13,
-    25
-   ],
-   [
-    10,
-    14,
-    25
-   ]
-  ],
-  "aluminum / locking": [
-   [
-    10,
-    0,
-    26
-   ],
-   [
-    10,
-    1,
-    26
-   ],
-   [
-    10,
-    2,
-    26
-   ]
-  ],
-  "uranium / probing": [
-   [
-    10,
-    4,
-    26
-   ],
-   [
-    10,
-    5,
-    26
-   ],
-   [
-    10,
-    6,
-    26
-   ]
-  ],
-  "iron / digging": [
-   [
-    10,
-    8,
-    26
-   ],
-   [
-    10,
-    9,
-    26
-   ],
-   [
-    10,
-    10,
-    26
-   ]
-  ],
-  "steel / magic missile": [
-   [
-    10,
-    12,
-    26
-   ],
-   [
-    10,
-    13,
-    26
-   ],
-   [
-    10,
-    14,
-    26
-   ]
-  ],
-  "hexagonal / fire": [
-   [
-    10,
-    0,
-    27
-   ],
-   [
-    10,
-    1,
-    27
-   ],
-   [
-    10,
-    2,
-    27
-   ]
-  ],
-  "short / cold": [
-   [
-    10,
-    4,
-    27
-   ],
-   [
-    10,
-    5,
-    27
-   ],
-   [
-    10,
-    6,
-    27
-   ]
-  ],
-  "runed / sleep": [
-   [
-    10,
-    8,
-    27
-   ],
-   [
-    10,
-    9,
-    27
-   ],
-   [
-    10,
-    10,
-    27
-   ]
-  ],
-  "long / death": [
-   [
-    10,
-    12,
-    27
-   ],
-   [
-    10,
-    13,
-    27
-   ],
-   [
-    10,
-    14,
-    27
-   ]
-  ],
-  "curved / lightning": [
-   [
-    10,
-    0,
-    28
-   ],
-   [
-    10,
-    1,
-    28
-   ],
-   [
-    10,
-    2,
-    28
-   ]
-  ],
-  "forked": [
-   [
-    10,
-    4,
-    28
-   ],
-   [
-    10,
-    5,
-    28
-   ],
-   [
-    10,
-    6,
-    28
-   ]
-  ],
-  "spiked": [
-   [
-    10,
-    8,
-    28
-   ],
-   [
-    10,
-    9,
-    28
-   ],
-   [
-    10,
-    10,
-    28
-   ]
-  ],
-  "jeweled": [
-   [
-    10,
-    12,
-    28
-   ],
-   [
-    10,
-    13,
-    28
-   ],
-   [
-    10,
-    14,
-    28
-   ]
-  ],
   "gold piece": [
    [
     0,
@@ -22773,658 +21226,69 @@
     2
    ]
   ],
-  "white / dilithium crystal": [
-   [
-    14,
-    7,
-    1
-   ],
-   [
-    14,
-    7,
-    1
-   ],
-   [
-    14,
-    8,
-    1
-   ]
-  ],
-  "white / diamond": [
-   [
-    14,
-    7,
-    1
-   ],
-   [
-    14,
-    7,
-    1
-   ],
-   [
-    14,
-    8,
-    1
-   ]
-  ],
-  "red / ruby": [
-   [
-    14,
-    10,
-    1
-   ],
-   [
-    14,
-    11,
-    1
-   ],
-   [
-    14,
-    12,
-    1
-   ]
-  ],
-  "orange / jacinth": [
-   [
-    14,
-    14,
-    1
-   ],
-   [
-    14,
-    15,
-    1
-   ],
-   [
-    14,
-    0,
-    2
-   ]
-  ],
-  "blue / sapphire": [
-   [
-    14,
-    2,
-    2
-   ],
-   [
-    14,
-    3,
-    2
-   ],
-   [
-    14,
-    4,
-    2
-   ]
-  ],
-  "black / black opal": [
-   [
-    14,
-    6,
-    2
-   ],
-   [
-    14,
-    7,
-    2
-   ],
-   [
-    14,
-    8,
-    2
-   ]
-  ],
-  "green / emerald": [
-   [
-    14,
-    10,
-    2
-   ],
-   [
-    14,
-    11,
-    2
-   ],
-   [
-    14,
-    12,
-    2
-   ]
-  ],
-  "green / turquoise": [
-   [
-    14,
-    10,
-    2
-   ],
-   [
-    14,
-    11,
-    2
-   ],
-   [
-    14,
-    12,
-    2
-   ]
-  ],
-  "yellow / citrine": [
-   [
-    14,
-    14,
-    2
-   ],
-   [
-    14,
-    15,
-    2
-   ],
-   [
-    14,
-    0,
-    3
-   ]
-  ],
-  "green / aquamarine": [
-   [
-    14,
-    10,
-    2
-   ],
-   [
-    14,
-    11,
-    2
-   ],
-   [
-    14,
-    12,
-    2
-   ]
-  ],
-  "yellowish brown / amber": [
-   [
-    14,
-    2,
-    3
-   ],
-   [
-    14,
-    3,
-    3
-   ],
-   [
-    14,
-    4,
-    3
-   ]
-  ],
-  "yellowish brown / topaz": [
-   [
-    14,
-    2,
-    3
-   ],
-   [
-    14,
-    3,
-    3
-   ],
-   [
-    14,
-    4,
-    3
-   ]
-  ],
-  "black / jet": [
-   [
-    14,
-    6,
-    2
-   ],
-   [
-    14,
-    7,
-    2
-   ],
-   [
-    14,
-    8,
-    2
-   ]
-  ],
-  "white / opal": [
-   [
-    14,
-    7,
-    1
-   ],
-   [
-    14,
-    7,
-    1
-   ],
-   [
-    14,
-    8,
-    1
-   ]
-  ],
-  "yellow / chrysoberyl": [
-   [
-    14,
-    14,
-    2
-   ],
-   [
-    14,
-    15,
-    2
-   ],
-   [
-    14,
-    0,
-    3
-   ]
-  ],
-  "red / garnet": [
-   [
-    14,
-    10,
-    1
-   ],
-   [
-    14,
-    11,
-    1
-   ],
-   [
-    14,
-    12,
-    1
-   ]
-  ],
-  "violet / amethyst": [
-   [
-    14,
-    6,
-    3
-   ],
-   [
-    14,
-    7,
-    3
-   ],
-   [
-    14,
-    8,
-    3
-   ]
-  ],
-  "red / jasper": [
-   [
-    14,
-    10,
-    1
-   ],
-   [
-    14,
-    11,
-    1
-   ],
-   [
-    14,
-    12,
-    1
-   ]
-  ],
-  "violet / fluorite": [
-   [
-    14,
-    6,
-    3
-   ],
-   [
-    14,
-    7,
-    3
-   ],
-   [
-    14,
-    8,
-    3
-   ]
-  ],
-  "black / obsidian": [
-   [
-    14,
-    6,
-    2
-   ],
-   [
-    14,
-    7,
-    2
-   ],
-   [
-    14,
-    8,
-    2
-   ]
-  ],
-  "orange / agate": [
-   [
-    14,
-    14,
-    1
-   ],
-   [
-    14,
-    15,
-    1
-   ],
-   [
-    14,
-    0,
-    2
-   ]
-  ],
-  "green / jade": [
-   [
-    14,
-    10,
-    2
-   ],
-   [
-    14,
-    11,
-    2
-   ],
-   [
-    14,
-    12,
-    2
-   ]
-  ],
-  "white / worthless piece of white glass": [
-   [
-    14,
-    7,
-    1
-   ],
-   [
-    14,
-    7,
-    1
-   ],
-   [
-    14,
-    8,
-    1
-   ]
-  ],
-  "blue / worthless piece of blue glass": [
-   [
-    14,
-    2,
-    2
-   ],
-   [
-    14,
-    3,
-    2
-   ],
-   [
-    14,
-    4,
-    2
-   ]
-  ],
-  "red / worthless piece of red glass": [
-   [
-    14,
-    10,
-    1
-   ],
-   [
-    14,
-    11,
-    1
-   ],
-   [
-    14,
-    12,
-    1
-   ]
-  ],
-  "yellowish brown / worthless piece of yellowish brown glass": [
-   [
-    14,
-    2,
-    3
-   ],
-   [
-    14,
-    3,
-    3
-   ],
-   [
-    14,
-    4,
-    3
-   ]
-  ],
-  "orange / worthless piece of orange glass": [
-   [
-    14,
-    14,
-    1
-   ],
-   [
-    14,
-    15,
-    1
-   ],
-   [
-    14,
-    0,
-    2
-   ]
-  ],
-  "yellow / worthless piece of yellow glass": [
-   [
-    14,
-    14,
-    2
-   ],
-   [
-    14,
-    15,
-    2
-   ],
-   [
-    14,
-    0,
-    3
-   ]
-  ],
-  "black / worthless piece of black glass": [
-   [
-    14,
-    6,
-    2
-   ],
-   [
-    14,
-    7,
-    2
-   ],
-   [
-    14,
-    8,
-    2
-   ]
-  ],
-  "green / worthless piece of green glass": [
-   [
-    14,
-    10,
-    2
-   ],
-   [
-    14,
-    11,
-    2
-   ],
-   [
-    14,
-    12,
-    2
-   ]
-  ],
-  "violet / worthless piece of violet glass": [
-   [
-    14,
-    6,
-    3
-   ],
-   [
-    14,
-    7,
-    3
-   ],
-   [
-    14,
-    8,
-    3
-   ]
-  ],
-  "unaligned altar": [
-   [
-    8,
-    9,
-    0
-   ]
-  ],
-  "chaotic altar": [
-   [
-    8,
-    11,
-    0
-   ]
-  ],
-  "neutral altar": [
-   [
-    8,
-    13,
-    0
-   ]
-  ],
-  "lawful altar": [
-   [
-    8,
-    15,
-    0
-   ]
-  ],
-  "other altar": [
-   [
-    8,
-    1,
-    1
-   ]
-  ],
-  "sink": [
-   [
-    8,
-    5,
-    1
-   ]
-  ],
   "fountain": [
    [
-    8,
-    7,
-    1
-   ],
-   [
-    8,
-    8,
-    1
-   ],
-   [
-    8,
-    9,
-    1
+    0,
+    3,
+    9
    ]
   ],
   "pool": [
    [
-    15,
-    10,
-    1
+    0,
+    5,
+    9
    ],
    [
-    15,
-    11,
-    1
+    0,
+    6,
+    9
    ],
    [
-    15,
-    12,
-    1
+    0,
+    7,
+    9
    ]
   ],
   "molten lava": [
    [
-    15,
-    15,
-    1
-   ],
-   [
-    15,
     0,
-    2
+    14,
+    9
    ],
    [
+    0,
     15,
-    1,
-    2
+    9
    ]
   ],
   "wall of lava": [
    [
-    15,
-    3,
-    2
+    0,
+    1,
+    10
    ],
    [
-    15,
-    4,
-    2
-   ],
-   [
-    15,
-    5,
-    2
+    0,
+    2,
+    10
    ]
   ],
   "water": [
    [
-    15,
-    13,
-    2
+    0,
+    9,
+    9
    ],
    [
-    15,
-    14,
-    2
+    0,
+    10,
+    9
    ],
    [
-    15,
-    15,
-    2
+    0,
+    11,
+    9
    ]
   ],
   "arrow trap": [
@@ -23475,108 +21339,6 @@
    [
     0,
     4,
-    2
-   ]
-  ],
-  "teleportation trap": [
-   [
-    17,
-    1,
-    1
-   ],
-   [
-    17,
-    2,
-    1
-   ],
-   [
-    17,
-    3,
-    1
-   ]
-  ],
-  "level teleporter": [
-   [
-    17,
-    5,
-    1
-   ],
-   [
-    17,
-    6,
-    1
-   ],
-   [
-    17,
-    7,
-    1
-   ]
-  ],
-  "magic portal": [
-   [
-    17,
-    9,
-    1
-   ],
-   [
-    17,
-    10,
-    1
-   ],
-   [
-    17,
-    11,
-    1
-   ]
-  ],
-  "magic trap": [
-   [
-    17,
-    15,
-    1
-   ],
-   [
-    17,
-    0,
-    2
-   ],
-   [
-    17,
-    1,
-    2
-   ]
-  ],
-  "anti-magic field": [
-   [
-    17,
-    3,
-    2
-   ],
-   [
-    17,
-    4,
-    2
-   ],
-   [
-    17,
-    5,
-    2
-   ]
-  ],
-  "polymorph trap": [
-   [
-    17,
-    7,
-    2
-   ],
-   [
-    17,
-    8,
-    2
-   ],
-   [
-    17,
-    9,
     2
    ]
   ]
@@ -28312,252 +26074,6 @@
    420,
    420
   ],
-  "wooden / adornment": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "granite / gain strength": [
-   3350,
-   70,
-   110,
-   80
-  ],
-  "opal / gain constitution": [
-   2600,
-   70,
-   110,
-   80
-  ],
-  "clay / increase accuracy": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "coral / increase damage": [
-   3350,
-   70,
-   110,
-   80
-  ],
-  "black onyx / protection": [
-   2750,
-   70,
-   110,
-   80
-  ],
-  "moonstone / regeneration": [
-   3500,
-   70,
-   110,
-   80
-  ],
-  "tiger eye / searching": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "jade / stealth": [
-   2600,
-   70,
-   110,
-   80
-  ],
-  "bronze / sustain ability": [
-   2600,
-   70,
-   110,
-   80
-  ],
-  "agate / levitation": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "topaz / hunger": [
-   2750,
-   70,
-   110,
-   80
-  ],
-  "sapphire / aggravate monster": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "ruby / conflict": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "diamond / warning": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "pearl / poison resistance": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "iron / fire resistance": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "brass / cold resistance": [
-   3500,
-   70,
-   110,
-   80
-  ],
-  "copper / shock resistance": [
-   2750,
-   70,
-   110,
-   80
-  ],
-  "twisted / free action": [
-   3350,
-   70,
-   110,
-   80
-  ],
-  "steel / slow digestion": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "silver / teleportation": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "gold / teleport control": [
-   2900,
-   70,
-   110,
-   80
-  ],
-  "ivory / polymorph": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "emerald / polymorph control": [
-   3200,
-   70,
-   110,
-   80
-  ],
-  "wire / invisibility": [
-   3200,
-   70,
-   110,
-   80
-  ],
-  "engagement / see invisible": [
-   2600,
-   70,
-   110,
-   80
-  ],
-  "shiny / protection from shape changers": [
-   3800,
-   70,
-   110,
-   80
-  ],
-  "circular / amulet of ESP": [
-   2750,
-   70,
-   110,
-   80
-  ],
-  "spherical / amulet of life saving": [
-   2750,
-   70,
-   110,
-   80
-  ],
-  "oval / amulet of strangulation": [
-   3500,
-   70,
-   110,
-   80
-  ],
-  "triangular / amulet of restful sleep": [
-   2900,
-   70,
-   110,
-   80
-  ],
-  "pyramidal / amulet versus poison": [
-   3200,
-   70,
-   110,
-   80
-  ],
-  "square / amulet of change": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "concave / amulet of unchanging": [
-   3350,
-   70,
-   110,
-   80
-  ],
-  "hexagonal / amulet of reflection": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "octagonal / amulet of magical breathing": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "perforated / amulet of guarding": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "cubical / amulet of flying": [
-   2750,
-   70,
-   110,
-   80
-  ],
-  "Amulet of Yendor / cheap plastic imitation of the Amulet of Yendor": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "Amulet of Yendor / Amulet of Yendor": [
-   3650,
-   70,
-   110,
-   80
-  ],
   "large box": [
    2600,
    110,
@@ -28612,36 +26128,6 @@
    130,
    130
   ],
-  "orange / confusion": [
-   3200,
-   70,
-   110,
-   80
-  ],
-  "yellow / blindness": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "emerald / paralysis": [
-   3200,
-   70,
-   110,
-   80
-  ],
-  "dark green / speed": [
-   3350,
-   70,
-   110,
-   80
-  ],
-  "cyan / levitation": [
-   3650,
-   70,
-   110,
-   80
-  ],
   "sky blue / hallucination": [
    1500,
    130,
@@ -28654,467 +26140,37 @@
    130,
    130
   ],
-  "magenta / see invisible": [
-   3350,
-   70,
-   110,
-   80
-  ],
-  "purple-red / healing": [
-   3800,
-   70,
-   110,
-   80
-  ],
-  "puce / extra healing": [
-   2750,
-   70,
-   110,
-   80
-  ],
-  "milky / gain level": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "swirly / enlightenment": [
-   3500,
-   70,
-   110,
-   80
-  ],
-  "bubbly / monster detection": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "smoky / object detection": [
-   3800,
-   70,
-   110,
-   80
-  ],
-  "cloudy / gain energy": [
-   2750,
-   70,
-   110,
-   80
-  ],
-  "effervescent / sleeping": [
-   3800,
-   70,
-   110,
-   80
-  ],
-  "black / full healing": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "golden / polymorph": [
-   3800,
-   70,
-   110,
-   80
-  ],
-  "brown / booze": [
-   3500,
-   70,
-   110,
-   80
-  ],
-  "fizzy / sickness": [
-   2900,
-   70,
-   110,
-   80
-  ],
-  "dark / fruit juice": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "white / acid": [
-   3500,
-   70,
-   110,
-   80
-  ],
-  "murky / oil": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "clear / water": [
-   3800,
-   70,
-   110,
-   80
-  ],
-  "glass / light": [
-   2600,
-   70,
-   110,
-   80
-  ],
-  "balsa / secret door detection": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "crystal / enlightenment": [
-   3800,
-   70,
-   110,
-   80
-  ],
-  "maple / create monster": [
-   2750,
-   70,
-   110,
-   80
-  ],
-  "pine / wishing": [
-   2600,
-   70,
-   110,
-   80
-  ],
-  "redwood / stasis": [
-   3200,
-   70,
-   110,
-   80
-  ],
-  "oak / nothing": [
-   3500,
-   70,
-   110,
-   80
-  ],
-  "ebony / striking": [
-   3800,
-   70,
-   110,
-   80
-  ],
-  "marble / make invisible": [
-   2900,
-   70,
-   110,
-   80
-  ],
-  "tin / slow monster": [
-   2600,
-   70,
-   110,
-   80
-  ],
-  "brass / speed monster": [
-   3500,
-   70,
-   110,
-   80
-  ],
-  "copper / undead turning": [
-   2750,
-   70,
-   110,
-   80
-  ],
-  "silver / polymorph#2": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "platinum / cancellation": [
-   3200,
-   70,
-   110,
-   80
-  ],
-  "iridium / teleportation": [
-   2600,
-   70,
-   110,
-   80
-  ],
-  "zinc / opening": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "aluminum / locking": [
-   3350,
-   70,
-   110,
-   80
-  ],
-  "uranium / probing": [
-   3350,
-   70,
-   110,
-   80
-  ],
-  "iron / digging": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "steel / magic missile": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "hexagonal / fire": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "short / cold": [
-   2600,
-   70,
-   110,
-   80
-  ],
-  "runed / sleep": [
-   3800,
-   70,
-   110,
-   80
-  ],
-  "long / death": [
-   3500,
-   70,
-   110,
-   80
-  ],
-  "curved / lightning": [
-   2600,
-   70,
-   110,
-   80
-  ],
-  "forked": [
-   3200,
-   70,
-   110,
-   80
-  ],
-  "spiked": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "jeweled": [
-   3800,
-   70,
-   110,
-   80
-  ],
   "gold piece": [
    1800,
    90,
    90,
    90
   ],
-  "white / dilithium crystal": [
-   3500,
-   70,
-   110,
-   80
+  "fountain": [
+   500,
+   500
   ],
-  "white / diamond": [
-   3500,
-   70,
-   110,
-   80
+  "pool": [
+   400,
+   400,
+   400,
+   400
   ],
-  "red / ruby": [
-   3050,
-   70,
-   110,
-   80
+  "molten lava": [
+   500,
+   500,
+   500
   ],
-  "orange / jacinth": [
-   3200,
-   70,
-   110,
-   80
+  "wall of lava": [
+   500,
+   500,
+   500
   ],
-  "blue / sapphire": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "black / black opal": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "green / emerald": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "green / turquoise": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "yellow / citrine": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "green / aquamarine": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "yellowish brown / amber": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "yellowish brown / topaz": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "black / jet": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "white / opal": [
-   3500,
-   70,
-   110,
-   80
-  ],
-  "yellow / chrysoberyl": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "red / garnet": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "violet / amethyst": [
-   3800,
-   70,
-   110,
-   80
-  ],
-  "red / jasper": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "violet / fluorite": [
-   3800,
-   70,
-   110,
-   80
-  ],
-  "black / obsidian": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "orange / agate": [
-   3200,
-   70,
-   110,
-   80
-  ],
-  "green / jade": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "white / worthless piece of white glass": [
-   3500,
-   70,
-   110,
-   80
-  ],
-  "blue / worthless piece of blue glass": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "red / worthless piece of red glass": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "yellowish brown / worthless piece of yellowish brown glass": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "orange / worthless piece of orange glass": [
-   3200,
-   70,
-   110,
-   80
-  ],
-  "yellow / worthless piece of yellow glass": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "black / worthless piece of black glass": [
-   3650,
-   70,
-   110,
-   80
-  ],
-  "green / worthless piece of green glass": [
-   3050,
-   70,
-   110,
-   80
-  ],
-  "violet / worthless piece of violet glass": [
-   3800,
-   70,
-   110,
-   80
+  "water": [
+   450,
+   450,
+   450,
+   450
   ],
   "arrow trap": [
    1600,
@@ -70205,15 +67261,15 @@
   "skeleton,male": [
    [
     0,
-    3,
-    6
+    5,
+    30
    ]
   ],
   "skeleton,female": [
    [
     0,
-    3,
-    6
+    5,
+    30
    ]
   ],
   "wererat,male#2": [
@@ -71221,358 +68277,6 @@
     9
    ]
   ],
-  "wooden / adornment": [
-   [
-    10,
-    15,
-    28
-   ]
-  ],
-  "granite / gain strength": [
-   [
-    10,
-    3,
-    29
-   ]
-  ],
-  "opal / gain constitution": [
-   [
-    10,
-    7,
-    29
-   ]
-  ],
-  "clay / increase accuracy": [
-   [
-    10,
-    11,
-    29
-   ]
-  ],
-  "coral / increase damage": [
-   [
-    10,
-    15,
-    29
-   ]
-  ],
-  "black onyx / protection": [
-   [
-    10,
-    3,
-    30
-   ]
-  ],
-  "moonstone / regeneration": [
-   [
-    10,
-    7,
-    30
-   ]
-  ],
-  "tiger eye / searching": [
-   [
-    10,
-    11,
-    30
-   ]
-  ],
-  "jade / stealth": [
-   [
-    10,
-    15,
-    30
-   ]
-  ],
-  "bronze / sustain ability": [
-   [
-    10,
-    3,
-    31
-   ]
-  ],
-  "agate / levitation": [
-   [
-    10,
-    7,
-    31
-   ]
-  ],
-  "topaz / hunger": [
-   [
-    10,
-    11,
-    31
-   ]
-  ],
-  "sapphire / aggravate monster": [
-   [
-    10,
-    15,
-    31
-   ]
-  ],
-  "ruby / conflict": [
-   [
-    10,
-    3,
-    32
-   ]
-  ],
-  "diamond / warning": [
-   [
-    10,
-    7,
-    32
-   ]
-  ],
-  "pearl / poison resistance": [
-   [
-    10,
-    11,
-    32
-   ]
-  ],
-  "iron / fire resistance": [
-   [
-    10,
-    15,
-    32
-   ]
-  ],
-  "brass / cold resistance": [
-   [
-    10,
-    3,
-    33
-   ]
-  ],
-  "copper / shock resistance": [
-   [
-    10,
-    7,
-    33
-   ]
-  ],
-  "twisted / free action": [
-   [
-    10,
-    11,
-    33
-   ]
-  ],
-  "steel / slow digestion": [
-   [
-    10,
-    15,
-    33
-   ]
-  ],
-  "silver / teleportation": [
-   [
-    10,
-    3,
-    34
-   ]
-  ],
-  "gold / teleport control": [
-   [
-    10,
-    7,
-    34
-   ]
-  ],
-  "ivory / polymorph": [
-   [
-    10,
-    11,
-    34
-   ]
-  ],
-  "emerald / polymorph control": [
-   [
-    10,
-    15,
-    34
-   ]
-  ],
-  "wire / invisibility": [
-   [
-    10,
-    3,
-    35
-   ]
-  ],
-  "engagement / see invisible": [
-   [
-    10,
-    7,
-    35
-   ]
-  ],
-  "shiny / protection from shape changers": [
-   [
-    10,
-    11,
-    35
-   ]
-  ],
-  "circular / amulet of ESP": [
-   [
-    10,
-    15,
-    35
-   ],
-   [
-    10,
-    0,
-    36
-   ]
-  ],
-  "spherical / amulet of life saving": [
-   [
-    10,
-    7,
-    36
-   ],
-   [
-    10,
-    8,
-    36
-   ]
-  ],
-  "oval / amulet of strangulation": [
-   [
-    10,
-    15,
-    36
-   ],
-   [
-    10,
-    0,
-    37
-   ]
-  ],
-  "triangular / amulet of restful sleep": [
-   [
-    10,
-    7,
-    37
-   ],
-   [
-    10,
-    8,
-    37
-   ]
-  ],
-  "pyramidal / amulet versus poison": [
-   [
-    10,
-    15,
-    37
-   ],
-   [
-    10,
-    0,
-    38
-   ]
-  ],
-  "square / amulet of change": [
-   [
-    10,
-    7,
-    38
-   ],
-   [
-    10,
-    8,
-    38
-   ]
-  ],
-  "concave / amulet of unchanging": [
-   [
-    10,
-    15,
-    38
-   ],
-   [
-    10,
-    0,
-    39
-   ]
-  ],
-  "hexagonal / amulet of reflection": [
-   [
-    10,
-    7,
-    39
-   ],
-   [
-    10,
-    8,
-    39
-   ]
-  ],
-  "octagonal / amulet of magical breathing": [
-   [
-    10,
-    15,
-    39
-   ],
-   [
-    10,
-    0,
-    40
-   ]
-  ],
-  "perforated / amulet of guarding": [
-   [
-    10,
-    7,
-    40
-   ],
-   [
-    10,
-    8,
-    40
-   ]
-  ],
-  "cubical / amulet of flying": [
-   [
-    10,
-    15,
-    40
-   ],
-   [
-    10,
-    0,
-    41
-   ]
-  ],
-  "Amulet of Yendor / cheap plastic imitation of the Amulet of Yendor": [
-   [
-    10,
-    7,
-    41
-   ],
-   [
-    10,
-    8,
-    41
-   ]
-  ],
-  "Amulet of Yendor / Amulet of Yendor": [
-   [
-    10,
-    7,
-    41
-   ],
-   [
-    10,
-    8,
-    41
-   ]
-  ],
   "bag / sack": [
    [
     16,
@@ -72085,1862 +68789,6 @@
     6
    ]
   ],
-  "orange / confusion": [
-   [
-    10,
-    14,
-    42
-   ],
-   [
-    10,
-    15,
-    42
-   ]
-  ],
-  "yellow / blindness": [
-   [
-    10,
-    6,
-    43
-   ],
-   [
-    10,
-    7,
-    43
-   ]
-  ],
-  "emerald / paralysis": [
-   [
-    10,
-    14,
-    43
-   ],
-   [
-    10,
-    15,
-    43
-   ]
-  ],
-  "dark green / speed": [
-   [
-    10,
-    6,
-    44
-   ],
-   [
-    10,
-    7,
-    44
-   ]
-  ],
-  "cyan / levitation": [
-   [
-    10,
-    14,
-    44
-   ],
-   [
-    10,
-    15,
-    44
-   ]
-  ],
-  "magenta / see invisible": [
-   [
-    10,
-    5,
-    46
-   ],
-   [
-    10,
-    6,
-    46
-   ]
-  ],
-  "purple-red / healing": [
-   [
-    10,
-    13,
-    46
-   ],
-   [
-    10,
-    14,
-    46
-   ]
-  ],
-  "puce / extra healing": [
-   [
-    10,
-    5,
-    47
-   ],
-   [
-    10,
-    6,
-    47
-   ]
-  ],
-  "milky / gain level": [
-   [
-    10,
-    13,
-    47
-   ],
-   [
-    10,
-    14,
-    47
-   ]
-  ],
-  "swirly / enlightenment": [
-   [
-    10,
-    5,
-    48
-   ],
-   [
-    10,
-    6,
-    48
-   ]
-  ],
-  "bubbly / monster detection": [
-   [
-    10,
-    13,
-    48
-   ],
-   [
-    10,
-    14,
-    48
-   ]
-  ],
-  "smoky / object detection": [
-   [
-    10,
-    5,
-    49
-   ],
-   [
-    10,
-    6,
-    49
-   ]
-  ],
-  "cloudy / gain energy": [
-   [
-    10,
-    12,
-    49
-   ],
-   [
-    10,
-    13,
-    49
-   ]
-  ],
-  "effervescent / sleeping": [
-   [
-    10,
-    4,
-    50
-   ],
-   [
-    10,
-    5,
-    50
-   ]
-  ],
-  "black / full healing": [
-   [
-    10,
-    11,
-    50
-   ],
-   [
-    10,
-    12,
-    50
-   ]
-  ],
-  "golden / polymorph": [
-   [
-    10,
-    3,
-    51
-   ],
-   [
-    10,
-    4,
-    51
-   ]
-  ],
-  "brown / booze": [
-   [
-    10,
-    11,
-    51
-   ],
-   [
-    10,
-    12,
-    51
-   ]
-  ],
-  "fizzy / sickness": [
-   [
-    10,
-    3,
-    52
-   ],
-   [
-    10,
-    4,
-    52
-   ]
-  ],
-  "dark / fruit juice": [
-   [
-    10,
-    11,
-    52
-   ],
-   [
-    10,
-    12,
-    52
-   ]
-  ],
-  "white / acid": [
-   [
-    10,
-    3,
-    53
-   ],
-   [
-    10,
-    4,
-    53
-   ]
-  ],
-  "murky / oil": [
-   [
-    10,
-    11,
-    53
-   ],
-   [
-    10,
-    12,
-    53
-   ]
-  ],
-  "clear / water": [
-   [
-    10,
-    3,
-    54
-   ],
-   [
-    10,
-    4,
-    54
-   ]
-  ],
-  "ZELGO MER / enchant armor": [
-   [
-    10,
-    11,
-    54
-   ],
-   [
-    10,
-    12,
-    54
-   ]
-  ],
-  "JUYED AWK YACC / destroy armor": [
-   [
-    10,
-    13,
-    54
-   ],
-   [
-    10,
-    14,
-    54
-   ]
-  ],
-  "NR 9 / confuse monster": [
-   [
-    10,
-    15,
-    54
-   ],
-   [
-    10,
-    0,
-    55
-   ]
-  ],
-  "XIXAXA XOXAXA XUXAXA / scare monster": [
-   [
-    10,
-    1,
-    55
-   ],
-   [
-    10,
-    2,
-    55
-   ]
-  ],
-  "PRATYAVAYAH / remove curse": [
-   [
-    10,
-    3,
-    55
-   ],
-   [
-    10,
-    4,
-    55
-   ]
-  ],
-  "DAIYEN FOOELS / enchant weapon": [
-   [
-    10,
-    5,
-    55
-   ],
-   [
-    10,
-    6,
-    55
-   ]
-  ],
-  "LEP GEX VEN ZEA / create monster": [
-   [
-    10,
-    7,
-    55
-   ],
-   [
-    10,
-    8,
-    55
-   ]
-  ],
-  "PRIRUTSENIE / taming": [
-   [
-    10,
-    9,
-    55
-   ],
-   [
-    10,
-    10,
-    55
-   ]
-  ],
-  "ELBIB YLOH / genocide": [
-   [
-    10,
-    11,
-    55
-   ],
-   [
-    10,
-    12,
-    55
-   ]
-  ],
-  "VERR YED HORRE / light": [
-   [
-    10,
-    13,
-    55
-   ],
-   [
-    10,
-    14,
-    55
-   ]
-  ],
-  "VENZAR BORGAVVE / teleportation": [
-   [
-    10,
-    15,
-    55
-   ],
-   [
-    10,
-    0,
-    56
-   ]
-  ],
-  "THARR / gold detection": [
-   [
-    10,
-    1,
-    56
-   ],
-   [
-    10,
-    2,
-    56
-   ]
-  ],
-  "YUM YUM / food detection": [
-   [
-    10,
-    3,
-    56
-   ],
-   [
-    10,
-    4,
-    56
-   ]
-  ],
-  "KERNOD WEL / identify": [
-   [
-    10,
-    5,
-    56
-   ],
-   [
-    10,
-    6,
-    56
-   ]
-  ],
-  "ELAM EBOW / magic mapping": [
-   [
-    10,
-    7,
-    56
-   ],
-   [
-    10,
-    8,
-    56
-   ]
-  ],
-  "DUAM XNAHT / amnesia": [
-   [
-    10,
-    9,
-    56
-   ],
-   [
-    10,
-    10,
-    56
-   ]
-  ],
-  "ANDOVA BEGARIN / fire": [
-   [
-    10,
-    11,
-    56
-   ],
-   [
-    10,
-    12,
-    56
-   ]
-  ],
-  "KIRJE / earth": [
-   [
-    10,
-    13,
-    56
-   ],
-   [
-    10,
-    14,
-    56
-   ]
-  ],
-  "VE FORBRYDERNE / punishment": [
-   [
-    10,
-    15,
-    56
-   ],
-   [
-    10,
-    0,
-    57
-   ]
-  ],
-  "HACKEM MUCHE / charging": [
-   [
-    10,
-    1,
-    57
-   ],
-   [
-    10,
-    2,
-    57
-   ]
-  ],
-  "VELOX NEB / stinking cloud": [
-   [
-    10,
-    3,
-    57
-   ],
-   [
-    10,
-    4,
-    57
-   ]
-  ],
-  "FOOBIE BLETCH": [
-   [
-    10,
-    5,
-    57
-   ],
-   [
-    10,
-    6,
-    57
-   ]
-  ],
-  "TEMOV": [
-   [
-    10,
-    7,
-    57
-   ],
-   [
-    10,
-    8,
-    57
-   ]
-  ],
-  "GARVEN DEH": [
-   [
-    10,
-    9,
-    57
-   ],
-   [
-    10,
-    10,
-    57
-   ]
-  ],
-  "READ ME": [
-   [
-    10,
-    11,
-    57
-   ],
-   [
-    10,
-    12,
-    57
-   ]
-  ],
-  "ETAOIN SHRDLU": [
-   [
-    10,
-    13,
-    57
-   ],
-   [
-    10,
-    14,
-    57
-   ]
-  ],
-  "LOREM IPSUM": [
-   [
-    10,
-    15,
-    57
-   ],
-   [
-    10,
-    0,
-    58
-   ]
-  ],
-  "FNORD": [
-   [
-    10,
-    1,
-    58
-   ],
-   [
-    10,
-    2,
-    58
-   ]
-  ],
-  "KO BATE": [
-   [
-    10,
-    3,
-    58
-   ],
-   [
-    10,
-    4,
-    58
-   ]
-  ],
-  "ABRA KA DABRA": [
-   [
-    10,
-    5,
-    58
-   ],
-   [
-    10,
-    6,
-    58
-   ]
-  ],
-  "ASHPD SODALG": [
-   [
-    10,
-    7,
-    58
-   ],
-   [
-    10,
-    8,
-    58
-   ]
-  ],
-  "ZLORFIK": [
-   [
-    10,
-    9,
-    58
-   ],
-   [
-    10,
-    10,
-    58
-   ]
-  ],
-  "GNIK SISI VLE": [
-   [
-    10,
-    11,
-    58
-   ],
-   [
-    10,
-    12,
-    58
-   ]
-  ],
-  "HAPAX LEGOMENON": [
-   [
-    10,
-    13,
-    58
-   ],
-   [
-    10,
-    14,
-    58
-   ]
-  ],
-  "EIRIS SAZUN IDISI": [
-   [
-    10,
-    15,
-    58
-   ],
-   [
-    10,
-    0,
-    59
-   ]
-  ],
-  "PHOL ENDE WODAN": [
-   [
-    10,
-    1,
-    59
-   ],
-   [
-    10,
-    2,
-    59
-   ]
-  ],
-  "GHOTI": [
-   [
-    10,
-    3,
-    59
-   ],
-   [
-    10,
-    4,
-    59
-   ]
-  ],
-  "MAPIRO MAHAMA DIROMAT": [
-   [
-    10,
-    5,
-    59
-   ],
-   [
-    10,
-    6,
-    59
-   ]
-  ],
-  "VAS CORP BET MANI": [
-   [
-    10,
-    7,
-    59
-   ],
-   [
-    10,
-    8,
-    59
-   ]
-  ],
-  "XOR OTA": [
-   [
-    10,
-    9,
-    59
-   ],
-   [
-    10,
-    10,
-    59
-   ]
-  ],
-  "STRC PRST SKRZ KRK": [
-   [
-    10,
-    11,
-    59
-   ],
-   [
-    10,
-    12,
-    59
-   ]
-  ],
-  "stamped / mail": [
-   [
-    10,
-    13,
-    59
-   ],
-   [
-    10,
-    14,
-    59
-   ]
-  ],
-  "unlabeled / blank paper": [
-   [
-    10,
-    15,
-    59
-   ],
-   [
-    10,
-    0,
-    60
-   ]
-  ],
-  "parchment / dig": [
-   [
-    10,
-    1,
-    60
-   ]
-  ],
-  "vellum / magic missile": [
-   [
-    10,
-    2,
-    60
-   ]
-  ],
-  "ragged / fireball": [
-   [
-    10,
-    3,
-    60
-   ]
-  ],
-  "dog eared / cone of cold": [
-   [
-    10,
-    4,
-    60
-   ]
-  ],
-  "mottled / sleep": [
-   [
-    10,
-    5,
-    60
-   ]
-  ],
-  "stained / finger of death": [
-   [
-    10,
-    6,
-    60
-   ]
-  ],
-  "cloth / light": [
-   [
-    10,
-    7,
-    60
-   ]
-  ],
-  "leathery / detect monsters": [
-   [
-    10,
-    8,
-    60
-   ]
-  ],
-  "white / healing": [
-   [
-    10,
-    9,
-    60
-   ]
-  ],
-  "pink / knock": [
-   [
-    10,
-    10,
-    60
-   ]
-  ],
-  "red / force bolt": [
-   [
-    10,
-    11,
-    60
-   ]
-  ],
-  "orange / confuse monster": [
-   [
-    10,
-    12,
-    60
-   ]
-  ],
-  "yellow / cure blindness": [
-   [
-    10,
-    13,
-    60
-   ]
-  ],
-  "velvet / drain life": [
-   [
-    10,
-    14,
-    60
-   ]
-  ],
-  "light green / slow monster": [
-   [
-    10,
-    15,
-    60
-   ]
-  ],
-  "dark green / wizard lock": [
-   [
-    10,
-    0,
-    61
-   ]
-  ],
-  "turquoise / create monster": [
-   [
-    10,
-    1,
-    61
-   ]
-  ],
-  "cyan / detect food": [
-   [
-    10,
-    2,
-    61
-   ]
-  ],
-  "light blue / cause fear": [
-   [
-    10,
-    3,
-    61
-   ]
-  ],
-  "dark blue / clairvoyance": [
-   [
-    10,
-    4,
-    61
-   ]
-  ],
-  "indigo / cure sickness": [
-   [
-    10,
-    5,
-    61
-   ]
-  ],
-  "magenta / charm monster": [
-   [
-    10,
-    6,
-    61
-   ]
-  ],
-  "purple / haste self": [
-   [
-    10,
-    7,
-    61
-   ]
-  ],
-  "violet / detect unseen": [
-   [
-    10,
-    8,
-    61
-   ]
-  ],
-  "tan / levitation": [
-   [
-    10,
-    9,
-    61
-   ]
-  ],
-  "plaid / extra healing": [
-   [
-    10,
-    10,
-    61
-   ]
-  ],
-  "light brown / restore ability": [
-   [
-    10,
-    11,
-    61
-   ]
-  ],
-  "dark brown / invisibility": [
-   [
-    10,
-    12,
-    61
-   ]
-  ],
-  "gray / detect treasure": [
-   [
-    10,
-    13,
-    61
-   ]
-  ],
-  "wrinkled / remove curse": [
-   [
-    10,
-    14,
-    61
-   ]
-  ],
-  "dusty / magic mapping": [
-   [
-    10,
-    15,
-    61
-   ]
-  ],
-  "bronze / identify": [
-   [
-    10,
-    0,
-    62
-   ]
-  ],
-  "copper / turn undead": [
-   [
-    10,
-    1,
-    62
-   ]
-  ],
-  "silver / polymorph": [
-   [
-    10,
-    2,
-    62
-   ]
-  ],
-  "gold / teleport away": [
-   [
-    10,
-    3,
-    62
-   ]
-  ],
-  "glittering / create familiar": [
-   [
-    10,
-    4,
-    62
-   ]
-  ],
-  "shining / cancellation": [
-   [
-    10,
-    5,
-    62
-   ]
-  ],
-  "dull / protection": [
-   [
-    10,
-    6,
-    62
-   ]
-  ],
-  "thin / jumping": [
-   [
-    10,
-    7,
-    62
-   ]
-  ],
-  "thick / stone to flesh": [
-   [
-    10,
-    8,
-    62
-   ]
-  ],
-  "checkered / chain lightning": [
-   [
-    10,
-    9,
-    62
-   ]
-  ],
-  "plain / blank paper": [
-   [
-    10,
-    10,
-    62
-   ]
-  ],
-  "paperback / novel": [
-   [
-    10,
-    11,
-    62
-   ]
-  ],
-  "papyrus / Book of the Dead": [
-   [
-    10,
-    12,
-    62
-   ]
-  ],
-  "glass / light": [
-   [
-    10,
-    13,
-    62
-   ],
-   [
-    10,
-    14,
-    62
-   ]
-  ],
-  "balsa / secret door detection": [
-   [
-    10,
-    5,
-    63
-   ],
-   [
-    10,
-    6,
-    63
-   ]
-  ],
-  "crystal / enlightenment": [
-   [
-    10,
-    13,
-    63
-   ],
-   [
-    10,
-    14,
-    63
-   ]
-  ],
-  "maple / create monster": [
-   [
-    10,
-    5,
-    64
-   ],
-   [
-    10,
-    6,
-    64
-   ]
-  ],
-  "pine / wishing": [
-   [
-    10,
-    13,
-    64
-   ],
-   [
-    10,
-    14,
-    64
-   ]
-  ],
-  "redwood / stasis": [
-   [
-    10,
-    5,
-    65
-   ],
-   [
-    10,
-    6,
-    65
-   ]
-  ],
-  "oak / nothing": [
-   [
-    10,
-    13,
-    65
-   ],
-   [
-    10,
-    14,
-    65
-   ]
-  ],
-  "ebony / striking": [
-   [
-    10,
-    5,
-    66
-   ],
-   [
-    10,
-    6,
-    66
-   ]
-  ],
-  "marble / make invisible": [
-   [
-    10,
-    13,
-    66
-   ],
-   [
-    10,
-    14,
-    66
-   ]
-  ],
-  "tin / slow monster": [
-   [
-    10,
-    5,
-    67
-   ],
-   [
-    10,
-    6,
-    67
-   ]
-  ],
-  "brass / speed monster": [
-   [
-    10,
-    13,
-    67
-   ],
-   [
-    10,
-    14,
-    67
-   ]
-  ],
-  "copper / undead turning": [
-   [
-    10,
-    5,
-    68
-   ],
-   [
-    10,
-    6,
-    68
-   ]
-  ],
-  "silver / polymorph#2": [
-   [
-    10,
-    13,
-    68
-   ],
-   [
-    10,
-    14,
-    68
-   ]
-  ],
-  "platinum / cancellation": [
-   [
-    10,
-    5,
-    69
-   ],
-   [
-    10,
-    6,
-    69
-   ]
-  ],
-  "iridium / teleportation": [
-   [
-    10,
-    13,
-    69
-   ],
-   [
-    10,
-    14,
-    69
-   ]
-  ],
-  "zinc / opening": [
-   [
-    10,
-    5,
-    70
-   ],
-   [
-    10,
-    6,
-    70
-   ]
-  ],
-  "aluminum / locking": [
-   [
-    10,
-    13,
-    70
-   ],
-   [
-    10,
-    14,
-    70
-   ]
-  ],
-  "uranium / probing": [
-   [
-    10,
-    5,
-    71
-   ],
-   [
-    10,
-    6,
-    71
-   ]
-  ],
-  "iron / digging": [
-   [
-    10,
-    13,
-    71
-   ],
-   [
-    10,
-    14,
-    71
-   ]
-  ],
-  "steel / magic missile": [
-   [
-    10,
-    5,
-    72
-   ],
-   [
-    10,
-    6,
-    72
-   ]
-  ],
-  "hexagonal / fire": [
-   [
-    10,
-    13,
-    72
-   ],
-   [
-    10,
-    14,
-    72
-   ]
-  ],
-  "short / cold": [
-   [
-    10,
-    5,
-    73
-   ],
-   [
-    10,
-    6,
-    73
-   ]
-  ],
-  "runed / sleep": [
-   [
-    10,
-    13,
-    73
-   ],
-   [
-    10,
-    14,
-    73
-   ]
-  ],
-  "long / death": [
-   [
-    10,
-    5,
-    74
-   ],
-   [
-    10,
-    6,
-    74
-   ]
-  ],
-  "curved / lightning": [
-   [
-    10,
-    13,
-    74
-   ],
-   [
-    10,
-    14,
-    74
-   ]
-  ],
-  "forked": [
-   [
-    10,
-    5,
-    75
-   ],
-   [
-    10,
-    6,
-    75
-   ]
-  ],
-  "spiked": [
-   [
-    10,
-    13,
-    75
-   ],
-   [
-    10,
-    14,
-    75
-   ]
-  ],
-  "jeweled": [
-   [
-    10,
-    5,
-    76
-   ],
-   [
-    10,
-    6,
-    76
-   ]
-  ],
-  "white / dilithium crystal": [
-   [
-    14,
-    8,
-    4
-   ],
-   [
-    14,
-    9,
-    4
-   ]
-  ],
-  "white / diamond": [
-   [
-    14,
-    8,
-    4
-   ],
-   [
-    14,
-    9,
-    4
-   ]
-  ],
-  "red / ruby": [
-   [
-    14,
-    14,
-    4
-   ],
-   [
-    14,
-    15,
-    4
-   ]
-  ],
-  "orange / jacinth": [
-   [
-    14,
-    6,
-    5
-   ],
-   [
-    14,
-    7,
-    5
-   ]
-  ],
-  "blue / sapphire": [
-   [
-    14,
-    14,
-    5
-   ],
-   [
-    14,
-    15,
-    5
-   ]
-  ],
-  "black / black opal": [
-   [
-    14,
-    6,
-    6
-   ],
-   [
-    14,
-    7,
-    6
-   ]
-  ],
-  "green / emerald": [
-   [
-    14,
-    14,
-    6
-   ],
-   [
-    14,
-    15,
-    6
-   ]
-  ],
-  "green / turquoise": [
-   [
-    14,
-    14,
-    6
-   ],
-   [
-    14,
-    15,
-    6
-   ]
-  ],
-  "yellow / citrine": [
-   [
-    14,
-    6,
-    7
-   ],
-   [
-    14,
-    7,
-    7
-   ]
-  ],
-  "green / aquamarine": [
-   [
-    14,
-    14,
-    6
-   ],
-   [
-    14,
-    15,
-    6
-   ]
-  ],
-  "yellowish brown / amber": [
-   [
-    14,
-    14,
-    7
-   ],
-   [
-    14,
-    15,
-    7
-   ]
-  ],
-  "yellowish brown / topaz": [
-   [
-    14,
-    14,
-    7
-   ],
-   [
-    14,
-    15,
-    7
-   ]
-  ],
-  "black / jet": [
-   [
-    14,
-    6,
-    6
-   ],
-   [
-    14,
-    7,
-    6
-   ]
-  ],
-  "white / opal": [
-   [
-    14,
-    8,
-    4
-   ],
-   [
-    14,
-    9,
-    4
-   ]
-  ],
-  "yellow / chrysoberyl": [
-   [
-    14,
-    6,
-    7
-   ],
-   [
-    14,
-    7,
-    7
-   ]
-  ],
-  "red / garnet": [
-   [
-    14,
-    14,
-    4
-   ],
-   [
-    14,
-    15,
-    4
-   ]
-  ],
-  "violet / amethyst": [
-   [
-    14,
-    6,
-    8
-   ],
-   [
-    14,
-    7,
-    8
-   ]
-  ],
-  "red / jasper": [
-   [
-    14,
-    14,
-    4
-   ],
-   [
-    14,
-    15,
-    4
-   ]
-  ],
-  "violet / fluorite": [
-   [
-    14,
-    6,
-    8
-   ],
-   [
-    14,
-    7,
-    8
-   ]
-  ],
-  "black / obsidian": [
-   [
-    14,
-    6,
-    6
-   ],
-   [
-    14,
-    7,
-    6
-   ]
-  ],
-  "orange / agate": [
-   [
-    14,
-    6,
-    5
-   ],
-   [
-    14,
-    7,
-    5
-   ]
-  ],
-  "green / jade": [
-   [
-    14,
-    14,
-    6
-   ],
-   [
-    14,
-    15,
-    6
-   ]
-  ],
-  "white / worthless piece of white glass": [
-   [
-    14,
-    8,
-    4
-   ],
-   [
-    14,
-    9,
-    4
-   ]
-  ],
-  "blue / worthless piece of blue glass": [
-   [
-    14,
-    14,
-    5
-   ],
-   [
-    14,
-    15,
-    5
-   ]
-  ],
-  "red / worthless piece of red glass": [
-   [
-    14,
-    14,
-    4
-   ],
-   [
-    14,
-    15,
-    4
-   ]
-  ],
-  "yellowish brown / worthless piece of yellowish brown glass": [
-   [
-    14,
-    14,
-    7
-   ],
-   [
-    14,
-    15,
-    7
-   ]
-  ],
-  "orange / worthless piece of orange glass": [
-   [
-    14,
-    6,
-    5
-   ],
-   [
-    14,
-    7,
-    5
-   ]
-  ],
-  "yellow / worthless piece of yellow glass": [
-   [
-    14,
-    6,
-    7
-   ],
-   [
-    14,
-    7,
-    7
-   ]
-  ],
-  "black / worthless piece of black glass": [
-   [
-    14,
-    6,
-    6
-   ],
-   [
-    14,
-    7,
-    6
-   ]
-  ],
-  "green / worthless piece of green glass": [
-   [
-    14,
-    14,
-    6
-   ],
-   [
-    14,
-    15,
-    6
-   ]
-  ],
-  "violet / worthless piece of violet glass": [
-   [
-    14,
-    6,
-    8
-   ],
-   [
-    14,
-    7,
-    8
-   ]
-  ],
-  "gray / luckstone": [
-   [
-    14,
-    14,
-    8
-   ],
-   [
-    14,
-    15,
-    8
-   ]
-  ],
-  "gray / loadstone": [
-   [
-    14,
-    14,
-    8
-   ],
-   [
-    14,
-    15,
-    8
-   ]
-  ],
-  "gray / touchstone": [
-   [
-    14,
-    14,
-    8
-   ],
-   [
-    14,
-    15,
-    8
-   ]
-  ],
-  "gray / flint": [
-   [
-    14,
-    14,
-    8
-   ],
-   [
-    14,
-    15,
-    8
-   ]
-  ],
-  "rock": [
-   [
-    14,
-    0,
-    9
-   ],
-   [
-    14,
-    1,
-    9
-   ]
-  ],
   "main walls vertical": [
    [
     0,
@@ -74038,803 +68886,120 @@
     0
    ]
   ],
-  "pool": [
-   [
-    15,
-    0,
-    9
-   ],
-   [
-    15,
-    1,
-    9
-   ],
-   [
-    15,
-    2,
-    9
-   ]
-  ],
-  "molten lava": [
-   [
-    15,
-    3,
-    9
-   ],
-   [
-    15,
-    4,
-    9
-   ],
-   [
-    15,
-    5,
-    9
-   ]
-  ],
-  "water": [
-   [
-    15,
-    6,
-    9
-   ],
-   [
-    15,
-    7,
-    9
-   ],
-   [
-    15,
-    8,
-    9
-   ]
-  ],
   "mines walls vertical": [
    [
-    15,
-    9,
-    9
+    0,
+    3,
+    6
    ],
    [
-    15,
-    10,
-    9
-   ],
-   [
-    15,
-    11,
-    9
+    0,
+    2,
+    6
    ]
   ],
   "mines walls horizontal": [
    [
-    15,
-    12,
-    9
-   ],
-   [
-    15,
-    13,
-    9
-   ],
-   [
-    15,
-    14,
-    9
-   ]
-  ],
-  "mines walls tlcorn": [
-   [
-    15,
-    15,
-    9
-   ],
-   [
-    15,
     0,
-    10
-   ],
-   [
-    15,
-    1,
-    10
-   ]
-  ],
-  "mines walls trcorn": [
-   [
-    15,
-    2,
-    10
-   ],
-   [
-    15,
-    3,
-    10
-   ],
-   [
-    15,
-    4,
-    10
-   ]
-  ],
-  "mines walls blcorn": [
-   [
-    15,
-    5,
-    10
-   ],
-   [
-    15,
-    6,
-    10
-   ],
-   [
-    15,
-    7,
-    10
-   ]
-  ],
-  "mines walls brcorn": [
-   [
-    15,
-    8,
-    10
-   ],
-   [
-    15,
-    9,
-    10
-   ],
-   [
-    15,
-    10,
-    10
-   ]
-  ],
-  "mines walls cross wall": [
-   [
-    15,
-    11,
-    10
-   ],
-   [
-    15,
-    12,
-    10
-   ],
-   [
-    15,
-    13,
-    10
-   ]
-  ],
-  "mines walls tuwall": [
-   [
-    15,
-    14,
-    10
-   ],
-   [
-    15,
-    15,
-    10
-   ],
-   [
-    15,
     0,
-    11
-   ]
-  ],
-  "mines walls tdwall": [
+    6
+   ],
    [
-    15,
+    0,
     1,
-    11
+    6
    ],
    [
+    0,
     15,
-    2,
-    11
-   ],
-   [
-    15,
-    3,
-    11
-   ]
-  ],
-  "mines walls tlwall": [
-   [
-    15,
-    4,
-    11
-   ],
-   [
-    15,
-    5,
-    11
-   ],
-   [
-    15,
-    6,
-    11
-   ]
-  ],
-  "mines walls trwall": [
-   [
-    15,
-    7,
-    11
-   ],
-   [
-    15,
-    8,
-    11
-   ],
-   [
-    15,
-    9,
-    11
+    5
    ]
   ],
   "gehennom walls vertical": [
    [
-    15,
-    10,
-    11
-   ],
-   [
-    15,
-    11,
-    11
-   ],
-   [
-    15,
+    0,
     12,
-    11
+    6
+   ],
+   [
+    0,
+    11,
+    6
    ]
   ],
   "gehennom walls horizontal": [
    [
-    15,
-    13,
-    11
-   ],
-   [
-    15,
-    14,
-    11
-   ],
-   [
-    15,
-    15,
-    11
-   ]
-  ],
-  "gehennom walls tlcorn": [
-   [
-    15,
     0,
-    12
-   ],
-   [
-    15,
-    1,
-    12
-   ],
-   [
-    15,
-    2,
-    12
-   ]
-  ],
-  "gehennom walls trcorn": [
-   [
-    15,
-    3,
-    12
-   ],
-   [
-    15,
-    4,
-    12
-   ],
-   [
-    15,
-    5,
-    12
-   ]
-  ],
-  "gehennom walls blcorn": [
-   [
-    15,
-    6,
-    12
-   ],
-   [
-    15,
-    7,
-    12
-   ],
-   [
-    15,
-    8,
-    12
-   ]
-  ],
-  "gehennom walls brcorn": [
-   [
-    15,
     9,
-    12
+    6
    ],
    [
-    15,
-    10,
-    12
-   ],
-   [
-    15,
-    11,
-    12
-   ]
-  ],
-  "gehennom walls cross wall": [
-   [
-    15,
-    12,
-    12
-   ],
-   [
-    15,
-    13,
-    12
-   ],
-   [
-    15,
-    14,
-    12
-   ]
-  ],
-  "gehennom walls tuwall": [
-   [
-    15,
-    15,
-    12
-   ],
-   [
-    15,
     0,
-    13
-   ],
-   [
-    15,
-    1,
-    13
-   ]
-  ],
-  "gehennom walls tdwall": [
-   [
-    15,
-    2,
-    13
-   ],
-   [
-    15,
-    3,
-    13
-   ],
-   [
-    15,
-    4,
-    13
-   ]
-  ],
-  "gehennom walls tlwall": [
-   [
-    15,
-    5,
-    13
-   ],
-   [
-    15,
-    6,
-    13
-   ],
-   [
-    15,
-    7,
-    13
-   ]
-  ],
-  "gehennom walls trwall": [
-   [
-    15,
-    8,
-    13
-   ],
-   [
-    15,
-    9,
-    13
-   ],
-   [
-    15,
     10,
-    13
+    6
+   ],
+   [
+    0,
+    8,
+    6
    ]
   ],
   "knox walls vertical": [
    [
-    15,
-    11,
-    13
+    0,
+    5,
+    7
    ],
    [
-    15,
-    12,
-    13
-   ],
-   [
-    15,
-    13,
-    13
+    0,
+    4,
+    7
    ]
   ],
   "knox walls horizontal": [
    [
-    15,
-    14,
-    13
-   ],
-   [
-    15,
-    15,
-    13
-   ],
-   [
-    15,
     0,
-    14
-   ]
-  ],
-  "knox walls tlcorn": [
-   [
-    15,
-    1,
-    14
-   ],
-   [
-    15,
     2,
-    14
+    7
    ],
    [
-    15,
-    3,
-    14
-   ]
-  ],
-  "knox walls trcorn": [
-   [
-    15,
-    4,
-    14
-   ],
-   [
-    15,
-    5,
-    14
-   ],
-   [
-    15,
-    6,
-    14
-   ]
-  ],
-  "knox walls blcorn": [
-   [
-    15,
-    7,
-    14
-   ],
-   [
-    15,
-    8,
-    14
-   ],
-   [
-    15,
-    9,
-    14
-   ]
-  ],
-  "knox walls brcorn": [
-   [
-    15,
-    10,
-    14
-   ],
-   [
-    15,
-    11,
-    14
-   ],
-   [
-    15,
-    12,
-    14
-   ]
-  ],
-  "knox walls cross wall": [
-   [
-    15,
-    13,
-    14
-   ],
-   [
-    15,
-    14,
-    14
-   ],
-   [
-    15,
-    15,
-    14
-   ]
-  ],
-  "knox walls tuwall": [
-   [
-    15,
     0,
-    15
-   ],
-   [
-    15,
-    1,
-    15
-   ],
-   [
-    15,
-    2,
-    15
-   ]
-  ],
-  "knox walls tdwall": [
-   [
-    15,
     3,
-    15
+    7
    ],
    [
-    15,
-    4,
-    15
-   ],
-   [
-    15,
-    5,
-    15
-   ]
-  ],
-  "knox walls tlwall": [
-   [
-    15,
-    6,
-    15
-   ],
-   [
-    15,
-    7,
-    15
-   ],
-   [
-    15,
-    8,
-    15
-   ]
-  ],
-  "knox walls trwall": [
-   [
-    15,
-    9,
-    15
-   ],
-   [
-    15,
-    10,
-    15
-   ],
-   [
-    15,
-    11,
-    15
+    0,
+    1,
+    7
    ]
   ],
   "sokoban walls vertical": [
    [
-    15,
-    12,
-    15
-   ],
-   [
-    15,
-    13,
-    15
-   ],
-   [
-    15,
+    0,
     14,
-    15
+    7
+   ],
+   [
+    0,
+    13,
+    7
    ]
   ],
   "sokoban walls horizontal": [
    [
-    15,
-    15,
-    15
-   ],
-   [
-    15,
     0,
-    16
-   ],
-   [
-    15,
-    1,
-    16
-   ]
-  ],
-  "sokoban walls tlcorn": [
-   [
-    15,
-    2,
-    16
-   ],
-   [
-    15,
-    3,
-    16
-   ],
-   [
-    15,
-    4,
-    16
-   ]
-  ],
-  "sokoban walls trcorn": [
-   [
-    15,
-    5,
-    16
-   ],
-   [
-    15,
-    6,
-    16
-   ],
-   [
-    15,
-    7,
-    16
-   ]
-  ],
-  "sokoban walls blcorn": [
-   [
-    15,
-    8,
-    16
-   ],
-   [
-    15,
-    9,
-    16
-   ],
-   [
-    15,
-    10,
-    16
-   ]
-  ],
-  "sokoban walls brcorn": [
-   [
-    15,
     11,
-    16
+    7
    ],
    [
-    15,
-    12,
-    16
-   ],
-   [
-    15,
-    13,
-    16
-   ]
-  ],
-  "sokoban walls cross wall": [
-   [
-    15,
-    14,
-    16
-   ],
-   [
-    15,
-    15,
-    16
-   ],
-   [
-    15,
     0,
-    17
-   ]
-  ],
-  "sokoban walls tuwall": [
-   [
-    15,
-    1,
-    17
-   ],
-   [
-    15,
-    2,
-    17
-   ],
-   [
-    15,
-    3,
-    17
-   ]
-  ],
-  "sokoban walls tdwall": [
-   [
-    15,
-    4,
-    17
-   ],
-   [
-    15,
-    5,
-    17
-   ],
-   [
-    15,
-    6,
-    17
-   ]
-  ],
-  "sokoban walls tlwall": [
-   [
-    15,
-    7,
-    17
-   ],
-   [
-    15,
-    8,
-    17
-   ],
-   [
-    15,
-    9,
-    17
-   ]
-  ],
-  "sokoban walls trwall": [
-   [
-    15,
-    10,
-    17
-   ],
-   [
-    15,
-    11,
-    17
-   ],
-   [
-    15,
     12,
-    17
+    7
+   ],
+   [
+    0,
+    10,
+    7
    ]
   ]
  },
@@ -78803,28 +72968,28 @@
    [
     [
      0,
-     4,
-     6
-    ],
-    [
-     0,
-     5,
-     6
-    ],
-    [
-     0,
      6,
-     6
+     30
     ],
     [
      0,
      7,
-     6
+     30
     ],
     [
      0,
-     3,
-     6
+     8,
+     30
+    ],
+    [
+     0,
+     9,
+     30
+    ],
+    [
+     0,
+     5,
+     30
     ]
    ]
   ],
@@ -78832,28 +72997,28 @@
    [
     [
      0,
-     4,
-     6
-    ],
-    [
-     0,
-     5,
-     6
-    ],
-    [
-     0,
      6,
-     6
+     30
     ],
     [
      0,
      7,
-     6
+     30
     ],
     [
      0,
-     3,
-     6
+     8,
+     30
+    ],
+    [
+     0,
+     9,
+     30
+    ],
+    [
+     0,
+     5,
+     30
     ]
    ]
   ],
@@ -79502,3922 +73667,6 @@
      11,
      14,
      67
-    ]
-   ]
-  ],
-  "wooden / adornment": [
-   [
-    [
-     10,
-     0,
-     29
-    ],
-    [
-     10,
-     1,
-     29
-    ],
-    [
-     10,
-     2,
-     29
-    ]
-   ]
-  ],
-  "granite / gain strength": [
-   [
-    [
-     10,
-     4,
-     29
-    ],
-    [
-     10,
-     5,
-     29
-    ],
-    [
-     10,
-     6,
-     29
-    ]
-   ]
-  ],
-  "opal / gain constitution": [
-   [
-    [
-     10,
-     8,
-     29
-    ],
-    [
-     10,
-     9,
-     29
-    ],
-    [
-     10,
-     10,
-     29
-    ]
-   ]
-  ],
-  "clay / increase accuracy": [
-   [
-    [
-     10,
-     12,
-     29
-    ],
-    [
-     10,
-     13,
-     29
-    ],
-    [
-     10,
-     14,
-     29
-    ]
-   ]
-  ],
-  "coral / increase damage": [
-   [
-    [
-     10,
-     0,
-     30
-    ],
-    [
-     10,
-     1,
-     30
-    ],
-    [
-     10,
-     2,
-     30
-    ]
-   ]
-  ],
-  "black onyx / protection": [
-   [
-    [
-     10,
-     4,
-     30
-    ],
-    [
-     10,
-     5,
-     30
-    ],
-    [
-     10,
-     6,
-     30
-    ]
-   ]
-  ],
-  "moonstone / regeneration": [
-   [
-    [
-     10,
-     8,
-     30
-    ],
-    [
-     10,
-     9,
-     30
-    ],
-    [
-     10,
-     10,
-     30
-    ]
-   ]
-  ],
-  "tiger eye / searching": [
-   [
-    [
-     10,
-     12,
-     30
-    ],
-    [
-     10,
-     13,
-     30
-    ],
-    [
-     10,
-     14,
-     30
-    ]
-   ]
-  ],
-  "jade / stealth": [
-   [
-    [
-     10,
-     0,
-     31
-    ],
-    [
-     10,
-     1,
-     31
-    ],
-    [
-     10,
-     2,
-     31
-    ]
-   ]
-  ],
-  "bronze / sustain ability": [
-   [
-    [
-     10,
-     4,
-     31
-    ],
-    [
-     10,
-     5,
-     31
-    ],
-    [
-     10,
-     6,
-     31
-    ]
-   ]
-  ],
-  "agate / levitation": [
-   [
-    [
-     10,
-     8,
-     31
-    ],
-    [
-     10,
-     9,
-     31
-    ],
-    [
-     10,
-     10,
-     31
-    ]
-   ]
-  ],
-  "topaz / hunger": [
-   [
-    [
-     10,
-     12,
-     31
-    ],
-    [
-     10,
-     13,
-     31
-    ],
-    [
-     10,
-     14,
-     31
-    ]
-   ]
-  ],
-  "sapphire / aggravate monster": [
-   [
-    [
-     10,
-     0,
-     32
-    ],
-    [
-     10,
-     1,
-     32
-    ],
-    [
-     10,
-     2,
-     32
-    ]
-   ]
-  ],
-  "ruby / conflict": [
-   [
-    [
-     10,
-     4,
-     32
-    ],
-    [
-     10,
-     5,
-     32
-    ],
-    [
-     10,
-     6,
-     32
-    ]
-   ]
-  ],
-  "diamond / warning": [
-   [
-    [
-     10,
-     8,
-     32
-    ],
-    [
-     10,
-     9,
-     32
-    ],
-    [
-     10,
-     10,
-     32
-    ]
-   ]
-  ],
-  "pearl / poison resistance": [
-   [
-    [
-     10,
-     12,
-     32
-    ],
-    [
-     10,
-     13,
-     32
-    ],
-    [
-     10,
-     14,
-     32
-    ]
-   ]
-  ],
-  "iron / fire resistance": [
-   [
-    [
-     10,
-     0,
-     33
-    ],
-    [
-     10,
-     1,
-     33
-    ],
-    [
-     10,
-     2,
-     33
-    ]
-   ]
-  ],
-  "brass / cold resistance": [
-   [
-    [
-     10,
-     4,
-     33
-    ],
-    [
-     10,
-     5,
-     33
-    ],
-    [
-     10,
-     6,
-     33
-    ]
-   ]
-  ],
-  "copper / shock resistance": [
-   [
-    [
-     10,
-     8,
-     33
-    ],
-    [
-     10,
-     9,
-     33
-    ],
-    [
-     10,
-     10,
-     33
-    ]
-   ]
-  ],
-  "twisted / free action": [
-   [
-    [
-     10,
-     12,
-     33
-    ],
-    [
-     10,
-     13,
-     33
-    ],
-    [
-     10,
-     14,
-     33
-    ]
-   ]
-  ],
-  "steel / slow digestion": [
-   [
-    [
-     10,
-     0,
-     34
-    ],
-    [
-     10,
-     1,
-     34
-    ],
-    [
-     10,
-     2,
-     34
-    ]
-   ]
-  ],
-  "silver / teleportation": [
-   [
-    [
-     10,
-     4,
-     34
-    ],
-    [
-     10,
-     5,
-     34
-    ],
-    [
-     10,
-     6,
-     34
-    ]
-   ]
-  ],
-  "gold / teleport control": [
-   [
-    [
-     10,
-     8,
-     34
-    ],
-    [
-     10,
-     9,
-     34
-    ],
-    [
-     10,
-     10,
-     34
-    ]
-   ]
-  ],
-  "ivory / polymorph": [
-   [
-    [
-     10,
-     12,
-     34
-    ],
-    [
-     10,
-     13,
-     34
-    ],
-    [
-     10,
-     14,
-     34
-    ]
-   ]
-  ],
-  "emerald / polymorph control": [
-   [
-    [
-     10,
-     0,
-     35
-    ],
-    [
-     10,
-     1,
-     35
-    ],
-    [
-     10,
-     2,
-     35
-    ]
-   ]
-  ],
-  "wire / invisibility": [
-   [
-    [
-     10,
-     4,
-     35
-    ],
-    [
-     10,
-     5,
-     35
-    ],
-    [
-     10,
-     6,
-     35
-    ]
-   ]
-  ],
-  "engagement / see invisible": [
-   [
-    [
-     10,
-     8,
-     35
-    ],
-    [
-     10,
-     9,
-     35
-    ],
-    [
-     10,
-     10,
-     35
-    ]
-   ]
-  ],
-  "shiny / protection from shape changers": [
-   [
-    [
-     10,
-     12,
-     35
-    ],
-    [
-     10,
-     13,
-     35
-    ],
-    [
-     10,
-     14,
-     35
-    ]
-   ]
-  ],
-  "circular / amulet of ESP": [
-   [
-    [
-     10,
-     1,
-     36
-    ],
-    [
-     10,
-     2,
-     36
-    ],
-    [
-     10,
-     3,
-     36
-    ]
-   ],
-   [
-    [
-     10,
-     4,
-     36
-    ],
-    [
-     10,
-     5,
-     36
-    ],
-    [
-     10,
-     6,
-     36
-    ]
-   ]
-  ],
-  "spherical / amulet of life saving": [
-   [
-    [
-     10,
-     9,
-     36
-    ],
-    [
-     10,
-     10,
-     36
-    ],
-    [
-     10,
-     11,
-     36
-    ]
-   ],
-   [
-    [
-     10,
-     12,
-     36
-    ],
-    [
-     10,
-     13,
-     36
-    ],
-    [
-     10,
-     14,
-     36
-    ]
-   ]
-  ],
-  "oval / amulet of strangulation": [
-   [
-    [
-     10,
-     1,
-     37
-    ],
-    [
-     10,
-     2,
-     37
-    ],
-    [
-     10,
-     3,
-     37
-    ]
-   ],
-   [
-    [
-     10,
-     4,
-     37
-    ],
-    [
-     10,
-     5,
-     37
-    ],
-    [
-     10,
-     6,
-     37
-    ]
-   ]
-  ],
-  "triangular / amulet of restful sleep": [
-   [
-    [
-     10,
-     9,
-     37
-    ],
-    [
-     10,
-     10,
-     37
-    ],
-    [
-     10,
-     11,
-     37
-    ]
-   ],
-   [
-    [
-     10,
-     12,
-     37
-    ],
-    [
-     10,
-     13,
-     37
-    ],
-    [
-     10,
-     14,
-     37
-    ]
-   ]
-  ],
-  "pyramidal / amulet versus poison": [
-   [
-    [
-     10,
-     1,
-     38
-    ],
-    [
-     10,
-     2,
-     38
-    ],
-    [
-     10,
-     3,
-     38
-    ]
-   ],
-   [
-    [
-     10,
-     4,
-     38
-    ],
-    [
-     10,
-     5,
-     38
-    ],
-    [
-     10,
-     6,
-     38
-    ]
-   ]
-  ],
-  "square / amulet of change": [
-   [
-    [
-     10,
-     9,
-     38
-    ],
-    [
-     10,
-     10,
-     38
-    ],
-    [
-     10,
-     11,
-     38
-    ]
-   ],
-   [
-    [
-     10,
-     12,
-     38
-    ],
-    [
-     10,
-     13,
-     38
-    ],
-    [
-     10,
-     14,
-     38
-    ]
-   ]
-  ],
-  "concave / amulet of unchanging": [
-   [
-    [
-     10,
-     1,
-     39
-    ],
-    [
-     10,
-     2,
-     39
-    ],
-    [
-     10,
-     3,
-     39
-    ]
-   ],
-   [
-    [
-     10,
-     4,
-     39
-    ],
-    [
-     10,
-     5,
-     39
-    ],
-    [
-     10,
-     6,
-     39
-    ]
-   ]
-  ],
-  "hexagonal / amulet of reflection": [
-   [
-    [
-     10,
-     9,
-     39
-    ],
-    [
-     10,
-     10,
-     39
-    ],
-    [
-     10,
-     11,
-     39
-    ]
-   ],
-   [
-    [
-     10,
-     12,
-     39
-    ],
-    [
-     10,
-     13,
-     39
-    ],
-    [
-     10,
-     14,
-     39
-    ]
-   ]
-  ],
-  "octagonal / amulet of magical breathing": [
-   [
-    [
-     10,
-     1,
-     40
-    ],
-    [
-     10,
-     2,
-     40
-    ],
-    [
-     10,
-     3,
-     40
-    ]
-   ],
-   [
-    [
-     10,
-     4,
-     40
-    ],
-    [
-     10,
-     5,
-     40
-    ],
-    [
-     10,
-     6,
-     40
-    ]
-   ]
-  ],
-  "perforated / amulet of guarding": [
-   [
-    [
-     10,
-     9,
-     40
-    ],
-    [
-     10,
-     10,
-     40
-    ],
-    [
-     10,
-     11,
-     40
-    ]
-   ],
-   [
-    [
-     10,
-     12,
-     40
-    ],
-    [
-     10,
-     13,
-     40
-    ],
-    [
-     10,
-     14,
-     40
-    ]
-   ]
-  ],
-  "cubical / amulet of flying": [
-   [
-    [
-     10,
-     1,
-     41
-    ],
-    [
-     10,
-     2,
-     41
-    ],
-    [
-     10,
-     3,
-     41
-    ]
-   ],
-   [
-    [
-     10,
-     4,
-     41
-    ],
-    [
-     10,
-     5,
-     41
-    ],
-    [
-     10,
-     6,
-     41
-    ]
-   ]
-  ],
-  "Amulet of Yendor / cheap plastic imitation of the Amulet of Yendor": [
-   [
-    [
-     10,
-     9,
-     41
-    ],
-    [
-     10,
-     10,
-     41
-    ],
-    [
-     10,
-     11,
-     41
-    ]
-   ],
-   [
-    [
-     10,
-     12,
-     41
-    ],
-    [
-     10,
-     13,
-     41
-    ],
-    [
-     10,
-     14,
-     41
-    ]
-   ]
-  ],
-  "Amulet of Yendor / Amulet of Yendor": [
-   [
-    [
-     10,
-     9,
-     41
-    ],
-    [
-     10,
-     10,
-     41
-    ],
-    [
-     10,
-     11,
-     41
-    ]
-   ],
-   [
-    [
-     10,
-     12,
-     41
-    ],
-    [
-     10,
-     13,
-     41
-    ],
-    [
-     10,
-     14,
-     41
-    ]
-   ]
-  ],
-  "orange / confusion": [
-   [
-    [
-     10,
-     0,
-     43
-    ],
-    [
-     10,
-     1,
-     43
-    ],
-    [
-     10,
-     2,
-     43
-    ]
-   ],
-   [
-    [
-     10,
-     3,
-     43
-    ],
-    [
-     10,
-     4,
-     43
-    ],
-    [
-     10,
-     5,
-     43
-    ]
-   ]
-  ],
-  "yellow / blindness": [
-   [
-    [
-     10,
-     8,
-     43
-    ],
-    [
-     10,
-     9,
-     43
-    ],
-    [
-     10,
-     10,
-     43
-    ]
-   ],
-   [
-    [
-     10,
-     11,
-     43
-    ],
-    [
-     10,
-     12,
-     43
-    ],
-    [
-     10,
-     13,
-     43
-    ]
-   ]
-  ],
-  "emerald / paralysis": [
-   [
-    [
-     10,
-     0,
-     44
-    ],
-    [
-     10,
-     1,
-     44
-    ],
-    [
-     10,
-     2,
-     44
-    ]
-   ],
-   [
-    [
-     10,
-     3,
-     44
-    ],
-    [
-     10,
-     4,
-     44
-    ],
-    [
-     10,
-     5,
-     44
-    ]
-   ]
-  ],
-  "dark green / speed": [
-   [
-    [
-     10,
-     8,
-     44
-    ],
-    [
-     10,
-     9,
-     44
-    ],
-    [
-     10,
-     10,
-     44
-    ]
-   ],
-   [
-    [
-     10,
-     11,
-     44
-    ],
-    [
-     10,
-     12,
-     44
-    ],
-    [
-     10,
-     13,
-     44
-    ]
-   ]
-  ],
-  "cyan / levitation": [
-   [
-    [
-     10,
-     0,
-     45
-    ],
-    [
-     10,
-     1,
-     45
-    ],
-    [
-     10,
-     2,
-     45
-    ]
-   ],
-   [
-    [
-     10,
-     3,
-     45
-    ],
-    [
-     10,
-     4,
-     45
-    ],
-    [
-     10,
-     5,
-     45
-    ]
-   ]
-  ],
-  "magenta / see invisible": [
-   [
-    [
-     10,
-     7,
-     46
-    ],
-    [
-     10,
-     8,
-     46
-    ],
-    [
-     10,
-     9,
-     46
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     46
-    ],
-    [
-     10,
-     11,
-     46
-    ],
-    [
-     10,
-     12,
-     46
-    ]
-   ]
-  ],
-  "purple-red / healing": [
-   [
-    [
-     10,
-     15,
-     46
-    ],
-    [
-     10,
-     0,
-     47
-    ],
-    [
-     10,
-     1,
-     47
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     47
-    ],
-    [
-     10,
-     3,
-     47
-    ],
-    [
-     10,
-     4,
-     47
-    ]
-   ]
-  ],
-  "puce / extra healing": [
-   [
-    [
-     10,
-     7,
-     47
-    ],
-    [
-     10,
-     8,
-     47
-    ],
-    [
-     10,
-     9,
-     47
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     47
-    ],
-    [
-     10,
-     11,
-     47
-    ],
-    [
-     10,
-     12,
-     47
-    ]
-   ]
-  ],
-  "milky / gain level": [
-   [
-    [
-     10,
-     15,
-     47
-    ],
-    [
-     10,
-     0,
-     48
-    ],
-    [
-     10,
-     1,
-     48
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     48
-    ],
-    [
-     10,
-     3,
-     48
-    ],
-    [
-     10,
-     4,
-     48
-    ]
-   ]
-  ],
-  "swirly / enlightenment": [
-   [
-    [
-     10,
-     7,
-     48
-    ],
-    [
-     10,
-     8,
-     48
-    ],
-    [
-     10,
-     9,
-     48
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     48
-    ],
-    [
-     10,
-     11,
-     48
-    ],
-    [
-     10,
-     12,
-     48
-    ]
-   ]
-  ],
-  "bubbly / monster detection": [
-   [
-    [
-     10,
-     15,
-     48
-    ],
-    [
-     10,
-     0,
-     49
-    ],
-    [
-     10,
-     1,
-     49
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     49
-    ],
-    [
-     10,
-     3,
-     49
-    ],
-    [
-     10,
-     4,
-     49
-    ]
-   ]
-  ],
-  "smoky / object detection": [
-   [
-    [
-     10,
-     7,
-     49
-    ],
-    [
-     10,
-     7,
-     49
-    ],
-    [
-     10,
-     8,
-     49
-    ]
-   ],
-   [
-    [
-     10,
-     9,
-     49
-    ],
-    [
-     10,
-     10,
-     49
-    ],
-    [
-     10,
-     11,
-     49
-    ]
-   ]
-  ],
-  "cloudy / gain energy": [
-   [
-    [
-     10,
-     14,
-     49
-    ],
-    [
-     10,
-     15,
-     49
-    ],
-    [
-     10,
-     0,
-     50
-    ]
-   ],
-   [
-    [
-     10,
-     1,
-     50
-    ],
-    [
-     10,
-     2,
-     50
-    ],
-    [
-     10,
-     3,
-     50
-    ]
-   ]
-  ],
-  "effervescent / sleeping": [
-   [
-    [
-     10,
-     6,
-     50
-    ],
-    [
-     10,
-     6,
-     50
-    ],
-    [
-     10,
-     7,
-     50
-    ]
-   ],
-   [
-    [
-     10,
-     8,
-     50
-    ],
-    [
-     10,
-     9,
-     50
-    ],
-    [
-     10,
-     10,
-     50
-    ]
-   ]
-  ],
-  "black / full healing": [
-   [
-    [
-     10,
-     13,
-     50
-    ],
-    [
-     10,
-     14,
-     50
-    ],
-    [
-     10,
-     15,
-     50
-    ]
-   ],
-   [
-    [
-     10,
-     0,
-     51
-    ],
-    [
-     10,
-     1,
-     51
-    ],
-    [
-     10,
-     2,
-     51
-    ]
-   ]
-  ],
-  "golden / polymorph": [
-   [
-    [
-     10,
-     5,
-     51
-    ],
-    [
-     10,
-     6,
-     51
-    ],
-    [
-     10,
-     7,
-     51
-    ]
-   ],
-   [
-    [
-     10,
-     8,
-     51
-    ],
-    [
-     10,
-     9,
-     51
-    ],
-    [
-     10,
-     10,
-     51
-    ]
-   ]
-  ],
-  "brown / booze": [
-   [
-    [
-     10,
-     13,
-     51
-    ],
-    [
-     10,
-     14,
-     51
-    ],
-    [
-     10,
-     15,
-     51
-    ]
-   ],
-   [
-    [
-     10,
-     0,
-     52
-    ],
-    [
-     10,
-     1,
-     52
-    ],
-    [
-     10,
-     2,
-     52
-    ]
-   ]
-  ],
-  "fizzy / sickness": [
-   [
-    [
-     10,
-     5,
-     52
-    ],
-    [
-     10,
-     6,
-     52
-    ],
-    [
-     10,
-     7,
-     52
-    ]
-   ],
-   [
-    [
-     10,
-     8,
-     52
-    ],
-    [
-     10,
-     9,
-     52
-    ],
-    [
-     10,
-     10,
-     52
-    ]
-   ]
-  ],
-  "dark / fruit juice": [
-   [
-    [
-     10,
-     13,
-     52
-    ],
-    [
-     10,
-     14,
-     52
-    ],
-    [
-     10,
-     15,
-     52
-    ]
-   ],
-   [
-    [
-     10,
-     0,
-     53
-    ],
-    [
-     10,
-     1,
-     53
-    ],
-    [
-     10,
-     2,
-     53
-    ]
-   ]
-  ],
-  "white / acid": [
-   [
-    [
-     10,
-     5,
-     53
-    ],
-    [
-     10,
-     6,
-     53
-    ],
-    [
-     10,
-     7,
-     53
-    ]
-   ],
-   [
-    [
-     10,
-     8,
-     53
-    ],
-    [
-     10,
-     9,
-     53
-    ],
-    [
-     10,
-     10,
-     53
-    ]
-   ]
-  ],
-  "murky / oil": [
-   [
-    [
-     10,
-     13,
-     53
-    ],
-    [
-     10,
-     14,
-     53
-    ],
-    [
-     10,
-     15,
-     53
-    ]
-   ],
-   [
-    [
-     10,
-     0,
-     54
-    ],
-    [
-     10,
-     1,
-     54
-    ],
-    [
-     10,
-     2,
-     54
-    ]
-   ]
-  ],
-  "clear / water": [
-   [
-    [
-     10,
-     5,
-     54
-    ],
-    [
-     10,
-     6,
-     54
-    ],
-    [
-     10,
-     7,
-     54
-    ]
-   ],
-   [
-    [
-     10,
-     8,
-     54
-    ],
-    [
-     10,
-     9,
-     54
-    ],
-    [
-     10,
-     10,
-     54
-    ]
-   ]
-  ],
-  "glass / light": [
-   [
-    [
-     10,
-     15,
-     62
-    ],
-    [
-     10,
-     0,
-     63
-    ],
-    [
-     10,
-     1,
-     63
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     63
-    ],
-    [
-     10,
-     3,
-     63
-    ],
-    [
-     10,
-     4,
-     63
-    ]
-   ]
-  ],
-  "balsa / secret door detection": [
-   [
-    [
-     10,
-     7,
-     63
-    ],
-    [
-     10,
-     8,
-     63
-    ],
-    [
-     10,
-     9,
-     63
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     63
-    ],
-    [
-     10,
-     11,
-     63
-    ],
-    [
-     10,
-     12,
-     63
-    ]
-   ]
-  ],
-  "crystal / enlightenment": [
-   [
-    [
-     10,
-     15,
-     63
-    ],
-    [
-     10,
-     0,
-     64
-    ],
-    [
-     10,
-     1,
-     64
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     64
-    ],
-    [
-     10,
-     3,
-     64
-    ],
-    [
-     10,
-     4,
-     64
-    ]
-   ]
-  ],
-  "maple / create monster": [
-   [
-    [
-     10,
-     7,
-     64
-    ],
-    [
-     10,
-     8,
-     64
-    ],
-    [
-     10,
-     9,
-     64
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     64
-    ],
-    [
-     10,
-     11,
-     64
-    ],
-    [
-     10,
-     12,
-     64
-    ]
-   ]
-  ],
-  "pine / wishing": [
-   [
-    [
-     10,
-     15,
-     64
-    ],
-    [
-     10,
-     0,
-     65
-    ],
-    [
-     10,
-     1,
-     65
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     65
-    ],
-    [
-     10,
-     3,
-     65
-    ],
-    [
-     10,
-     4,
-     65
-    ]
-   ]
-  ],
-  "redwood / stasis": [
-   [
-    [
-     10,
-     7,
-     65
-    ],
-    [
-     10,
-     8,
-     65
-    ],
-    [
-     10,
-     9,
-     65
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     65
-    ],
-    [
-     10,
-     11,
-     65
-    ],
-    [
-     10,
-     12,
-     65
-    ]
-   ]
-  ],
-  "oak / nothing": [
-   [
-    [
-     10,
-     15,
-     65
-    ],
-    [
-     10,
-     0,
-     66
-    ],
-    [
-     10,
-     1,
-     66
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     66
-    ],
-    [
-     10,
-     3,
-     66
-    ],
-    [
-     10,
-     4,
-     66
-    ]
-   ]
-  ],
-  "ebony / striking": [
-   [
-    [
-     10,
-     7,
-     66
-    ],
-    [
-     10,
-     8,
-     66
-    ],
-    [
-     10,
-     9,
-     66
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     66
-    ],
-    [
-     10,
-     11,
-     66
-    ],
-    [
-     10,
-     12,
-     66
-    ]
-   ]
-  ],
-  "marble / make invisible": [
-   [
-    [
-     10,
-     15,
-     66
-    ],
-    [
-     10,
-     0,
-     67
-    ],
-    [
-     10,
-     1,
-     67
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     67
-    ],
-    [
-     10,
-     3,
-     67
-    ],
-    [
-     10,
-     4,
-     67
-    ]
-   ]
-  ],
-  "tin / slow monster": [
-   [
-    [
-     10,
-     7,
-     67
-    ],
-    [
-     10,
-     8,
-     67
-    ],
-    [
-     10,
-     9,
-     67
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     67
-    ],
-    [
-     10,
-     11,
-     67
-    ],
-    [
-     10,
-     12,
-     67
-    ]
-   ]
-  ],
-  "brass / speed monster": [
-   [
-    [
-     10,
-     15,
-     67
-    ],
-    [
-     10,
-     0,
-     68
-    ],
-    [
-     10,
-     1,
-     68
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     68
-    ],
-    [
-     10,
-     3,
-     68
-    ],
-    [
-     10,
-     4,
-     68
-    ]
-   ]
-  ],
-  "copper / undead turning": [
-   [
-    [
-     10,
-     7,
-     68
-    ],
-    [
-     10,
-     8,
-     68
-    ],
-    [
-     10,
-     9,
-     68
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     68
-    ],
-    [
-     10,
-     11,
-     68
-    ],
-    [
-     10,
-     12,
-     68
-    ]
-   ]
-  ],
-  "silver / polymorph#2": [
-   [
-    [
-     10,
-     15,
-     68
-    ],
-    [
-     10,
-     0,
-     69
-    ],
-    [
-     10,
-     1,
-     69
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     69
-    ],
-    [
-     10,
-     3,
-     69
-    ],
-    [
-     10,
-     4,
-     69
-    ]
-   ]
-  ],
-  "platinum / cancellation": [
-   [
-    [
-     10,
-     7,
-     69
-    ],
-    [
-     10,
-     8,
-     69
-    ],
-    [
-     10,
-     9,
-     69
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     69
-    ],
-    [
-     10,
-     11,
-     69
-    ],
-    [
-     10,
-     12,
-     69
-    ]
-   ]
-  ],
-  "iridium / teleportation": [
-   [
-    [
-     10,
-     15,
-     69
-    ],
-    [
-     10,
-     0,
-     70
-    ],
-    [
-     10,
-     1,
-     70
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     70
-    ],
-    [
-     10,
-     3,
-     70
-    ],
-    [
-     10,
-     4,
-     70
-    ]
-   ]
-  ],
-  "zinc / opening": [
-   [
-    [
-     10,
-     7,
-     70
-    ],
-    [
-     10,
-     8,
-     70
-    ],
-    [
-     10,
-     9,
-     70
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     70
-    ],
-    [
-     10,
-     11,
-     70
-    ],
-    [
-     10,
-     12,
-     70
-    ]
-   ]
-  ],
-  "aluminum / locking": [
-   [
-    [
-     10,
-     15,
-     70
-    ],
-    [
-     10,
-     0,
-     71
-    ],
-    [
-     10,
-     1,
-     71
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     71
-    ],
-    [
-     10,
-     3,
-     71
-    ],
-    [
-     10,
-     4,
-     71
-    ]
-   ]
-  ],
-  "uranium / probing": [
-   [
-    [
-     10,
-     7,
-     71
-    ],
-    [
-     10,
-     8,
-     71
-    ],
-    [
-     10,
-     9,
-     71
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     71
-    ],
-    [
-     10,
-     11,
-     71
-    ],
-    [
-     10,
-     12,
-     71
-    ]
-   ]
-  ],
-  "iron / digging": [
-   [
-    [
-     10,
-     15,
-     71
-    ],
-    [
-     10,
-     0,
-     72
-    ],
-    [
-     10,
-     1,
-     72
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     72
-    ],
-    [
-     10,
-     3,
-     72
-    ],
-    [
-     10,
-     4,
-     72
-    ]
-   ]
-  ],
-  "steel / magic missile": [
-   [
-    [
-     10,
-     7,
-     72
-    ],
-    [
-     10,
-     8,
-     72
-    ],
-    [
-     10,
-     9,
-     72
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     72
-    ],
-    [
-     10,
-     11,
-     72
-    ],
-    [
-     10,
-     12,
-     72
-    ]
-   ]
-  ],
-  "hexagonal / fire": [
-   [
-    [
-     10,
-     15,
-     72
-    ],
-    [
-     10,
-     0,
-     73
-    ],
-    [
-     10,
-     1,
-     73
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     73
-    ],
-    [
-     10,
-     3,
-     73
-    ],
-    [
-     10,
-     4,
-     73
-    ]
-   ]
-  ],
-  "short / cold": [
-   [
-    [
-     10,
-     7,
-     73
-    ],
-    [
-     10,
-     8,
-     73
-    ],
-    [
-     10,
-     9,
-     73
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     73
-    ],
-    [
-     10,
-     11,
-     73
-    ],
-    [
-     10,
-     12,
-     73
-    ]
-   ]
-  ],
-  "runed / sleep": [
-   [
-    [
-     10,
-     15,
-     73
-    ],
-    [
-     10,
-     0,
-     74
-    ],
-    [
-     10,
-     1,
-     74
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     74
-    ],
-    [
-     10,
-     3,
-     74
-    ],
-    [
-     10,
-     4,
-     74
-    ]
-   ]
-  ],
-  "long / death": [
-   [
-    [
-     10,
-     7,
-     74
-    ],
-    [
-     10,
-     8,
-     74
-    ],
-    [
-     10,
-     9,
-     74
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     74
-    ],
-    [
-     10,
-     11,
-     74
-    ],
-    [
-     10,
-     12,
-     74
-    ]
-   ]
-  ],
-  "curved / lightning": [
-   [
-    [
-     10,
-     15,
-     74
-    ],
-    [
-     10,
-     0,
-     75
-    ],
-    [
-     10,
-     1,
-     75
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     75
-    ],
-    [
-     10,
-     3,
-     75
-    ],
-    [
-     10,
-     4,
-     75
-    ]
-   ]
-  ],
-  "forked": [
-   [
-    [
-     10,
-     7,
-     75
-    ],
-    [
-     10,
-     8,
-     75
-    ],
-    [
-     10,
-     9,
-     75
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     75
-    ],
-    [
-     10,
-     11,
-     75
-    ],
-    [
-     10,
-     12,
-     75
-    ]
-   ]
-  ],
-  "spiked": [
-   [
-    [
-     10,
-     15,
-     75
-    ],
-    [
-     10,
-     0,
-     76
-    ],
-    [
-     10,
-     1,
-     76
-    ]
-   ],
-   [
-    [
-     10,
-     2,
-     76
-    ],
-    [
-     10,
-     3,
-     76
-    ],
-    [
-     10,
-     4,
-     76
-    ]
-   ]
-  ],
-  "jeweled": [
-   [
-    [
-     10,
-     7,
-     76
-    ],
-    [
-     10,
-     8,
-     76
-    ],
-    [
-     10,
-     9,
-     76
-    ]
-   ],
-   [
-    [
-     10,
-     10,
-     76
-    ],
-    [
-     10,
-     11,
-     76
-    ],
-    [
-     10,
-     12,
-     76
-    ]
-   ]
-  ],
-  "white / dilithium crystal": [
-   [
-    [
-     14,
-     10,
-     4
-    ],
-    [
-     14,
-     10,
-     4
-    ],
-    [
-     14,
-     11,
-     4
-    ]
-   ],
-   [
-    [
-     14,
-     12,
-     4
-    ],
-    [
-     14,
-     12,
-     4
-    ],
-    [
-     14,
-     13,
-     4
-    ]
-   ]
-  ],
-  "white / diamond": [
-   [
-    [
-     14,
-     10,
-     4
-    ],
-    [
-     14,
-     10,
-     4
-    ],
-    [
-     14,
-     11,
-     4
-    ]
-   ],
-   [
-    [
-     14,
-     12,
-     4
-    ],
-    [
-     14,
-     12,
-     4
-    ],
-    [
-     14,
-     13,
-     4
-    ]
-   ]
-  ],
-  "red / ruby": [
-   [
-    [
-     14,
-     0,
-     5
-    ],
-    [
-     14,
-     1,
-     5
-    ],
-    [
-     14,
-     2,
-     5
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     5
-    ],
-    [
-     14,
-     4,
-     5
-    ],
-    [
-     14,
-     5,
-     5
-    ]
-   ]
-  ],
-  "orange / jacinth": [
-   [
-    [
-     14,
-     8,
-     5
-    ],
-    [
-     14,
-     9,
-     5
-    ],
-    [
-     14,
-     10,
-     5
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     5
-    ],
-    [
-     14,
-     12,
-     5
-    ],
-    [
-     14,
-     13,
-     5
-    ]
-   ]
-  ],
-  "blue / sapphire": [
-   [
-    [
-     14,
-     0,
-     6
-    ],
-    [
-     14,
-     1,
-     6
-    ],
-    [
-     14,
-     2,
-     6
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     6
-    ],
-    [
-     14,
-     4,
-     6
-    ],
-    [
-     14,
-     5,
-     6
-    ]
-   ]
-  ],
-  "black / black opal": [
-   [
-    [
-     14,
-     8,
-     6
-    ],
-    [
-     14,
-     9,
-     6
-    ],
-    [
-     14,
-     10,
-     6
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     6
-    ],
-    [
-     14,
-     12,
-     6
-    ],
-    [
-     14,
-     13,
-     6
-    ]
-   ]
-  ],
-  "green / emerald": [
-   [
-    [
-     14,
-     0,
-     7
-    ],
-    [
-     14,
-     1,
-     7
-    ],
-    [
-     14,
-     2,
-     7
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     7
-    ],
-    [
-     14,
-     4,
-     7
-    ],
-    [
-     14,
-     5,
-     7
-    ]
-   ]
-  ],
-  "green / turquoise": [
-   [
-    [
-     14,
-     0,
-     7
-    ],
-    [
-     14,
-     1,
-     7
-    ],
-    [
-     14,
-     2,
-     7
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     7
-    ],
-    [
-     14,
-     4,
-     7
-    ],
-    [
-     14,
-     5,
-     7
-    ]
-   ]
-  ],
-  "yellow / citrine": [
-   [
-    [
-     14,
-     8,
-     7
-    ],
-    [
-     14,
-     9,
-     7
-    ],
-    [
-     14,
-     10,
-     7
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     7
-    ],
-    [
-     14,
-     12,
-     7
-    ],
-    [
-     14,
-     13,
-     7
-    ]
-   ]
-  ],
-  "green / aquamarine": [
-   [
-    [
-     14,
-     0,
-     7
-    ],
-    [
-     14,
-     1,
-     7
-    ],
-    [
-     14,
-     2,
-     7
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     7
-    ],
-    [
-     14,
-     4,
-     7
-    ],
-    [
-     14,
-     5,
-     7
-    ]
-   ]
-  ],
-  "yellowish brown / amber": [
-   [
-    [
-     14,
-     0,
-     8
-    ],
-    [
-     14,
-     1,
-     8
-    ],
-    [
-     14,
-     2,
-     8
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     8
-    ],
-    [
-     14,
-     4,
-     8
-    ],
-    [
-     14,
-     5,
-     8
-    ]
-   ]
-  ],
-  "yellowish brown / topaz": [
-   [
-    [
-     14,
-     0,
-     8
-    ],
-    [
-     14,
-     1,
-     8
-    ],
-    [
-     14,
-     2,
-     8
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     8
-    ],
-    [
-     14,
-     4,
-     8
-    ],
-    [
-     14,
-     5,
-     8
-    ]
-   ]
-  ],
-  "black / jet": [
-   [
-    [
-     14,
-     8,
-     6
-    ],
-    [
-     14,
-     9,
-     6
-    ],
-    [
-     14,
-     10,
-     6
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     6
-    ],
-    [
-     14,
-     12,
-     6
-    ],
-    [
-     14,
-     13,
-     6
-    ]
-   ]
-  ],
-  "white / opal": [
-   [
-    [
-     14,
-     10,
-     4
-    ],
-    [
-     14,
-     10,
-     4
-    ],
-    [
-     14,
-     11,
-     4
-    ]
-   ],
-   [
-    [
-     14,
-     12,
-     4
-    ],
-    [
-     14,
-     12,
-     4
-    ],
-    [
-     14,
-     13,
-     4
-    ]
-   ]
-  ],
-  "yellow / chrysoberyl": [
-   [
-    [
-     14,
-     8,
-     7
-    ],
-    [
-     14,
-     9,
-     7
-    ],
-    [
-     14,
-     10,
-     7
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     7
-    ],
-    [
-     14,
-     12,
-     7
-    ],
-    [
-     14,
-     13,
-     7
-    ]
-   ]
-  ],
-  "red / garnet": [
-   [
-    [
-     14,
-     0,
-     5
-    ],
-    [
-     14,
-     1,
-     5
-    ],
-    [
-     14,
-     2,
-     5
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     5
-    ],
-    [
-     14,
-     4,
-     5
-    ],
-    [
-     14,
-     5,
-     5
-    ]
-   ]
-  ],
-  "violet / amethyst": [
-   [
-    [
-     14,
-     8,
-     8
-    ],
-    [
-     14,
-     9,
-     8
-    ],
-    [
-     14,
-     10,
-     8
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     8
-    ],
-    [
-     14,
-     12,
-     8
-    ],
-    [
-     14,
-     13,
-     8
-    ]
-   ]
-  ],
-  "red / jasper": [
-   [
-    [
-     14,
-     0,
-     5
-    ],
-    [
-     14,
-     1,
-     5
-    ],
-    [
-     14,
-     2,
-     5
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     5
-    ],
-    [
-     14,
-     4,
-     5
-    ],
-    [
-     14,
-     5,
-     5
-    ]
-   ]
-  ],
-  "violet / fluorite": [
-   [
-    [
-     14,
-     8,
-     8
-    ],
-    [
-     14,
-     9,
-     8
-    ],
-    [
-     14,
-     10,
-     8
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     8
-    ],
-    [
-     14,
-     12,
-     8
-    ],
-    [
-     14,
-     13,
-     8
-    ]
-   ]
-  ],
-  "black / obsidian": [
-   [
-    [
-     14,
-     8,
-     6
-    ],
-    [
-     14,
-     9,
-     6
-    ],
-    [
-     14,
-     10,
-     6
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     6
-    ],
-    [
-     14,
-     12,
-     6
-    ],
-    [
-     14,
-     13,
-     6
-    ]
-   ]
-  ],
-  "orange / agate": [
-   [
-    [
-     14,
-     8,
-     5
-    ],
-    [
-     14,
-     9,
-     5
-    ],
-    [
-     14,
-     10,
-     5
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     5
-    ],
-    [
-     14,
-     12,
-     5
-    ],
-    [
-     14,
-     13,
-     5
-    ]
-   ]
-  ],
-  "green / jade": [
-   [
-    [
-     14,
-     0,
-     7
-    ],
-    [
-     14,
-     1,
-     7
-    ],
-    [
-     14,
-     2,
-     7
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     7
-    ],
-    [
-     14,
-     4,
-     7
-    ],
-    [
-     14,
-     5,
-     7
-    ]
-   ]
-  ],
-  "white / worthless piece of white glass": [
-   [
-    [
-     14,
-     10,
-     4
-    ],
-    [
-     14,
-     10,
-     4
-    ],
-    [
-     14,
-     11,
-     4
-    ]
-   ],
-   [
-    [
-     14,
-     12,
-     4
-    ],
-    [
-     14,
-     12,
-     4
-    ],
-    [
-     14,
-     13,
-     4
-    ]
-   ]
-  ],
-  "blue / worthless piece of blue glass": [
-   [
-    [
-     14,
-     0,
-     6
-    ],
-    [
-     14,
-     1,
-     6
-    ],
-    [
-     14,
-     2,
-     6
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     6
-    ],
-    [
-     14,
-     4,
-     6
-    ],
-    [
-     14,
-     5,
-     6
-    ]
-   ]
-  ],
-  "red / worthless piece of red glass": [
-   [
-    [
-     14,
-     0,
-     5
-    ],
-    [
-     14,
-     1,
-     5
-    ],
-    [
-     14,
-     2,
-     5
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     5
-    ],
-    [
-     14,
-     4,
-     5
-    ],
-    [
-     14,
-     5,
-     5
-    ]
-   ]
-  ],
-  "yellowish brown / worthless piece of yellowish brown glass": [
-   [
-    [
-     14,
-     0,
-     8
-    ],
-    [
-     14,
-     1,
-     8
-    ],
-    [
-     14,
-     2,
-     8
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     8
-    ],
-    [
-     14,
-     4,
-     8
-    ],
-    [
-     14,
-     5,
-     8
-    ]
-   ]
-  ],
-  "orange / worthless piece of orange glass": [
-   [
-    [
-     14,
-     8,
-     5
-    ],
-    [
-     14,
-     9,
-     5
-    ],
-    [
-     14,
-     10,
-     5
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     5
-    ],
-    [
-     14,
-     12,
-     5
-    ],
-    [
-     14,
-     13,
-     5
-    ]
-   ]
-  ],
-  "yellow / worthless piece of yellow glass": [
-   [
-    [
-     14,
-     8,
-     7
-    ],
-    [
-     14,
-     9,
-     7
-    ],
-    [
-     14,
-     10,
-     7
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     7
-    ],
-    [
-     14,
-     12,
-     7
-    ],
-    [
-     14,
-     13,
-     7
-    ]
-   ]
-  ],
-  "black / worthless piece of black glass": [
-   [
-    [
-     14,
-     8,
-     6
-    ],
-    [
-     14,
-     9,
-     6
-    ],
-    [
-     14,
-     10,
-     6
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     6
-    ],
-    [
-     14,
-     12,
-     6
-    ],
-    [
-     14,
-     13,
-     6
-    ]
-   ]
-  ],
-  "green / worthless piece of green glass": [
-   [
-    [
-     14,
-     0,
-     7
-    ],
-    [
-     14,
-     1,
-     7
-    ],
-    [
-     14,
-     2,
-     7
-    ]
-   ],
-   [
-    [
-     14,
-     3,
-     7
-    ],
-    [
-     14,
-     4,
-     7
-    ],
-    [
-     14,
-     5,
-     7
-    ]
-   ]
-  ],
-  "violet / worthless piece of violet glass": [
-   [
-    [
-     14,
-     8,
-     8
-    ],
-    [
-     14,
-     9,
-     8
-    ],
-    [
-     14,
-     10,
-     8
-    ]
-   ],
-   [
-    [
-     14,
-     11,
-     8
-    ],
-    [
-     14,
-     12,
-     8
-    ],
-    [
-     14,
-     13,
-     8
     ]
    ]
   ]
@@ -105871,19 +96120,19 @@
    26
   ],
   "object": [
-   15,
+   234,
    483
   ],
   "feature": [
-   27,
+   122,
    122
   ],
   "effect": [
-   0,
+   118,
    118
   ],
   "other": [
-   0,
+   3,
    3
   ]
  }

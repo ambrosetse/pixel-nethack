@@ -85,6 +85,29 @@ class Merge(unittest.TestCase):
         self.assertTrue(all(img.w == 64 and img.h == 64 for img in self.b.acts))
         self.assertTrue(all(img.w == 32 and img.h == 32 for img in self.b.cells))
 
+    def test_only_creatures_and_pending_classes_are_lanterns(self):
+        for key, _name, section, oclass in ct.dawnlike.nethack_tiles():
+            kind = ct.dawnlike.tile_class(key.split("#")[0], section)
+            if kind in ("monster", "hero") or oclass in ct.LANTERN_CLASSES:
+                continue
+            self.assertLess(self.m["tiles"][key][0], ct.OWN_SHEETS, key)
+
+    def test_pack_style_tiles_are_16_px_art_drawn_2x(self):
+        for key in self.b.drawn:
+            c = self.m["tiles"][key]
+            img = self.b.cells[c[1] + c[2] * ct.COLS]
+            for y in range(0, 32, 2):
+                for x in range(0, 32, 2):
+                    p = img.get(x, y)
+                    self.assertEqual({p, img.get(x + 1, y), img.get(x, y + 1), img.get(x + 1, y + 1)},
+                                     {p}, key)
+
+    def test_sources_add_up(self):
+        for kind, n in ct.sources(self.b).items():
+            self.assertEqual(sum(n.values()), self.m["coverage"][kind][1], kind)
+        self.assertEqual(ct.sources(self.b)["effect"]["lantern"], 0)
+        self.assertEqual(ct.sources(self.b)["feature"]["lantern"], 0)
+
     def test_the_chest_opens_on_32_px_cells(self):
         frames = self.m["actions"]["chest"]["open"]
         self.assertEqual(len(frames), 4)

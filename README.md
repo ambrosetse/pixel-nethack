@@ -138,7 +138,7 @@ Crypt draws the map from two asset packs: 2D Pixel Dungeon Asset Pack v2.0 and E
 python3 tools/tilesets/crypt/crypt_tiles.py build      # rebuild the sheets and map.json
 python3 tools/tilesets/crypt/crypt_tiles.py check      # what CI runs
 python3 tools/tilesets/crypt/crypt_tiles.py preview    # redraw the docs/images/crypt_*.png previews
-python3 tools/tilesets/crypt/crypt_tiles.py coverage   # what the packs draw, and as what
+python3 tools/tilesets/crypt/crypt_tiles.py coverage   # per kind: pack, pack style, Lantern
 ```
 
 Each pack pixel is drawn 2×2, so the 16 px art fills a 32 px tile. Skeletons (with a sword, or a
@@ -146,13 +146,18 @@ scythe on some cells) and the vampires idle, walk, attack, flinch and die throug
 Animations Set's frames, drawn 64 px and centred on their square; ghosts, priests, the Priest and
 archeologist heroes and a shopkeeper idle. Walls, floors, doors, stairs, traps (arrow, spikes,
 flamethrower), coins, chests, boxes, keys, candlesticks and four potions come from the packs, a
-chest opens when you loot it, and lit rooms get the pack's torches and banners. Everything else is Lantern's, read from Lantern's
-own sheets: rebuild Crypt after Lantern changes (`check` fails until then). More in
-[docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
+chest opens when you loot it, and lit rooms get the pack's torches and banners. The rest of the
+map (other walls, features, every trap and effect) and the objects whose class shares a shape
+(potions, scrolls, spellbooks, rings, amulets, wands, gems) are drawn new in the packs' style by
+`tools/tilesets/crypt/drawn_*.py`. Other monsters and heroes, and for now weapons, armour, food
+and tools, are Lantern's, read from Lantern's own sheets: rebuild Crypt after Lantern changes
+(`check` fails until then). More in [docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
 
 ![A Crypt room](docs/images/crypt_room_anim.png)
 
 ![Crypt creatures: idle, walk, attack, hurt and death](docs/images/crypt_creatures.png)
+
+![Crypt tiles drawn in the packs' style](docs/images/crypt_drawn.png)
 
 ## Releasing
 

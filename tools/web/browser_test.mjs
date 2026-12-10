@@ -48,7 +48,7 @@ page.on("console", (m) => {
 let navigating = false;
 page.on("pageerror", (e) => {
   if (!navigating) log.push("pageerror: " + e.message);
-  console.log("  [pageerror" + (navigating ? ", leaving the page" : "") + "] " + e.message);
+  console.log("  [pageerror" + (navigating ? ", leaving the page" : "") + "] " + (e.stack || e.message));
 });
 
 async function waitFor(pred, ms, what) {
@@ -166,36 +166,40 @@ async function play() {
   await sleep(1500);
   await screenshot("clicked");
 
-  // Another language and tileset, written into user:// from a page of the
-  // same site that runs no game (a running one would sync over it). user://
-  // is a folder of /userfs: the one the profile is in.
+  // Another language, then another tileset, each written into user:// from
+  // a page of the same site that runs no game (a running one would sync over
+  // it). user:// is a folder of /userfs: the one the profile is in.
   const profile = (await storedFiles()).find((f) => f.endsWith("/pixelnethack/profile.cfg"));
   const settings = profile.slice(0, -"pixelnethack/profile.cfg".length) + "settings.cfg";
-  navigating = true;
-  await page.goto(new URL("index.icon.png", url).href);
-  await page.evaluate(([path, text]) => new Promise((resolve, reject) => {
-    const req = indexedDB.open("/userfs");
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => {
-      const tx = req.result.transaction("FILE_DATA", "readwrite");
-      tx.objectStore("FILE_DATA").put({ timestamp: new Date(), mode: 0o100644,
-        contents: new TextEncoder().encode(text) }, path);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    };
-  }), [settings, '[language]\ncode="zh_TW"\n\n[tiles]\ntileset="dawnlike"\n']);
-  console.log("  wrote " + settings);
-  await open();
-  check((await storedFiles()).includes(settings), "the settings are where user:// is");
-  await sleep(3000);
-  await screenshot("title-zh_TW");
-  // Continue or New Game, whichever has the focus: a game either way.
-  await key("Enter", 10000);
-  await key("Escape", 1500);
-  await key("b", 1500);
-  await screenshot("game-zh_TW-dawnlike");
-  check(!log.some((l) => /tiles?\.(json|png)|tileset/i.test(l) && /ERROR|error/.test(l)),
-        "the DawnLike tileset loads without errors");
+  for (const [name, text] of [["zh_TW", '[language]\ncode="zh_TW"\n'],
+                              ["dawnlike", '[language]\ncode="en"\n\n[tiles]\ntileset="dawnlike"\n']]) {
+    navigating = true;
+    await page.goto(new URL("index.icon.png", url).href);
+    await page.evaluate(([path, text]) => new Promise((resolve, reject) => {
+      const req = indexedDB.open("/userfs");
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const tx = req.result.transaction("FILE_DATA", "readwrite");
+        tx.objectStore("FILE_DATA").put({ timestamp: new Date(), mode: 0o100644,
+          contents: new TextEncoder().encode(text) }, path);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      };
+    }), [settings, text]);
+    const before = log.length;
+    await open();
+    check((await storedFiles()).includes(settings), name + ": the settings are where user:// is");
+    await sleep(3000);
+    await screenshot("title-" + name);
+    // Continue or New Game, whichever has the focus: a game either way.
+    await key("Enter", 10000);
+    await key("Escape", 1500);
+    await key("b", 1500);
+    await key("ArrowRight", 1000);
+    await screenshot("game-" + name);
+    const errors = log.slice(before).filter((l) => /NetHackSession:|SCRIPT ERROR|pageerror|Aborted\(/.test(l));
+    check(errors.length === 0, name + ": a game starts and plays" + (errors.length ? ": " + errors[0] : ""));
+  }
 }
 
 try {

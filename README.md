@@ -86,6 +86,18 @@ settings stay in the browser's storage (IndexedDB) for that site, with two limit
     landscape size works.
   - **Fullscreen button:** on.
   - **Mobile friendly:** on, orientation *Landscape*. Phones then open it full screen.
+- **Automatic upload:** the Release workflow pushes each release's web zip to itch.io
+  (`ambrosetse/pixel-nethack`, channel `web`, the tag as its version) with butler, once every
+  build and browser test has passed. One-time setup:
+  1. In the GitHub repository, create the environment `ITCHIO` and give it the secret `API_KEY`
+     (an itch.io API key, from *Settings › API keys* on itch.io).
+  2. On the itch.io project page, set the kind to **HTML** and turn on
+     **SharedArrayBuffer support** under *Embed options*, with the other options above.
+  3. After the first push, edit the project and tick **This file will be played in the
+     browser** on the `web` upload. Later pushes keep it.
+
+  Without the secret the job only checks the zip and prints the command it would run. Pull
+  requests always do just that.
 
 Each release also includes the full source (`…-source.tar.gz`, NetHack included). The Windows,
 Linux, macOS and iOS Xcode archives carry `LICENSE` and `THIRD-PARTY-NOTICES.txt`; the app shows
@@ -163,8 +175,9 @@ their unidentified appearance only. More in [docs/GAME_UI.md](docs/GAME_UI.md#ti
 ## Releasing
 
 Push a tag `vX.Y.Z` on `main`: the Release workflow builds every platform and publishes a
-GitHub Release with one package per platform and the source archive. Running the workflow
-by hand is a dry run that uploads the same files as an artifact instead.
+GitHub Release with one package per platform and the source archive, and pushes the web
+build to itch.io (see above). Running the workflow by hand, optionally for another ref, makes
+the same files as an artifact instead of a GitHub Release, and still pushes to itch.io.
 
 ## Testing
 

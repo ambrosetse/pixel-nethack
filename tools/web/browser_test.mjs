@@ -43,9 +43,12 @@ page.on("console", (m) => {
   log.push(m.text());
   console.log("  [page] " + m.text());
 });
+// Firefox reports the requests it cuts off while leaving a page as errors
+// of that page: those are logged, not counted.
+let navigating = false;
 page.on("pageerror", (e) => {
-  log.push("pageerror: " + e.message);
-  console.log("  [pageerror] " + e.message);
+  if (!navigating) log.push("pageerror: " + e.message);
+  console.log("  [pageerror" + (navigating ? ", leaving the page" : "") + "] " + e.message);
 });
 
 async function waitFor(pred, ms, what) {
@@ -60,7 +63,9 @@ async function waitFor(pred, ms, what) {
 
 // Godot's page shell hides #status once the engine is running.
 async function open() {
+  navigating = true;
   await page.goto(url, { waitUntil: "load" });
+  navigating = false;
   check(await page.evaluate(() => self.crossOriginIsolated), "the page is cross-origin isolated");
   await waitFor(async () => log.some((l) => l.includes("features required to run Godot")) || page.evaluate(() => {
     const s = document.getElementById("status");
@@ -138,6 +143,7 @@ async function play() {
   await waitFor(async () => (await storedFiles()).some((f) => f.includes("/nethack/save/")),
                 15000, "the save file reaches IndexedDB");
 
+  navigating = true;
   await page.reload({ waitUntil: "load" });
   await open();
   await sleep(3000);
@@ -162,6 +168,7 @@ async function play() {
 
   // Another language and tileset, written into user:// from a page of the
   // same site that runs no game (a running one would sync over it).
+  navigating = true;
   await page.goto(new URL("index.icon.png", url).href);
   await page.evaluate((text) => new Promise((resolve, reject) => {
     const req = indexedDB.open("/userfs");

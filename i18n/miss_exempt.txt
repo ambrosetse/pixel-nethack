@@ -27,7 +27,7 @@
 ^\| (?:tester|wizard) \|$
 # Build-dependent details in the version information
 ^Unix NetHack Version .*$
-^(?:I32LP64|of hangup signal|logging support|file, news file|matching via|strong PRNG|clipping, shell|windowport with|run-time, save|basic NetHack features).*$
+^(?:I32LP64|of hangup signal|live logging support|logging support|log file, news file|file, news file|matching via|strong PRNG|clipping, shell|clipping, traditional|highlighting, suspend|windowport with|run-time, save|stack trace on error|files accepted from|basic NetHack features).*$
 ^"shim" \(NetHack Library Windowing Shim\)\.$
 ^"nosound"\.$
 ^Lua [0-9.]+ Copyright .*$

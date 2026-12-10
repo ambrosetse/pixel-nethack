@@ -142,9 +142,8 @@ func _make_row(slot: String) -> Button:
 	text.name = "Text"
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	text.clip_text = true
 	hb.add_child(text)
+	DialogStyle.wrap_row(row, text)
 	_list.add_child(row)
 	return row
 
@@ -166,6 +165,7 @@ func refresh() -> void:
 			icon.texture = tileset.tile_texture(int(item.get("tile", -1))) if tileset != null else null
 			text.text = GameText.t(str(item.get("text", "")))
 			text.modulate = Color.WHITE
+		DialogStyle.fit_row.call_deferred(row, text)
 	if _selected != "":
 		show_slot(_selected)
 	_look = paperdoll.look(tileset, hero_tile) if paperdoll != null and hero_tile >= 0 else null

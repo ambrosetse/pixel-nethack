@@ -230,18 +230,23 @@ func _check_font() -> void:
 	for code in Language.CODES:
 		text.append(FileAccess.get_file_as_string("res://locale/%s.po" % code))
 	text.append(FileAccess.get_file_as_string(CoreText.TABLE_PATH))
+	# Latin-1 punctuation, dashes, arrows and the rest draw from the default
+	# font or, failing that, from the CJK font.
+	var latin: Font = ThemeDB.fallback_font
+	while latin is FontVariation and (latin as FontVariation).base_font != null:
+		latin = (latin as FontVariation).base_font
 	var missing := {}
 	var checked := {}
 	for t in text:
 		for i in t.length():
 			var c := t.unicode_at(i)
-			if c < 0x2E80 or checked.has(c):
+			if c <= 0x7E or c == 0xA0 or checked.has(c):
 				continue
 			checked[c] = true
-			if not font.has_char(c):
+			if not font.has_char(c) and not latin.has_char(c):
 				missing[c] = true
-	_check(missing.is_empty(), "the font has all %d CJK characters the catalogues use (missing: %s)"
-			% [checked.size(), "".join(missing.keys().map(func(c): return char(c)))])
+	_check(missing.is_empty(), "the fonts have all %d non-ASCII characters the catalogues use (missing: %s)"
+			% [checked.size(), "".join(missing.keys().map(func(c): return "U+%04X" % c))])
 
 
 # --- 6. a game in Japanese, then English ------------------------------------------------

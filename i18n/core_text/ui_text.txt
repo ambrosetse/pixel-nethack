@@ -53,6 +53,7 @@ Info on a character in the game display.|說明遊戲畫面上的字元。|说�
 Info on what a given key does.|說明某個按鍵的作用。|说明某个按键的作用。|특정 키의 기능에 대한 정보.|キーの働きの説明。
 List of game options.|遊戲選項一覽。|游戏选项一览。|게임 옵션 목록.|ゲームオプションの一覧。
 Longer explanation of game options.|遊戲選項的詳細說明。|游戏选项的详细说明。|게임 옵션에 대한 자세한 설명.|ゲームオプションの詳しい説明。
+Using the {1} or {2} command to set options.|使用 {1} 或 {2} 指令設定選項。|使用 {1} 或 {2} 命令设置选项。|{1} 또는 {2} 명령으로 옵션을 설정하는 방법.|{1} か {2} コマンドでオプションを設定する方法。
 Using the {1} command to set options.|使用 {1} 指令設定選項。|使用 {1} 命令设置选项。|{1} 명령으로 옵션을 설정하는 방법.|{1} コマンドでオプションを設定する方法。
 Full list of keyboard commands.|全部鍵盤指令一覽。|全部键盘命令一览。|전체 키보드 명령어 목록.|キーボードコマンドの全一覧。
 List of extended commands.|擴充指令一覽。|扩展命令一览。|확장 명령어 목록.|拡張コマンドの一覧。
@@ -112,6 +113,7 @@ Gems/Stones|寶石／石頭|宝石/石头|보석/돌|宝石／石
 Boulders/Statues|巨石／雕像|巨石/雕像|바위/조각상|大岩／彫像
 Chains|鎖鏈|锁链|사슬|鎖
 Venoms|毒液|毒液|독액|毒液
+{1} - {2:t} ({3:d} in total).|{1} - {2}（共 {3}）。|{1} - {2}（共 {3}）。|{1} - {2} (총 {3}).|{1} - {2}（合計 {3}）。
 {1} - {2:t}.|{1} - {2}。|{1} - {2}。|{1} - {2}.|{1} - {2}。
 
 # --- status line: "<name> the <rank>" for every role's rank titles ------
@@ -675,8 +677,8 @@ You didn't encounter any bones levels.|你沒有遇到任何遺骨關卡。|你�
 You haven't encountered any bones levels.|你還沒有遇到任何遺骨關卡。|你还没有遇到任何遗骨关卡。|아직 유골 층을 하나도 만나지 않았다.|骨ファイルの階にはまだ出会っていない。
 Total elapsed playing time is none.|總遊玩時間：無。|总游玩时间：无。|총 플레이 시간: 없음.|総プレイ時間：なし。
 Total elapsed playing time was none.|總遊玩時間：無。|总游玩时间：无。|총 플레이 시간: 없음.|総プレイ時間：なし。
-Total elapsed playing time is {1}.|總遊玩時間：{1}。|总游玩时间：{1}。|총 플레이 시간: {1}.|総プレイ時間：{1}。
-Total elapsed playing time was {1}.|總遊玩時間：{1}。|总游玩时间：{1}。|총 플레이 시간: {1}.|総プレイ時間：{1}。
+Total elapsed playing time is {1:t}.|總遊玩時間：{1}。|总游玩时间：{1}。|총 플레이 시간: {1}.|総プレイ時間：{1}。
+Total elapsed playing time was {1:t}.|總遊玩時間：{1}。|总游玩时间：{1}。|총 플레이 시간: {1}.|総プレイ時間：{1}。
 Character rerolling was not enabled.|未啟用角色重擲。|未启用角色重掷。|캐릭터 다시 굴리기가 켜져 있지 않았다.|キャラクターの振り直しは有効ではなかった。
 Character rerolling is not enabled.|未啟用角色重擲。|未启用角色重掷。|캐릭터 다시 굴리기가 켜져 있지 않다.|キャラクターの振り直しは有効ではない。
 You went without food.|你從未進食。|你从未进食。|음식을 먹지 않고 지냈다.|食べ物なしで過ごした。
@@ -842,3 +844,27 @@ palm tree|棕櫚樹|棕榈树|야자수|ヤシの木
 hula dancer|草裙舞者|草裙舞者|훌라 댄서|フラダンサー
 sailboat|帆船|帆船|돛단배|帆船
 ukulele|烏克麗麗|尤克里里|우쿨렐레|ウクレレ
+
+# Elapsed time in ^X (insight.c), and skill levels in #enhance (weapon.c)
+{1:t} and {2:d} seconds|{1} {2} 秒|{1} {2} 秒|{1} {2}초|{1}{2}秒
+{1:t} and {2:d} second|{1} {2} 秒|{1} {2} 秒|{1} {2}초|{1}{2}秒
+{1:t} and {2:d} minutes|{1} {2} 分鐘|{1} {2} 分钟|{1} {2}분|{1}{2}分
+{1:t} and {2:d} minute|{1} {2} 分鐘|{1} {2} 分钟|{1} {2}분|{1}{2}分
+{1:t} and {2:d} hours|{1} {2} 小時|{1} {2} 小时|{1} {2}시간|{1}{2}時間
+{1:t} and {2:d} hour|{1} {2} 小時|{1} {2} 小时|{1} {2}시간|{1}{2}時間
+{1:d} days, {2:t}|{1} 天 {2}|{1} 天 {2}|{1}일 {2}|{1}日{2}
+{1:d} day, {2:t}|{1} 天 {2}|{1} 天 {2}|{1}일 {2}|{1}日{2}
+{1:d} hours, {2:t}|{1} 小時 {2}|{1} 小时 {2}|{1}시간 {2}|{1}時間{2}
+{1:d} hour, {2:t}|{1} 小時 {2}|{1} 小时 {2}|{1}시간 {2}|{1}時間{2}
+{1:d} second|{1} 秒|{1} 秒|{1}초|{1}秒
+{1:d} seconds|{1} 秒|{1} 秒|{1}초|{1}秒
+{1:d} minute|{1} 分鐘|{1} 分钟|{1}분|{1}分
+{1:d} minutes|{1} 分鐘|{1} 分钟|{1}분|{1}分
+{1:d} hour|{1} 小時|{1} 小时|{1}시간|{1}時間
+{1:d} hours|{1} 小時|{1} 小时|{1}시간|{1}時間
+{1:d} day|{1} 天|{1} 天|{1}일|{1}日
+{1:d} days|{1} 天|{1} 天|{1}일|{1}日
+Unskilled|未熟練|未熟练|미숙련|未熟練
+Basic|基本|基本|기본|基本
+Skilled|熟練|熟练|숙련|熟練
+Expert|專家|专家|전문가|熟達

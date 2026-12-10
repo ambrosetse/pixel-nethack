@@ -8,7 +8,7 @@ Downloads NotoSansCJKsc-Regular.otf and its licence from the noto-cjk release
 tag below, checks both against pinned SHA-256 sums, and writes
 godot/assets/fonts/NotoSansCJK-Regular-subset.otf with every character of
 godot/locale/*.po, godot/locale/core_text.json, i18n/dat and
-godot/scripts/i18n/language.gd, plus CJK punctuation, full-width forms and
+the string literals of godot/scripts, plus CJK punctuation, full-width forms and
 kana. One "SC" font carries Han, Hangul and kana, so it renders zh_TW, zh_CN,
 ko and ja (Han characters in their Simplified Chinese shapes). Run it after
 the catalogues gain characters; --check only reports which characters the
@@ -23,6 +23,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 import urllib.request
 
@@ -38,6 +39,7 @@ OUT = os.path.join(OUT_DIR, "NotoSansCJK-Regular-subset.otf")
 # Always kept: CJK symbols and punctuation, hiragana, katakana, half- and
 # full-width forms, so a new translation's punctuation never shows as boxes.
 RANGES = [(0x3000, 0x30FF), (0xFF00, 0xFFEF)]
+LITERAL_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
 def fetch(path, sha256):
@@ -62,6 +64,12 @@ def used_characters():
         if path.endswith(".json"):
             text = "\n".join("\n".join(row) for row in json.loads(text)["rows"])
         texts.append(text)
+    # String literals of the scripts: what they show without a catalogue.
+    for path in sorted(glob.glob(os.path.join(ROOT, "godot", "scripts", "**", "*.gd"), recursive=True)):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                code = line if not line.lstrip().startswith("#") else ""
+                texts.extend(LITERAL_RE.findall(code))
     chars = {ord(c) for c in "".join(texts) if ord(c) > 0x7E}
     for lo, hi in RANGES:
         chars.update(range(lo, hi + 1))

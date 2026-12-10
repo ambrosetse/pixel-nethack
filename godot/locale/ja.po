@@ -124,6 +124,9 @@ msgstr "Lantern"
 msgid "Original pixel art for Pixel Nethack"
 msgstr "Pixel Nethack のオリジナルピクセルアート"
 
+msgid "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0"
+msgstr "Dungeon Crawl Stone Soup のタイル（crawl/tiles）、CC0 1.0"
+
 msgid "Close"
 msgstr "閉じる"
 
@@ -176,7 +179,7 @@ msgid "Extended command"
 msgstr "拡張コマンド"
 
 msgid "pray, loot, offer…"
-msgstr "pray、loot、offer…"
+msgstr "例：pray（祈る）、loot（あさる）、offer（捧げる）…"
 
 msgid "Menu"
 msgstr "メニュー"
@@ -479,7 +482,7 @@ msgid "Travel"
 msgstr "目的地へ"
 
 msgid "Travel again"
-msgstr "もう一度目的地へ"
+msgstr "再び目的地へ"
 
 msgid "Up"
 msgstr "上る"
@@ -899,7 +902,7 @@ msgid "name a monster, specific object, or type of object"
 msgstr "怪物、特定の物体、物体の種類に名前を付ける"
 
 msgid "same as call; name a monster or object or object type"
-msgstr "call と同じ。怪物、物体、物体の種類に名前を付ける"
+msgstr "名付けコマンド（#call）と同じ。怪物、物体、物体の種類に名前を付ける"
 
 msgid "show all equipment in use"
 msgstr "使用中の装備をすべて表示"
@@ -1013,7 +1016,7 @@ msgid "save the game configuration"
 msgstr "ゲーム設定を保存"
 
 msgid "toggle the 'autopickup' option on/off"
-msgstr "「autopickup」オプションの切り替え"
+msgstr "自動拾い（autopickup）オプションの切り替え"
 
 msgid "redraw screen"
 msgstr "画面を再描画"

@@ -172,11 +172,7 @@ bool file_exists(const std::string &path) {
 } // namespace
 
 std::string CoreLibrary::default_path() {
-#if defined(__EMSCRIPTEN__)
-    // The web export preloads every GDExtension library, dependencies
-    // included, at the root of the in-memory file system.
-    return std::string("/") + PN_CORE_LIB_NAME;
-#elif defined(__ANDROID__)
+#if defined(__ANDROID__)
     // Android loads the app's libraries from its package, often straight out
     // of the APK; the bare name finds the core in the app's library path.
     return PN_CORE_LIB_NAME;
@@ -226,7 +222,22 @@ std::string g_preload_error = "the NetHack core was not loaded with the extensio
 } // namespace
 
 bool CoreLibrary::preload() {
-    std::string path = default_path();
+    std::string path;
+    std::string tried;
+    for (const std::string &candidate : {std::string(PN_CORE_LIB_NAME), module_dir() + PN_CORE_LIB_NAME,
+                                         std::string("/") + PN_CORE_LIB_NAME}) {
+        tried += (tried.empty() ? "" : ", ") + candidate;
+        if (access(candidate.c_str(), F_OK) == 0) {
+            path = candidate;
+            break;
+        }
+    }
+    if (path.empty()) {
+        char cwd[512] = "?";
+        getcwd(cwd, sizeof cwd);
+        g_preload_error = "cannot find the NetHack core (tried " + tried + " from " + cwd + ")";
+        return false;
+    }
     void *h = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
     if (!h) {
         g_preload_error = "cannot load " + path + ": " + last_error();
@@ -256,7 +267,7 @@ bool CoreLibrary::load(std::string &error) {
     handle_ = g_resident;
     run_ = reinterpret_cast<pnh_run_fn>(dlsym(handle_, PNH_RUN_SYMBOL));
     if (!run_) {
-        error = std::string(PNH_RUN_SYMBOL) + " not found in " + default_path();
+        error = std::string(PNH_RUN_SYMBOL) + " not found in the NetHack core";
         handle_ = nullptr;
         return false;
     }

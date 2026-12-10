@@ -23,12 +23,20 @@ in any frame reaches below the ground line.
 """
 
 from anim import Anim
-from kit import FOOT, Mat, render, stand
+from kit import FOOT, LEGEND, Mat, render, stand
 from shapes import line
 
 HX, HY = 11, 3            # the head grid's top left, standing
+BUCKLE = 2                # the belt buckle's step on the metal ramp
+CHIN_SHADOW = -2          # the neck under the chin
+TOE, SOLE = 2, -1         # a boot's lit toe and its sole
+CAPE_FOLD = 3             # pixels between the cape's fold lines
 
 # --- faces and hair (10 x 10, at HX, HY) ---------------------------------------
+
+# Face letters beyond kit.LEGEND: the mouth, two steps under the skin.
+FACE = dict(LEGEND)
+FACE["#"] = ("skin", -2)
 
 MALE_HEAD = [
     "..hhhhhh..",
@@ -37,9 +45,9 @@ MALE_HEAD = [
     "hhshhssshh",
     "hssjssjssh",
     "ss*esse*ss",
-    "sssessesss",
-    ".sssSzsss.",
-    ".ssszzsss.",
+    "sSsessessz",
+    ".SssSzssz.",
+    ".sss##ssz.",
     "..ssssss..",
 ]
 
@@ -50,9 +58,9 @@ FEMALE_HEAD = [
     "hhhhhssshh",
     "hssjssjssh",
     "hs*esse*sh",
-    "hssessessh",
-    "hsssSzsssh",
-    "hsssdzsssh",
+    "hSsessessh",
+    "hSssSzszsh",
+    "hsss#dsszh",
     "hhssssssh.",
 ]
 
@@ -93,13 +101,13 @@ HAIR = {
     "braids": ([
         "hh........hh",
         "hh........hh",
-        "jh........hj",
-        "hj........jh",
-        "jh........hj",
-        "hj........jh",
-        "jh........hj",
+        "jH........Hj",
+        "Hj........jH",
+        "jH........Hj",
+        "Hj........jH",
+        "jH........Hj",
         "jj........jj",
-        "aa........aa",
+        "AA........Aa",
     ], -1, 4, False),
     "bun": ([
         "...hhhh...",
@@ -128,11 +136,11 @@ BEARDS = {
         "..........",
         "h........h",
         "hhh.kk.hhh",
-        ".hhhhhhhh.",
-        ".hhhhhhhh.",
-        "..hhhhhh..",
-        "..hhhhhj..",
-        "...hhhj...",
+        ".Hhjhhjhh.",
+        ".hHhjhHjh.",
+        "..Hhjhhj..",
+        "..hHjhHj..",
+        "...Hhjj...",
         "...jhj....",
         "....j.....",
     ], 0, 5),
@@ -156,24 +164,24 @@ HATS = {
         ".cccccccccccc.",
     ], -2, -3),
     "winged helm": ([
-        "*..............*",
-        "oO...........Oo.",
-        ".oO..mmmmmm..Oo.",
-        "..oOmmmmmmmmOo..",
-        "...ommmmmmmmmo..",
-        "...mmmmmmmmmmn..",
+        "O..............O",
+        "lO...........Ol.",
+        ".lO..MMmmmm..Ol.",
+        "..lOMmmmmmmmOl..",
+        "...lMmmmmmmmml..",
+        "...mMMMmmmmmmn..",
         "...nnaaaaaaann..",
         "...m........m...",
         "...m........m...",
     ], -3, -3),
     "great helm": ([
-        ".....dD....",
+        ".....DD....",
         "....dDDd...",
-        "....xdd....",
-        "..mmmmmmm..",
-        ".mmmmmmmmm.",
-        "mmmmmmmmmmm",
-        "mmmmmmmmmmm",
+        "...dDDdxx..",
+        "..mmMMmmm..",
+        ".mmmMmmmmn.",
+        "mMmmMmmmmmn",
+        "mMMMMMMMmmn",
         "mkkkkkkkkmm",
         "mmmmmkmmmmm",
         "mmmmmkmmmmm",
@@ -340,11 +348,11 @@ SASH = [
     "dd......",
 ]
 CHAIN = [
-    "m.m.m.m.m.",
-    ".m.m.m.m.m",
-    "m.m.m.m.m.",
-    ".m.m.m.m.m",
-    "m.m.m.m.m.",
+    "M.M.M.M.M.",
+    ".n.n.n.n.n",
+    "M.M.M.M.M.",
+    ".n.n.n.n.n",
+    "M.M.M.M.M.",
 ]
 SODE = [
     "dddd",
@@ -664,6 +672,9 @@ def _body(look, p):
     # belt
     for x in range(12 + lean, 20 + lean):
         m.set(x, belt_y, ("accent", 0))
+    if "metal" in look.get("mats", {}) and not look.get("doll"):
+        for x in (15 + lean, 16 + lean):
+            m.set(x, belt_y, ("metal", BUCKLE))
     # robe or skirt over the legs
     if robe:
         _robe(m, look, p, belt_y)
@@ -673,7 +684,7 @@ def _body(look, p):
             for x in range(11 - (i > 1) + lean, 21 + (i > 1) + lean):
                 m.set(x, y, (slot, 0))
     neck = [(x, top_y - 1) for x in range(14 + lean, 18 + lean)]
-    m.fill(neck, "skin")
+    m.fill(neck, "skin", CHIN_SHADOW)
     # overlays on the body
     for item in look.get("over", ()):
         _over(m, look, item[0], p)
@@ -681,6 +692,8 @@ def _body(look, p):
     _arms(m, look, p, arms_slot, hands)
     # head
     _head(m, look, p, hy)
+    if look.get("cape"):
+        _cape_folds(m, top_y, p)
     # right hand's weapon (and its hand on top)
     _held(m, look, p)
     for y in range(FOOT + 1, m.h):
@@ -723,7 +736,9 @@ def _legs(m, look, p, belt_y):
         out = -1 if x0 < 16 else 0
         for y in (FOOT - 1 - lift, FOOT - lift):
             for x in range(x0 + out, x0 + out + 4):
-                m.set(x, y, ("feet", 0))
+                m.set(x, y, ("feet", 0 if y < FOOT - lift else SOLE))
+        toe = x0 + out if x0 < 16 else x0 + out + 3
+        m.set(toe, FOOT - 1 - lift, ("feet", TOE))
     if look.get("shorts"):
         for y in range(belt_y + 1, belt_y + 4):
             for x in range(11, 21):
@@ -747,10 +762,46 @@ def _robe(m, look, p, belt_y):
         kind = p["legs"]
         for x in range(11, 15):
             if kind != "step left":
-                m.set(x, FOOT, ("feet", 0))
+                m.set(x, FOOT, ("feet", TOE if x == 11 else 0))
         for x in range(17, 21):
             if kind != "step right":
-                m.set(x, FOOT, ("feet", 0))
+                m.set(x, FOOT, ("feet", TOE if x == 20 else 0))
+        _robe_folds(m, belt_y, bottom, sway)
+
+
+def _robe_folds(m, belt_y, bottom, sway):
+    """Two folds falling from the belt and spreading to the hem, each a
+    shaded crease with a lit ridge on its light side."""
+    for i, y in enumerate(range(belt_y + 2, bottom + 1)):
+        shift = sway if y > bottom - 2 else 0
+        for x in (14 - i // 2 + shift, 17 + i // 2 + shift):
+            if m.get(x, y) and m.get(x, y)[0] == "bottom":
+                m.set(x, y, ("bottom", -1))
+            if m.get(x - 1, y) and m.get(x - 1, y)[0] == "bottom":
+                m.set(x - 1, y, ("bottom", 1))
+
+
+def _cape_folds(m, top_y, p):
+    """Fold lines down the cape where it shows beside the body."""
+    for y in range(top_y + 3, FOOT):
+        for x in range(m.w):
+            c = m.get(x, y)
+            if c and c[0] == "cloth" and (x - 16 - p["lean"]) % CAPE_FOLD == 0:
+                m.set(x, y, ("cloth", -1))
+                if m.get(x - 1, y) and m.get(x - 1, y)[0] == "cloth":
+                    m.set(x - 1, y, ("cloth", 1))
+
+
+def _shade_under(m, cells, ring=False):
+    """The shadow a brim or hood casts on the face: the skin just below
+    `cells` (and beside them too when `ring`) a step darker."""
+    near = ((0, 1),) + (((-1, 0), (1, 0)) if ring else ())
+    for x, y in sorted(cells):
+        for dx, dy in near:
+            q = (x + dx, y + dy)
+            c = m.get(*q)
+            if q not in cells and c and c[0] == "skin" and c[1] > -1:
+                m.set(q[0], q[1], ("skin", -1))
 
 
 def _arm_points(sx, sy, hx, hy):
@@ -823,7 +874,7 @@ def _head(m, look, p, hy):
     if hair == "bald":
         rows = [r.replace("h", "s").replace("j", "s") for r in rows]
         rows[0] = "..ssssss.."
-    m.paint(rows, hx, hy)
+    m.paint(rows, hx, hy, legend=FACE)
     if hair in HAIR and HAIR[hair] and not HAIR[hair][3]:
         g, ox, oy, _ = HAIR[hair]
         m.paint(g, hx + ox, hy + oy)
@@ -851,6 +902,8 @@ def _head(m, look, p, hy):
         if hat == "great helm" and p["face"] != "open":
             g = [r.replace("k", "m") if i == 7 else r for i, r in enumerate(g)]
         m.paint(g, hx + ox, hy + oy)
+        cells = {(hx + ox + gx, hy + oy + gy) for gy, r in enumerate(g) for gx, ch in enumerate(r) if ch not in ". "}
+        _shade_under(m, cells, ring=hat == "hood")
 
 
 def _over(m, look, item, p):
@@ -876,6 +929,9 @@ def _over(m, look, item, p):
     elif item == "holy":
         m.paint(HOLY_SYMBOL, 15 + lean, top_y + 2)
     elif item == "quiver":
+        for i in range(7):
+            m.set(19 - i + lean, top_y + i, ("accent", 0))
+        m.set(15 + lean, top_y + 4, ("metal", BUCKLE))
         m.paint(QUIVER, 20 + lean, top_y - 4)
     elif item == "belts":
         for i in range(6):

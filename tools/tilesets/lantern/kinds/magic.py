@@ -26,7 +26,7 @@ Nothing here sees what the object really is, so two objects NetHack shows
 alike can only be drawn alike, and an unidentified one gives nothing away.
 """
 
-from items import bright_spot, bubbles, glint, hold_for, lay, pair, stacked
+from items import bright_spot, bubbles, glint, hold_for, lay, pair, polished, stacked
 from kit import LEGEND, Mat
 from palette import c, span
 from shapes import disc, ellipse, polygon, rect
@@ -1011,7 +1011,7 @@ def wand_laid(word, pose=0):
         m = m.flipped()
     elif pose == 2:
         m = _levelled(m)
-    return lay(m, mats)
+    return lay(polished(m, mats, every=True), mats)
 
 
 def _levelled(m):

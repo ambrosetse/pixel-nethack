@@ -143,11 +143,11 @@ def grown(s):
     return out
 
 
-def place(s, cx=16, ground=GROUND, dx=0, lit=True, grow=True):
+def place(s, cx=16, ground=GROUND, dx=0, lit=True, grow=True, edges=False):
     """`s` on a TILE x TILE tile, centred on column `cx`, its lowest pixel
     on `ground`, grown toward the item box (grown(); not with `grow`
     False), lifted to the kit's standard (lift()) and outlined. `dx`
-    nudges it sideways."""
+    nudges it sideways; `edges` draws a long thing's edges (lift())."""
     if grow:
         s = grown(s)
     x0, y0, x1, y1 = bounds(s)
@@ -155,7 +155,7 @@ def place(s, cx=16, ground=GROUND, dx=0, lit=True, grow=True):
     ox = cx - (x0 + x1) // 2 + dx
     oy = ground - (y1 - 1)
     out.paste(s, ox, oy)
-    return outline(lift(out), lit=lit)
+    return outline(lift(out, edges=edges), lit=lit)
 
 
 # --- the kit's standard for objects drawn in the first ramps ------------------------
@@ -173,6 +173,9 @@ GLOSSY = ("steel", "brass")
 # Ramps a lifted object shows a grain in: short dark streaks inside it.
 GRAINED = ("umber", "leather")
 OBJECT_DEPTH = 3        # how far in from its outline an object keeps rounding
+GRAIN_DASH = 4          # a weapon's lit wood edge is broken into grain every this many pixels
+STAR_AT = 3             # a weapon's glint sits a third of the way down its lit metal edge
+STAR_FROM = 6           # lit edges shorter than this take no glint
 
 
 def _sheen(x, y):
@@ -183,7 +186,7 @@ def _grain(x, y):
     return zlib.crc32(b"%d,%d" % (x // 2, y)) % 7 == 0
 
 
-def lift(s, rim=True):
+def lift(s, rim=True, edges=False):
     """An object drawn flat in the first ramps, lit the kit's way
     (kit.py): moved to the kit's longer ramps and lit as a rounded solid
     (volume.py) over its own drawn shading, at half strength -- a tone up
@@ -191,8 +194,13 @@ def lift(s, rim=True):
     its highlight a tone further, a sheen streak and a brighter rim
     light; leather and wood a grain. The rim light is a thin light line
     on the right edge of the upper part. Pixels already a glint (white)
-    or a void (ink) are left. The outline is place()'s."""
-    out = s.recoloured(KIT_OF)
+    or a void (ink) are left. With `edges` (a weapon), its iron is moved
+    from the stone greys to steel, as the kit's weapons are drawn, and
+    polished metal is
+    a step up along its edge facing the light and a step down along the
+    far one with a glint on the lit edge, and wood is lit and shaded the
+    same way, its lit edge broken into grain. The outline is place()'s."""
+    out = s.recoloured(dict(KIT_OF, stone="steel") if edges else KIT_OF)
     pts = out.opaque()
     if not pts:
         return out
@@ -200,6 +208,7 @@ def lift(s, rim=True):
     top, bottom = min(ys), max(ys)
     rim_to = top + int((bottom - top + 1) * RIM)
     form = volume.steps(pts, OBJECT_DEPTH, flat=1.3)
+    lit = []
     for x, y in pts:
         v = out.get(x, y)
         if v in (INK, WHITE):
@@ -207,6 +216,8 @@ def lift(s, rim=True):
         inside = all(q in pts for q in ((x, y - 1), (x - 1, y), (x + 1, y), (x, y + 1)))
         name = ramp_of(v)[0]
         glossy = name in GLOSSY
+        bright = glossy
+        wood = edges and name in GRAINED
         k = form[(x, y)]
         d = max(-1, min(1, k)) + (1 if glossy and k == 2 else 0)
         if rim and y < rim_to and (x + 1, y) not in pts and (x, y - 1) in pts and (x - 1, y) in pts:
@@ -215,8 +226,17 @@ def lift(s, rim=True):
             d = 1
         elif inside and d == 0 and name in GRAINED and _grain(x, y):
             d = -1
+        elif (edges and bright or wood) and ((x, y - 1) not in pts or (x - 1, y) not in pts):
+            d = -1 if wood and x % GRAIN_DASH == 0 else max(d, 1)
+            if bright:
+                lit.append((y, -x))
+        elif (edges and bright or wood) and ((x + 1, y) not in pts or (x, y + 1) not in pts):
+            d = min(d, -1)
         if d:
             out.set(x, y, shift(v, d))
+    if len(lit) >= STAR_FROM:
+        y, nx = sorted(lit)[len(lit) // STAR_AT]
+        out.set(-nx, y, WHITE)
     return out
 
 

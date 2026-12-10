@@ -249,6 +249,17 @@ class Rules(unittest.TestCase):
         text, coverage = lantern.render(tiles, {"t.png": where}, {"t.png": vwhere})
         self.assertIn('"shadows": true', text)
         self.assertIn('"floor of a room": [[0, 1, 0], [0, 2, 0]]', text)
+        late = {lantern.identity("variant", "floor of a room", 0)}
+        w, h, px, where, vwhere = lantern.layout(sheets["t"], extras["t"], late)
+        self.assertEqual(where["floor of a room"], [(0, 0)])
+        self.assertEqual(vwhere["floor of a room"], [(2, 0), (1, 0)], "a late picture goes after the rest")
+
+    def test_late_cells_listed(self):
+        late = lantern.read_late()
+        self.assertTrue(late)
+        roles = {"frame", "action", "variant", "vframe", "vaction"}
+        for name in late:
+            self.assertIn(name.split("\t")[0], roles, name)
 
     def test_palette_rule(self):
         good = [palette.rgba(c("stone", 2)), 0]

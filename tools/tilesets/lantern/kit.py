@@ -64,7 +64,7 @@ Mat transforms keep the light right: compose and pose in material space
 """
 
 import volume
-from palette import INK, WHITE, c
+from palette import INK, WHITE, c, span
 from sprite import TILE, Sprite, hashi, outline
 
 FOOT = 29       # the cell's ground line: the row feet stand on
@@ -192,7 +192,9 @@ class Mat:
 FIGURE_DEPTH = 5       # how far in from its outline a figure keeps rounding
 PART_DEPTH = 3         # the same for each material: an arm, a hat, a belt
 FIGURE_WEIGHT = 0.55   # the figure's share of the light; the rest is the part's
-FACETED = ("gem", "crown")   # cut flat faces, shaded by hand: not rounded
+FACETED = ("gem", "crown")
+PALE = 2           # a material this near its ramp's top is lit one step at most,
+                   # so its light side keeps a tone between it and the outline   # cut flat faces, shaded by hand: not rounded
 
 
 def form(m):
@@ -387,7 +389,10 @@ def render(m, mats, rim=True, lines=True, surface=True):
             if slot == "eye":
                 s.set(x, y, c(ramp, base + step))
                 continue
-            level = base + auto[(x, y)] + step + more.get((x, y), 0)
+            lift = auto[(x, y)]
+            if base >= span(ramp) - PALE:
+                lift = min(lift, 1)
+            level = base + lift + step + more.get((x, y), 0)
             if (rim and y < rim_to and m.get(x + 1, y) is None and m.get(x, y - 1) is not None
                     and m.get(x - 1, y) is not None):
                 level = max(level, base + (2 if _kind(slot, ramp) == "glossy" else 1))

@@ -23,6 +23,8 @@ const CHOICES := {
 			"res://tilesets/dcss/map.json"],
 	"lantern": ["Lantern", "Original pixel art for Pixel Nethack",
 			"res://tilesets/lantern/map.json"],
+	"crypt": ["Crypt", "2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence",
+			"res://tilesets/crypt/map.json"],
 	"nethack_hd": ["NetHack HD", "NetHack's own tiles, scaled 3x with Scale3x", "nethack:3"],
 	"nethack": ["NetHack", "NetHack's own tiles", "nethack:1"],
 }

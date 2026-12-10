@@ -34,6 +34,11 @@ CC0
 Dungeon Crawl Stone Soup
 Dungeon Crawl
 crawl/tiles
+Crypt
+2D Pixel Dungeon Asset Pack v2.0
+Enemy Animations Set
+Pixel_Poem
+pixel-poem.itch.io
 # Abbreviations the status line and keyboard keep, and Japanese's own OK
 OK
 HP

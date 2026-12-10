@@ -70,6 +70,9 @@ msgstr "기본 타일인 Lantern은 Pixel Nethack의 자체 스크립트로 그�
 msgid "The DawnLike tiles are by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); their licence follows too."
 msgstr "DawnLike 타일은 DragonDePlatino와 DawnBringer가 만들었으며(CC BY 4.0, opengameart.org), 그 라이선스도 뒤에 있습니다."
 
+msgid "The Crypt tiles: 2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence. Where the packs have no picture they use Lantern's."
+msgstr "Crypt 타일: 2D Pixel Dungeon Asset Pack v2.0 및 Enemy Animations Set, 제작 Pixel_Poem(pixel-poem.itch.io), 에셋 라이선스에 따라 사용. 팩에 없는 그림은 Lantern 타일을 씁니다."
+
 msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 msgstr "Dungeon Crawl 타일은 Dungeon Crawl Stone Soup(github.com/crawl/tiles)에서 가져왔으며, CC0 1.0에 따라 퍼블릭 도메인으로 공개되었습니다."
 
@@ -123,6 +126,12 @@ msgstr "Lantern"
 
 msgid "Original pixel art for Pixel Nethack"
 msgstr "Pixel Nethack 오리지널 픽셀 아트"
+
+msgid "Crypt"
+msgstr "Crypt"
+
+msgid "2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence"
+msgstr "2D Pixel Dungeon Asset Pack v2.0 및 Enemy Animations Set, 제작 Pixel_Poem(pixel-poem.itch.io), 에셋 라이선스에 따라 사용"
 
 msgid "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0"
 msgstr "Dungeon Crawl Stone Soup 타일(crawl/tiles), CC0 1.0"

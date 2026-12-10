@@ -16,6 +16,7 @@ an .apk is a zip with the project's files under assets/.
 import glob
 import json
 import os
+import posixpath
 import struct
 import sys
 import zipfile
@@ -37,8 +38,8 @@ def tileset_files():
         folder = os.path.relpath(os.path.dirname(path), GODOT).replace(os.sep, "/")
         out.append(folder + "/map.json")
         with open(path, encoding="utf-8") as f:
-            out += [folder + "/" + s for s in json.load(f)["sheets"]]
-    return out
+            out += [posixpath.normpath(folder + "/" + s) for s in json.load(f)["sheets"]]
+    return list(dict.fromkeys(out))
 
 
 def pck_files(path):

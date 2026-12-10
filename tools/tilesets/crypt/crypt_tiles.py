@@ -48,6 +48,7 @@ import dawnlike  # noqa: E402  (NetHack's tile list)
 import drawn_terrain  # noqa: E402  (what the packs lack, in their style)
 import drawn_effects  # noqa: E402
 import drawn_objects  # noqa: E402
+from pack_style import delta_e  # noqa: E402
 from crypt_creatures import creatures  # noqa: E402  (pack-style monsters and heroes)
 from crypt_creatures import preview as creature_preview  # noqa: E402
 
@@ -714,22 +715,30 @@ def problems():
     return out
 
 
+# Two pictures are told apart when at least TOLD_APART_PIXELS of their pack
+# pixels differ by TOLD_APART_DELTA_E or more (CIE 1976 colour difference in
+# L*a*b*, where about 2 is just noticeable), or are there in one and not
+# the other.
+TOLD_APART_DELTA_E = 15
+TOLD_APART_PIXELS = 6
+
+
 def told_apart(a, c):
-    """Whether two pictures can be told apart at a glance: their colours
-    differ by a clear margin on average, or enough of their pixels differ
-    strongly (a mark, a seal, a shape)."""
-    def dist(p, q):
-        if (p & 255) != (q & 255):
-            return 255
-        return min(255, sum(abs(((p >> s) & 255) - ((q >> s) & 255)) for s in (24, 16, 8)))
-    total = covered = strong = 0
+    """Whether two pictures can be told apart at a glance: enough of their
+    pixels differ visibly in colour, or in shape (see TOLD_APART_DELTA_E)."""
+    seen = {}
+    differ = 0
     for p, q in zip(a.px, c.px):
-        if p & 255 or q & 255:
-            d = dist(p, q)
-            covered += 1
-            total += d
-            strong += d > 90
-    return total / max(covered, 1) >= 12 or strong // (SCALE * SCALE) >= 6
+        if not (p & 255 or q & 255):
+            continue
+        if (p & 255) != (q & 255):
+            differ += 1
+            continue
+        if p != q:
+            if (p, q) not in seen:
+                seen[(p, q)] = delta_e(p, q) >= TOLD_APART_DELTA_E
+            differ += seen[(p, q)]
+    return differ // (SCALE * SCALE) >= TOLD_APART_PIXELS
 
 
 def appearance(key):

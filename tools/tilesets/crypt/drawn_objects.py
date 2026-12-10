@@ -7,7 +7,7 @@ every appearance NetHack tells apart can be told apart here too
 
 import zlib
 
-from pack_style import PAL, grid, outlined, pack, ramp_of
+from pack_style import PAL, grid, outlined, ramp_of, delta_e
 
 # Appearance colours: three tones, dark to light.
 def _r(letters):
@@ -42,7 +42,7 @@ COLOURS = {
     "clay": _r("WBo"), "coral": [0xB0564AFF, 0xE0806AFF, 0xF6B49AFF], "black onyx": [0x1E1616FF, 0x362030FF, 0x6E6A78FF],
     "moonstone": [0x8A9AB8FF, 0xC0CCE0FF, 0xF0F4FFFF], "tiger eye": _r("ngG"), "agate": _r("Bor"),
     "topaz": _r("gGY"), "sapphire": [0x2A4FA0FF, 0x4A7BDAFF, 0x9AB8F0FF], "diamond": _r("SHY"),
-    "pearl": [0xB8A890FF, 0xE8DCC8FF, 0xFFF8ECFF], "ivory": _r("CQY"), "twisted": _r("sSH"),
+    "pearl": [0xB8A890FF, 0xE8DCC8FF, 0xFFF8ECFF], "ivory": _r("CQY"), "twisted": [0x5A6A5AFF, 0x8AA08AFF, 0xC0D8C0FF],
     "wire": [0x6A665CFF, 0x96928AFF, 0xC8C4B8FF], "engagement": _r("gGY"), "shiny": _r("SHY"),
 }
 
@@ -50,20 +50,30 @@ COLOURS = {
 # Spellbook covers whose names would otherwise share a colour with another
 # book's: each its own, so every appearance can be told apart.
 BOOK_COVERS = {
-    "parchment": [0xA89878FF, 0xD8CCA8FF, 0xF4ECD0FF], "plain": [0x7E7064FF, 0xA89888FF, 0xCCC0B0FF],
-    "vellum": [0xC0B496FF, 0xEAE2CCFF, 0xFFFCEEFF], "turquoise": [0x2E8A78FF, 0x4CC0A8FF, 0x9AE8D6FF],
+    "parchment": [0xB8A060FF, 0xE6D088FF, 0xFFF0C0FF], "plain": [0x3A5A6AFF, 0x5A8AA0FF, 0x9AC0D0FF],
+    "vellum": [0xC0A098FF, 0xEAD0C8FF, 0xFFF0ECFF], "turquoise": [0x2E8A78FF, 0x4CC0A8FF, 0x9AE8D6FF],
     "violet": [0x6A3A9AFF, 0xA070D8FF, 0xD0B0F4FF], "silver": [0x9AA4B0FF, 0xD0D8E0FF, 0xFFFFFFFF],
     "dull": [0x5E5A60FF, 0x86828AFF, 0xA8A4ACFF], "gold": [0xA87A20FF, 0xE0B040FF, 0xFFE070FF],
     "paperback": [0xB45E34FF, 0xE48A5AFF, 0xF8C098FF],
-    "leathery": [0x6A3A24FF, 0x94583AFF, 0xBC8860FF], "dog eared": [0x9A7A5AFF, 0xC8A882FF, 0xEAD2B4FF],
-    "cloth": [0x2E5A4AFF, 0x467E68FF, 0x7AAA92FF], "dusty": [0x7A7060FF, 0xA09684FF, 0xC8BEAAFF],
+    "leathery": [0x4A2018FF, 0x703428FF, 0x985040FF], "dog eared": [0xA0703AFF, 0xD09A5AFF, 0xF0C890FF],
+    "stained": [0x5A4030FF, 0x8A6448FF, 0xB89470FF],
+    "cloth": [0x2E5A4AFF, 0x467E68FF, 0x7AAA92FF], "dusty": [0x8A6A6AFF, 0xB49494FF, 0xDCC0C0FF],
     "thick": [0x4A2A3AFF, 0x6E4256FF, 0x9A6A7EFF],
 }
 
 # Potions whose liquid is named for a look, not a colour.
 POTION_LIQUIDS = {
     "bubbly": [0x7A9A2AFF, 0xB0D040FF, 0xE0F088FF], "cloudy": [0x8890A0FF, 0xB8C0CCFF, 0xE0E6EEFF],
+    "golden": [0x9A5A10FF, 0xD08A20FF, 0xF8C060FF], "effervescent": [0x3A9070FF, 0x6AD0A8FF, 0xB8F4DCFF],
+    "fizzy": [0x6A5AA0FF, 0x9A88D0FF, 0xD4CCF0FF], "swirly": [0x8A3A2AFF, 0xC86A4AFF, 0xF0A890FF],
+    "smoky": [0x4A4A5AFF, 0x76768AFF, 0xA8A8BCFF], "white": [0xD8D8D8FF, 0xF2F2F2FF, 0xFFFFFFFF],
+    "clear": [0x7AA0C0FF, 0xA7D1E6FF, 0xCAE6F5FF],
 }
+
+
+# Wands whose materials differ by less than this (CIE 1976 delta E) are
+# told apart by their bands instead.
+BAND_DELTA_E = 25
 
 
 def colour(name):
@@ -221,12 +231,25 @@ def draw(b, pk, img_cls, keys_by_class):
                 img.px[y * 16 + x] = PAL["Q"]
         put(key, outlined(img), "%s spellbook" % look)
 
-    # Wands: a rod lying slantwise, its material's colour, its shape's tip.
+    # Wands: a rod lying slantwise, its material's colour, its shape's tip,
+    # and a band: its colour and place chosen so that no two wands whose
+    # materials look close share one.
+    wand_colours = {}
     for key in keys_by_class.get("wand", []):
         look = key.split(" / ")[0]
-        c = colour(look if look in COLOURS else ["oak", "steel", "brass", "ebony", "copper"][seeded(look, 5)])
+        wand_colours[key] = colour(look if look in COLOURS else
+                                   ["oak", "steel", "brass", "ebony", "copper"][seeded(look, 5)])
+    bands, chosen = [(c, at) for at in (0, 1) for c in "rGlEUH"], {}
+    for key, c in wand_colours.items():
+        taken = {chosen[k] for k in chosen if delta_e(wand_colours[k][1], c[1]) < BAND_DELTA_E}
+        chosen[key] = next(b for b in bands if b not in taken)
+    for key in keys_by_class.get("wand", []):
+        look = key.split(" / ")[0]
+        c = wand_colours[key]
         img = img_cls(16, 16)
         length = {"short": 6, "long": 12}.get(look, 9)
+        band, at = chosen[key]
+        band_ts = (1, 2, 3) if at == 0 else (length - 4, length - 3, length - 2)
         for t in range(length):
             x, y = 3 + t, 12 - t
             if look == "curved":
@@ -237,6 +260,8 @@ def draw(b, pk, img_cls, keys_by_class):
                 img.px[y * 16 + x] = PAL["G"]
             if look == "hexagonal" and t % 3 == 0:
                 img.px[(y + 1) * 16 + x] = c[2]
+            if t in band_ts:
+                img.px[y * 16 + x] = img.px[(y + 1) * 16 + x] = PAL[band]
         tx, ty = 3 + length - 1, 12 - length + 1
         tip = {"forked": [(1, -1), (1, 1), (2, -2), (2, 2)], "spiked": [(1, -1), (0, -1), (1, 0), (2, -2)],
                "jeweled": [(1, -1), (0, -1), (1, 0)]}.get(look, [(1, -1)])

@@ -278,8 +278,9 @@ def detail(m, mats, auto):
               line with a lit edge on its left, the light's side;
       strand  hair: every other column a tone darker under the crown;
       grain   wood and leather: short dark streaks along the run;
-      fur     a creature's body: short darker tufts on its shaded part,
-              the odd lit tip on its lit part;
+      fur     a creature's body: its lit top edge broken into bright
+              tips, short darker tufts on its shaded part, the odd lit
+              tip on its lit part;
     and on every lit slot a soft core shadow: where the form light turns
     from lit to shaded along a row, every other row steps early, a
     two-pixel dither instead of a hard line. Placement counts from the
@@ -317,10 +318,12 @@ def detail(m, mats, auto):
             step = -1
         elif kind == "grain" and inside and hashi(u // 2, v, 211) % 7 == 0:
             step = -1
+        elif kind == "fur" and not same(x, y - 1, slot) and d >= 1 and u % 3 != 2:
+            step = 1                # the lit top edge, broken like hair or scales
         elif kind == "fur" and inside:
-            if d <= 0 and hashi(u // 2, v, 223) % 6 == 0:
+            if d <= 0 and hashi(u // 2, v, 223) % 4 == 0:
                 step = -1           # a tuft, two pixels long
-            elif d >= 1 and hashi(u, v, 227) % 11 == 0:
+            elif d >= 1 and hashi(u, v, 227) % 9 == 0:
                 step = 1            # a lit scale or hair tip
         if (not step and d == 0 and y % 2 == 0 and same(x + 1, y, slot)
                 and auto.get((x + 1, y), 0) < 0 and kind != "glossy"):

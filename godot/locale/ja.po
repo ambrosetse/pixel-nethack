@@ -124,6 +124,9 @@ msgstr "Lantern"
 msgid "Original pixel art for Pixel Nethack"
 msgstr "Pixel Nethack のオリジナルピクセルアート"
 
+msgid "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0"
+msgstr "Dungeon Crawl Stone Soup のタイル（crawl/tiles）、CC0 1.0"
+
 msgid "Close"
 msgstr "閉じる"
 
@@ -479,7 +482,7 @@ msgid "Travel"
 msgstr "目的地へ"
 
 msgid "Travel again"
-msgstr "もう一度移動"
+msgstr "再び目的地へ"
 
 msgid "Up"
 msgstr "上る"

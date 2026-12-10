@@ -1,36 +1,29 @@
-# Words that stay in Latin letters in a translated interface on purpose.
+# What stays in Latin letters in a translated interface on purpose.
 # tools/check_translations.py fails an interface translation
-# (tools/locale_table.txt) with any other word of three or more Latin
-# letters, and godot/tests/i18n/locale_play_check.gd fails text on screen
-# with one.  One word per line; matched case-sensitively, also with "'s".
+# (tools/locale_table.txt) that keeps any other word of three or more Latin
+# letters, or that is the English unchanged when the whole of it is not
+# listed here; godot/tests/i18n/locale_play_check.gd fails text on screen
+# with such a word. One name or phrase per line, matched case-sensitively as
+# whole words (also with "'s"). A phrase allows its words only together, so
+# list a name whole rather than word by word.
 
-# The game, the app and the people and projects its credits name
-Pixel
-Nethack
+# The game, the app, and the people and projects its credits name
+Pixel Nethack
 NetHack
-DevTeam
-General
-Public
-License
+NetHack DevTeam
+Godot Engine
 Godot
-Engine
-godot
-cpp
+godot-cpp
 Lua
 MIT
-Noto
-Sans
-CJK
-SIL
-Open
-Font
+Noto Sans CJK
+SIL Open Font License
+GNU General Public License
+NetHack General Public License
 Cinzel
-Natanael
-Gama
+Natanael Gama
 ambrosetse
-game
-nethack
-client
+ambrosetse/game-nethack-client
 # Tilesets and their authors
 Lantern
 DawnLike
@@ -38,18 +31,11 @@ DragonDePlatino
 DawnBringer
 Scale3x
 CC0
-Dungeon
-Crawl
-Stone
-Soup
-# Addresses
-github
-com
-crawl
-tiles
-opengameart
-org
-# Abbreviations the status line and keyboard keep
+Dungeon Crawl Stone Soup
+Dungeon Crawl
+crawl/tiles
+# Abbreviations the status line and keyboard keep, and Japanese's own OK
+OK
 HP
 Pw
 AC
@@ -67,10 +53,6 @@ optionsfull
 pray
 loot
 offer
-# What the player types into NetHack's own prompts
-help
-none
-nothing
 # Keys the command panel names: the movement keys
 hjklyubn
 # The engraving every guide names

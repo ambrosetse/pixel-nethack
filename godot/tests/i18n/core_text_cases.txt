@@ -91,7 +91,7 @@ real	zh_TW	What type of scroll do you want to write?	你要寫哪一種卷軸？
 real	ko	You hear 3 tumblers click and 2 gears turn.	자물쇠 핀 3개가 딸깍하고 톱니바퀴 2개가 도는 소리가 들린다.
 real	zh_TW	The scrolls turn to dust as you pick them up.	你撿起卷軸時，它們化為塵土。
 real	ja	KAABLAMM!!!  You triggered a land mine!	ドカーン！！！ 地雷を踏んだ！
-real	ko	A board beneath you squeaks a C note.	발밑의 판자가 C음으로 삐걱거렸다.
+real	ko	A board beneath you squeaks a C note loudly.	발밑의 판자가 C음으로 요란하게 삐걱거렸다.
 real	zh_CN	You hear a loud crash as one boulder hits another!	你听到一声巨响，一块巨石撞上了另一块！
 real	zh_TW	"Aloha."	「阿囉哈。」
 real	ja	You reached the 12th place on the top 100 list.	上位 100 位の一覧で 12 位になった。
@@ -140,3 +140,9 @@ real	zh_TW	The kitten yowls!	小貓慘叫了一聲！
 real	ko	The dagger slips as you throw it!	던지는 순간 단검이 미끄러졌다!
 real	ja	An altar, a fountain.	祭壇、泉。
 real	zh_CN	scroll (TEMOV)	卷轴（TEMOV）
+real	ja	An altar to Odin.	オーディンの祭壇が1つ。
+real	zh_TW	A temple and an altar to Tyr, some trees.	供奉提爾的一處神殿和一處祭壇、幾棵樹。
+real	ko	You are caught in a bear trap.	곰덫에 걸려 있다.
+real	ja	The ruby potion evaporates.	ルビー色の薬は蒸発した。
+real	zh_TW	A board beneath you squeaks an E flat loudly.	你腳下的木板大聲發出降 E 音的吱嘎聲。
+real	ja	You already found a monster.  Use 'm' prefix to force another search.	もう怪物を見つけている。'm' プレフィックスで強制的にもう一度の捜索。

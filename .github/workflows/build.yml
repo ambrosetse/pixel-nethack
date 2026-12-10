@@ -187,6 +187,11 @@ jobs:
             if { [ "$t" = game/map_animator_test ] || [ "$t" = game/under_rider_test ]; } && grep -m5 'ERROR:' test.log; then
               exit 1
             fi
+            # Bytes of a character cut apart reach the screen as U+FFFD, and
+            # Godot logs the bad UTF-8 as it decodes it.
+            if [ "$t" = i18n/locale_play_check ] && grep -m5 'Unicode parsing error' test.log; then
+              exit 1
+            fi
             echo "::endgroup::"
           done
 

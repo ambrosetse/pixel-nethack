@@ -259,9 +259,10 @@ Pixel Nethack runs NetHack unmodified and uses the catalogue like this:
 - **Interface strings** are not in this catalogue: they are
   `tools/locale_table.txt`, built into `godot/locale/*.po` by
   `tools/build_locale.py`. `check_translations.py` fails a translation in
-  that table that keeps an English word: every word of three or more Latin
-  letters must be one `latin_allowed.txt` lists (names, licences,
-  abbreviations, and what the player types).
+  that table that is the English unchanged, or that keeps an English word of
+  three or more Latin letters, unless `latin_allowed.txt` lists it: names
+  and phrases (a licence, a project, an abbreviation, what the player
+  types), each allowed whole rather than word by word.
 - **Choice suffixes.** The bracket after a prompt or a menu line is
   translated too: " or " in a list of keys (`[abc 或 ?*]`), and a value
   that has a row of its own (`dagger [Basic]`, `[(2 currently set)]`).
@@ -271,15 +272,18 @@ Pixel Nethack runs NetHack unmodified and uses the catalogue like this:
   panel, the game menu, the hunger help, the Equipment view, and NetHack's
   own menus, text windows and prompts for what a starting Valkyrie can do. It
   fails on text on screen that is still English (by `latin_allowed.txt` and
-  `miss_exempt.txt`), a character no font of its control can draw, and a
-  label cut short. CI runs it with the other headless tests. English in the
-  message log is reported but does not fail, because what the game says on
-  the way differs from run to run.
+  `miss_exempt.txt`), a character no font of its control can draw, a
+  label cut short, and a broken character (U+FFFD). Its player's name is
+  longer than NetHack's 32-byte name buffer, so a name cut inside a
+  character would show. CI runs it with the other headless tests. Its game has a
+  fixed seed (`NETHACK_SEED`, read by `engine/src/nh_sys.c`), so the tour
+  meets the same level and events every run.
 
   ```sh
-  godot --headless --path godot -s res://tests/i18n/locale_play_check.gd -- [lang...] [--explore N]
+  godot --headless --path godot -s res://tests/i18n/locale_play_check.gd -- [lang...] [--explore N [--role R]]
   ```
 
   `--explore N` then runs, searches, picks up and takes the stairs for N
-  moves and reports, without failing, the game text it meets; the miss log of
+  moves (in a new game as role R, with a random seed, when given) and
+  reports, without failing, the game text it meets; the miss log of
   each language is in `user://locale_play_check/<lang>.misses.txt`.

@@ -72,7 +72,6 @@ static var _body: Font
 static var _art := {}
 
 
-## The chosen style: the saved one, or Painted.
 ## Let `label`, the text of a list row, wrap, and keep `row` tall enough for
 ## every line: a long item name, or a translated one with no spaces to cut
 ## at, is shown whole instead of cut short with an ellipsis.
@@ -92,6 +91,7 @@ static func fit_row(row: Control, label: Label) -> void:
 	row.custom_minimum_size.y = maxf(ROW_HEIGHT, want)
 
 
+## The chosen style: the saved one, or Painted.
 static func style_id() -> String:
 	if _style == "":
 		var cfg := ConfigFile.new()

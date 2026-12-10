@@ -95,28 +95,37 @@ ALLOWED_LATIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 
 
 def allowed_latin(path=ALLOWED_LATIN):
+    """The names and phrases allowed to stay in Latin letters."""
     with open(path, encoding="utf-8") as f:
         return {l.strip() for l in f if l.strip() and not l.startswith("#")}
 
 
+def _without_allowed(text, allowed):
+    for phrase in sorted(allowed, key=len, reverse=True):
+        text = re.sub(r"(?<![A-Za-z0-9_])%s(?:'s)?(?![A-Za-z0-9_])" % re.escape(phrase), " ", text)
+    return text
+
+
 def latin_words(text, allowed):
     """The English words left in a translation: words of three or more Latin
-    letters that are not in `allowed` (also with "'s")."""
+    letters outside the allowed names and phrases."""
     out = []
-    for w in LATIN_WORD_RE.findall(NOT_WORDS_RE.sub(" ", text)):
-        if len(w) < 3 or w in allowed or (w.endswith("'s") and w[:-2] in allowed):
-            continue
-        if re.fullmatch(r"[IVXLC]+", w):
+    for w in LATIN_WORD_RE.findall(_without_allowed(NOT_WORDS_RE.sub(" ", text), allowed)):
+        if len(w) < 3 or re.fullmatch(r"[IVXLC]+", w):
             continue
         out.append(w)
     return out
 
 
 def english_left(rows, allowed):
-    """Problems for interface translations that still hold English."""
+    """Problems for interface translations that still hold English: a word of
+    it, or the English unchanged (which catches "OK" and "No")."""
     problems = []
     for english, translations in rows:
         for lang, text in zip(LANGS[1:], translations):
+            if text.strip() == english.strip() and _without_allowed(english, allowed).strip(" .,:;!?<>()-+/"):
+                problems.append("%s: the translation of %r is the English unchanged" % (lang, english))
+                continue
             words = latin_words(text, allowed)
             if words:
                 problems.append("%s: English left in the translation of %r: %s"

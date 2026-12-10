@@ -8,17 +8,18 @@
 ##   more Latin letters that is not a name, an abbreviation or something the
 ##   player types: i18n/latin_allowed.txt and i18n/miss_exempt.txt);
 ## - a character no font of the control can draw (a tofu box);
-## - a one-line label or button cut short with an ellipsis.
+## - a one-line label or button cut short with an ellipsis;
+## - a broken character (U+FFFD), where bytes of a character were cut.
 ##
-## The message log is reported but does not fail: what the game says on the
-## way (a pet's fight, a trap) differs from run to run, and a check that fails
-## by chance would be ignored. Its English lines also go to NetHack's miss
-## log, user://locale_play_check/<lang>.misses.txt.
+## The tour's game has a fixed seed (NETHACK_SEED), so it meets the same level
+## and the same events every run. English lines also go to NetHack's miss
+## log, user://locale_play_check/<lang>.misses.txt, and the whole message log
+## to <lang>.log.txt.
 ##
 ##   godot --headless --path godot -s res://tests/i18n/locale_play_check.gd -- [lang...] [--explore N [--role R]]
 ##
 ## --explore N also runs, searches, picks up and takes the stairs for N moves
-## after the tour (in a new game as role R, when given) and reports, but does
+## after the tour (in a new game as role R with a random seed, when given) and reports, but does
 ## not fail on, the text it meets: what a random level shows differs
 ## from run to run. Every finding is printed and written to
 ## user://locale_play_check/<lang>.txt. Exits 0 when the tour found nothing.
@@ -26,7 +27,11 @@ extends SceneTree
 
 const DIR := "user://locale_play_check"
 const TIMEOUT_SEC := 90.0
-const PLAYER := "Agent"
+## Longer than NetHack's 32-byte name buffer, which cuts it inside a
+## character: the welcome and the status line must show it cut whole.
+const PLAYER := "エージェント・テストプレイヤー"
+## The tour's game seed.
+const SEED := 20261210
 ## Words that stay in Latin letters on purpose, one per line.
 const ALLOWED_PATH := "../i18n/latin_allowed.txt"
 
@@ -60,6 +65,8 @@ var findings := {}
 var explore_findings := {}
 var exempt: Array[RegEx] = []
 var allowed := {PLAYER: true}
+## One pattern for each allowed name or phrase, matched as whole words.
+var allowed_rx: Array[RegEx] = []
 var seen := {}
 var router: Node
 var game: Node
@@ -144,6 +151,9 @@ func _game() -> void:
 	CoreText._miss_log = null
 	CoreText._miss_seen = {}
 	GameText.language = lang
+	# The same level and the same events every run, so the tour cannot pass or
+	# fail by chance (engine/src/nh_sys.c).
+	OS.set_environment("NETHACK_SEED", str(SEED))
 	var ok: bool = game.start({
 		"playground": DIR.path_join("game-" + lang), "name": PLAYER, "role": "Valkyrie",
 		"race": "human", "gender": "female", "alignment": "neutral", "language": lang,
@@ -216,6 +226,7 @@ func _end_game() -> void:
 
 ## A second game, for exploring as `role`.
 func _new_game(role: String) -> bool:
+	OS.unset_environment("NETHACK_SEED")
 	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.autostart = false
 	root.add_child(game)
@@ -316,11 +327,11 @@ func _command() -> bool:
 
 
 func _read_log() -> void:
-	var was := exploring
-	exploring = true
+	var f := FileAccess.open(DIR.path_join(lang + ".log.txt"), FileAccess.WRITE)
 	for line in game.hud.message_log.lines:
 		_check_text("message log", str(line), null)
-	exploring = was
+		if f != null:
+			f.store_line(str(line))
 
 
 # --- reading what is on screen ----------------------------------------------------------
@@ -369,6 +380,8 @@ func _check_text(where: String, text: String, c: Control) -> void:
 		seen[key] = true
 		# Licences are shown as written: only their glyphs are checked.
 		var english := _english_words(s) if c == null or c.name != "LicenceText" else PackedStringArray()
+		if s.contains("\uFFFD"):
+			_found(where, "broken character (U+FFFD) in: %s" % s)
 		if not english.is_empty():
 			var mixed := _has_cjk(s)
 			_found(where, "%s: %s   [%s]" % ["half-translated" if mixed else "English", s, ", ".join(english)])
@@ -406,15 +419,25 @@ func _english_words(s: String) -> PackedStringArray:
 		for token in m.get_string(1).split(" ", false):
 			if _is_key_list(token):
 				stripped = stripped.replace(token, " ")
+	for rx in allowed_rx:
+		stripped = rx.sub(stripped, " ", true)
 	var words := RegEx.create_from_string(r"[A-Za-z][A-Za-z0-9_']*[A-Za-z0-9]")
 	for m in words.search_all(stripped):
 		var w := m.get_string()
-		if w.length() < 3 or allowed.has(w) or allowed.has(w.trim_suffix("'s")):
+		if w.length() < 3:
 			continue
 		# Roman numerals and units (II, III, IV, km)
 		if RegEx.create_from_string(r"^[IVXLC]+$").search(w) != null:
 			continue
 		out.append(w)
+	return out
+
+
+func _rx_escape(s: String) -> String:
+	var out := ""
+	for i in s.length():
+		var c := s[i]
+		out += ("\\" + c) if "\\^$.|?*+()[]{}/-".contains(c) else c
 	return out
 
 
@@ -544,6 +567,12 @@ func _load_exempt() -> void:
 	for line in words.split("\n"):
 		if not line.strip_edges().is_empty() and not line.begins_with("#"):
 			allowed[line.strip_edges()] = true
+	# Longest first, so a phrase is set aside before a name inside it.
+	var phrases: Array = allowed.keys()
+	phrases.sort_custom(func(a, b): return a.length() > b.length())
+	for phrase in phrases:
+		allowed_rx.append(RegEx.create_from_string(
+				"(?<![A-Za-z0-9_])%s(?:'s)?(?![A-Za-z0-9_])" % _rx_escape(phrase)))
 	var path := ProjectSettings.globalize_path("res://").path_join("../i18n/miss_exempt.txt")
 	var text := FileAccess.get_file_as_string(path)
 	for line in text.split("\n"):

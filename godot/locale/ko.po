@@ -124,6 +124,9 @@ msgstr "Lantern"
 msgid "Original pixel art for Pixel Nethack"
 msgstr "Pixel Nethack 오리지널 픽셀 아트"
 
+msgid "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0"
+msgstr "Dungeon Crawl Stone Soup 타일(crawl/tiles), CC0 1.0"
+
 msgid "Close"
 msgstr "닫기"
 

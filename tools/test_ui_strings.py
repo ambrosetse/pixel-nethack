@@ -88,6 +88,19 @@ class Scripts(unittest.TestCase):
         self.assertIn("zh_TW", problems[1])
         self.assertIn("Pray", problems[1])
 
+    def test_english_copied_unchanged_fails(self):
+        allowed = {"HP", "SIL Open Font License"}
+        rows = [("No", ["否", "否", "No", "いいえ"]),
+                ("HP", ["HP", "HP", "HP", "HP"]),
+                ("Open", ["打開", "打开", "열기", "Open"]),
+                ("Font: SIL Open Font License", ["字型：SIL Open Font License", "字体：SIL Open Font License",
+                                                 "글꼴: SIL Open Font License", "フォント：SIL Open Font License"])]
+        problems = check_translations.english_left(rows, allowed)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("ko: the translation of 'No' is the English unchanged", problems[0])
+        self.assertIn("ja", problems[1])
+        self.assertIn("Open", problems[1])
+
     def test_shipped_translations_keep_no_english(self):
         rows = build_locale.read_table(build_locale.DEFAULT_TABLE)
         self.assertEqual(check_translations.english_left(rows, check_translations.allowed_latin()), [])

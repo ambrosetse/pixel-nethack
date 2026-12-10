@@ -124,6 +124,9 @@ msgstr "Lantern"
 msgid "Original pixel art for Pixel Nethack"
 msgstr "Original pixel art for Pixel Nethack"
 
+msgid "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0"
+msgstr "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0"
+
 msgid "Close"
 msgstr "Close"
 

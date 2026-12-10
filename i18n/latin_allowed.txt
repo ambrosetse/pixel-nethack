@@ -1,0 +1,64 @@
+# What stays in Latin letters in a translated interface on purpose.
+# tools/check_translations.py fails an interface translation
+# (tools/locale_table.txt) that keeps any other word of three or more Latin
+# letters, or that is the English unchanged when the whole of it is not
+# listed here; godot/tests/i18n/locale_play_check.gd fails text on screen
+# with such a word. One name or phrase per line, matched case-sensitively as
+# whole words (also with "'s"). A phrase allows its words only together, so
+# list a name whole rather than word by word.
+
+# The game, the app, and the people and projects its credits name
+Pixel Nethack
+NetHack
+NetHack DevTeam
+Godot Engine
+Godot
+godot-cpp
+Lua
+MIT
+Noto Sans CJK
+SIL Open Font License
+GNU General Public License
+NetHack General Public License
+Cinzel
+Natanael Gama
+ambrosetse
+ambrosetse/game-nethack-client
+# Tilesets and their authors
+Lantern
+DawnLike
+DragonDePlatino
+DawnBringer
+Scale3x
+CC0
+Dungeon Crawl Stone Soup
+Dungeon Crawl
+crawl/tiles
+Crypt
+2D Pixel Dungeon Asset Pack v2.0
+Enemy Animations Set
+Pixel_Poem
+pixel-poem.itch.io
+# Abbreviations the status line and keyboard keep, and Japanese's own OK
+OK
+HP
+Pw
+AC
+XL
+HD
+UI
+ESC
+Esc
+# What the player types: option names and extended commands
+autopickup
+perm_invent
+sortloot
+cmdassist
+optionsfull
+pray
+loot
+offer
+# Keys the command panel names: the movement keys
+hjklyubn
+# The engraving every guide names
+Elbereth

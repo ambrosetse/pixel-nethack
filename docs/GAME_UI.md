@@ -40,7 +40,7 @@ Game (game.gd)
 
 The map draws from a tileset chosen in **Settings** (title screen, or
 **Menu › Settings** in a game), saved in `user://settings.cfg` as
-`[tiles] tileset` (`lantern`, `dawnlike_hd`, `dawnlike`, `dcss`, `nethack_hd` or `nethack`).
+`[tiles] tileset` (`lantern`, `dawnlike_hd`, `dawnlike`, `dcss`, `crypt`, `nethack_hd` or `nethack`).
 A player with no saved choice gets Lantern; a saved choice is kept, except
 `painted`, the original-art set Lantern replaced, which is read as `lantern`
 and written back as `lantern` (`Tilesets.REPLACED`).
@@ -62,6 +62,7 @@ out for each seen cell; walls and unseen cells get none.
 | DawnLike | 16 px | DawnLike |
 | Dungeon Crawl | 32 px | Dungeon Crawl Stone Soup's tiles (CC0) |
 | Lantern (default) | 32 px | Original pixel art for Pixel Nethack, made by its own scripts (CC BY-SA 4.0) |
+| Crypt | 32 px | Pixel_Poem's dungeon packs at 2x, the rest of the map and objects drawn in their style, Lantern for other creatures and the paperdoll |
 | NetHack HD | 48 px | NetHack's own tiles, scaled 3x with Scale3x |
 | NetHack | 16 px | NetHack's own tiles |
 
@@ -111,10 +112,19 @@ cloud of their colour); the rest stay NetHack's.
 
 **Lantern** is the default, and the project's own art: 32 px pixel art,
 drawn on a 32×32 grid and shown crisp (nearest filtering, whole-step zoom,
-see **Crisp 32 px** below). Every pixel is one of a 49-colour master
+see **Crisp 32 px** below). Every pixel is one of a 132-colour master
 palette of hue-shifted ramps (shadows lean cool, highlights warm), lit
 from the top left, with selective outlines coloured by each sprite's own
-ramp, no anti-aliasing and no gradients. Walls are three-quarter view, a
+ramp, no anti-aliasing and no gradients. Creatures, heroes and objects
+are lit as rounded solids (`volume.py`): a highlight, a lit side, a half
+tone, a core shadow inside the edge and reflected light on it, with a
+rim light behind. Each surface is drawn as its material: flagstones
+worn, stained, pitted, cracked and mossy in the grout; masonry with
+recessed mortar, chisel marks and grain; polished metal with a specular
+glint and a sheen streak;
+cut gems in facets, potions with light bent through the glass, water and
+lava rippling, ice frosted; cloth hanging in creases, hair in strands, wood
+and leather grained (`kit.detail()`, `dungeon.weather()`). Walls are three-quarter view, a
 lit top face over a darker front of stone courses, drawn for every wall
 orientation in each wall style (main, Mines, Gehennom, Fort Ludios,
 Sokoban). Room floors (lit and dark) have 5 pictures, corridors 3 and
@@ -207,6 +217,111 @@ beat, slimes wobble, serpents ripple, floating things bob and rooted
 things pulse. The common monsters drawn one by one have 2 or 3 variants
 each (markings, coat, scars, gear), with frames and actions of their own.
 
+**Crypt** is drawn from the 2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence. `tools/tilesets/crypt/crypt_tiles.py
+build|check|preview|coverage` makes `godot/tilesets/crypt/` from the pack's
+PNGs, vendored unmodified in `tools/tilesets/crypt/source/` and pinned by
+SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
+
+- **Pixel scale: 2.** Every pack pixel is drawn 2×2, nearest neighbour,
+  into `crypt.png`, so the 16 px terrain, items and characters fill a 32 px
+  tile. The Enemy Animations Set's 32 px frames draw their figures at the
+  same 16 px scale with room for a swing or a fall, so they become 64 px
+  action frames in `crypt_actions.png` (`"cell_sizes"`, below), drawn
+  centred on the creature's square: a pixel is the same size in every
+  picture, and a swing reaches into the next squares.
+- **Creatures.** Skeletons (a sword, or on some cells a scythe: a variant
+  with its own actions), vampires, vampire leaders (red cloak) and
+  vampire mages (violet cloak) idle on the enemy set's 6-frame idle cut to
+  the 16 px window the figure stands in, and walk (4 frames), attack (6),
+  flinch (4) and die (8) through its strips, each moved by the same amount
+  so the figure does not jump. Ghosts (a floating skull), ghouls, aligned
+  and high clerics, the Priest and Archeologist heroes and shopkeepers
+  idle on the pack's 4-frame (or 2-frame) loops; shades are a blue flame.
+  The pack draws its characters facing right and the map expects art
+  facing left, so every creature picture is mirrored.
+- **Terrain and objects.** Room floors (5 pictures), dark floors (the same,
+  darkened), corridors (3), the main walls (top face, side pillars,
+  corners), doors, an up ladder and a ladder into a hole for the stairs, the
+  hole, the arrow trap, spiked pit and fire trap (the flamethrower) with
+  their frames, webs, coins, chests, large and ice boxes, the skeleton
+  key, candles and the Candelabrum (candlesticks), arrows, the iron chain,
+  the large shield and four potions (ruby, pink, brilliant blue, sky blue:
+  each a flask of its own, so no two appearances look alike), each prop
+  with the pack's frames under `"frame_ms"`.
+- **Wall decorations.** `"decor"` gives the pack's torch and flag, which the
+  terrain animator draws in place of its own torch and as banners between
+  them ([Animated terrain](#animated-terrain)).
+- **Drawn in the packs' style.** Every other terrain, feature, trap and
+  effect tile, and every object whose class shares one shape, is drawn new
+  by `drawn_terrain.py`, `drawn_effects.py` and `drawn_objects.py` in
+  `tools/tilesets/crypt/`, with the helpers in `pack_style.py`: 16 px art
+  scaled 2x like the pack tiles, in the packs' palette (a few ramps the
+  packs lack, green and violet, at the same steps of lightness), ringed by
+  their one-pixel `#25131a` outline. The Gnomish Mines, Gehennom, Fort
+  Ludios and Sokoban walls are the pack's wall pieces retoned. Altars,
+  fountain, sink, throne, grave, tree, iron bars, water, lava, ice, air,
+  cloud, drawbridges, ladders and the branch stairs, every trap, the zaps
+  and beams, the nine-cell explosions, the inside of an engulfer, the
+  warnings and the cursor are drawn here. So are potions (on the pack's
+  flask), rings, amulets, scrolls, spellbooks, wands, gems and grey stones,
+  boulders, statues, the iron ball and venom, each coloured and marked by
+  its appearance. `check` fails when two objects of a class that NetHack
+  tells apart by appearance have fewer than six pack pixels that differ
+  in shape or by a colour difference (CIE 1976 ΔE) of 15 or more, about
+  seven times the smallest difference an eye can see. Wands of close
+  materials carry bands of different colours or places. Only objects of one class and one appearance look
+  alike, as in NetHack: the white gems, the gray stones (a rock is drawn
+  apart from them), and the real and imitation Amulets.
+- **Gear drawn in the packs' style.** `drawn_gear.py` draws every weapon,
+  armour, food and tool the packs lack, and each class's generic icon, in
+  families: blades by length (daggers, short, broad, long, two-handed and
+  curved swords), polearms by their heads, bows, missiles, clubs and
+  maces; helmets, cloaks, boots, gloves and shields by appearance, body
+  armour by material (plate, chain, ring, scale, splint, banded, mithril,
+  leather, the dragon mails and scales); food by shape; tools by kind. The
+  long sword (Excalibur's), the unicorn horn, the Bell of Opening, the Book
+  of the Dead, the crystal ball, the lamp and the tinning kit are one-off
+  drawings, and the corpse and the egg have two piles each as variants, as
+  Lantern's do. Objects NetHack shows alike share one picture (the magic
+  lamp is the oil lamp, the three wooden shields one shield), and `check`
+  fails if they do not. It also fails if any object or map tile falls
+  back to Lantern.
+- **Lantern's for the rest.** Monsters and heroes the packs do not draw
+  keep Lantern's pictures. The build reads
+  `godot/tilesets/lantern/map.json` and names Lantern's own sheets
+  (`"../lantern/terrain.png"`, ...), so those tiles have Lantern's
+  picture, frames, actions and variants, and the heroes of the other roles
+  Lantern's paperdoll, whose gear layers stay Lantern's too. A rebuild picks up any change to Lantern, and
+  `check` fails while Crypt is stale.
+- **Coverage.** `crypt_tiles.py coverage` counts, per kind, the tiles from
+  the packs, drawn in their style, and Lantern's:
+
+  | Kind | Pack | Pack style | Lantern |
+  |---|---|---|---|
+  | monster | 20 | 0 | 743 |
+  | hero | 4 | 0 | 22 |
+  | object | 15 | 468 | 0 |
+  | feature | 29 | 93 | 0 |
+  | effect | 0 | 118 | 0 |
+  | other | 0 | 3 | 0 |
+- **Chests open.** The chest has the pack's four open frames as its
+  `"open"` action. When NetHack asks what to do with the container under
+  the hero ("Do what with the chest?"), the badge that shows it in front of
+  the hero opens through them and stays open until the next update.
+- **Priest and Archeologist heroes** are the pack's own pictures, so they
+  have no paperdoll body and worn armour and weapons are not drawn on
+  them. The other roles keep Lantern's paperdoll and show their gear.
+
+`crypt_room_anim.png` (an APNG) shows a room, `crypt_creatures.png`
+every action frame of the animated creatures, and `crypt_drawn.png` every
+tile drawn in the packs' style:
+
+![A Crypt room](images/crypt_room_anim.png)
+
+![Crypt creatures: idle, walk, attack, hurt and death](images/crypt_creatures.png)
+
+![Crypt tiles drawn in the packs' style](images/crypt_drawn.png)
+
 **The HD tilesets** are made by the build, not committed: SCons runs
 `tools/tilesets/pixelscale.py` (Scale2x / Scale3x, pure Python, one tile at
 a time so no sprite picks up its neighbour) to write `res://nethack/tiles_x2.png`
@@ -292,15 +407,26 @@ event, each list `[sheet, col, row]` cells in order:
 `walk` plays across a move's glide in place of the hop and second frame,
 `attack` across the wind-up and lunge, `hurt` across the recoil and hit
 flash, and `death` where a creature the hero killed stood, then the sprite
-fades (see [Animations](#animations)). A missing list keeps today's motion
+fades (see [Animations](#animations)). An object's tile may have `open`:
+a container under the hero plays it on its badge when NetHack asks what to
+do with it, holds the last frame and shuts at the next update. A missing list keeps today's motion
 for that event, so DawnLike, Dungeon Crawl and NetHack's tiles, which give
 none, animate exactly as before. `MapTileset` packs every action frame into
 textures at most 4096 px a side, each sheet cell once however many tiles
 use it.
 
+**Larger action frames.** `"cell_sizes"` gives a sheet cells of another
+size, by its index in `"sheets"`: `{"1": 64}` reads sheet 1's
+`[sheet, col, row]` cells as 64 px squares. Only action frames may come from
+such a sheet (a tile, frame or variant naming one is ignored); the animator
+draws an action frame centred on the creature's square, so a 64 px frame in
+a 32 px tileset reaches 16 px into each neighbour. `action_region()` gives
+the frame's own size. A sheet path may climb out of the map's folder
+(`"../lantern/terrain.png"`); it is read as the simplified path.
+
 | Call | Gives |
 |---|---|
-| `action_count(tile, action, variant = 0) -> int` | How many frames `action` (`walk`, `attack`, `hurt` or `death`) has; 0 for none. |
+| `action_count(tile, action, variant = 0) -> int` | How many frames `action` (`walk`, `attack`, `hurt`, `death` or `open`) has; 0 for none. |
 | `action_texture(tile, action, i, variant = 0) -> Texture2D` | The texture holding frame `i`; `i` wraps around. |
 | `action_region(tile, action, i, variant = 0) -> Rect2i` | Frame `i`'s region in it. |
 
@@ -696,6 +822,22 @@ until its wall is redrawn as something else or the map is cleared (a
 tileset switch keeps it), so it does not go out as the hero leaves the
 room. Decoration only: no game state is implied.
 
+**The tileset's own torch and banner.** A map file may give `"decor"`:
+
+```json
+"decor": {"torch": {"frames": [[0, 4, 6], [0, 5, 6]], "frame_ms": [120, 120]},
+          "banner": {"frames": [[0, 6, 6]], "frame_ms": [220]}}
+```
+
+A tileset with a `torch` has its frames drawn over the torch's wall cell
+in place of the bracket and flame (cycling by their times in **On**, frame
+0 in **Reduced**), with the same halo. One with a `banner` also hangs a
+banner, on the same terms as a torch, on one wall spot in every two torch
+spacings, between two torches (`TerrainAnimator.banner_spot()`); a banner
+casts no light. `MapTileset.decor_count()`, `decor_region()`,
+`decor_frame()` and `decor_texture` read them. Without `"decor"` (every
+tileset but Crypt) nothing changes.
+
 **Light halos.** A soft round glow, added to the colours under it (additive
 blending, on the animator's `Glow` child), around every torch (centred on
 the foot of its wall and cut off at the wall's top, so it lights the wall
@@ -820,12 +962,14 @@ godot --headless --path godot -s res://tests/game/action_frames_test.gd
 godot --headless --path godot -s res://tests/game/terrain_animator_test.gd
 godot --headless --path godot -s res://tests/game/map_look_test.gd
 godot --headless --path godot -s res://tests/tiles/tileset_test.gd
+godot --headless --path godot -s res://tests/tiles/crypt_test.gd
 godot --headless --path godot -s res://tests/tiles/paperdoll_test.gd
 godot --headless --path godot -s res://tests/dialogs/equipment_view_test.gd
 python3 tools/tilesets/dawnlike.py check
 python3 tools/tilesets/dcss.py check
 python3 tools/tilesets/lantern/lantern.py check
-python3 -m unittest tools/test_pixelscale.py tools/test_lantern_tileset.py tools/test_lantern_creatures.py tools/test_lantern_objects.py
+python3 tools/tilesets/crypt/crypt_tiles.py check
+python3 -m unittest tools/test_pixelscale.py tools/test_lantern_tileset.py tools/test_lantern_creatures.py tools/test_lantern_objects.py tools/test_crypt_tileset.py
 python3 tools/ui/painted_art.py check
 python3 tools/ui/fetch_font.py --check
 ```
@@ -890,7 +1034,29 @@ body among the layers, a two-handed weapon
 hiding the shield, an item with no family drawing nothing, the polymorph
 and no-paperdoll fallbacks, the portrait, the cache (an outfit composed
 once), the slots, and the hero on the map idling, acting, changing gear
-and standing still with animation `off`. The smoke test checks the engine's
+and standing still with animation `off`. `crypt_test` checks that Crypt
+loads at 32 px with every tile drawn, its pack tiles from `crypt.png` and a
+sample of the pack-style tiles (a fountain, Mines walls, a zap, an
+explosion, a potion, a scroll, a gem) from it too, and a sample of the
+rest exactly Lantern's (picture, frames, variants, actions,
+paperdoll); a skeleton's six idle frames and 64 px walk, attack, hurt and
+death frames, its scythe variant's own actions, the vampires told apart,
+animated props and potions drawn apart; the animator walking a skeleton
+on a 64 px frame centred on its square, its attack and hurt frames and,
+after `You destroy the skeleton!`, its death frames where it stood; a
+chest under the hero opening on its badge when asked `Do what with the
+chest?` (at once in **Reduced**, not in **Off**) and shutting at the next
+update, a box without open frames left as it is; the
+tileset's torch and banner on a lit room's wall, flickering in **On**,
+still in **Reduced**, and the animator's own torch and no banner after a
+switch to Lantern; that the other tilesets give no decorations and
+Lantern's action frames keep its tile size; and that Crypt is offered,
+saved and read back with Lantern still the default.
+`test_crypt_tileset.py` tests its generator: the 2x nearest-neighbour
+scale, mirroring, the figure window, the strip sampling, the merge with
+Lantern's map, that only creatures point at Lantern's sheets, and that
+every pack-style tile is 16 px art
+drawn 2x. The smoke test checks the engine's
 `"slots"` on the Valkyrie's starting kit. `test_lantern_tileset.py`,
 `test_lantern_creatures.py` and `test_lantern_objects.py` test the
 generator: its palette and check rules, its walls, variants and frames,

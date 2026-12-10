@@ -1037,6 +1037,7 @@ You only feel hungry now.|你現在只覺得餓了。|你现在只觉得饿了�
 You feel weak.|你覺得虛弱。|你觉得虚弱。|허약해졌다.|衰弱した。
 You are beginning to feel weak.|你開始覺得虛弱了。|你开始觉得虚弱了。|허약해지기 시작했다.|衰弱し始めた。
 You stop eating.|你停止進食。|你停止进食。|먹는 것을 멈췄다.|食べるのをやめた。
+You stop eating {1:t}.|你停止吃{1}。|你停止吃{1}。|{1}을(를) 먹는 것을 멈췄다.|{1}を食べるのをやめた。
 You resume your meal.|你繼續你的餐點。|你继续你的餐点。|식사를 계속했다.|食事を再開した。
 You're having a hard time getting all of it down.|你很難把它全部吞下去。|你很难把它全部吞下去。|그것을 다 삼키기가 힘들다.|全部飲み込むのに苦労している。
 You've got the glop off.|你把黏糊糊的東西弄掉了。|你把黏糊糊的东西弄掉了。|끈적한 것을 떼어 냈다.|べとべとを取り除いた。

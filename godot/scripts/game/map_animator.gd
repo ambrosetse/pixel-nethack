@@ -24,6 +24,8 @@
 ## frames through the recoil and flash, and death frames, then a fade, where
 ## a creature the hero killed stood. A creature keeps the variant it was
 ## first seen with while it is tracked moving (MapView.set_carried_variant()).
+## A container under the hero with "open" frames opens on its badge when
+## NetHack asks what to do with it, and shuts at the next update.
 ##
 ## Where the tileset has a paperdoll, the hero is drawn composed from its
 ## body and gear (`paperdoll`): its cell takes its frames from hero atlases
@@ -57,6 +59,8 @@ const STEP_FRAME_SHARE := 0.5
 ## Each death frame shows this long; then the sprite fades out.
 const DEATH_FRAME_SEC := 0.12
 const DEATH_FADE_SEC := 0.2
+## Each frame of a container opening shows this long; the last stays.
+const OPEN_FRAME_SEC := 0.08
 const LUNGE_SEC := 0.16
 ## The pull-back before a lunge, and how far back it goes, in tiles.
 const WINDUP_SEC := 0.07
@@ -151,6 +155,12 @@ const CLAW_VERBS := ["claws", "scratches"]
 ## Hero attack verbs that mean the target died.
 const KILL_VERBS := ["kill", "destroy"]
 var _pickup := RegEx.create_from_string("^([a-zA-Z$]) - ")
+## NetHack's question when the hero loots or opens a container.
+var _loot_question := RegEx.create_from_string("Do what with ")
+## The under-hero badge drawn open, and its tile, until the next update.
+var _opened: Node2D
+var _opened_tile := -1
+var _opening: Tween
 
 ## Creature glyphs on the map (not the hero), by cell.
 var _creatures := {}
@@ -225,10 +235,14 @@ func attach(session: NetHackSession, follow_camera: Camera2D = null) -> void:
 	session.message.connect(func(text, _a): note_message(text))
 	session.inventory_changed.connect(note_inventory)
 	session.input_requested.connect(note_waiting.bind(true))
-	session.prompt_requested.connect(func(_q, _c, _d, _r): note_waiting())
+	session.prompt_requested.connect(func(q, _c, _d, _r):
+		note_waiting()
+		note_question(q))
 	session.direction_requested.connect(func(_q, _r): note_waiting(true))
 	session.text_requested.connect(func(_p, _k, _r): note_waiting())
-	session.menu_requested.connect(func(_w, _p, _h, _i, _r): note_waiting())
+	session.menu_requested.connect(func(_w, p, _h, _i, _r):
+		note_waiting()
+		note_question(p))
 	session.text_window_requested.connect(func(_w, _l, _r): note_waiting())
 	session.game_ended.connect(func(_s, _o, _v): finish_all())
 
@@ -343,6 +357,59 @@ func note_message(text: String) -> void:
 		_pickups.append(p.get_string(1))
 
 
+## NetHack asks what to do with a container: the one under the hero, where
+## its tile has open frames, opens on its badge and stays open until the
+## next update.
+func note_question(text: String) -> void:
+	if _loot_question.search(text) == null or _mode() == "off" or _hero.x < 0:
+		return
+	var badge := map_view.under_badge(_hero)
+	var tileset := map_view.tileset
+	if badge == null or tileset == null:
+		return
+	var tile: int = badge.get_meta("tile")
+	var n := tileset.action_count(tile, "open")
+	if n == 0:
+		return
+	_shut_container()
+	_opened = badge
+	_opened_tile = tile
+	var frames: Array[Texture2D] = []
+	for i in n:
+		var t := AtlasTexture.new()
+		t.atlas = tileset.action_texture(tile, "open", i)
+		t.region = Rect2(tileset.action_region(tile, "open", i))
+		frames.append(t)
+	animation_started.emit("open")
+	if _mode() != "on":
+		_show_on_badge(badge, frames[n - 1])
+		return
+	_opening = create_tween()
+	for t in frames:
+		_opening.tween_callback(_show_on_badge.bind(badge, t))
+		_opening.tween_interval(OPEN_FRAME_SEC)
+
+
+## The badge opened by note_question() shows its tile's own picture again.
+func _shut_container() -> void:
+	if _opening != null and _opening.is_valid():
+		_opening.kill()
+	_opening = null
+	if _opened != null and is_instance_valid(_opened) and map_view.tileset != null:
+		_show_on_badge(_opened, map_view.tileset.tile_texture(_opened_tile))
+	_opened = null
+	_opened_tile = -1
+
+
+## Draw `texture` as the badge's tile and its outline. Untyped, as the badge
+## may have been rebuilt and freed before a frame comes due.
+func _show_on_badge(badge: Variant, texture: Texture2D) -> void:
+	if not is_instance_valid(badge):
+		return
+	for s in (badge as Node2D).get_children():
+		(s as Sprite2D).texture = texture
+
+
 func note_inventory(items: Array) -> void:
 	_begin_update()
 	_inventory_tiles.clear()
@@ -430,6 +497,7 @@ func _begin_update() -> void:
 		return
 	_waiting = false
 	finish_all()
+	_shut_container()
 	_cleared_in_update = false
 	_level_changed = false
 	_faded_in_update = false
@@ -789,10 +857,12 @@ func _show_action(s: Sprite2D, action: String, i: int) -> void:
 	_sync_flashes(s)
 
 
-## Show the sprite's tile's own picture again, frame 0.
-func _show_base(s: Sprite2D) -> void:
-	if not is_instance_valid(s):
+## Show the sprite's tile's own picture again, frame 0. Untyped, as an
+## action's end may come after the sprite was released and freed.
+func _show_base(sprite: Variant) -> void:
+	if not is_instance_valid(sprite):
 		return
+	var s: Sprite2D = sprite
 	var composed := _look_of(s)
 	if composed != null:
 		_show_frame(s, 0)

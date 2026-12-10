@@ -1,0 +1,15 @@
+Crypt - 32x32 tileset for Pixel Nethack
+
+2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence.
+
+crypt.png and crypt_actions.png are made from the pack's PNGs by
+tools/tilesets/crypt/crypt_tiles.py (each pack pixel drawn 2x2, creatures
+mirrored, enemy frames aligned to their idle pictures); the PNGs themselves
+are vendored unmodified in tools/tilesets/crypt/source/. They are used and
+redistributed in Pixel Nethack under the asset licence the project holds
+for the packs; they are not under Pixel Nethack's own licence.
+
+Any picture map.json takes from the Lantern tileset's sheets in ../lantern/
+(creatures, and paperdoll bodies and gear layers, that Crypt does not draw
+itself) is Lantern's, under CC BY-SA 4.0 (see ../lantern/LICENSE.txt); map.json
+says which picture draws each tile.

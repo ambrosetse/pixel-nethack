@@ -16,6 +16,7 @@ const STAGED_NOTICES := [
 	["DawnLike HD tileset (an adaptation of DawnLike, CC BY 4.0)", "res://tilesets/dawnlike_hd/README.txt"],
 	["Dungeon Crawl tileset (Dungeon Crawl Stone Soup tiles, CC0 1.0)", "res://tilesets/dcss/README.txt"],
 	["Lantern tileset (original pixel art for Pixel Nethack, CC BY-SA 4.0)", "res://tilesets/lantern/LICENSE.txt"],
+	["Crypt tileset (2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence)", "res://tilesets/crypt/LICENSE.txt"],
 ]
 
 

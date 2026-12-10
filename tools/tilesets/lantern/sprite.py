@@ -33,7 +33,7 @@ The house style, as helpers:
   hash2(x, y, seed) / hashi(...)     stable noise for placing details.
 """
 
-from palette import INK, c, darkest, ramp, ramp_of, rgba, shift
+from palette import INK, c, darkest, ramp, ramp_of, rgba, shift, span
 
 TILE = 32
 
@@ -178,7 +178,7 @@ class Sprite:
                 if name in mapping:
                     to = mapping[name]
                     to, d = (to, 0) if isinstance(to, str) else to
-                    n_from, n_to = len(ramp(name)), len(ramp(to))
+                    n_from, n_to = span(name), span(to)
                     lv = level if n_from == 1 else (level * (n_to - 1) + (n_from - 1) // 2) // (n_from - 1)
                     cache[v] = c(to, lv + d)
                 else:

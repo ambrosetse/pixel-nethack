@@ -37,10 +37,11 @@ func _ready() -> void:
 	col.add_child(link)
 	var notices := Label.new()
 	notices.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notices.text = "%s %s %s %s %s %s" % [
+	notices.text = "%s %s %s %s %s %s %s" % [
 		tr("It is built with Godot Engine, godot-cpp and Lua, which are MIT licensed, and shows Chinese, Korean and Japanese in Noto Sans CJK, under the SIL Open Font License; their notices follow NetHack's licence."),
 		tr("Its default tiles, Lantern, are original pixel art for Pixel Nethack, drawn by its own scripts, under CC BY-SA 4.0."),
 		tr("The DawnLike tiles are by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); their licence follows too."),
+		tr("The Crypt tiles: 2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence. Where the packs have no picture they use Lantern's."),
 		tr("The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."),
 		tr("The Painted style's headings and buttons are set in Cinzel by Natanael Gama, under the SIL Open Font License. Its frames, panels and pictures are original art for Pixel Nethack, under CC BY-SA 4.0. Both licences follow too."),
 		tr("Game text translations: ambrosetse/game-nethack-client."),

@@ -69,6 +69,9 @@ msgstr ""
 msgid "The DawnLike tiles are by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); their licence follows too."
 msgstr ""
 
+msgid "The Crypt tiles: 2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence. Where the packs have no picture they use Lantern's."
+msgstr ""
+
 msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 msgstr ""
 
@@ -121,6 +124,15 @@ msgid "Lantern"
 msgstr ""
 
 msgid "Original pixel art for Pixel Nethack"
+msgstr ""
+
+msgid "Crypt"
+msgstr ""
+
+msgid "2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence"
+msgstr ""
+
+msgid "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0"
 msgstr ""
 
 msgid "Close"

@@ -14,8 +14,13 @@
 ## times where the map gives them (`timed_frame()`); some have variants,
 ## other pictures the map may show for them on some cells: `variant_count()`
 ## and `variant_region()`, each with frames of its own; and some have frames
-## for a creature's walk, attack, hurt and death: `action_count()`,
+## for a creature's walk, attack, hurt and death, and a container's open: `action_count()`,
 ## `action_texture()` and `action_region()` (docs/GAME_UI.md).
+##
+## Action frames may be larger than a tile, from a sheet the map gives its
+## own cell size ("cell_sizes"): the map draws them centred on the cell. A
+## map may also give wall decorations ("decor": a torch, a banner) for the
+## terrain animator to draw (`decor_count()`, `decor_region()`, ...).
 ##
 ## A map may also give a "paperdoll": a plain body for each role tile and
 ## gear layers by slot and family, which Paperdoll composes into the hero
@@ -29,7 +34,7 @@ const NETHACK_JSON := "res://nethack/tiles.json"
 const NETHACK_SCALED_PNG := "res://nethack/tiles_x%d.png"
 const SCALED_FACTORS: Array[int] = [2, 3]
 ## The events a tile may have frames for, under map.json "actions".
-const ACTIONS: Array[String] = ["walk", "attack", "hurt", "death"]
+const ACTIONS: Array[String] = ["walk", "attack", "hurt", "death", "open"]
 ## Action frames are packed into textures at most this many pixels a side.
 const PAGE_PX := 4096
 ## The frame lists of a paperdoll set, in the order a composed hero keeps them.
@@ -56,6 +61,8 @@ var frame1_texture: Texture2D
 ## Whether the map draws soft shadows under walls, creatures and objects
 ## with this tileset (map.json "shadows").
 var shadows := false
+## The texture holding every wall decoration frame (map.json "decor"), or null.
+var decor_texture: Texture2D
 
 var _mapped := PackedByteArray()
 var _icons := {}
@@ -86,6 +93,13 @@ var _pd_layers := {}
 var _pd_families := {}
 var _pd_two_handed := {}
 var _pd_sheets: Array[Image] = []
+## {sheet index: cell size in px} for sheets whose cells are not tile_size
+## (map.json "cell_sizes"); only action frames may come from them.
+var _cell_sizes := {}
+## {kind: [Rect2i, ...]} frames in decor_texture, and {kind: PackedFloat32Array}
+## their times in seconds.
+var _decor := {}
+var _decor_secs := {}
 
 
 ## Texture region of NetHack tile `tile`, or an empty Rect2i if there is none.
@@ -251,6 +265,36 @@ func has_actions() -> bool:
 	return not _actions.is_empty()
 
 
+## How many frames the map gives wall decoration `kind` ("torch", "banner"):
+## 0 where it gives none, and the terrain animator draws its own.
+func decor_count(kind: String) -> int:
+	return (_decor.get(kind, _NONE) as Array).size()
+
+
+## Region of frame `i` of decoration `kind` in decor_texture; `i` wraps around.
+func decor_region(kind: String, i: int) -> Rect2i:
+	var list: Array = _decor.get(kind, _NONE)
+	return Rect2i() if list.is_empty() else list[posmod(i, list.size())]
+
+
+## The frame of decoration `kind` showing `seconds` into its loop, by its
+## times (0.15 s a frame where the map gives none).
+func decor_frame(kind: String, seconds: float) -> int:
+	var n := decor_count(kind)
+	if n < 2:
+		return 0
+	var secs: PackedFloat32Array = _decor_secs.get(kind, PackedFloat32Array())
+	var total := 0.0
+	for i in n:
+		total += secs[i] if i < secs.size() else 0.15
+	var u := fposmod(seconds, maxf(total, 0.001))
+	for i in n:
+		u -= secs[i] if i < secs.size() else 0.15
+		if u < 0.0:
+			return i
+	return n - 1
+
+
 func _action_list(tile: int, action: String, variant: int) -> Array:
 	var slot := _slot(tile, variant)
 	var own: Variant = _actions.get(slot)
@@ -376,7 +420,13 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 	var folder := map_path.get_base_dir()
 	var sheets: Array[Image] = []
 	for path: String in info.get("sheets", []):
-		sheets.append(_read_png(folder.path_join(path)))
+		sheets.append(_read_png(folder.path_join(path).simplify_path()))
+	var sizes: Variant = info.get("cell_sizes")
+	if sizes is Dictionary:
+		for k: Variant in sizes:
+			var px := int(sizes[k])
+			if str(k).is_valid_int() and px > 0 and px != t.tile_size:
+				t._cell_sizes[int(str(k))] = px
 	var tiles: Dictionary = info["tiles"]
 	var frames := _dict(info, "frames")
 	var variants := _dict(info, "variants")
@@ -440,7 +490,47 @@ static func from_map(tileset_id: String, name: String, credit_line: String,
 	t._pack_actions(action_cells, sheets)
 	if reads_paperdoll:
 		t._read_paperdoll(info["paperdoll"], key_tiles, sheets)
+	t._read_decor(_dict(info, "decor"), sheets)
 	return t
+
+
+## Read map.json "decor": {kind: {"frames": [[sheet, col, row], ...],
+## "frame_ms": [...]}}, packing every frame into decor_texture.
+func _read_decor(decor: Dictionary, sheets: Array[Image]) -> void:
+	var cells: Array = []
+	var kinds: Array = []
+	for kind: Variant in decor:
+		var entry: Variant = decor[kind]
+		if not entry is Dictionary or not entry.get("frames") is Array:
+			continue
+		var list: Array = []
+		for cell: Variant in entry["frames"]:
+			if not _valid_cell(cell, sheets):
+				break
+			list.append(cell)
+		if list.is_empty():
+			continue
+		kinds.append([str(kind), list])
+		cells.append_array(list)
+		var ms: Variant = entry.get("frame_ms")
+		if ms is Array:
+			var secs := PackedFloat32Array()
+			for v: Variant in ms:
+				secs.append(maxf(0.0, float(v) / 1000.0) if v is float or v is int else 0.0)
+			_decor_secs[str(kind)] = secs
+	if cells.is_empty():
+		return
+	var image := Image.create(cells.size() * tile_size, tile_size, false, Image.FORMAT_RGBA8)
+	var n := 0
+	for k: Array in kinds:
+		var regions: Array = []
+		for cell: Array in k[1]:
+			var dst := Vector2i(n * tile_size, 0)
+			image.blit_rect(sheets[int(cell[0])], _cell_rect(cell), dst)
+			regions.append(Rect2i(dst, Vector2i(tile_size, tile_size)))
+			n += 1
+		_decor[k[0]] = regions
+	decor_texture = ImageTexture.create_from_image(image)
 
 
 ## Read map.json "paperdoll" (docs/GAME_UI.md). Keys naming no tile, and
@@ -541,7 +631,7 @@ func _read_actions(into: Dictionary, slot: int, entry: Variant, sheets: Array[Im
 			continue
 		var cells: Array = []
 		for cell: Variant in list:
-			if not _valid_cell(cell, sheets):
+			if not _valid_cell(cell, sheets, true):
 				break
 			cells.append(cell)
 		if cells.is_empty():
@@ -553,43 +643,52 @@ func _read_actions(into: Dictionary, slot: int, entry: Variant, sheets: Array[Im
 
 ## Pack every action frame into textures at most PAGE_PX a side, each sheet
 ## cell once however many tiles use it, and give each slot its
-## [texture, region] lists.
+## [texture, region] lists. Frames of each cell size share pages of their own.
 func _pack_actions(cells_of: Dictionary, sheets: Array[Image]) -> void:
-	var order: Array = []
+	## {cell size: [cell, ...]} in first-use order, and {cell key: index there}.
+	var order := {}
 	var index := {}
 	for slot in cells_of:
 		for action in cells_of[slot]:
 			for cell: Array in cells_of[slot][action]:
 				var key := _cell_key(cell)
 				if not index.has(key):
-					index[key] = order.size()
-					order.append(cell)
+					var size := _cell_px(int(cell[0]))
+					if not order.has(size):
+						order[size] = []
+					index[key] = (order[size] as Array).size()
+					order[size].append(cell)
 	if order.is_empty():
 		return
-	var cols := maxi(1, PAGE_PX / tile_size)
-	var per_page := cols * cols
-	var placed: Array = []
-	var page := 0
-	while page * per_page < order.size():
-		var count := mini(per_page, order.size() - page * per_page)
-		var rows := ceili(count / float(cols))
-		var image := Image.create(mini(count, cols) * tile_size, rows * tile_size, false, Image.FORMAT_RGBA8)
-		var at: Array[Rect2i] = []
-		for n in count:
-			var cell: Array = order[page * per_page + n]
-			var dst := Vector2i(n % cols, n / cols) * tile_size
-			image.blit_rect(sheets[int(cell[0])], _cell_rect(cell), dst)
-			at.append(Rect2i(dst, Vector2i(tile_size, tile_size)))
-		var tex := ImageTexture.create_from_image(image)
-		for r in at:
-			placed.append([tex, r])
-		page += 1
+	## {cell size: [[texture, region], ...]} aligned with order[size].
+	var placed := {}
+	for size: int in order:
+		var list: Array = order[size]
+		var out: Array = []
+		var cols := maxi(1, PAGE_PX / size)
+		var per_page := cols * cols
+		var page := 0
+		while page * per_page < list.size():
+			var count := mini(per_page, list.size() - page * per_page)
+			var rows := ceili(count / float(cols))
+			var image := Image.create(mini(count, cols) * size, rows * size, false, Image.FORMAT_RGBA8)
+			var at: Array[Rect2i] = []
+			for n in count:
+				var cell: Array = list[page * per_page + n]
+				var dst := Vector2i(n % cols, n / cols) * size
+				image.blit_rect(sheets[int(cell[0])], _cell_rect(cell), dst)
+				at.append(Rect2i(dst, Vector2i(size, size)))
+			var tex := ImageTexture.create_from_image(image)
+			for r in at:
+				out.append([tex, r])
+			page += 1
+		placed[size] = out
 	for slot in cells_of:
 		var lists := {}
 		for action in cells_of[slot]:
 			var frames: Array = []
 			for cell: Array in cells_of[slot][action]:
-				frames.append(placed[index[_cell_key(cell)]])
+				frames.append(placed[_cell_px(int(cell[0]))][index[_cell_key(cell)]])
 			lists[action] = frames
 		_actions[slot] = lists
 
@@ -618,15 +717,25 @@ func _add_variants(image: Image, stills: Array, sheets: Array[Image]) -> Image:
 	return out
 
 
-func _valid_cell(where: Variant, sheets: Array[Image]) -> bool:
+## Whether `where` is [sheet, col, row] on a sheet that loaded. Only action
+## frames (`any_size`) may come from a sheet with cells of another size.
+func _valid_cell(where: Variant, sheets: Array[Image], any_size := false) -> bool:
 	if not where is Array or (where as Array).size() != 3:
 		return false
 	var sheet_index := int(where[0])
-	return sheet_index >= 0 and sheet_index < sheets.size() and sheets[sheet_index] != null
+	if sheet_index < 0 or sheet_index >= sheets.size() or sheets[sheet_index] == null:
+		return false
+	return any_size or not _cell_sizes.has(sheet_index)
+
+
+## The side of one cell of sheet `sheet`, in pixels.
+func _cell_px(sheet: int) -> int:
+	return int(_cell_sizes.get(sheet, tile_size))
 
 
 func _cell_rect(where: Array) -> Rect2i:
-	return Rect2i(Vector2i(int(where[1]), int(where[2])) * tile_size, Vector2i(tile_size, tile_size))
+	var px := _cell_px(int(where[0]))
+	return Rect2i(Vector2i(int(where[1]), int(where[2])) * px, Vector2i(px, px))
 
 
 ## One texture per frame after the first, holding just the slots (tiles and

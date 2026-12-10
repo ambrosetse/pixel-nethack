@@ -1,0 +1,22 @@
+# Pictures lantern.py layout() places at the end of their sheet, one per
+# line as lantern.identity() names them (tab-separated). A frame that
+# comes to differ from the picture it used to share a cell with goes here,
+# so the cells other tilesets copy from Lantern's map.json never move.
+frame	white / diamond	2
+frame	white / dilithium crystal	2
+frame	white / opal	2
+frame	white / worthless piece of white glass	2
+vframe	brilliant blue / invisibility	0	1
+vframe	effervescent / sleeping	0	1
+vframe	pink / restore ability	0	1
+vframe	red mold,female	1	1
+vframe	red mold,male	1	1
+vframe	smoky / object detection	0	1
+vframe	white / diamond	0	1
+vframe	white / diamond	1	1
+vframe	white / dilithium crystal	0	1
+vframe	white / dilithium crystal	1	1
+vframe	white / opal	0	1
+vframe	white / opal	1	1
+vframe	white / worthless piece of white glass	0	1
+vframe	white / worthless piece of white glass	1	1

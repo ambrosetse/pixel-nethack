@@ -6,7 +6,10 @@
 ## get a small effect drawn over them (spray, ripple, glow), which works with
 ## any tileset, NetHack's own one-frame tiles included. On top of that it
 ## lights the dungeon: torches on the top wall of lit rooms, and a warm
-## halo around torches, lava, altars, fire traps and fire explosions.
+## halo around torches, lava, altars, fire traps and fire explosions. A
+## tileset that gives its own torch picture (MapTileset "decor") has it
+## drawn in place of the animator's, and one that gives a banner has
+## banners hung on the same walls, between the torches.
 ##
 ## It reads what the map draws: the NetHack tile of each cell of the
 ## MapView's background and foreground layers, told of every change by
@@ -53,6 +56,8 @@ const HWALL_SUFFIX := "walls horizontal"
 const LIT_FLOOR := "floor of a room"
 ## Torches stand on a row's spots, one every this many cells.
 const TORCH_SPACING := 5
+## Where a banner spot falls between two torch spots.
+const BANNER_OFFSET := 2
 ## The lit floor below a torch must be part of a lit stretch of at least
 ## this many cells along its row. A dark room usually shows only the 3
 ## cells around the hero lit (4 for a moment while the hero steps), so it
@@ -100,6 +105,9 @@ var _ground := {}
 ## Wall cells with a torch: {cell: true}. A torch, once lit, stays while the
 ## cell is a horizontal wall, so it does not go out as the hero walks away.
 var _torches := {}
+## Wall cells with a banner, kept like the torches: {cell: true}. Drawn only
+## with a tileset that gives a banner.
+var _banners := {}
 var _glow: Node2D
 ## The cells drawn last, so a still drawing (`reduced`) follows the camera.
 var _drawn_view := Rect2i()
@@ -168,7 +176,7 @@ func advance(seconds: float) -> void:
 			for layer_index in 2:
 				for cell in _timed[layer_index]:
 					_show_frame(layer_index, cell)
-	if mode == "on" and not (_effects.is_empty() and _torches.is_empty()):
+	if mode == "on" and not (_effects.is_empty() and _torches.is_empty() and _banners.is_empty()):
 		_since_draw += seconds
 		if _since_draw >= 1.0 / EFFECT_FPS:
 			_since_draw = 0.0
@@ -202,6 +210,7 @@ func note_cleared() -> void:
 	_effects.clear()
 	_ground.clear()
 	_torches.clear()
+	_banners.clear()
 	_redraw()
 
 
@@ -268,6 +277,27 @@ func torch_at(cell: Vector2i) -> bool:
 	return _torches.has(cell)
 
 
+## Whether `cell` carries a banner that is drawn (the tileset gives one).
+func banner_at(cell: Vector2i) -> bool:
+	return _banners.has(cell) and _decor_tileset("banner") != null
+
+
+## Which frame of the tileset's own `kind` decoration ("torch", "banner")
+## `cell` shows now; -1 where the tileset gives none.
+func decor_frame(kind: String, cell: Vector2i) -> int:
+	var t := _decor_tileset(kind)
+	if t == null or mode == "off":
+		return -1
+	return 0 if mode != "on" else t.decor_frame(kind, _clock + _seed(cell) * 3.0)
+
+
+## The current tileset if it gives a `kind` decoration, else null.
+func _decor_tileset(kind: String) -> MapTileset:
+	if map_view == null or map_view.tileset == null or map_view.tileset.decor_count(kind) == 0:
+		return null
+	return map_view.tileset
+
+
 func torch_count() -> int:
 	return _torches.size()
 
@@ -321,6 +351,13 @@ func torch_flame(cell: Vector2i) -> float:
 static func torch_spot(cell: Vector2i) -> bool:
 	var shift := int(_seed(Vector2i(0, cell.y)) * TORCH_SPACING)
 	return posmod(cell.x + shift, TORCH_SPACING) == 0
+
+
+## Whether `cell`, a horizontal wall, is a banner spot: one every
+## 2 * TORCH_SPACING cells, between two torch spots.
+static func banner_spot(cell: Vector2i) -> bool:
+	var shift := int(_seed(Vector2i(0, cell.y)) * TORCH_SPACING)
+	return posmod(cell.x + shift, TORCH_SPACING * 2) == BANNER_OFFSET
 
 
 ## The sides of water `cell` that meet a seen cell of something else:
@@ -417,12 +454,23 @@ func _read_ground(cell: Vector2i) -> void:
 ## never a horizontal wall. A torch that is lit stays until the wall is
 ## redrawn as something else or the map is cleared.
 func _check_torch(wall: Vector2i) -> void:
+	_check_banner(wall)
 	if _ground.get(wall, "") != "hwall" or not torch_spot(wall):
 		_torches.erase(wall)
 		return
 	if _torches.has(wall) or _lit_run(wall + Vector2i.DOWN) < TORCH_RUN:
 		return
 	_torches[wall] = true
+
+
+## Hang a banner on `wall` on the same terms as a torch, on a banner spot.
+func _check_banner(wall: Vector2i) -> void:
+	if _ground.get(wall, "") != "hwall" or not banner_spot(wall):
+		_banners.erase(wall)
+		return
+	if _banners.has(wall) or _lit_run(wall + Vector2i.DOWN) < TORCH_RUN:
+		return
+	_banners[wall] = true
 
 
 ## The length of the lit floor stretch along the row through `cell`,
@@ -621,7 +669,11 @@ func _draw() -> void:
 	_drawn_view = view
 	for cell: Vector2i in _torches:
 		if view.has_point(cell):
-			_draw_torch(cell, Vector2(cell) * ts, ts)
+			if not _draw_decor("torch", cell, ts):
+				_draw_torch(cell, Vector2(cell) * ts, ts)
+	for cell: Vector2i in _banners:
+		if view.has_point(cell):
+			_draw_decor("banner", cell, ts)
 	if mode != "on":
 		return
 	for cell: Vector2i in _effects:
@@ -811,6 +863,18 @@ func _draw_embers(o: Vector2, ts: float, px: float, t: float, phase: float) -> v
 		var p := o + Vector2(0.3 + 0.4 * fposmod(phase * (5.0 + i), 1.0) + 0.05 * sin(u * 9.0),
 				0.8 - 0.6 * u) * ts
 		draw_rect(Rect2(p, Vector2(px, px)), Color(1.0, 0.55 + 0.3 * (1.0 - u), 0.15, 0.9 * (1.0 - u)))
+
+
+## Draw the tileset's own `kind` decoration over wall `cell`; false where the
+## tileset gives none.
+func _draw_decor(kind: String, cell: Vector2i, ts: float) -> bool:
+	var f := decor_frame(kind, cell)
+	if f < 0:
+		return false
+	var t := map_view.tileset
+	draw_texture_rect_region(t.decor_texture, Rect2(Vector2(cell) * ts, Vector2(ts, ts)),
+			Rect2(t.decor_region(kind, f)))
+	return true
 
 
 ## A wall torch: an iron bracket on the wall, a flame on it that wavers in

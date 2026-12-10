@@ -70,6 +70,9 @@ msgstr "默认图块 Lantern 是 Pixel Nethack 的原创像素美术，由其自
 msgid "The DawnLike tiles are by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); their licence follows too."
 msgstr "DawnLike 图块的作者为 DragonDePlatino 和 DawnBringer（CC BY 4.0，opengameart.org），其许可声明也附在后面。"
 
+msgid "The Crypt tiles: 2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence. Where the packs have no picture they use Lantern's."
+msgstr "Crypt 图块：2D Pixel Dungeon Asset Pack v2.0 和 Enemy Animations Set，作者 Pixel_Poem（pixel-poem.itch.io），依素材许可使用。素材包没有的图则使用 Lantern 的图块。"
+
 msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 msgstr "Dungeon Crawl 图块取自 Dungeon Crawl Stone Soup（github.com/crawl/tiles），依 CC0 1.0 贡献至公共领域。"
 
@@ -124,6 +127,15 @@ msgstr "Lantern"
 msgid "Original pixel art for Pixel Nethack"
 msgstr "Pixel Nethack 原创像素美术"
 
+msgid "Crypt"
+msgstr "Crypt"
+
+msgid "2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence"
+msgstr "2D Pixel Dungeon Asset Pack v2.0 和 Enemy Animations Set，作者 Pixel_Poem（pixel-poem.itch.io），依素材许可使用"
+
+msgid "Dungeon Crawl Stone Soup tiles (crawl/tiles), CC0 1.0"
+msgstr "Dungeon Crawl Stone Soup 图块（crawl/tiles），CC0 1.0"
+
 msgid "Close"
 msgstr "关闭"
 
@@ -176,7 +188,7 @@ msgid "Extended command"
 msgstr "扩展命令"
 
 msgid "pray, loot, offer…"
-msgstr "pray、loot、offer…"
+msgstr "例：pray（祈祷）、loot（搜刮）、offer（献祭）…"
 
 msgid "Menu"
 msgstr "菜单"
@@ -899,7 +911,7 @@ msgid "name a monster, specific object, or type of object"
 msgstr "为怪物、特定物品或物品种类命名"
 
 msgid "same as call; name a monster or object or object type"
-msgstr "与 call 相同；为怪物、物品或物品种类命名"
+msgstr "与命名命令（#call）相同；为怪物、物品或物品种类命名"
 
 msgid "show all equipment in use"
 msgstr "显示所有使用中的装备"
@@ -1013,7 +1025,7 @@ msgid "save the game configuration"
 msgstr "保存游戏设置"
 
 msgid "toggle the 'autopickup' option on/off"
-msgstr "开启/关闭“autopickup”选项"
+msgstr "开启/关闭自动拾取（autopickup）选项"
 
 msgid "redraw screen"
 msgstr "重绘画面"

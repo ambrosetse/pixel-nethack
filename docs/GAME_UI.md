@@ -256,10 +256,11 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   warnings and the cursor are drawn here. So are potions (on the pack's
   flask), rings, amulets, scrolls, spellbooks, wands, gems and grey stones,
   boulders, statues, the iron ball and venom, each coloured and marked by
-  its appearance. Objects NetHack tells apart by appearance never share a
-  picture or come close: `check` fails when two of a class are identical,
-  or differ neither by a clear margin of colour nor by a mark of six or
-  more pack pixels. Only objects of one class and one appearance look
+  its appearance. `check` fails when two objects of a class that NetHack
+  tells apart by appearance have fewer than six pack pixels that differ
+  in shape or by a colour difference (CIE 1976 ΔE) of 15 or more, about
+  seven times the smallest difference an eye can see. Wands of close
+  materials carry bands of different colours or places. Only objects of one class and one appearance look
   alike, as in NetHack: the white gems, the gray stones (a rock is drawn
   apart from them), and the real and imitation Amulets. `check` fails if any of
   these tiles falls back to Lantern.

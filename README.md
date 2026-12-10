@@ -20,7 +20,9 @@ a GDExtension window port.
   16×16 tileset by DawnBringer and DragonDePlatino, CC BY 4.0, upscaled to 48×48 with the
   Scale3x pixel-art scaler), DawnLike at its own size, **Dungeon Crawl** (32×32 dungeon tiles
   from [Dungeon Crawl Stone Soup](https://github.com/crawl/tiles), CC0, with an animated
-  fountain, water, altar flames and vortices), and NetHack's own tiles, plain or HD.
+  fountain, water, altar flames and vortices), **Crypt** (32×32, from Pixel_Poem's dungeon packs,
+  with detailed skeleton and vampire animations, see [below](#the-crypt-tileset)), and NetHack's
+  own tiles, plain or HD.
   Tiles start larger on screen (12 across the short side) and pinch or the wheel zooms both ways.
   Switch in Settings, from the title screen or the in-game menu.
 - **Animations:** creatures walk between squares, with a step hop and DawnLike's second frame,
@@ -126,6 +128,32 @@ their unidentified appearance only. More in [docs/GAME_UI.md](docs/GAME_UI.md#ti
 
 ![Lantern objects](docs/images/lantern_objects.png)
 
+## The Crypt tileset
+
+Crypt draws the map from two asset packs: 2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence. Their PNGs are vendored unmodified in
+`tools/tilesets/crypt/source/` (SHA-256 sums in `SOURCE.txt` there), and
+`tools/tilesets/crypt/crypt_tiles.py` builds `godot/tilesets/crypt/` from them:
+
+```sh
+python3 tools/tilesets/crypt/crypt_tiles.py build      # rebuild the sheets and map.json
+python3 tools/tilesets/crypt/crypt_tiles.py check      # what CI runs
+python3 tools/tilesets/crypt/crypt_tiles.py preview    # redraw the docs/images/crypt_*.png previews
+python3 tools/tilesets/crypt/crypt_tiles.py coverage   # what the packs draw, and as what
+```
+
+Each pack pixel is drawn 2×2, so the 16 px art fills a 32 px tile. Skeletons (with a sword, or a
+scythe on some cells) and the vampires idle, walk, attack, flinch and die through the Enemy
+Animations Set's frames, drawn 64 px and centred on their square; ghosts, priests, the Priest and
+archeologist heroes and a shopkeeper idle. Walls, floors, doors, stairs, traps (arrow, spikes,
+flamethrower), coins, chests, boxes, keys, candlesticks and four potions come from the packs, and
+lit rooms get the pack's torches and banners. Everything else is Lantern's, read from Lantern's
+own sheets: rebuild Crypt after Lantern changes (`check` fails until then). More in
+[docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
+
+![A Crypt room](docs/images/crypt_room_anim.png)
+
+![Crypt creatures: idle, walk, attack, hurt and death](docs/images/crypt_creatures.png)
+
 ## Releasing
 
 Push a tag `vX.Y.Z` on `main`: the Release workflow builds every platform and publishes a
@@ -159,6 +187,7 @@ contains Godot Engine, godot-cpp and Lua, which are MIT licensed, a subset of No
 under the SIL Open Font License 1.1 (`godot/assets/fonts/OFL.txt`), and the Cinzel font, under the
 same licence (`godot/assets/fonts/cinzel/OFL.txt`); their notices are in the app's About view and
 in each release archive's `THIRD-PARTY-NOTICES.txt`. The Lantern tileset's sheets are under
-CC BY-SA 4.0 (`godot/tilesets/lantern/LICENSE.txt`). The Painted UI style's pictures are original
+CC BY-SA 4.0 (`godot/tilesets/lantern/LICENSE.txt`). The Crypt tileset's own sheets are made from
+the 2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence; they are not under the project's licence (`godot/tilesets/crypt/LICENSE.txt`). The Painted UI style's pictures are original
 art drawn for this project by `tools/ui/painted_art.py`, under CC BY-SA 4.0
 (`godot/assets/ui/painted/LICENSE.txt`).

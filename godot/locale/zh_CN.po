@@ -70,6 +70,9 @@ msgstr "默认图块 Lantern 是 Pixel Nethack 的原创像素美术，由其自
 msgid "The DawnLike tiles are by DragonDePlatino and DawnBringer, CC BY 4.0 (opengameart.org); their licence follows too."
 msgstr "DawnLike 图块的作者为 DragonDePlatino 和 DawnBringer（CC BY 4.0，opengameart.org），其许可声明也附在后面。"
 
+msgid "The Crypt tiles: 2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence. Where the packs have no picture they use Lantern's."
+msgstr "Crypt 图块：2D Pixel Dungeon Asset Pack v2.0 和 Enemy Animations Set，作者 Pixel_Poem（pixel-poem.itch.io），依素材许可使用。素材包没有的图则使用 Lantern 的图块。"
+
 msgid "The Dungeon Crawl tiles are from Dungeon Crawl Stone Soup (github.com/crawl/tiles), dedicated to the public domain under CC0 1.0."
 msgstr "Dungeon Crawl 图块取自 Dungeon Crawl Stone Soup（github.com/crawl/tiles），依 CC0 1.0 贡献至公共领域。"
 
@@ -123,6 +126,12 @@ msgstr "Lantern"
 
 msgid "Original pixel art for Pixel Nethack"
 msgstr "Pixel Nethack 原创像素美术"
+
+msgid "Crypt"
+msgstr "Crypt"
+
+msgid "2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence"
+msgstr "2D Pixel Dungeon Asset Pack v2.0 和 Enemy Animations Set，作者 Pixel_Poem（pixel-poem.itch.io），依素材许可使用"
 
 msgid "Close"
 msgstr "关闭"

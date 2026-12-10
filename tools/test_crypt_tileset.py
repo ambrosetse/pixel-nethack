@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Tests for the Crypt tileset's generator, tools/tilesets/crypt/.
+
+    python3 -m unittest discover -s tools -p "test_*.py"
+
+`crypt_tiles.py check` (run in CI) compares the committed files with what
+the build writes; these test the rules it builds them by: the pixel scale,
+the mirroring and alignment of creature frames, the sampling of the enemy
+strips, and the merge with Lantern's map.
+"""
+
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "tilesets", "crypt"))
+
+import crypt_tiles as ct  # noqa: E402
+
+RED, BLUE = 0xFF0000FF, 0x0000FFFF
+
+
+class Pictures(unittest.TestCase):
+    def test_scale_is_nearest_neighbour(self):
+        img = ct.Img(2, 1, [RED, BLUE]).scaled(2)
+        self.assertEqual((img.w, img.h), (4, 2))
+        self.assertEqual(img.px, [RED, RED, BLUE, BLUE] * 2)
+
+    def test_mirror(self):
+        self.assertEqual(ct.Img(3, 1, [RED, 0, BLUE]).mirrored().px, [BLUE, 0, RED])
+
+    def test_figure_window_centres_and_stands_on_the_bottom_row(self):
+        frame = ct.Img(32, 32)
+        for y in range(14, 29):
+            for x in range(10, 20):
+                frame.px[y * 32 + x] = RED
+        x0, y0 = ct.figure_window([frame])
+        self.assertEqual((x0, y0), (7, 13))
+        cut = frame.crop(x0, y0, 16, 16)
+        self.assertTrue(any(cut.px[15 * 16 + x] for x in range(16)), "feet on the bottom row")
+
+    def test_even_keeps_the_last_death_frame(self):
+        frames = list(range(17))
+        self.assertEqual(ct.even(frames, 8, keep_last=True)[-1], 16)
+        self.assertEqual(len(ct.even(frames, 4)), 4)
+        self.assertEqual(ct.even([1, 2], 4), [1, 2])
+
+    def test_darker_keeps_alpha_opaque(self):
+        p = ct.darker(0.5)(0x808080FF)
+        self.assertEqual(p, 0x404040FF)
+
+    def test_rehue_leaves_grey_alone(self):
+        self.assertEqual(ct.rehue(300)(0x808080FF), 0x808080FF)
+        self.assertNotEqual(ct.rehue(300)(0x8A5A2AFF), 0x8A5A2AFF)
+
+
+class Merge(unittest.TestCase):
+    def setUp(self):
+        self.b = ct.build_entries()
+        self.lantern = ct.lantern_map()
+        self.m = ct.build_map(self.b, self.lantern)
+
+    def test_lantern_cells_point_at_lanterns_sheets(self):
+        n = ct.OWN_SHEETS
+        self.assertEqual(self.m["sheets"][n:], ["../lantern/" + s for s in self.lantern["sheets"]])
+        key = "newt,male"
+        self.assertEqual(self.m["tiles"][key][0], self.lantern["tiles"][key][0] + n)
+        self.assertEqual(self.m["actions"][key]["walk"][0][1:], self.lantern["actions"][key]["walk"][0][1:])
+
+    def test_pack_tiles_replace_lanterns_entries(self):
+        for key in ("skeleton,male", "gold piece", "floor of a room"):
+            self.assertIn(self.m["tiles"][key][0], (0,))
+        self.assertTrue(all(c[0] == 1 for c in self.m["actions"]["skeleton,male"]["death"]))
+        self.assertNotIn("cleric,male", self.m["paperdoll"]["bodies"])
+        self.assertIn("wizard,male", self.m["paperdoll"]["bodies"])
+
+    def test_every_tile_is_drawn(self):
+        total = sum(v[1] for v in self.m["coverage"].values())
+        self.assertEqual(len(self.m["tiles"]), total)
+
+    def test_action_frames_are_64_px(self):
+        self.assertEqual(self.m["cell_sizes"], {"1": 64})
+        self.assertTrue(all(img.w == 64 and img.h == 64 for img in self.b.acts))
+        self.assertTrue(all(img.w == 32 and img.h == 32 for img in self.b.cells))
+
+    def test_committed_files_are_current(self):
+        self.assertEqual(ct.problems(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

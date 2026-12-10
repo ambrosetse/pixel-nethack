@@ -789,10 +789,12 @@ func _show_action(s: Sprite2D, action: String, i: int) -> void:
 	_sync_flashes(s)
 
 
-## Show the sprite's tile's own picture again, frame 0.
-func _show_base(s: Sprite2D) -> void:
-	if not is_instance_valid(s):
+## Show the sprite's tile's own picture again, frame 0. Untyped, as an
+## action's end may come after the sprite was released and freed.
+func _show_base(sprite: Variant) -> void:
+	if not is_instance_valid(sprite):
 		return
+	var s: Sprite2D = sprite
 	var composed := _look_of(s)
 	if composed != null:
 		_show_frame(s, 0)

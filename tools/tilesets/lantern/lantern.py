@@ -26,10 +26,13 @@ How it is organized:
               picture flat as a material map (Mat: grids in kit.LEGEND
               letters, or masks filled with a slot), pose it (shifted,
               flipped, rotated), then render(mat, {slot: (ramp, level)})
-              lights it the one way -- form light from the top left with
-              up to five tones a material, cast shadows under other
-              materials, surface detail by material (kit.detail: metal
-              glints and sheen, cloth creases, hair strands, grain, fur),
+              lights it the one way -- the volume light (volume.py: each
+              figure and each of its materials read as a rounded solid,
+              lit from the top left, with a core shadow and reflected
+              light) in up to five tones a material, cast shadows under
+              other materials, surface detail by material (kit.detail:
+              metal glints and sheen, cloth creases, hair strands,
+              grain, fur),
               a rim light on the right of the upper body, the
               selective outline. Size rules: kit.BOX[NetHack size] is the
               most a creature fills (monlist.SIZES), kit.fits() tests it,

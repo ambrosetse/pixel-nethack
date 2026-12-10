@@ -12,20 +12,22 @@ lights it the same way every time:
     s = render(m, {"skin": ("flesh", 3), "top": ("crimson", 3)})
 
 render() does, in order:
-  form light   the key light is top left. Along each row a slot's run is
-               lit on its left quarter (+1) and shaded on its right third
-               (-1); a pixel with nothing above it is lit (+1), one under
-               another material is in its cast shadow (-1), one with
-               nothing below it is shaded (-1). The sum is clamped to
-               -2..+2, then the hand step is added. With six or seven
-               tones per ramp (palette.py's kit ramps: flesh, steel,
-               leather, crimson, azure, ...) that is five tones a
-               material, hue-shifted because the ramps are.
+  form light   form(): the volume light (volume.py). The key light is
+               top left and a little in front; the whole figure is lit
+               as one rounded mass and each material as a rounded part
+               of it, blended, giving a highlight, a lit side, a half
+               tone, a core shadow and the deepest shadow (+2 .. -2); on
+               the figure's shadow-side outline the reflected light
+               lifts it a step, a cell under another material is in its
+               cast shadow, and FACETED slots (a cut stone) keep the
+               facets drawn by hand. Then the hand step is added. With
+               six to eight tones per ramp (palette.py's kit ramps, each
+               with a warm highlight step) that is five tones a material,
+               hue-shifted because the ramps are.
   surface      detail(): what a slot is made of adds its own steps --
-               a specular glint, sheen streak and reflected light on
-               polished metal, creases in clothes, strands in hair, grain
-               in wood and leather, tufts in a creature's hide, and a
-               soft two-pixel core shadow on everything else.
+               a specular glint and sheen streak on polished metal,
+               creases in clothes, strands in hair, grain in wood and
+               leather, a broken lit top edge on a creature's hide.
   rim light    a back light from the right: silhouette pixels with
                nothing to their right, in the upper `RIM` of the picture,
                take the slot's base level + 1 -- a thin light line beyond
@@ -61,6 +63,7 @@ Mat transforms keep the light right: compose and pose in material space
 (shift, flip, rotate a fallen body), then render once.
 """
 
+import volume
 from palette import INK, WHITE, c
 from sprite import TILE, Sprite, hashi, outline
 
@@ -186,6 +189,45 @@ class Mat:
         return min(xs), min(ys), max(xs) + 1, max(ys) + 1
 
 
+FIGURE_DEPTH = 5       # how far in from its outline a figure keeps rounding
+PART_DEPTH = 3         # the same for each material: an arm, a hat, a belt
+FIGURE_WEIGHT = 0.55   # the figure's share of the light; the rest is the part's
+FACETED = ("gem", "crown")   # cut flat faces, shaded by hand: not rounded
+
+
+def form(m):
+    """{(x, y): tone step} for every lit (non-FIXED) cell: the volume light
+    (volume.py). The whole figure is lit as one rounded mass and each
+    material as a rounded part of it, blended, so a body reads as solid
+    and its arm, head and hat each as a form of their own; a cell under
+    another material is in its cast shadow (a step down); on the shadow
+    side of the figure's outline, the reflected light (a step back up)."""
+    fig = [(i % m.w, i // m.w) for i, v in enumerate(m.cells) if v is not None]
+    whole = volume.shades(fig, FIGURE_DEPTH)
+    parts = {}
+    for p in fig:
+        v = m.get(*p)
+        if v[0] not in FIXED:
+            parts.setdefault(v[0], []).append(p)
+    figset = set(fig)
+    out = {}
+    for slot, pts in parts.items():
+        own = volume.shades(pts, PART_DEPTH)
+        if slot in FACETED:
+            for p in pts:
+                out[p] = 0
+            continue
+        for x, y in pts:
+            k = volume.band(FIGURE_WEIGHT * whole[(x, y)] + (1 - FIGURE_WEIGHT) * own[(x, y)])
+            if k < 0 and ((x + 1, y) not in figset or (x, y + 1) not in figset):
+                k += 1
+            up = m.get(x, y - 1)
+            if up is not None and up[0] != slot and up[0] not in FIXED:
+                k -= 1
+            out[(x, y)] = max(-2, min(2, k))
+    return out
+
+
 def light(m):
     """{(x, y): auto step} for every lit (non-FIXED) cell: the form light."""
     out = {}
@@ -270,21 +312,17 @@ def _boxes(m):
 def detail(m, mats, auto):
     """{(x, y): step} of surface detail added to the form light, by what a
     slot is made of (_kind()):
-      glossy  metal and gems: the lit side two tones up at its brightest
-              (a specular glint), a diagonal sheen streak across a broad
-              plate, and a reflected light along the bottom edge, so a
-              polished thing reads hard next to cloth;
+      glossy  metal and gems: a tone more at the highlight (a specular
+              glint) and a diagonal sheen streak across a broad plate,
+              so a polished thing reads hard next to cloth;
       fold    clothes: creases hanging from the shoulders, each a shaded
               line with a lit edge on its left, the light's side;
       strand  hair: every other column a tone darker under the crown;
       grain   wood and leather: short dark streaks along the run;
       fur     a creature's body: its lit top edge broken into bright
-              tips, short darker tufts on its shaded part, the odd lit
-              tip on its lit part;
-    and on every lit slot a soft core shadow: where the form light turns
-    from lit to shaded along a row, every other row steps early, a
-    two-pixel dither instead of a hard line. Placement counts from the
-    slot's own box, so a detail moves with the body that carries it."""
+              tips, like hair or scales.
+    Placement counts from the slot's own box, so a detail moves with the
+    body that carries it."""
     out = {}
     boxes = _boxes(m)
 
@@ -303,10 +341,8 @@ def detail(m, mats, auto):
         if kind == "glossy":
             if d >= 2:
                 step = 1
-            elif d <= -1 and not same(x, y + 1, slot) and same(x, y - 1, slot) and by1 - by0 >= 4:
-                step = 1            # light bounced up from the ground
             elif inside and d >= 0 and (u - v) % 7 == 3 and bx1 - bx0 >= 5 and by1 - by0 >= 5:
-                step = 1            # a sheen streak across the polish
+                step = 1
         elif kind == "fold" and inside and bx1 - bx0 >= 7 and v >= (by1 - by0) // 3:
             w = bx1 - bx0
             creases = (w * 3 // 5,) if w < 12 else (w // 4, w * 3 // 5, w - 3)
@@ -320,14 +356,6 @@ def detail(m, mats, auto):
             step = -1
         elif kind == "fur" and not same(x, y - 1, slot) and d >= 1 and u % 3 != 2:
             step = 1                # the lit top edge, broken like hair or scales
-        elif kind == "fur" and inside:
-            if d <= 0 and hashi(u // 2, v, 223) % 4 == 0:
-                step = -1           # a tuft, two pixels long
-            elif d >= 1 and hashi(u, v, 227) % 9 == 0:
-                step = 1            # a lit scale or hair tip
-        if (not step and d == 0 and y % 2 == 0 and same(x + 1, y, slot)
-                and auto.get((x + 1, y), 0) < 0 and kind != "glossy"):
-            step = -1               # the soft core shadow
         if step:
             out[(x, y)] = step
     return out
@@ -336,7 +364,7 @@ def detail(m, mats, auto):
 def render(m, mats, rim=True, lines=True, surface=True):
     """The material map lit, rim-lit and outlined, as a Sprite; with
     `surface`, its surface detail (detail()) added."""
-    auto = light(m)
+    auto = form(m)
     more = detail(m, mats, auto) if surface else {}
     s = Sprite(m.w, m.h)
     box = m.bbox()

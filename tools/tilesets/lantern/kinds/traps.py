@@ -3,11 +3,50 @@ them (the map draws a trap over its terrain). The magical traps and the
 fire trap have animation frames; the fire trap's brazier sits where the
 terrain animator draws its flames (foot at 0.78 of the tile)."""
 
-from palette import INK, c
-from shapes import bevel, disc, ellipse, line, polygon, polyline, rect, shade_round
-from sprite import Sprite, hash2, outline
-
 import dungeon
+import volume
+from palette import INK, WHITE, c, ramp_of, shift
+from shapes import bevel, disc, ellipse, line, polygon, polyline, rect, shade_round
+from sprite import Sprite, hash2, hashi, outline
+
+# The traps drawn as glyphs on the ground: lit by their own glow, not by the room.
+GLOWING = ("teleportation trap", "level teleporter", "magic portal", "magic trap", "anti-magic field",
+           "polymorph trap", "vibrating square")
+SOLID_DEPTH = 3      # how far in from its outline a trap's solid part keeps rounding
+MOTES = 3            # sparks rising off a glyph, per frame
+
+
+def _rounded(f):
+    """A solid trap lit as rounded solids (volume.py), at half strength
+    over its drawn shading: each ramp's part on its own, so a plate, a
+    jaw and a rock each turn to the light. Voids and glints are left."""
+    pts = {p for p in f.opaque() if f.get(*p) not in (INK, WHITE)}
+    parts = {}
+    for p in pts:
+        parts.setdefault(ramp_of(f.get(*p))[0], set()).add(p)
+    for part in parts.values():
+        for (x, y), k in volume.steps(part, SOLID_DEPTH, flat=1.3).items():
+            if k:
+                f.set(x, y, shift(f.get(x, y), max(-1, min(1, k))))
+
+
+def _glow(f, frame, seed):
+    """A glyph's light spilling onto the ground round it -- every other
+    pixel next to the glyph in its ramp's darkest tone -- and motes of
+    light rising off it, placed afresh each frame."""
+    pts = f.opaque()
+    spill = {}
+    for x, y in pts:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if q not in pts and (q[0] + q[1] + frame) % 2 == 0:
+                spill[q] = ramp_of(f.get(x, y))[0]
+    for (x, y), r in sorted(spill.items()):
+        f.set(x, y, c(r, 0))
+    for i in range(MOTES):
+        mx, my = 6 + hashi(frame, i, seed) % 20, 4 + hashi(frame, i, seed + 1) % 22
+        f.set(mx, my, WHITE)
+        f.set(mx, my + 1, c("magic", 3))
 
 MAGIC_FRAMES = 4
 FIRE_FRAMES = 3
@@ -476,8 +515,12 @@ def sprites(tiles):
     for tile in tiles:
         if tile.section == "other" and tile.name in table and tile.key not in out:
             v = table[tile.name]()
-            for f in (v if isinstance(v, list) else [v]):
-                dungeon.weather(f, "stone", seed=7)
-                dungeon.weather(f, "earth", seed=8)
+            for n, f in enumerate(v if isinstance(v, list) else [v]):
+                if tile.name in GLOWING:
+                    _glow(f, n, len(tile.name))
+                else:
+                    _rounded(f)
+                    dungeon.weather(f, "stone", seed=7)
+                    dungeon.weather(f, "earth", seed=8)
             out[tile.key] = v
     return out

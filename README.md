@@ -96,10 +96,11 @@ iOS export a team id; never commit either.
 ## The Lantern tileset
 
 Lantern is made entirely by `tools/tilesets/lantern/` (pure Python, no image library): 32 px
-pixel art in one 122-colour palette of hue-shifted ramps, lit from the top left, with selective
-outlines, and each surface drawn as its material: worn, cracked and mossy flagstones, masonry with
-mortar and chisel marks, polished metal with a glint and a sheen, cloth in creases, hair in
-strands, grained wood and leather. Room floors, corridors and walls have variants (5, 3 and 3 pictures) the map picks
+pixel art in one 132-colour palette of hue-shifted ramps, lit from the top left as rounded
+solids (a highlight, a core shadow, reflected light and a rim), with selective outlines, and each
+surface drawn as its material: worn, cracked and mossy flagstones, masonry with mortar and chisel
+marks, rippling water and lava, polished metal with a glint and a sheen, cut gems, glass that
+bends the light, cloth in creases, hair in strands, grained wood and leather. Room floors, corridors and walls have variants (5, 3 and 3 pictures) the map picks
 per cell from a stable hash, so a cell always shows the same one, and the map draws soft
 shadows under walls, creatures and objects. After changing a script there, redraw the sheets
 and `map.json` and commit them:

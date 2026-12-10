@@ -41,6 +41,13 @@ SLAB = 16         # floor slab size; rows of slabs offset by half
 
 # --- floors -------------------------------------------------------------------
 
+# How much of a floor slab is worn pale, stained dark, pitted, and of its
+# grout mossy: kept low, so a room of floor reads calm under what stands on it.
+WEAR = 0.04
+STAIN = 0.025
+PITS = 0.014
+GROUT_MOSS = 0.03
+
 FLOOR_LIT = {"grout": 1, "slab": 3, "dark": 2, "light": 4}
 FLOOR_DARK = {"grout": 0, "slab": 1, "dark": 0, "light": 2}
 
@@ -82,16 +89,16 @@ def floor(s, lit=True, variant=0, area=None, ramp="stone"):
             else:
                 lv = base
                 n = hash2(x // 2, y, 61 + sid[0] * 3 + sid[1])
-                if n < 0.07 and u + v < SLAB + 2 and lit:
+                if n < WEAR and u + v < SLAB + 2 and lit:
                     lv = base + 1
-                elif n > 0.95:
+                elif n > 1 - STAIN:
                     lv = base - 1
             s.set(x, y, c(ramp, lv))
     # Pits in the stone: a dark pixel with a lit one below right of it.
     for y in range(y0, y1):
         for x in range(x0, x1):
             sid, u, v = _slab_at(x, y)
-            if 2 <= u < SLAB - 3 and 2 <= v < SLAB - 3 and hash2(x, y, 13) < 0.022:
+            if 2 <= u < SLAB - 3 and 2 <= v < SLAB - 3 and hash2(x, y, 13) < PITS:
                 s.set(x, y, c(ramp, tone["dark"] - 1))
                 s.set(x + 1, y + 1, c(ramp, tone["light"]))
     # A chipped corner on some slabs: the grout eats into it.
@@ -110,7 +117,7 @@ def floor(s, lit=True, variant=0, area=None, ramp="stone"):
     for y in range(max(1, y0), y1):
         for x in range(max(1, x0), x1):
             sid, u, v = _slab_at(x, y)
-            if (u == 0) != (v == 0) and hash2(x, y, 83) < 0.05:
+            if (u == 0) != (v == 0) and hash2(x, y, 83) < GROUT_MOSS:
                 s.set(x, y, c("moss", 1 if lit else 0))
                 if lit and hash2(x, y, 89) < 0.4:
                     s.set(x, y, c("moss", 2))
@@ -133,7 +140,7 @@ def _blob(cx, cy, rx, ry, seed):
 def floor_detail(s, lit, variant, ramp="stone"):
     """The per-variant detail on a floor: a branching crack with grit, moss
     creeping out of the grout, a sunk and split slab, pebbles and grit, a
-    chipped corner beside a little puddle."""
+    chipped corner beside a damp stain."""
     tone = FLOOR_LIT if lit else FLOOR_DARK
     g = c(ramp, tone["grout"])
     lt = c(ramp, tone["light"])
@@ -192,16 +199,13 @@ def floor_detail(s, lit, variant, ramp="stone"):
             gx, gy = 5 + int(hash2(i, 2, 31) * 8), 20 + int(hash2(i, 3, 31) * 8)
             s.set(gx, gy, c(ramp, tone["light"]))
             s.set(gx, gy + 1, dk)
-    elif variant == 5:      # a chipped slab corner and its chip, and a puddle
+    elif variant == 5:      # a chipped slab corner and its chip, and a damp stain
         for x, y in ((22, 17), (23, 17), (24, 17), (22, 18), (23, 18), (22, 19)):
             s.set(x, y, g)
         s.set(26, 21, c(ramp, tone["light"]))
         s.set(27, 21, c(ramp, tone["dark"]))
-        pool = set(_blob(9, 8, 3, 1, 103))
-        for x, y in sorted(pool):
-            s.set(x, y, c("water", 1 if lit else 0))
-        if lit:
-            s.set(8, 7, c("water", 3))
+        for x, y in sorted(_blob(9, 8, 4, 2, 103)):
+            s.set(x, y, c(ramp, tone["slab"] - 1))
 
 
 def plinth(s):

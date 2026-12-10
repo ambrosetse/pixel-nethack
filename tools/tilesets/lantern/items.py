@@ -147,12 +147,12 @@ def folded(m, x0=None, x1=None, at=0.5):
 def kit_colour(ramp_name, level):
     """A colour of the first ramps (ramp, level) as the kit's (ramp,
     level): the same place on the longer ramp wares.lift() moves it to."""
-    from palette import KIT, ramp as ramp_of_name
+    from palette import KIT, span
     from wares import KIT_OF
     if ramp_name in KIT or ramp_name not in KIT_OF:
         return ramp_name, level
     k = KIT_OF[ramp_name]
-    n0, n1 = len(ramp_of_name(ramp_name)), len(ramp_of_name(k))
+    n0, n1 = span(ramp_name), span(k)
     level = max(0, min(n0 - 1, level))
     return k, int(round(level * (n1 - 1) / float(n0 - 1)))
 

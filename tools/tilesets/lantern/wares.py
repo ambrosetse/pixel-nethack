@@ -32,8 +32,9 @@ import os
 import zlib
 
 import dawnlike
+import volume
 from kit import RIM
-from palette import COLOURS as COLOURS_RGB, INK, KIT, WHITE, c, ramp, ramp_of, shift
+from palette import COLOURS as COLOURS_RGB, INK, KIT, WHITE, c, ramp_of, shift, span
 from sprite import TILE, Sprite, outline
 
 GROUND = 28        # the lowest row an object's body reaches (its outline: 29)
@@ -166,21 +167,31 @@ KIT_OF = {"earth": "umber", "gold": "brass", "blood": "crimson", "water": "azure
           "magic": "violet", "skin": "flesh", "fire": "saffron"}
 
 
-# Ramps a lifted object shines in: a polished highlight two tones up where
-# its top and left edges meet, a brighter rim, and light bounced up into
-# its lower edge instead of a shadow.
+# Ramps a lifted object shines in: its highlight a tone brighter and its
+# rim two, and a sheen streak across a broad face.
 GLOSSY = ("steel", "brass")
 # Ramps a lifted object shows a grain in: short dark streaks inside it.
 GRAINED = ("umber", "leather")
+OBJECT_DEPTH = 3        # how far in from its outline an object keeps rounding
+
+
+def _sheen(x, y):
+    return (x - y) % 7 == 3
+
+
+def _grain(x, y):
+    return zlib.crc32(b"%d,%d" % (x // 2, y)) % 7 == 0
 
 
 def lift(s, rim=True):
     """An object drawn flat in the first ramps, lit the kit's way
-    (kit.py): moved to the kit's longer ramps, its top-left edge a tone
-    lighter and its bottom-right edge a tone darker (the form light at
-    the silhouette), and a rim light -- a thin light line on the right
-    edge of the upper part. Pixels already a glint (white) or a void
-    (ink) are left. The outline is place()'s."""
+    (kit.py): moved to the kit's longer ramps and lit as a rounded solid
+    (volume.py) over its own drawn shading, at half strength -- a tone up
+    on its lit side, a tone down in its core shadow; polished metal takes
+    its highlight a tone further, a sheen streak and a brighter rim
+    light; leather and wood a grain. The rim light is a thin light line
+    on the right edge of the upper part. Pixels already a glint (white)
+    or a void (ink) are left. The outline is place()'s."""
     out = s.recoloured(KIT_OF)
     pts = out.opaque()
     if not pts:
@@ -188,28 +199,22 @@ def lift(s, rim=True):
     ys = [p[1] for p in pts]
     top, bottom = min(ys), max(ys)
     rim_to = top + int((bottom - top + 1) * RIM)
+    form = volume.steps(pts, OBJECT_DEPTH, flat=1.3)
     for x, y in pts:
         v = out.get(x, y)
         if v in (INK, WHITE):
             continue
-        up, left = (x, y - 1) in pts, (x - 1, y) in pts
-        down, right = (x, y + 1) in pts, (x + 1, y) in pts
-        glossy = ramp_of(v)[0] in GLOSSY
-        d = 0
-        if not up or not left:
-            d += 2 if glossy and not up and not left else 1
-        if not down:
-            d -= 0 if glossy and up else 1
-        elif (x, y + 2) not in pts and up and d == 0 and not glossy:
-            d = -1                  # the soft shadow before the bottom edge
-        if rim and y < rim_to and not right and up and left:
+        inside = all(q in pts for q in ((x, y - 1), (x - 1, y), (x + 1, y), (x, y + 1)))
+        name = ramp_of(v)[0]
+        glossy = name in GLOSSY
+        k = form[(x, y)]
+        d = max(-1, min(1, k)) + (1 if glossy and k == 2 else 0)
+        if rim and y < rim_to and (x + 1, y) not in pts and (x, y - 1) in pts and (x - 1, y) in pts:
             d = 2 if glossy else 1
-        elif d == 0 and up and left and down and right:
-            name = ramp_of(v)[0]
-            if glossy and (x - y) % 7 == 3:
-                d = 1               # a sheen streak across the polish
-            elif name in GRAINED and (zlib.crc32(b"%d,%d" % (x // 2, y)) % 7) == 0:
-                d = -1              # leather and wood grain
+        elif inside and d == 0 and glossy and _sheen(x, y):
+            d = 1
+        elif inside and d == 0 and name in GRAINED and _grain(x, y):
+            d = -1
         if d:
             out.set(x, y, shift(v, d))
     return out
@@ -365,5 +370,5 @@ def ramp_level(word, table=COLOURS, default=("stone", 4)):
 
 def tone(name, level, d):
     """(ramp, level + d), clamped to the ramp."""
-    n = len(ramp(name))
+    n = span(name)
     return c(name, max(0, min(n - 1, level + d)))

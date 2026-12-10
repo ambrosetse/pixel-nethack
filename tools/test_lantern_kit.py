@@ -88,6 +88,25 @@ class Kit(unittest.TestCase):
         with self.assertRaises(KeyError):
             kit.render(m, {})
 
+    def test_volume_light(self):
+        import volume
+        disc = {(x, y) for x in range(20) for y in range(20) if (x - 9.5) ** 2 + (y - 9.5) ** 2 <= 90}
+        k = volume.steps(disc)
+        self.assertEqual(volume.steps(disc), k, "deterministic")
+        self.assertEqual(k[(3, 5)], 2, "the highlight faces the top-left light")
+        self.assertLess(k[(15, 15)], k[(9, 9)], "the far side is in shadow")
+        self.assertEqual(k[(15, 15)], -2, "the core shadow sits inside the edge")
+        self.assertGreater(k[(18, 13)], k[(15, 15)], "the reflected light lifts the shadow-side edge")
+        m = kit.Mat()
+        m.fill(rect(6, 4, 22, 28), "body")
+        m.fill(rect(6, 4, 22, 8), "hair")
+        f = kit.form(m)
+        self.assertGreater(f[(8, 14)], f[(19, 24)], "a figure is lit left and shaded right")
+        self.assertLess(f[(12, 8)], f[(12, 9)] + 1, "under the hair: its cast shadow")
+        m.fill(rect(10, 12, 16, 18), "gem")
+        self.assertEqual({f2 for p, f2 in kit.form(m).items() if m.get(*p)[0] == "gem"}, {0},
+                         "a cut stone keeps its drawn facets")
+
     def test_surface_detail(self):
         m = kit.Mat()
         m.fill(rect(4, 4, 16, 24), "top")

@@ -160,6 +160,7 @@ var _loot_question := RegEx.create_from_string("Do what with ")
 ## The under-hero badge drawn open, and its tile, until the next update.
 var _opened: Node2D
 var _opened_tile := -1
+var _opening: Tween
 
 ## Creature glyphs on the map (not the hero), by cell.
 var _creatures := {}
@@ -383,14 +384,17 @@ func note_question(text: String) -> void:
 	if _mode() != "on":
 		_show_on_badge(badge, frames[n - 1])
 		return
-	var tween := create_tween()
+	_opening = create_tween()
 	for t in frames:
-		tween.tween_callback(_show_on_badge.bind(badge, t))
-		tween.tween_interval(OPEN_FRAME_SEC)
+		_opening.tween_callback(_show_on_badge.bind(badge, t))
+		_opening.tween_interval(OPEN_FRAME_SEC)
 
 
 ## The badge opened by note_question() shows its tile's own picture again.
 func _shut_container() -> void:
+	if _opening != null and _opening.is_valid():
+		_opening.kill()
+	_opening = null
 	if _opened != null and is_instance_valid(_opened) and map_view.tileset != null:
 		_show_on_badge(_opened, map_view.tileset.tile_texture(_opened_tile))
 	_opened = null

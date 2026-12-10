@@ -255,6 +255,12 @@ func _test_animator() -> void:
 	await create_timer(MapAnimator.OPEN_FRAME_SEC * (last + 3)).timeout
 	_check(open_last.call(), "it opens through its frames and stays open (on)")
 	anim.note_message("Never mind.")
+	anim.note_waiting()
+	anim.note_question("Do what with the chest?")
+	anim.note_message("You have a little trouble lifting the lid.")
+	await create_timer(MapAnimator.OPEN_FRAME_SEC * (last + 3)).timeout
+	_check(badge_tile.call() == crypt.tile_texture(chest),
+			"an update during the opening shuts it, and no later frame reopens it")
 	AnimationSettings.set_mode("off")
 	anim.note_waiting()
 	anim.note_question("Do what with the chest?")

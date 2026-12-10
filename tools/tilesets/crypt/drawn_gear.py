@@ -382,9 +382,9 @@ DRAGONS = ("gray", "gold", "silver", "shimmering", "red", "white", "orange", "bl
 
 
 def dragon(name):
-    return {"gray": MAT["grey"], "gold": MAT["gold"], "silver": MAT["silver"],
+    return {"gray": [0x5A5A66FF, 0x7E7E8AFF, 0xA4A4B0FF], "gold": MAT["gold"], "silver": MAT["steel"],
             "shimmering": [0x4A6A9AFF, 0x8AB0D8FF, 0xD8B0F0FF], "red": MAT["red"],
-            "white": MAT["white"], "orange": MAT["orange"], "black": MAT["black"],
+            "white": [0xD8D0C0FF, 0xF4F0E8FF, 0xFFFFFFFF], "orange": MAT["orange"], "black": MAT["black"],
             "blue": MAT["blue"], "green": MAT["green"], "yellow": [0xB09030FF, 0xE8C848FF, 0xFFF1A0FF]}[name]
 
 
@@ -462,8 +462,12 @@ def armour(img_cls):
     o("crude chain mail / orcish chain mail", shape(CUIRASS, D, fn=links), "crude chain mail")
     o("scale mail", shape(CUIRASS, MAT["bronze"], fn=lambda x, y: 0 if y % 2 == 0 and x % 2 == 0 else
                           (2 if y % 2 == 1 and x % 2 == 1 else None)), "scale mail")
-    o("studded leather armor", shape(CUIRASS, L, fn=lambda x, y: 2 if x % 3 == 0 and y % 2 == 0 else None),
-      "studded leather")
+    studded = shape(CUIRASS, L)
+    for y in range(16):
+        for x in range(16):
+            if studded.px[y * 16 + x] == L[1] and x % 2 == 1 and y % 2 == 0:
+                studded.px[y * 16 + x] = PAL["S"]
+    o("studded leather armor", studded, "studded leather")
     o("ring mail", shape(CUIRASS, I, fn=rings), "ring mail")
     o("crude ring mail / orcish ring mail", shape(CUIRASS, D, fn=rings), "crude ring mail")
     o("leather armor", shape(CUIRASS, L, fn=lambda x, y: 0 if x == 7 and y > 6 else None), "leather armour")

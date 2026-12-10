@@ -2338,33 +2338,33 @@
   ],
   "vampire,male": [
    0,
-   8,
-   45
+   7,
+   46
   ],
   "vampire,female": [
    0,
-   8,
-   45
+   7,
+   46
   ],
   "vampire leader,male": [
    0,
-   13,
-   45
+   12,
+   46
   ],
   "vampire leader,female": [
    0,
-   13,
-   45
+   12,
+   46
   ],
   "vampire mage,male": [
    0,
-   2,
-   46
+   1,
+   47
   ],
   "vampire mage,female": [
    0,
-   2,
-   46
+   1,
+   47
   ],
   "Vlad the Impaler,male": [
    4,
@@ -2548,13 +2548,13 @@
   ],
   "ghoul,male": [
    0,
-   7,
-   46
+   6,
+   47
   ],
   "ghoul,female": [
    0,
-   7,
-   46
+   6,
+   47
   ],
   "giant zombie,male": [
    4,
@@ -2568,13 +2568,13 @@
   ],
   "skeleton,male": [
    0,
-   15,
-   44
+   14,
+   45
   ],
   "skeleton,female": [
    0,
-   15,
-   44
+   14,
+   45
   ],
   "straw golem,male": [
    4,
@@ -2798,13 +2798,13 @@
   ],
   "shopkeeper,male": [
    0,
-   14,
-   47
+   13,
+   48
   ],
   "shopkeeper,female": [
    0,
-   14,
-   47
+   13,
+   48
   ],
   "guard,male": [
    5,
@@ -2838,23 +2838,23 @@
   ],
   "aligned cleric,male": [
    0,
-   0,
+   15,
    47
   ],
   "aligned cleric,female": [
    0,
-   0,
+   15,
    47
   ],
   "high cleric,male": [
    0,
-   4,
-   47
+   3,
+   48
   ],
   "high cleric,female": [
    0,
-   4,
-   47
+   3,
+   48
   ],
   "soldier,male": [
    12,
@@ -2968,23 +2968,23 @@
   ],
   "ghost,male": [
    0,
-   11,
-   46
+   10,
+   47
   ],
   "ghost,female": [
    0,
-   11,
-   46
+   10,
+   47
   ],
   "shade,male": [
    0,
-   15,
-   46
+   14,
+   47
   ],
   "shade,female": [
    0,
-   15,
-   46
+   14,
+   47
   ],
   "water demon,male": [
    5,
@@ -3408,13 +3408,13 @@
   ],
   "archeologist,male": [
    0,
-   12,
-   47
+   11,
+   48
   ],
   "archeologist,female": [
    0,
-   12,
-   47
+   11,
+   48
   ],
   "barbarian,male": [
    9,
@@ -3468,13 +3468,13 @@
   ],
   "cleric,male": [
    0,
-   8,
-   47
+   7,
+   48
   ],
   "cleric,female": [
    0,
-   8,
-   47
+   7,
+   48
   ],
   "ranger,male": [
    9,
@@ -4953,102 +4953,102 @@
   ],
   "silver / teleportation": [
    0,
-   8,
+   9,
    36
   ],
   "gold / teleport control": [
    0,
-   5,
+   10,
    36
   ],
   "ivory / polymorph": [
    0,
-   9,
+   11,
    36
   ],
   "emerald / polymorph control": [
    0,
-   10,
+   12,
    36
   ],
   "wire / invisibility": [
    0,
-   8,
+   13,
    36
   ],
   "engagement / see invisible": [
    0,
-   11,
+   14,
    36
   ],
   "shiny / protection from shape changers": [
    0,
-   12,
+   15,
    36
   ],
   "circular / amulet of ESP": [
    0,
-   13,
-   36
-  ],
-  "spherical / amulet of life saving": [
-   0,
-   14,
-   36
-  ],
-  "oval / amulet of strangulation": [
-   0,
-   15,
-   36
-  ],
-  "triangular / amulet of restful sleep": [
-   0,
    0,
    37
   ],
-  "pyramidal / amulet versus poison": [
+  "spherical / amulet of life saving": [
    0,
    1,
    37
   ],
-  "square / amulet of change": [
+  "oval / amulet of strangulation": [
    0,
    2,
    37
   ],
-  "concave / amulet of unchanging": [
+  "triangular / amulet of restful sleep": [
    0,
    3,
    37
   ],
-  "hexagonal / amulet of reflection": [
+  "pyramidal / amulet versus poison": [
    0,
    4,
    37
   ],
-  "octagonal / amulet of magical breathing": [
+  "square / amulet of change": [
    0,
    5,
    37
   ],
-  "perforated / amulet of guarding": [
+  "concave / amulet of unchanging": [
    0,
    6,
    37
   ],
-  "cubical / amulet of flying": [
+  "hexagonal / amulet of reflection": [
    0,
    7,
    37
   ],
-  "Amulet of Yendor / cheap plastic imitation of the Amulet of Yendor": [
+  "octagonal / amulet of magical breathing": [
    0,
    8,
    37
   ],
+  "perforated / amulet of guarding": [
+   0,
+   9,
+   37
+  ],
+  "cubical / amulet of flying": [
+   0,
+   10,
+   37
+  ],
+  "Amulet of Yendor / cheap plastic imitation of the Amulet of Yendor": [
+   0,
+   11,
+   37
+  ],
   "Amulet of Yendor / Amulet of Yendor": [
    0,
-   8,
+   11,
    37
   ],
   "large box": [
@@ -5598,433 +5598,433 @@
   ],
   "ZELGO MER / enchant armor": [
    0,
-   9,
+   12,
    37
   ],
   "JUYED AWK YACC / destroy armor": [
    0,
-   10,
+   13,
    37
   ],
   "NR 9 / confuse monster": [
    0,
-   11,
+   14,
    37
   ],
   "XIXAXA XOXAXA XUXAXA / scare monster": [
    0,
-   12,
+   15,
    37
   ],
   "PRATYAVAYAH / remove curse": [
    0,
-   13,
-   37
+   0,
+   38
   ],
   "DAIYEN FOOELS / enchant weapon": [
    0,
-   14,
-   37
+   1,
+   38
   ],
   "LEP GEX VEN ZEA / create monster": [
    0,
-   15,
-   37
+   2,
+   38
   ],
   "PRIRUTSENIE / taming": [
    0,
-   0,
+   3,
    38
   ],
   "ELBIB YLOH / genocide": [
    0,
-   1,
+   4,
    38
   ],
   "VERR YED HORRE / light": [
    0,
-   2,
+   5,
    38
   ],
   "VENZAR BORGAVVE / teleportation": [
    0,
-   3,
+   6,
    38
   ],
   "THARR / gold detection": [
    0,
-   4,
+   7,
    38
   ],
   "YUM YUM / food detection": [
    0,
-   5,
+   8,
    38
   ],
   "KERNOD WEL / identify": [
    0,
-   6,
+   9,
    38
   ],
   "ELAM EBOW / magic mapping": [
    0,
-   7,
+   10,
    38
   ],
   "DUAM XNAHT / amnesia": [
    0,
-   8,
+   11,
    38
   ],
   "ANDOVA BEGARIN / fire": [
    0,
-   9,
+   12,
    38
   ],
   "KIRJE / earth": [
    0,
-   10,
+   13,
    38
   ],
   "VE FORBRYDERNE / punishment": [
    0,
-   11,
+   14,
    38
   ],
   "HACKEM MUCHE / charging": [
    0,
-   12,
+   15,
    38
   ],
   "VELOX NEB / stinking cloud": [
    0,
-   13,
-   38
+   0,
+   39
   ],
   "FOOBIE BLETCH": [
    0,
-   14,
-   38
+   1,
+   39
   ],
   "TEMOV": [
    0,
-   15,
-   38
+   2,
+   39
   ],
   "GARVEN DEH": [
    0,
-   0,
+   3,
    39
   ],
   "READ ME": [
    0,
-   1,
+   4,
    39
   ],
   "ETAOIN SHRDLU": [
    0,
-   2,
+   5,
    39
   ],
   "LOREM IPSUM": [
    0,
-   3,
+   6,
    39
   ],
   "FNORD": [
    0,
-   4,
+   7,
    39
   ],
   "KO BATE": [
    0,
-   5,
+   8,
    39
   ],
   "ABRA KA DABRA": [
    0,
-   6,
+   9,
    39
   ],
   "ASHPD SODALG": [
    0,
-   7,
+   10,
    39
   ],
   "ZLORFIK": [
    0,
-   8,
+   11,
    39
   ],
   "GNIK SISI VLE": [
    0,
-   9,
+   12,
    39
   ],
   "HAPAX LEGOMENON": [
    0,
-   10,
+   13,
    39
   ],
   "EIRIS SAZUN IDISI": [
    0,
-   11,
+   14,
    39
   ],
   "PHOL ENDE WODAN": [
    0,
-   12,
+   15,
    39
   ],
   "GHOTI": [
    0,
-   13,
-   39
+   0,
+   40
   ],
   "MAPIRO MAHAMA DIROMAT": [
    0,
-   14,
-   39
+   1,
+   40
   ],
   "VAS CORP BET MANI": [
    0,
-   15,
-   39
+   2,
+   40
   ],
   "XOR OTA": [
    0,
-   0,
+   3,
    40
   ],
   "STRC PRST SKRZ KRK": [
    0,
-   1,
+   4,
    40
   ],
   "stamped / mail": [
    0,
-   2,
+   5,
    40
   ],
   "unlabeled / blank paper": [
    0,
-   3,
+   6,
    40
   ],
   "parchment / dig": [
    0,
-   4,
+   7,
    40
   ],
   "vellum / magic missile": [
    0,
-   5,
+   8,
    40
   ],
   "ragged / fireball": [
    0,
-   6,
+   9,
    40
   ],
   "dog eared / cone of cold": [
    0,
-   7,
+   10,
    40
   ],
   "mottled / sleep": [
    0,
-   8,
+   11,
    40
   ],
   "stained / finger of death": [
    0,
-   9,
+   12,
    40
   ],
   "cloth / light": [
    0,
-   10,
+   13,
    40
   ],
   "leathery / detect monsters": [
    0,
-   11,
+   14,
    40
   ],
   "white / healing": [
    0,
-   5,
+   15,
    40
   ],
   "pink / knock": [
    0,
-   12,
-   40
+   0,
+   41
   ],
   "red / force bolt": [
    0,
-   13,
-   40
+   1,
+   41
   ],
   "orange / confuse monster": [
    0,
-   14,
-   40
+   2,
+   41
   ],
   "yellow / cure blindness": [
    0,
-   15,
-   40
+   3,
+   41
   ],
   "velvet / drain life": [
    0,
-   0,
+   4,
    41
   ],
   "light green / slow monster": [
    0,
-   1,
+   5,
    41
   ],
   "dark green / wizard lock": [
    0,
-   2,
+   6,
    41
   ],
   "turquoise / create monster": [
    0,
-   3,
+   7,
    41
   ],
   "cyan / detect food": [
    0,
-   3,
+   8,
    41
   ],
   "light blue / cause fear": [
    0,
-   4,
+   9,
    41
   ],
   "dark blue / clairvoyance": [
    0,
-   5,
+   10,
    41
   ],
   "indigo / cure sickness": [
    0,
-   6,
+   11,
    41
   ],
   "magenta / charm monster": [
    0,
-   7,
+   12,
    41
   ],
   "purple / haste self": [
    0,
-   8,
+   13,
    41
   ],
   "violet / detect unseen": [
    0,
-   8,
+   14,
    41
   ],
   "tan / levitation": [
    0,
-   4,
-   40
-  ],
-  "plaid / extra healing": [
-   0,
-   9,
-   41
-  ],
-  "light brown / restore ability": [
-   0,
-   10,
-   41
-  ],
-  "dark brown / invisibility": [
-   0,
-   11,
-   41
-  ],
-  "gray / detect treasure": [
-   0,
-   12,
-   41
-  ],
-  "wrinkled / remove curse": [
-   0,
-   13,
-   41
-  ],
-  "dusty / magic mapping": [
-   0,
-   14,
-   41
-  ],
-  "bronze / identify": [
-   0,
    15,
    41
   ],
-  "copper / turn undead": [
+  "plaid / extra healing": [
    0,
    0,
    42
   ],
-  "silver / polymorph": [
-   0,
-   12,
-   41
-  ],
-  "gold / teleport away": [
-   0,
-   15,
-   40
-  ],
-  "glittering / create familiar": [
+  "light brown / restore ability": [
    0,
    1,
    42
   ],
-  "shining / cancellation": [
+  "dark brown / invisibility": [
    0,
    2,
+   42
+  ],
+  "gray / detect treasure": [
+   0,
+   3,
+   42
+  ],
+  "wrinkled / remove curse": [
+   0,
+   4,
+   42
+  ],
+  "dusty / magic mapping": [
+   0,
+   5,
+   42
+  ],
+  "bronze / identify": [
+   0,
+   6,
+   42
+  ],
+  "copper / turn undead": [
+   0,
+   7,
+   42
+  ],
+  "silver / polymorph": [
+   0,
+   8,
+   42
+  ],
+  "gold / teleport away": [
+   0,
+   9,
+   42
+  ],
+  "glittering / create familiar": [
+   0,
+   10,
+   42
+  ],
+  "shining / cancellation": [
+   0,
+   11,
    42
   ],
   "dull / protection": [
    0,
    12,
-   41
+   42
   ],
   "thin / jumping": [
    0,
-   3,
+   13,
    42
   ],
   "thick / stone to flesh": [
    0,
-   4,
+   14,
    42
   ],
   "checkered / chain lightning": [
    0,
-   5,
+   15,
    42
   ],
   "plain / blank paper": [
    0,
-   4,
-   40
+   0,
+   43
   ],
   "paperback / novel": [
    0,
-   14,
-   40
+   1,
+   43
   ],
   "papyrus / Book of the Dead": [
    0,
@@ -6033,143 +6033,143 @@
   ],
   "glass / light": [
    0,
-   6,
-   42
-  ],
-  "balsa / secret door detection": [
-   0,
-   7,
-   42
-  ],
-  "crystal / enlightenment": [
-   0,
-   8,
-   42
-  ],
-  "maple / create monster": [
-   0,
-   9,
-   42
-  ],
-  "pine / wishing": [
-   0,
-   10,
-   42
-  ],
-  "redwood / stasis": [
-   0,
-   11,
-   42
-  ],
-  "oak / nothing": [
-   0,
-   12,
-   42
-  ],
-  "ebony / striking": [
-   0,
-   13,
-   42
-  ],
-  "marble / make invisible": [
-   0,
-   8,
-   42
-  ],
-  "tin / slow monster": [
-   0,
-   14,
-   42
-  ],
-  "brass / speed monster": [
-   0,
-   15,
-   42
-  ],
-  "copper / undead turning": [
-   0,
-   0,
-   43
-  ],
-  "silver / polymorph#2": [
-   0,
-   1,
-   43
-  ],
-  "platinum / cancellation": [
-   0,
    2,
    43
   ],
-  "iridium / teleportation": [
+  "balsa / secret door detection": [
    0,
    3,
    43
   ],
-  "zinc / opening": [
+  "crystal / enlightenment": [
    0,
    4,
    43
   ],
-  "aluminum / locking": [
+  "maple / create monster": [
    0,
    5,
    43
   ],
-  "uranium / probing": [
+  "pine / wishing": [
    0,
    6,
    43
   ],
-  "iron / digging": [
+  "redwood / stasis": [
    0,
    7,
    43
   ],
-  "steel / magic missile": [
-   0,
-   1,
-   43
-  ],
-  "hexagonal / fire": [
+  "oak / nothing": [
    0,
    8,
    43
   ],
-  "short / cold": [
+  "ebony / striking": [
    0,
    9,
    43
   ],
-  "runed / sleep": [
+  "marble / make invisible": [
    0,
    10,
    43
   ],
-  "long / death": [
+  "tin / slow monster": [
    0,
    11,
    43
   ],
-  "curved / lightning": [
+  "brass / speed monster": [
    0,
    12,
    43
   ],
-  "forked": [
+  "copper / undead turning": [
    0,
    13,
    43
   ],
-  "spiked": [
+  "silver / polymorph#2": [
    0,
    14,
    43
   ],
-  "jeweled": [
+  "platinum / cancellation": [
    0,
    15,
    43
+  ],
+  "iridium / teleportation": [
+   0,
+   0,
+   44
+  ],
+  "zinc / opening": [
+   0,
+   1,
+   44
+  ],
+  "aluminum / locking": [
+   0,
+   2,
+   44
+  ],
+  "uranium / probing": [
+   0,
+   3,
+   44
+  ],
+  "iron / digging": [
+   0,
+   4,
+   44
+  ],
+  "steel / magic missile": [
+   0,
+   5,
+   44
+  ],
+  "hexagonal / fire": [
+   0,
+   6,
+   44
+  ],
+  "short / cold": [
+   0,
+   7,
+   44
+  ],
+  "runed / sleep": [
+   0,
+   8,
+   44
+  ],
+  "long / death": [
+   0,
+   9,
+   44
+  ],
+  "curved / lightning": [
+   0,
+   10,
+   44
+  ],
+  "forked": [
+   0,
+   11,
+   44
+  ],
+  "spiked": [
+   0,
+   12,
+   44
+  ],
+  "jeweled": [
+   0,
+   13,
+   44
   ],
   "gold piece": [
    0,
@@ -6178,198 +6178,198 @@
   ],
   "white / dilithium crystal": [
    0,
-   0,
+   14,
    44
   ],
   "white / diamond": [
    0,
-   0,
+   14,
    44
   ],
   "red / ruby": [
    0,
-   1,
+   15,
    44
   ],
   "orange / jacinth": [
    0,
-   2,
-   44
+   0,
+   45
   ],
   "blue / sapphire": [
    0,
-   3,
-   44
+   1,
+   45
   ],
   "black / black opal": [
    0,
-   4,
-   44
+   2,
+   45
   ],
   "green / emerald": [
    0,
-   5,
-   44
+   3,
+   45
   ],
   "green / turquoise": [
    0,
-   5,
-   44
+   3,
+   45
   ],
   "yellow / citrine": [
    0,
-   6,
-   44
+   4,
+   45
   ],
   "green / aquamarine": [
    0,
-   5,
-   44
+   3,
+   45
   ],
   "yellowish brown / amber": [
    0,
-   7,
-   44
+   5,
+   45
   ],
   "yellowish brown / topaz": [
    0,
-   7,
-   44
+   5,
+   45
   ],
   "black / jet": [
    0,
-   4,
-   44
+   2,
+   45
   ],
   "white / opal": [
    0,
-   0,
+   14,
    44
   ],
   "yellow / chrysoberyl": [
    0,
-   6,
-   44
+   4,
+   45
   ],
   "red / garnet": [
    0,
-   1,
+   15,
    44
   ],
   "violet / amethyst": [
    0,
-   8,
-   44
+   6,
+   45
   ],
   "red / jasper": [
    0,
-   1,
+   15,
    44
   ],
   "violet / fluorite": [
    0,
-   8,
-   44
+   6,
+   45
   ],
   "black / obsidian": [
    0,
-   4,
-   44
+   2,
+   45
   ],
   "orange / agate": [
    0,
-   2,
-   44
+   0,
+   45
   ],
   "green / jade": [
    0,
-   5,
-   44
+   3,
+   45
   ],
   "white / worthless piece of white glass": [
    0,
-   0,
+   14,
    44
   ],
   "blue / worthless piece of blue glass": [
    0,
-   3,
-   44
+   1,
+   45
   ],
   "red / worthless piece of red glass": [
    0,
-   1,
+   15,
    44
   ],
   "yellowish brown / worthless piece of yellowish brown glass": [
    0,
-   7,
-   44
+   5,
+   45
   ],
   "orange / worthless piece of orange glass": [
    0,
-   2,
-   44
+   0,
+   45
   ],
   "yellow / worthless piece of yellow glass": [
    0,
-   6,
-   44
+   4,
+   45
   ],
   "black / worthless piece of black glass": [
    0,
-   4,
-   44
+   2,
+   45
   ],
   "green / worthless piece of green glass": [
    0,
-   5,
-   44
+   3,
+   45
   ],
   "violet / worthless piece of violet glass": [
    0,
-   8,
-   44
+   6,
+   45
   ],
   "gray / luckstone": [
    0,
-   9,
-   44
+   7,
+   45
   ],
   "gray / loadstone": [
    0,
-   9,
-   44
+   7,
+   45
   ],
   "gray / touchstone": [
    0,
-   9,
-   44
+   7,
+   45
   ],
   "gray / flint": [
    0,
-   9,
-   44
+   7,
+   45
   ],
   "rock": [
    0,
-   9,
-   44
+   8,
+   45
   ],
   "boulder": [
    0,
-   10,
-   44
+   9,
+   45
   ],
   "statue": [
    0,
-   11,
-   44
+   10,
+   45
   ],
   "heavy iron ball": [
    0,
-   12,
-   44
+   11,
+   45
   ],
   "iron chain": [
    0,
@@ -6378,13 +6378,13 @@
   ],
   "splash of venom / splash of blinding venom": [
    0,
-   13,
-   44
+   12,
+   45
   ],
   "splash of venom / splash of acid venom": [
    0,
-   14,
-   44
+   13,
+   45
   ],
   "stone": [
    0,
@@ -15460,163 +15460,163 @@
   "vampire,male": [
    [
     0,
+    8,
+    46
+   ],
+   [
+    0,
     9,
-    45
+    46
+   ],
+   [
+    0,
+    9,
+    46
    ],
    [
     0,
     10,
-    45
-   ],
-   [
-    0,
-    10,
-    45
+    46
    ],
    [
     0,
     11,
-    45
-   ],
-   [
-    0,
-    12,
-    45
+    46
    ]
   ],
   "vampire,female": [
    [
     0,
+    8,
+    46
+   ],
+   [
+    0,
     9,
-    45
+    46
+   ],
+   [
+    0,
+    9,
+    46
    ],
    [
     0,
     10,
-    45
-   ],
-   [
-    0,
-    10,
-    45
+    46
    ],
    [
     0,
     11,
-    45
-   ],
-   [
-    0,
-    12,
-    45
+    46
    ]
   ],
   "vampire leader,male": [
    [
     0,
+    13,
+    46
+   ],
+   [
+    0,
     14,
-    45
-   ],
-   [
-    0,
-    15,
-    45
-   ],
-   [
-    0,
-    15,
-    45
-   ],
-   [
-    0,
-    0,
     46
    ],
    [
     0,
-    1,
+    14,
     46
+   ],
+   [
+    0,
+    15,
+    46
+   ],
+   [
+    0,
+    0,
+    47
    ]
   ],
   "vampire leader,female": [
    [
     0,
+    13,
+    46
+   ],
+   [
+    0,
     14,
-    45
-   ],
-   [
-    0,
-    15,
-    45
-   ],
-   [
-    0,
-    15,
-    45
-   ],
-   [
-    0,
-    0,
     46
    ],
    [
     0,
-    1,
+    14,
     46
+   ],
+   [
+    0,
+    15,
+    46
+   ],
+   [
+    0,
+    0,
+    47
    ]
   ],
   "vampire mage,male": [
    [
     0,
+    2,
+    47
+   ],
+   [
+    0,
     3,
-    46
+    47
+   ],
+   [
+    0,
+    3,
+    47
    ],
    [
     0,
     4,
-    46
-   ],
-   [
-    0,
-    4,
-    46
+    47
    ],
    [
     0,
     5,
-    46
-   ],
-   [
-    0,
-    6,
-    46
+    47
    ]
   ],
   "vampire mage,female": [
    [
     0,
+    2,
+    47
+   ],
+   [
+    0,
     3,
-    46
+    47
+   ],
+   [
+    0,
+    3,
+    47
    ],
    [
     0,
     4,
-    46
-   ],
-   [
-    0,
-    4,
-    46
+    47
    ],
    [
     0,
     5,
-    46
-   ],
-   [
-    0,
-    6,
-    46
+    47
    ]
   ],
   "Vlad the Impaler,male": [
@@ -16234,35 +16234,35 @@
   "ghoul,male": [
    [
     0,
+    7,
+    47
+   ],
+   [
+    0,
     8,
-    46
+    47
    ],
    [
     0,
     9,
-    46
-   ],
-   [
-    0,
-    10,
-    46
+    47
    ]
   ],
   "ghoul,female": [
    [
     0,
+    7,
+    47
+   ],
+   [
+    0,
     8,
-    46
+    47
    ],
    [
     0,
     9,
-    46
-   ],
-   [
-    0,
-    10,
-    46
+    47
    ]
   ],
   "giant zombie,male": [
@@ -16302,55 +16302,55 @@
   "skeleton,male": [
    [
     0,
-    0,
-    45
-   ],
-   [
-    0,
-    1,
-    45
-   ],
-   [
-    0,
-    1,
-    45
-   ],
-   [
-    0,
-    2,
-    45
-   ],
-   [
-    0,
     15,
-    44
+    45
+   ],
+   [
+    0,
+    0,
+    46
+   ],
+   [
+    0,
+    0,
+    46
+   ],
+   [
+    0,
+    1,
+    46
+   ],
+   [
+    0,
+    14,
+    45
    ]
   ],
   "skeleton,female": [
    [
     0,
-    0,
-    45
-   ],
-   [
-    0,
-    1,
-    45
-   ],
-   [
-    0,
-    1,
-    45
-   ],
-   [
-    0,
-    2,
-    45
-   ],
-   [
-    0,
     15,
-    44
+    45
+   ],
+   [
+    0,
+    0,
+    46
+   ],
+   [
+    0,
+    0,
+    46
+   ],
+   [
+    0,
+    1,
+    46
+   ],
+   [
+    0,
+    14,
+    45
    ]
   ],
   "straw golem,male": [
@@ -17104,15 +17104,15 @@
   "shopkeeper,male": [
    [
     0,
-    15,
-    47
+    14,
+    48
    ]
   ],
   "shopkeeper,female": [
    [
     0,
-    15,
-    47
+    14,
+    48
    ]
   ],
   "guard,male": [
@@ -17220,69 +17220,69 @@
   "aligned cleric,male": [
    [
     0,
+    0,
+    48
+   ],
+   [
+    0,
     1,
-    47
+    48
    ],
    [
     0,
     2,
-    47
-   ],
-   [
-    0,
-    3,
-    47
+    48
    ]
   ],
   "aligned cleric,female": [
    [
     0,
+    0,
+    48
+   ],
+   [
+    0,
     1,
-    47
+    48
    ],
    [
     0,
     2,
-    47
-   ],
-   [
-    0,
-    3,
-    47
+    48
    ]
   ],
   "high cleric,male": [
    [
     0,
+    4,
+    48
+   ],
+   [
+    0,
     5,
-    47
+    48
    ],
    [
     0,
     6,
-    47
-   ],
-   [
-    0,
-    7,
-    47
+    48
    ]
   ],
   "high cleric,female": [
    [
     0,
+    4,
+    48
+   ],
+   [
+    0,
     5,
-    47
+    48
    ],
    [
     0,
     6,
-    47
-   ],
-   [
-    0,
-    7,
-    47
+    48
    ]
   ],
   "soldier,male": [
@@ -17662,35 +17662,35 @@
   "ghost,male": [
    [
     0,
+    11,
+    47
+   ],
+   [
+    0,
     12,
-    46
+    47
    ],
    [
     0,
     13,
-    46
-   ],
-   [
-    0,
-    14,
-    46
+    47
    ]
   ],
   "ghost,female": [
    [
     0,
+    11,
+    47
+   ],
+   [
+    0,
     12,
-    46
+    47
    ],
    [
     0,
     13,
-    46
-   ],
-   [
-    0,
-    14,
-    46
+    47
    ]
   ],
   "water demon,male": [
@@ -19124,15 +19124,15 @@
   "archeologist,male": [
    [
     0,
-    13,
-    47
+    12,
+    48
    ]
   ],
   "archeologist,female": [
    [
     0,
-    13,
-    47
+    12,
+    48
    ]
   ],
   "barbarian,male": [
@@ -19308,35 +19308,35 @@
   "cleric,male": [
    [
     0,
+    8,
+    48
+   ],
+   [
+    0,
     9,
-    47
+    48
    ],
    [
     0,
     10,
-    47
-   ],
-   [
-    0,
-    11,
-    47
+    48
    ]
   ],
   "cleric,female": [
    [
     0,
+    8,
+    48
+   ],
+   [
+    0,
     9,
-    47
+    48
    ],
    [
     0,
     10,
-    47
-   ],
-   [
-    0,
-    11,
-    47
+    48
    ]
   ],
   "ranger,male": [
@@ -67261,15 +67261,15 @@
   "skeleton,male": [
    [
     0,
-    3,
-    45
+    2,
+    46
    ]
   ],
   "skeleton,female": [
    [
     0,
-    3,
-    45
+    2,
+    46
    ]
   ],
   "wererat,male#2": [
@@ -71691,28 +71691,28 @@
    [
     [
      0,
+     3,
+     46
+    ],
+    [
+     0,
      4,
-     45
+     46
     ],
     [
      0,
      5,
-     45
+     46
     ],
     [
      0,
      6,
-     45
+     46
     ],
     [
      0,
-     7,
-     45
-    ],
-    [
-     0,
-     3,
-     45
+     2,
+     46
     ]
    ]
   ],
@@ -71720,28 +71720,28 @@
    [
     [
      0,
+     3,
+     46
+    ],
+    [
+     0,
      4,
-     45
+     46
     ],
     [
      0,
      5,
-     45
+     46
     ],
     [
      0,
      6,
-     45
+     46
     ],
     [
      0,
-     7,
-     45
-    ],
-    [
-     0,
-     3,
-     45
+     2,
+     46
     ]
    ]
   ],

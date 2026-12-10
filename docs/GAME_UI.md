@@ -256,7 +256,12 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   warnings and the cursor are drawn here. So are potions (on the pack's
   flask), rings, amulets, scrolls, spellbooks, wands, gems and grey stones,
   boulders, statues, the iron ball and venom, each coloured and marked by
-  its appearance so no two appearances look alike.
+  its appearance. Objects NetHack tells apart by appearance never share a
+  picture or come close: `check` fails when two of a class are identical,
+  or differ neither by a clear margin of colour nor by a mark of six or
+  more pack pixels. Only objects of one class and one appearance look
+  alike, as in NetHack: the white gems, the gray stones (a rock is drawn
+  apart from them), and the real and imitation Amulets.
 - **Gear drawn in the packs' style.** `drawn_gear.py` draws every weapon,
   armour, food and tool the packs lack, and each class's generic icon, in
   families: blades by length (daggers, short, broad, long, two-handed and
@@ -268,9 +273,9 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   of the Dead, the crystal ball, the lamp and the tinning kit are one-off
   drawings, and the corpse and the egg have two piles each as variants, as
   Lantern's do. Objects NetHack shows alike share one picture (the magic
-  lamp is the oil lamp, the three wooden shields one shield); different
-  appearances never share one, and `check` fails on either. It also fails
-  if any object or map tile falls back to Lantern.
+  lamp is the oil lamp, the three wooden shields one shield), and `check`
+  fails if they do not. It also fails if any object or map tile falls
+  back to Lantern.
 - **Lantern's for the rest.** Monsters and heroes the packs do not draw
   keep Lantern's pictures. The build reads
   `godot/tilesets/lantern/map.json` and names Lantern's own sheets

@@ -646,25 +646,44 @@ def problems():
     for n, img in enumerate(b.acts):
         if img.blank():
             out.append("crypt_actions.png cell %d is blank" % n)
-    # Two different monsters, two potion appearances, or two appearances in
-    # the classes drawn_gear draws, never share a picture; objects NetHack
-    # shows alike there (one appearance) share one.
-    sections = {k: (s, c, n) for k, n, s, c in dawnlike.nethack_tiles()}
-    seen, looks = {}, {}
+    # Two different monsters, or two objects NetHack tells apart by their
+    # appearance, never share a picture. Objects of one class and one
+    # appearance (the white gems, the gray stones) are meant to look alike.
+    sections = {k: (s, c) for k, _n, s, c in dawnlike.nethack_tiles()}
+    seen = {}
     for key, cell in b.tiles.items():
-        section, oclass, name = sections[key]
+        section, oclass = sections[key]
         if section == "monsters":
             who = key.rsplit(",", 1)[0]
-        elif oclass == "potion" or oclass in drawn_gear.CLASSES:
-            who = "%s %s" % (oclass, dawnlike.appearance(name))
-            pic = (tuple(cell),) + tuple(tuple(v) for v in b.variants.get(key, []))
-            if looks.setdefault(who, pic) != pic:
-                out.append("%s: objects that look alike in NetHack are drawn differently" % who)
+        elif section == "objects":
+            who = "%s %s" % (oclass, appearance(key))
         else:
             continue
         other = seen.setdefault(tuple(cell), who)
         if other != who:
             out.append("%s and %s are drawn alike" % (other, who))
+    # Objects NetHack shows alike, of the classes drawn_gear draws, share
+    # one picture (an unidentified magic lamp is an oil lamp).
+    alike = {}
+    for key, cell in b.tiles.items():
+        section, oclass = sections[key]
+        if section == "objects" and oclass in drawn_gear.CLASSES:
+            who = "%s %s" % (oclass, appearance(key))
+            pic = (tuple(cell),) + tuple(tuple(v) for v in b.variants.get(key, []))
+            if alike.setdefault(who, pic) != pic:
+                out.append("%s: objects that look alike in NetHack are drawn differently" % who)
+    # And within a class they differ enough to tell by eye.
+    looks = {}
+    for key, _name, section, oclass in dawnlike.nethack_tiles():
+        cell = b.tiles.get(key)
+        if section == "objects" and cell is not None and cell[0] == 0:
+            looks.setdefault(oclass, {}).setdefault(appearance(key), b.cells[cell[1] + cell[2] * COLS])
+    for oclass, pics in looks.items():
+        items = sorted(pics.items())
+        for i, (one, a) in enumerate(items):
+            for other, c in items[i + 1:]:
+                if not told_apart(a, c):
+                    out.append("%s %s and %s are hard to tell apart" % (oclass, one, other))
     # Every pack creature with actions has all four, the chest opens, and
     # frames have times.
     if len(b.actions.get("chest", {}).get("open", [])) != 4:
@@ -689,6 +708,30 @@ def problems():
         out.append("%d of %d tiles are drawn; the rest would be NetHack's"
                    % (len(m["tiles"]), total))
     return out
+
+
+def told_apart(a, c):
+    """Whether two pictures can be told apart at a glance: their colours
+    differ by a clear margin on average, or enough of their pixels differ
+    strongly (a mark, a seal, a shape)."""
+    def dist(p, q):
+        if (p & 255) != (q & 255):
+            return 255
+        return min(255, sum(abs(((p >> s) & 255) - ((q >> s) & 255)) for s in (24, 16, 8)))
+    total = covered = strong = 0
+    for p, q in zip(a.px, c.px):
+        if p & 255 or q & 255:
+            d = dist(p, q)
+            covered += 1
+            total += d
+            strong += d > 90
+    return total / max(covered, 1) >= 12 or strong // (SCALE * SCALE) >= 6
+
+
+def appearance(key):
+    """What an object looks like before it is known: the part of its tile
+    name before " / ", or the whole name."""
+    return key.split("#")[0].split(" / ")[0]
 
 
 def print_coverage(b):

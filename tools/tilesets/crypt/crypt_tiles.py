@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Crypt: a 32 px tileset from Pixel_Poem's "2D Pixel Dungeon Asset Pack
 v2.0" and "Enemy Animations Set" (pixel-poem.itch.io), used under the asset
-licence. What the packs do not draw is drawn in their style (drawn_*.py);
-any picture map.json still takes from ../lantern/ is Lantern's.
+licence. What the packs do not draw is drawn in their style (drawn_*.py,
+crypt_creatures/).
 
     crypt_tiles.py build      # write godot/tilesets/crypt/ (sheets, map.json)
     crypt_tiles.py check      # CI: fail if anything is stale or wrong
@@ -26,12 +26,12 @@ same amount, so it does not jump when it starts or ends an action.
 expects the art to face left; the pack's characters face right, so every
 creature picture is mirrored.
 
-**Fallback.** Creatures, and paperdoll bodies and gear layers, that Crypt
-does not draw itself are Lantern's: the build
-reads godot/tilesets/lantern/map.json and names Lantern's own sheets
-(../lantern/*.png), so Lantern's pictures, frames, actions, variants and
-paperdoll are used as they are. Rebuild after Lantern changes; `check`
-fails until then.
+**Fallback.** The build reads godot/tilesets/lantern/map.json: the
+paperdoll's layer order, families and two-handed list come from it, and a
+tile Crypt did not draw would take Lantern's picture, frames, actions and
+variants from Lantern's own sheets (../lantern/*.png), which map.json
+lists. `coverage` counts any such tile. Rebuild after Lantern changes;
+`check` fails until then.
 """
 
 import hashlib
@@ -52,6 +52,8 @@ import drawn_effects  # noqa: E402
 import drawn_objects  # noqa: E402
 import drawn_gear  # noqa: E402
 from pack_style import delta_e  # noqa: E402
+from crypt_creatures import creatures  # noqa: E402  (pack-style monsters and heroes)
+from crypt_creatures import preview as creature_preview  # noqa: E402
 
 SRC = os.path.join(HERE, "source")
 SOURCE_TXT = os.path.join(HERE, "SOURCE.txt")
@@ -425,6 +427,7 @@ def build_entries():
                                          "adventurer in a hat"))
     place(both("shopkeeper"), creature(both("shopkeeper"), [pk.char(1, 0), pk.char(0, 0)],
                                        "old man with a staff"))
+    b.store = creatures.add(b, Img)
     return b
 
 
@@ -460,8 +463,11 @@ def build_map(b, lantern):
     unknown = sorted(set(b.tiles) - set(keys))
     if unknown:
         raise SystemExit("not NetHack tiles: %s" % ", ".join(unknown))
+    sheets = [SHEET, ACTIONS_SHEET] + ["../lantern/" + s for s in lantern["sheets"]]
+    base = len(sheets)
+    sheets += [name for name, _imgs in b.store.sheets()]
     m = {"tile_size": TILE,
-         "sheets": [SHEET, ACTIONS_SHEET] + ["../lantern/" + s for s in lantern["sheets"]],
+         "sheets": sheets,
          "cell_sizes": {"1": ACTION},
          "shadows": True}
     tiles, frames, frame_ms, actions = {}, {}, {}, {}
@@ -495,7 +501,11 @@ def build_map(b, lantern):
               "variant_actions": variant_actions})
     m["decor"] = b.decor
     pd = lantern.get("paperdoll")
-    if isinstance(pd, dict):
+    if isinstance(pd, dict) and getattr(b, "paperdoll", None):
+        out = {k: v for k, v in pd.items() if k not in ("bodies", "layers")}
+        out.update(b.paperdoll)
+        m["paperdoll"] = out
+    elif isinstance(pd, dict):
         out = {k: v for k, v in pd.items() if k not in ("bodies", "layers")}
         out["bodies"] = {k: remap_paperdoll_set(v) for k, v in pd.get("bodies", {}).items()
                          if k not in b.tiles}
@@ -503,7 +513,7 @@ def build_map(b, lantern):
                          for layer, fams in pd.get("layers", {}).items()}
         m["paperdoll"] = out
     m["coverage"] = coverage(b)
-    return m
+    return creatures.resolve(m, base)
 
 
 def source_of(b, key):
@@ -563,10 +573,11 @@ are vendored unmodified in tools/tilesets/crypt/source/. They are used and
 redistributed in Pixel Nethack under the asset licence the project holds
 for the packs; they are not under Pixel Nethack's own licence.
 
-Any picture map.json takes from the Lantern tileset's sheets in ../lantern/
-(creatures, and paperdoll bodies and gear layers, that Crypt does not draw
-itself) is Lantern's, under CC BY-SA 4.0 (see ../lantern/LICENSE.txt); map.json
-says which picture draws each tile.
+map.json lists the Lantern tileset's sheets in ../lantern/ and takes the
+paperdoll's layer order and families from Lantern, but no tile is drawn
+from those sheets; any picture that were would be Lantern's, under
+CC BY-SA 4.0 (see ../lantern/LICENSE.txt). map.json says which picture
+draws each tile.
 """
 
 
@@ -594,7 +605,8 @@ def outputs():
         ACTIONS_SHEET + ".import": IMPORT.encode(),
         "map.json": map_text(m).encode(),
         "LICENSE.txt": LICENCE.format(credit=CREDIT).encode(),
-    }
+    } | {k: v for name, imgs in b.store.sheets()
+         for k, v in ((name, sheet_pixels(imgs, TILE)), (name + ".import", IMPORT.encode()))}
 
 
 def cmd_build():
@@ -649,6 +661,7 @@ def problems():
     for n, img in enumerate(b.acts):
         if img.blank():
             out.append("crypt_actions.png cell %d is blank" % n)
+    out += creatures.problems(b, m)
     # Two different monsters, or two objects NetHack tells apart by their
     # appearance, never share a picture. Objects of one class and one
     # appearance (the white gems, the gray stones) are meant to look alike.
@@ -749,6 +762,7 @@ def print_coverage(b):
     print("%-8s %6s %10s %8s" % ("kind", "pack", "pack style", "Lantern"))
     for kind, n in sources(b).items():
         print("%-8s %6d %10d %8d" % (kind, n["pack"], n["pack style"], n["lantern"]))
+    creatures.print_coverage(b)
 
 
 def cmd_check():
@@ -778,7 +792,7 @@ def cmd_preview():
     def sheet(i):
         if i not in sheets:
             name = m["sheets"][i]
-            if i < OWN_SHEETS:
+            if name in files:
                 w, h, px = files[name]
             else:
                 w, h, px = read_png(os.path.join(LANTERN, os.path.basename(name)))
@@ -863,8 +877,9 @@ def cmd_preview():
         x, y = i % cols * TILE, i // cols * TILE
         canvas = canvas.over(floor, x, y).over(pic(m["tiles"][key]), x, y)
     write_png(os.path.join(DOCS, "crypt_drawn.png"), canvas.w, canvas.h, canvas.px)
+    more = creature_preview.write(m, pic, Img, write_png, DOCS, floor)
     print("wrote docs/images/crypt_room.png, crypt_room_anim.png, crypt_creatures.png, "
-          "crypt_drawn.png")
+          "crypt_drawn.png, " + ", ".join(more))
 
 
 SOURCE_HEAD = """# Pixel_Poem's asset packs (pixel-poem.itch.io), vendored unmodified:

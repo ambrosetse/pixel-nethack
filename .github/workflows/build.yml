@@ -367,6 +367,7 @@ jobs:
         run: |
           npm install --no-save --no-package-lock "playwright@$PLAYWRIGHT_VERSION"
           npx playwright install --with-deps chromium firefox
+          sudo apt-get install -yq xvfb libgl1-mesa-dri > /dev/null
 
       - name: Play in the browser
         run: |
@@ -375,8 +376,11 @@ jobs:
           sleep 2
           for b in chromium firefox; do
             echo "::group::$b"
-            BROWSER=$b timeout 600 node tools/web/browser_test.mjs smoke http://127.0.0.1:8061/
-            BROWSER=$b timeout 900 node tools/web/browser_test.mjs play http://127.0.0.1:8060/ "web-screens/$b"
+            # Firefox gets WebGL 2 only with a window: Xvfb and Mesa's software GL.
+            run=(env BROWSER=$b)
+            [ $b = firefox ] && run=(xvfb-run -a env BROWSER=$b HEADED=1 LIBGL_ALWAYS_SOFTWARE=1)
+            timeout 600 "${run[@]}" node tools/web/browser_test.mjs smoke http://127.0.0.1:8061/
+            timeout 900 "${run[@]}" node tools/web/browser_test.mjs play http://127.0.0.1:8060/ "web-screens/$b"
             echo "::endgroup::"
           done
 

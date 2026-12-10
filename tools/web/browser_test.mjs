@@ -31,9 +31,12 @@ const check = (cond, what) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// HEADED=1 shows the window (under Xvfb in CI): headless Firefox has no
+// WebGL 2 without a GPU.
+const headless = !process.env.HEADED;
 const browser = process.env.BROWSER === "firefox"
-  ? await firefox.launch({ firefoxUserPrefs: { "webgl.force-enabled": true } })
-  : await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"] });
+  ? await firefox.launch({ headless, firefoxUserPrefs: { "webgl.force-enabled": true } })
+  : await chromium.launch({ headless, args: ["--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"] });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true });
 const page = await context.newPage();
 page.on("console", (m) => {
@@ -59,10 +62,11 @@ async function waitFor(pred, ms, what) {
 async function open() {
   await page.goto(url, { waitUntil: "load" });
   check(await page.evaluate(() => self.crossOriginIsolated), "the page is cross-origin isolated");
-  await waitFor(() => page.evaluate(() => {
+  await waitFor(async () => log.some((l) => l.includes("features required to run Godot")) || page.evaluate(() => {
     const s = document.getElementById("status");
     return !s || getComputedStyle(s).display === "none" || s.style.visibility === "hidden";
   }), 120000, "the engine starts");
+  check(!log.some((l) => l.includes("features required to run Godot")), "the browser has what Godot needs");
 }
 
 // user:// is Emscripten's IDBFS mounted at /userfs: its IndexedDB database.
@@ -95,12 +99,14 @@ async function key(k, wait = 600) {
 
 async function smoke() {
   await open();
+  if (failures.length) return;
   await waitFor(() => log.some((l) => /SMOKE TEST (PASSED|FAILED)/.test(l)), 300000, "the smoke test finishes");
   check(log.some((l) => l.includes("SMOKE TEST PASSED")), "the smoke test passes in the browser");
 }
 
 async function play() {
   await open();
+  if (failures.length) return;
   await sleep(3000);
   const canvas = page.locator("#canvas");
   const box = await canvas.boundingBox();

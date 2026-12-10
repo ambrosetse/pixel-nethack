@@ -170,6 +170,8 @@ def add(b, Img, tiles=None):
         b.frame_ms[t.key] = list(style.IDLE_MS)
         b.actions[t.key] = {a: cells[a] for a in ("walk", "attack", "hurt", "death")}
         b.notes[t.key] = "pack style: " + note
+        if hasattr(b, "drawn"):
+            b.drawn.add(t.key)
         res.drawn[t.key] = note
     # The paperdoll: bodies and layers on the creature sheets.
     sets = {}

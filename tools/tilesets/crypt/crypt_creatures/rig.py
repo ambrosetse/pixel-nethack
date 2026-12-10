@@ -762,7 +762,7 @@ def _gloves(c, g, family):
 def _boots(c, g, family, look, p):
     if look.hover:
         return
-    ramp = {"low shoes": "leather", "iron shoes": "steel", "high boots": "black"}[family]
+    ramp = {"low shoes": "rust", "iron shoes": "steel", "high boots": "leather"}[family]
     for x in range(0, 16):
         v = c.get(x, F)
         if v is not None and v[0] == "feet":

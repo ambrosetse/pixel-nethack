@@ -17,13 +17,14 @@ extends SceneTree
 const DIR := "user://crypt_test"
 const MAP := "res://tilesets/crypt/map.json"
 const CREDIT := "2D Pixel Dungeon Asset Pack v2.0 and Enemy Animations Set by Pixel_Poem (pixel-poem.itch.io), used under the asset licence"
-## Tiles the packs draw, one of each kind.
+## Tiles from crypt.png, the packs' own and those drawn in their style, one of each kind.
 const PACK := ["floor of a room", "main walls horizontal", "main walls tlcorn", "horizontal closed door",
 		"staircase down", "spiked pit", "gold piece", "chest", "ruby / gain ability",
-		"skeleton,male", "vampire leader,female", "ghost,male", "aligned cleric,male", "cleric,female"]
+		"skeleton,male", "vampire leader,female", "ghost,male", "aligned cleric,male", "cleric,female",
+		"fountain", "mines walls tlcorn", "fire zap 2 0", "nothing", "white / diamond",
+		"orange / confusion", "ZELGO MER / enchant armor", "explosion fiery middle center"]
 ## Tiles left to Lantern, one of each kind.
-const LANTERN := ["newt,male", "wizard,female", "long sword", "fountain", "mines walls tlcorn",
-		"fire zap 2 0", "nothing", "white / diamond"]
+const LANTERN := ["newt,male", "wizard,female", "long sword", "apple"]
 const SKELETON_GLYPH := 9100
 const HERO_GLYPH := 9000
 

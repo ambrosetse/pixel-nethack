@@ -75,7 +75,7 @@ KITS = {
 
 def body_look(role, gender):
     kw = dict(BODIES[role][gender])
-    kw.setdefault("feet", "leather")
+    kw.setdefault("feet", "cloth")
     return Look(**kw)
 
 

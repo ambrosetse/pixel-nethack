@@ -41,9 +41,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
 ROOT = os.path.dirname(os.path.dirname(TOOLS))
 sys.path.insert(0, TOOLS)
+sys.path.insert(0, HERE)
 
 from pixelscale import read_png, write_png  # noqa: E402
 import dawnlike  # noqa: E402  (NetHack's tile list)
+import drawn_terrain  # noqa: E402  (what the packs lack, in their style)
+import drawn_effects  # noqa: E402
+import drawn_objects  # noqa: E402
 from crypt_creatures import creatures  # noqa: E402  (pack-style monsters and heroes)
 
 SRC = os.path.join(HERE, "source")
@@ -228,6 +232,8 @@ class Builder:
         self.decor = {}
         self.sources = set()
         self.notes = {}
+        # Tiles drawn here in the packs' style (pack_style), not cut from them.
+        self.drawn = set()
 
     def cell(self, img16):
         img = img16.scaled(SCALE)
@@ -340,6 +346,15 @@ def build_entries():
                         "frame_ms": [120, 120, 120, 120]}
     b.decor["banner"] = {"frames": [b.cell(f) for f in Pack.frames("props/flag")],
                          "frame_ms": [220, 220, 220, 220]}
+
+    # What the packs lack, drawn in their style -----------------------------
+    drawn_terrain.draw(b, pk, floors, [c.mapped(darker(0.62)) for c in corridors], Img)
+    drawn_effects.draw(b, Img)
+    drawn_effects.draw_other(b, Img)
+    by_class = {}
+    for key, _name, _section, oclass in dawnlike.nethack_tiles():
+        by_class.setdefault(oclass, []).append(key)
+    drawn_objects.draw(b, pk, Img, by_class)
 
     # Creatures: mirrored, see the docstring --------------------------------
     def creature(keys, idle, note, enemy=None, recolour=None):
@@ -495,6 +510,30 @@ def build_map(b, lantern):
     return creatures.resolve(m, base)
 
 
+# Object classes still drawn by Lantern, until their own pack-style art.
+LANTERN_CLASSES = ("weapon", "armor", "food", "tool", "generic")
+
+
+def source_of(b, key):
+    """Where `key`'s picture comes from: the packs, drawn in their style
+    here, or Lantern."""
+    if key in b.drawn:
+        return "pack style"
+    if key in b.tiles:
+        return "pack"
+    return "lantern"
+
+
+def sources(b):
+    """{kind: {"pack": n, "pack style": n, "lantern": n}}."""
+    out = {}
+    for key, _name, section, _oclass in dawnlike.nethack_tiles():
+        kind = dawnlike.tile_class(key.split("#")[0], section)
+        n = out.setdefault(kind, {"pack": 0, "pack style": 0, "lantern": 0})
+        n[source_of(b, key)] += 1
+    return out
+
+
 def coverage(b):
     out = {}
     for key, _name, section, _oclass in dawnlike.nethack_tiles():
@@ -567,7 +606,7 @@ def outputs():
 
 
 def cmd_build():
-    _b, m, files = outputs()
+    b, _m, files = outputs()
     os.makedirs(OUT, exist_ok=True)
     for name, data in files.items():
         path = os.path.join(OUT, name)
@@ -576,7 +615,7 @@ def cmd_build():
                 f.write(data)
         else:
             write_png(path, *data)
-    print_coverage(m)
+    print_coverage(b)
 
 
 def problems():
@@ -646,6 +685,12 @@ def problems():
     for key, cells in b.frames.items():
         if len(b.frame_ms.get(key, [])) != len(cells) + 1:
             out.append("%s: frame times are not one per frame" % key)
+    # Only creatures, and the object classes left to Lantern, are Lantern's.
+    for key, _name, section, oclass in dawnlike.nethack_tiles():
+        kind = dawnlike.tile_class(key.split("#")[0], section)
+        if key not in b.tiles and kind not in ("monster", "hero") \
+                and oclass not in LANTERN_CLASSES:
+            out.append("%s has no pack or pack-style picture" % key)
     # Lantern draws every tile, so the merge leaves none to NetHack.
     total = sum(v[1] for v in m["coverage"].values())
     if len(m["tiles"]) != total:
@@ -654,11 +699,17 @@ def problems():
     return out
 
 
-def print_coverage(m, b=None):
-    for kind, (n, total) in m["coverage"].items():
-        print("%-8s %4d of %4d from the packs, the rest Lantern's" % (kind, n, total))
-    if b is not None:
-        creatures.print_coverage(b)
+def print_coverage(b):
+    print("%-8s %6s %10s %8s" % ("kind", "pack", "pack style", "Lantern"))
+    for kind, n in sources(b).items():
+        print("%-8s %6d %10d %8d" % (kind, n["pack"], n["pack style"], n["lantern"]))
+    pending = {}
+    for key, _name, _section, oclass in dawnlike.nethack_tiles():
+        if oclass in LANTERN_CLASSES and key not in b.tiles:
+            pending[oclass] = pending.get(oclass, 0) + 1
+    print("Lantern objects, pending S3b: %s" % ", ".join(
+        "%s %d" % (c, pending[c]) for c in LANTERN_CLASSES if c in pending))
+    creatures.print_coverage(b)
 
 
 def cmd_check():
@@ -671,8 +722,8 @@ def cmd_check():
 
 
 def cmd_coverage():
-    b, m, _files = outputs()
-    print_coverage(m, b)
+    b, _m, _files = outputs()
+    print_coverage(b)
     for key in sorted(b.notes):
         print("  %-40s %s" % (key, b.notes[key]))
 
@@ -763,7 +814,18 @@ def cmd_preview():
         for x, img in enumerate(line):
             canvas = canvas.over(img, x * ACTION, y * ACTION)
     write_png(os.path.join(DOCS, "crypt_creatures.png"), canvas.w, canvas.h, canvas.px)
-    print("wrote docs/images/crypt_room.png, crypt_room_anim.png, crypt_creatures.png")
+
+    # Every tile drawn in the packs' style, on the room floor, in NetHack's order.
+    drawn = [k for k, _n, _s, _c in dawnlike.nethack_tiles() if k in b.drawn]
+    cols = 24
+    floor = pic(m["tiles"]["floor of a room"])
+    canvas = Img(cols * TILE, (len(drawn) + cols - 1) // cols * TILE)
+    for i, key in enumerate(drawn):
+        x, y = i % cols * TILE, i // cols * TILE
+        canvas = canvas.over(floor, x, y).over(pic(m["tiles"][key]), x, y)
+    write_png(os.path.join(DOCS, "crypt_drawn.png"), canvas.w, canvas.h, canvas.px)
+    print("wrote docs/images/crypt_room.png, crypt_room_anim.png, crypt_creatures.png, "
+          "crypt_drawn.png")
 
 
 SOURCE_HEAD = """# Pixel_Poem's asset packs (pixel-poem.itch.io), vendored unmodified:

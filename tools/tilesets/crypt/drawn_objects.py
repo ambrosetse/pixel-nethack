@@ -1,0 +1,249 @@
+"""Objects the packs do not draw whose class shares one shape: potions,
+rings, amulets, scrolls, spellbooks, wands, gems and stones, boulders and
+statues, the iron ball and venom. Each class is one picture in the packs'
+style (pack_style), coloured and marked by the object's appearance, so no
+two appearances look alike."""
+
+import zlib
+
+from pack_style import PAL, grid, outlined, pack, ramp_of
+
+# Appearance colours: three tones, dark to light.
+def _r(letters):
+    return [PAL[c] for c in letters]
+
+
+COLOURS = {
+    "ruby": _r("rRY"), "red": _r("rRY"), "pink": [0xB0566EFF, 0xE08AA0FF, 0xF6C4CEFF],
+    "orange": _r("BoG"), "yellow": _r("gGY"), "golden": [0xA0702AFF, 0xD8A040FF, 0xFFE08AFF], "gold": _r("gGY"),
+    "emerald": _r("eEj"), "green": _r("eEj"), "dark green": [0x253D2AFF, 0x3F5A3CFF, 0x5F8A4AFF],
+    "light green": [0x5F8A4AFF, 0x9CBF6AFF, 0xD3E6A0FF], "jade": [0x3F6A55FF, 0x5F9A78FF, 0x9CCFA8FF],
+    "cyan": [0x2E7A86FF, 0x56B8C4FF, 0xA6E2E8FF], "turquoise": [0x2E7A86FF, 0x56B8C4FF, 0xA6E2E8FF],
+    "sky blue": _r("lLH"), "light blue": _r("lLH"), "brilliant blue": [0x2A4FA0FF, 0x4A7BDAFF, 0x9AB8F0FF],
+    "blue": [0x2A4FA0FF, 0x4A7BDAFF, 0x9AB8F0FF], "dark blue": [0x1E2C5AFF, 0x2E4A6AFF, 0x4A6A9AFF],
+    "indigo": [0x2A2460FF, 0x463E8EFF, 0x7468C0FF], "magenta": [0x8A2E7AFF, 0xC04AAEFF, 0xE89AD8FF],
+    "purple": _r("uUi"), "violet": _r("uUi"), "purple-red": [0x7A2440FF, 0xB03A5AFF, 0xD87A8EFF],
+    "puce": [0x7A5560FF, 0xA87A84FF, 0xD0AAB0FF], "milky": _r("CQY"), "white": _r("SHY"),
+    "black": [0x1E1616FF, 0x362030FF, 0x593756FF], "dark": [0x25131AFF, 0x3D253BFF, 0x4C2F49FF],
+    "brown": _r("nWb"), "tan": _r("cCQ"), "light brown": _r("WbB"), "dark brown": [0x3A241AFF, 0x523B40FF, 0x724736FF],
+    "gray": _r("sSH"), "grey": _r("sSH"), "murky": [0x3F3A26FF, 0x6A6440FF, 0x919173FF],
+    "clear": [0x90919EFF, 0xADC1CFFF, 0xCAE6F5FF], "yellowish brown": _r("gbG"),
+    "silver": _r("sSH"), "steel": _r("sSH"), "iron": [0x52525EFF, 0x7A7A88FF, 0xADC1CFFF],
+    "platinum": [0x9AA4ACFF, 0xC8D2DAFF, 0xEEF4F8FF], "tin": [0x7A8088FF, 0xA4AAB2FF, 0xD0D4DAFF],
+    "aluminum": [0x8A9098FF, 0xB8BEC6FF, 0xE2E6EAFF], "zinc": [0x6E7880FF, 0x98A2AAFF, 0xC6CED4FF],
+    "iridium": [0x4A5A78FF, 0x7088A8FF, 0xA8BCD8FF], "uranium": [0x4A6A2AFF, 0x7AA040FF, 0xB8D870FF],
+    "brass": _r("gGY"), "bronze": [0x7A4A24FF, 0xB0703AFF, 0xD8A060FF],
+    "copper": [0x8A3E24FF, 0xC0643AFF, 0xE89A6AFF], "glass": _r("lLH"), "crystal": _r("SHY"),
+    "marble": _r("SHY"), "wooden": _r("wWb"), "balsa": _r("cCQ"), "maple": _r("WbB"),
+    "pine": _r("bBQ"), "redwood": [0x6A2A20FF, 0x9A3E30FF, 0xC06A50FF], "oak": _r("nWb"),
+    "ebony": [0x1E1616FF, 0x2E2228FF, 0x4C3A44FF], "granite": _r("ksS"), "opal": [0x9AB8D0FF, 0xD0E6F0FF, 0xFFF1CCFF],
+    "clay": _r("WBo"), "coral": [0xB0564AFF, 0xE0806AFF, 0xF6B49AFF], "black onyx": [0x1E1616FF, 0x362030FF, 0x6E6A78FF],
+    "moonstone": [0x8A9AB8FF, 0xC0CCE0FF, 0xF0F4FFFF], "tiger eye": _r("ngG"), "agate": _r("Bor"),
+    "topaz": _r("gGY"), "sapphire": [0x2A4FA0FF, 0x4A7BDAFF, 0x9AB8F0FF], "diamond": _r("SHY"),
+    "pearl": [0xC8C0B8FF, 0xF0E8E0FF, 0xFFFFFFFF], "ivory": _r("CQY"), "twisted": _r("sSH"),
+    "wire": _r("sSH"), "engagement": _r("gGY"), "shiny": _r("SHY"),
+}
+
+
+def colour(name):
+    if name in COLOURS:
+        return COLOURS[name]
+    h = zlib.crc32(name.encode()) % 360
+    return ramp_of(h, 0.45)
+
+
+def seeded(name, n):
+    return zlib.crc32(name.encode()) % n
+
+
+def draw(b, pk, img_cls, keys_by_class):
+    def put(key, img, note):
+        if key not in b.tiles:
+            b.still(key, img, note)
+            b.drawn.add(key)
+
+    def g(rows, pal):
+        return outlined(grid(rows, img_cls, pal))
+
+    def tones(c):
+        return {"x": c[0], "X": c[1], "Z": c[2]}
+
+    # Potions: the packs' own flask, its liquid in the potion's colour.
+    flask = ["...OO...", ".OOBBOO.", ".OHHSSO.", "..OSSO..", ".OHXXHO.", "OHXXxxHO",
+             "OHXxxxSO", "OHHxxSSO", ".OHSSSO.", "..OOOO.."]
+    marks = {"bubbly": [(3, 5), (5, 7), (4, 6)], "fizzy": [(2, 5), (5, 5), (3, 7), (6, 6)],
+             "effervescent": [(3, 4), (4, 6), (2, 6), (5, 7)], "swirly": [(2, 6), (3, 5), (5, 6), (4, 7)],
+             "smoky": [(3, 0), (4, -1), (5, 0)], "cloudy": [(2, 5), (3, 5), (5, 6), (6, 6)]}
+    for key in keys_by_class.get("potion", []):
+        look = key.split(" / ")[0]
+        base = {"bubbly": "light blue", "fizzy": "orange", "effervescent": "yellow", "swirly": "magenta",
+                "smoky": "gray", "cloudy": "white", "dark": "dark", "clear": "clear"}.get(look, look)
+        c = colour(base)
+        img = grid(flask, img_cls, tones(c))
+        for x, y in marks.get(look, []):
+            img.px[(3 + y) * 16 + 4 + x] = PAL["H"] if look != "smoky" else PAL["s"]
+        if look == "clear":
+            img = img.mapped(lambda p: PAL["L"] if p in (c[0], c[1]) else p)
+        put(key, img, "%s flask" % look)
+
+    # Rings: a band, and a stone or a pattern for the appearance.
+    ring_stone = {"granite", "opal", "clay", "coral", "black onyx", "moonstone", "tiger eye",
+                  "jade", "agate", "topaz", "sapphire", "ruby", "diamond", "pearl", "emerald"}
+    for key in keys_by_class.get("ring", []):
+        look = key.split(" / ")[0]
+        if look == "engagement":
+            band, stone = colour("gold"), colour("diamond")
+        elif look in ring_stone:
+            band, stone = colour("gold" if seeded(look, 2) else "silver"), colour(look)
+        else:
+            band, stone = colour(look), None
+        if stone:
+            rows = ["...dbb...", "..dbbba..", "...aaa...", "..X...x..", ".X.....x.",
+                    ".X.....x.", "..X...x..", "...XXx..."]
+        else:
+            rows = ["...XZZx...", "..X....x..", ".X......x.", ".X......x.", "..X....x..",
+                    "...Xxxx..."]
+        pal = tones(band)
+        if stone:
+            pal.update({"a": stone[0], "b": stone[1], "d": stone[2]})
+        img = grid(rows, img_cls, pal)
+        if look == "twisted":
+            img = img.mapped(lambda p: p)
+            for i in range(0, 256, 2):
+                if img.px[i] in (band[0], band[1]):
+                    img.px[i] = band[2]
+        put(key, outlined(img), "%s ring" % look)
+
+    # Amulets: a chain and a pendant of the appearance's shape.
+    pendants = {
+        "circular": [".XXX.", "XZ.xX", "X...x", "Xx.xx", ".xxx."],
+        "spherical": [".XXX.", "XZZXx", "XZXXx", "XXXxx", ".xxx."],
+        "oval": [".XX.", "XZXx", "XZXx", "XXXx", "XXxx", ".xx."],
+        "triangular": ["..X..", ".XZx.", ".XXx.", "XXXxx", "XXxxx"],
+        "pyramidal": ["..Z..", ".ZXx.", ".ZXxx", "ZXXxx", "xxxxx"],
+        "square": ["XXXXx", "XZZXx", "XZXXx", "XXXxx", "xxxxx"],
+        "concave": ["X...x", "XX.xx", "XZXxx", "XXXxx", ".xxx."],
+        "hexagonal": [".XXx.", "XZXXx", "XXXXx", "XXXxx", ".xxx."],
+        "octagonal": [".XXX.", "XZXXx", "XXXXx", "XXXXx", "XXXxx", ".xxx."],
+        "perforated": [".XXX.", "XZ.Xx", "X.X.x", "XX.xx", ".xxx."],
+        "cubical": ["ZZZX.", "ZXXXx", "ZXXxx", "XXxxx", ".xxxx"],
+    }
+    for key in keys_by_class.get("amulet", []):
+        look = key.split(" / ")[0]
+        if look == "Amulet of Yendor":
+            shape, c, chain = pendants["circular"], colour("blue"), colour("gold")
+        else:
+            shape, c, chain = pendants[look], colour(["gold", "silver", "copper", "ruby", "jade",
+                                                      "sapphire", "amethyst"][seeded(look, 7)]), colour("gold")
+        rows = ["..s.....s..", "...s...s...", "....s.s....", ".....s....."]
+        top = grid(rows, img_cls, {"s": chain[1]})
+        pend = grid(shape, img_cls, tones(c))
+        img = img_cls(16, 16).over(top, 0, -4).over(pend, 0, 2)
+        put(key, outlined(img), "%s amulet" % look)
+
+    # Scrolls: a rolled sheet, its writing and its seal from the label.
+    seals = ["r", "l", "E", "U", "G", "B"]
+    for key in keys_by_class.get("scroll", []):
+        label = key.split(" / ")[0]
+        rows = [".QQQQQQQQQ.", "CQQQQQQQQQC", "CQQQQQQQQQC", "CQQQQQQQQQC", "CQQQQQQQQQC",
+                "CQQQQQQQQQC", ".CCCCCCCCC."]
+        img = grid(rows, img_cls, {})
+        if label == "stamped":
+            img = grid(["QQQQQQQQQQQ", "QCQQQQQQQCQ", "QQCQQQQQCQQ", "QQQCQrQCQQQ", "QQQQCCCQQQQ",
+                        "QQQQQQQQQQQ", "CCCCCCCCCCC"], img_cls, {})
+        elif label != "unlabeled":
+            h = zlib.crc32(label.encode())
+            for line in range(3):
+                for x in range(7):
+                    if (h >> (line * 7 + x)) & 1 and x % 4 != 3:
+                        img.px[(6 + line * 2) * 16 + 5 + x] = PAL["c"]
+            seal = PAL[seals[h % len(seals)]]
+            for x, y in ((11, 10), (12, 10), (11, 11), (12, 11)):
+                img.px[y * 16 + x] = seal
+            if (h >> 24) & 1:
+                for y in range(6, 13):
+                    img.px[y * 16 + 3] = seal
+        put(key, outlined(img), "scroll, %s" % label.lower())
+
+    # Spellbooks: a closed book, its cover in the appearance's colour.
+    patterns = {"plaid", "checkered", "mottled", "stained", "ragged", "dog eared", "wrinkled",
+                "dusty", "glittering", "shining", "velvet", "leathery", "cloth"}
+    cover_of = {"parchment": "tan", "vellum": "white", "ragged": "brown", "dog eared": "light brown",
+                "mottled": "green", "stained": "tan", "cloth": "dark blue", "leathery": "brown",
+                "velvet": "purple-red", "plaid": "red", "wrinkled": "gray", "dusty": "gray",
+                "glittering": "magenta", "shining": "yellow", "dull": "gray", "thin": "light blue",
+                "thick": "dark brown", "checkered": "white", "plain": "tan", "paperback": "orange",
+                "papyrus": "yellowish brown"}
+    for key in keys_by_class.get("spellbook", []):
+        look = key.split(" / ")[0]
+        c = colour(cover_of.get(look, look))
+        thick = look in ("thick", "papyrus")
+        rows = ["xXXXXXXXXX", "xXZZZZZZXX", "xXZXXXXZXX", "xXZZZZZZXX", "xXXXXXXXXX",
+                "xXXXXXXXXX", "xXXXXXXXXX", "xQQQQQQQQQ" if not thick else "xQcQcQcQcQ",
+                "xxxxxxxxxx"]
+        if look == "thin":
+            rows = rows[:2] + rows[4:]
+        img = grid(rows, img_cls, tones(c))
+        h = zlib.crc32(look.encode())
+        if look in patterns:
+            for y in range(2, 9):
+                for x in range(4, 12):
+                    on = {"plaid": (x + y) % 3 == 0 or x % 4 == 0, "checkered": (x // 2 + y // 2) % 2 == 0,
+                          "glittering": (h >> ((x * 3 + y) % 24)) & 1 and (x + y) % 3 == 0,
+                          "shining": (x + y) % 5 == 0}.get(look, ((h >> ((x * 5 + y * 3) % 28)) & 7) == 0)
+                    p = img.px[(y + 1) * 16 + x]
+                    if on and p & 255:
+                        img.px[(y + 1) * 16 + x] = c[2] if look in ("glittering", "shining") else c[0]
+        if look == "papyrus":
+            for x, y in ((7, 5), (8, 5), (7, 6)):
+                img.px[y * 16 + x] = PAL["Q"]
+        put(key, outlined(img), "%s spellbook" % look)
+
+    # Wands: a rod lying slantwise, its material's colour, its shape's tip.
+    for key in keys_by_class.get("wand", []):
+        look = key.split(" / ")[0]
+        c = colour(look if look in COLOURS else ["oak", "steel", "brass", "ebony", "copper"][seeded(look, 5)])
+        img = img_cls(16, 16)
+        length = {"short": 6, "long": 12}.get(look, 9)
+        for t in range(length):
+            x, y = 3 + t, 12 - t
+            if look == "curved":
+                y += [0, 0, 1, 1, 1, 1, 1, 0, 0][t] if t < 9 else 0
+            img.px[y * 16 + x] = c[1]
+            img.px[(y + 1) * 16 + x] = c[0]
+            if look == "runed" and t % 2:
+                img.px[y * 16 + x] = PAL["G"]
+            if look == "hexagonal" and t % 3 == 0:
+                img.px[(y + 1) * 16 + x] = c[2]
+        tx, ty = 3 + length - 1, 12 - length + 1
+        tip = {"forked": [(1, -1), (1, 1), (2, -2), (2, 2)], "spiked": [(1, -1), (0, -1), (1, 0), (2, -2)],
+               "jeweled": [(1, -1), (0, -1), (1, 0)]}.get(look, [(1, -1)])
+        for dx, dy in tip:
+            if 0 <= tx + dx < 16 and 0 <= ty + dy < 16:
+                img.px[(ty + dy) * 16 + tx + dx] = PAL["r"] if look == "jeweled" else c[2]
+        put(key, outlined(img), "%s wand" % look)
+
+    # Gems and grey stones.
+    gem = ["..XXX..", ".XZZXx.", "XZZXXxx", "XXXXxxx", ".XXxxx.", "..Xxx..", "...x..."]
+    stone = ["..XXXx..", ".XZXXxx.", "XZXXXxxx", "XXXXXxxx", ".xxxxxx."]
+    for key in keys_by_class.get("gem", []):
+        look = key.split(" / ")[0]
+        if key == "rock":
+            put(key, outlined(grid(stone, img_cls, tones(colour("gray")))), "rock")
+            continue
+        shape = stone if look == "gray" else gem
+        put(key, outlined(grid(shape, img_cls, tones(colour(look)))), "%s stone" % look)
+
+    put("boulder", outlined(grid(["....XXXXx....", "..XXZZXXxxx..", ".XZZXXXXXxxx.", "XZXXXXXXXxxxx",
+                                  "XXXXXXXXxxxxx", "XXXXXXxxxxxxx", ".XXXxxxxxxxx.", "..xxxxxxxxx.."],
+                                 img_cls, tones(colour("gray")))), "boulder")
+    put("statue", outlined(grid(["....ZX....", "...ZXXx...", "....Xx....", "..ZXXXXx..", ".Z.XXXx.x.",
+                                 "...XXXx...", "...X..x...", "...X..x...", "..ssssss..", ".ssssssss."],
+                                img_cls, tones(colour("white")) | {"s": PAL["s"]})), "statue")
+    put("heavy iron ball", outlined(grid(["..xXXx..", ".XZXXXx.", "XZXXXXxx", "XXXXXxxx", "XXXXxxxx",
+                                          ".Xxxxxx.", "..xxxx.."], img_cls, tones(colour("iron")))),
+        "iron ball")
+    for key in keys_by_class.get("venom", []):
+        c = colour("dark green" if "blinding" in key else "light green")
+        put(key, outlined(grid(["..X...X..", ".XZX.XZx.", "XZXXxXXxx", ".XXxxxxx.", "..X.x.x.."],
+                               img_cls, tones(c))), "splash")

@@ -18,7 +18,7 @@ expects.
 from . import rig
 from .heroes import ROLES, body_look
 
-PROBE = rig.Look(top="khaki", bottom="leather", hair="rust")
+PROBE = rig.Look(top="khaki", bottom="leather", hair="rust", feet="cloth")
 
 FAMILIES = {
     "body": ["plate", "bronze plate", "crystal plate", "mail", "crude mail", "mithril", "leather"]

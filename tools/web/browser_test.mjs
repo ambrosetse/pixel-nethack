@@ -112,9 +112,11 @@ async function play() {
   check((await storedFiles()).some((f) => f.endsWith("/pixelnethack/profile.cfg")),
         "the player profile is stored in IndexedDB");
 
-  // The intro text, then a few steps.
+  // The intro text, NetHack's tutorial question (b: just start play; if it
+  // is not asked, a harmless step), then a few steps.
   await key("Escape", 1500);
   await screenshot("intro-closed");
+  await key("b", 1500);
   for (const k of ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "ArrowRight"]) await key(k, 700);
   await screenshot("moved");
 

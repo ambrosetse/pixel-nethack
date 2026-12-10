@@ -192,9 +192,9 @@ class Mat:
 FIGURE_DEPTH = 5       # how far in from its outline a figure keeps rounding
 PART_DEPTH = 3         # the same for each material: an arm, a hat, a belt
 FIGURE_WEIGHT = 0.55   # the figure's share of the light; the rest is the part's
-FACETED = ("gem", "crown")
+FACETED = ("gem", "crown")   # cut flat faces, shaded by hand: not rounded
 PALE = 2           # a material this near its ramp's top is lit one step at most,
-                   # so its light side keeps a tone between it and the outline   # cut flat faces, shaded by hand: not rounded
+                   # so its light side keeps a tone between it and the outline
 
 
 def form(m):

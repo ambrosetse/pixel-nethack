@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <string>
 
 #include "nh_bridge.h"
@@ -15,9 +16,10 @@ class CoreLibrary {
 public:
     ~CoreLibrary() { unload(); }
 
-    // Called once while the extension loads. On the web it loads the core
-    // for good (see nh_corelib.cpp); elsewhere it does nothing.
-    static bool preload();
+    // Called once while the extension is initialized, with the core's file.
+    // On the web it loads the core for good (see nh_corelib.cpp); elsewhere
+    // it does nothing.
+    static bool preload(const unsigned char *image, size_t size);
 
     bool load(std::string &error);
     void unload();

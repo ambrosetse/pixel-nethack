@@ -9,8 +9,7 @@ import zipfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "web"))
 import package  # noqa: E402
 
-EXPORT = package.REQUIRED + ["libpixelnethack.web.template_release.wasm32.wasm",
-                             "libnethackcore.web.template_release.wasm32.wasm", "index.icon.png"]
+EXPORT = package.REQUIRED + ["libpixelnethack.web.template_release.wasm32.wasm", "index.icon.png"]
 
 
 class WebPackageTest(unittest.TestCase):
@@ -43,7 +42,7 @@ class WebPackageTest(unittest.TestCase):
             export = self._export(root, package.REQUIRED)
             with self.assertRaises(SystemExit) as e:
                 package.package(export, "dev", os.path.join(root, "dist"))
-            self.assertIn("libnethackcore.web.*.wasm", str(e.exception))
+            self.assertIn("libpixelnethack.web.*.wasm", str(e.exception))
 
 
 if __name__ == "__main__":

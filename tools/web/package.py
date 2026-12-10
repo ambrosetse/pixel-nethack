@@ -3,7 +3,8 @@
 
 itch.io's "HTML" upload wants index.html at the root of the zip. The export
 directory must hold the whole "Web" export: index.html, index.js,
-index.wasm, index.side.wasm, index.pck and the extension's side modules.
+index.wasm, index.side.wasm, index.pck and the extension's side module
+(the NetHack core is inside the .pck).
 
     tools/web/package.py export/web v0.9.0 --notices notices --out dist
 """
@@ -14,7 +15,7 @@ import sys
 import zipfile
 
 REQUIRED = ["index.html", "index.js", "index.wasm", "index.side.wasm", "index.pck"]
-SIDE_MODULES = ["libpixelnethack.web.", "libnethackcore.web."]
+SIDE_MODULES = ["libpixelnethack.web."]
 
 
 def package(export_dir, version, out_dir, notices=None):

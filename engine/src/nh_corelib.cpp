@@ -197,8 +197,9 @@ std::string CoreLibrary::default_path() {
 
 #ifdef __EMSCRIPTEN__
 
-// On the web the core is loaded once, while the extension itself loads, and
-// reset before each game by writing back its static data as it was then.
+// On the web the core is loaded once, while the extension is initialized
+// and before Godot starts its audio, and reset before each game by writing
+// back its static data as it was then.
 // A dlopen() on the browser's main thread waits until every other thread
 // has loaded the module as well, and Godot's audio thread does not answer
 // until the page has audio, so the page would hang on a later dlopen().
@@ -217,26 +218,22 @@ struct EmscriptenDsoHead {
 
 void *g_resident = nullptr;
 std::vector<unsigned char> g_pristine;
-std::string g_preload_error = "the NetHack core was not loaded with the extension";
+std::string g_preload_error = "the NetHack core is missing from res://bin/";
 
 } // namespace
 
-bool CoreLibrary::preload() {
-    std::string path;
-    std::string tried;
-    for (const std::string &candidate : {std::string(PN_CORE_LIB_NAME), module_dir() + PN_CORE_LIB_NAME,
-                                         std::string("/") + PN_CORE_LIB_NAME}) {
-        tried += (tried.empty() ? "" : ", ") + candidate;
-        if (access(candidate.c_str(), F_OK) == 0) {
-            path = candidate;
-            break;
+bool CoreLibrary::preload(const unsigned char *image, size_t size) {
+    // The export ships the core in the .pck (res://bin/), not as an extension
+    // dependency: those are loaded before the extension starts, by a path
+    // that leaves dlopen() no record of where their static data is.
+    std::string path = std::string("/tmp/") + PN_CORE_LIB_NAME;
+    {
+        std::ofstream out(path, std::ios::binary | std::ios::trunc);
+        out.write(reinterpret_cast<const char *>(image), static_cast<std::streamsize>(size));
+        if (!image || !size || !out) {
+            g_preload_error = "cannot write the NetHack core to " + path;
+            return false;
         }
-    }
-    if (path.empty()) {
-        char cwd[512] = "?";
-        getcwd(cwd, sizeof cwd);
-        g_preload_error = "cannot find the NetHack core (tried " + tried + " from " + cwd + ")";
-        return false;
     }
     void *h = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
     if (!h) {
@@ -281,7 +278,7 @@ void CoreLibrary::unload() {
 
 #else
 
-bool CoreLibrary::preload() {
+bool CoreLibrary::preload(const unsigned char *, size_t) {
     return true;
 }
 

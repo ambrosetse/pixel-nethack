@@ -49,6 +49,7 @@ import drawn_terrain  # noqa: E402  (what the packs lack, in their style)
 import drawn_effects  # noqa: E402
 import drawn_objects  # noqa: E402
 from crypt_creatures import creatures  # noqa: E402  (pack-style monsters and heroes)
+from crypt_creatures import preview as creature_preview  # noqa: E402
 
 SRC = os.path.join(HERE, "source")
 SOURCE_TXT = os.path.join(HERE, "SOURCE.txt")
@@ -824,8 +825,9 @@ def cmd_preview():
         x, y = i % cols * TILE, i // cols * TILE
         canvas = canvas.over(floor, x, y).over(pic(m["tiles"][key]), x, y)
     write_png(os.path.join(DOCS, "crypt_drawn.png"), canvas.w, canvas.h, canvas.px)
+    more = creature_preview.write(m, pic, Img, write_png, DOCS, floor)
     print("wrote docs/images/crypt_room.png, crypt_room_anim.png, crypt_creatures.png, "
-          "crypt_drawn.png")
+          "crypt_drawn.png, " + ", ".join(more))
 
 
 SOURCE_HEAD = """# Pixel_Poem's asset packs (pixel-poem.itch.io), vendored unmodified:

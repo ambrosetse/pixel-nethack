@@ -2,9 +2,11 @@
 ## "cell_sizes" (64 px action frames from a sheet of their own, drawn
 ## centred on the cell) and "decor" (the tileset's own wall torch and
 ## banner). Checks that Crypt loads at 32 px with every tile drawn, its pack
-## tiles from crypt.png and the rest exactly Lantern's (pictures, frames,
-## actions, paperdoll); its creatures' idle frames and 64 px walk, attack,
-## hurt and death frames played by the animator; its torches and banners
+## tiles from crypt.png, every other monster and hero drawn in the packs'
+## style on its creature sheets with idle and action frames, a paperdoll
+## body for every role and its gear layers, and the rest exactly Lantern's
+## (pictures, frames, actions); the pack creatures' idle frames and 64 px
+## walk, attack, hurt and death frames played by the animator; its torches and banners
 ## drawn by the terrain animator; that it is offered and saved like the
 ## other tilesets, with Lantern still the default; and that the tilesets
 ## without these keys behave as before.
@@ -23,8 +25,11 @@ const PACK := ["floor of a room", "main walls horizontal", "main walls tlcorn", 
 		"skeleton,male", "vampire leader,female", "ghost,male", "aligned cleric,male", "cleric,female",
 		"fountain", "mines walls tlcorn", "fire zap 2 0", "nothing", "white / diamond",
 		"orange / confusion", "ZELGO MER / enchant armor", "explosion fiery middle center"]
+## Monsters and heroes drawn in the packs' style, one of several body plans.
+const CREATURES := ["newt,male", "wizard,female", "soldier ant,male", "red dragon,male",
+		"Death,male", "gnome,male", "floating eye,male", "jackal,female", "valkyrie,male"]
 ## Tiles left to Lantern, one of each kind.
-const LANTERN := ["newt,male", "wizard,female", "long sword", "apple"]
+const LANTERN := ["long sword", "apple"]
 const SKELETON_GLYPH := 9100
 const HERO_GLYPH := 9000
 
@@ -84,9 +89,28 @@ func _test_tileset() -> void:
 		if crypt.frame_count(i) > 1:
 			same = same and _same(_frame_pixels(crypt, i, 1), _frame_pixels(lantern, i, 1))
 		_check(same, "%s is Lantern's: picture, frames, variants and actions" % key)
+	for key in CREATURES:
+		var i := _index(key)
+		var where: Array = info["tiles"][key]
+		var ok := str(info["sheets"][int(where[0])]).begins_with("crypt_creatures") \
+				and crypt.frame_count(i) == 4 and not _same(_pixels(crypt, i), _pixels(lantern, i))
+		for a in ["walk", "attack", "hurt", "death"]:
+			ok = ok and crypt.action_count(i, a) > 0 \
+					and crypt.action_region(i, a, 0).size == Vector2i(32, 32)
+		_check(ok, "%s is drawn in the packs' style, with 4 idle frames and 32 px actions" % key)
 	_check(crypt.has_paperdoll() and crypt.has_paperdoll_body(_index("wizard,male"))
-			and not crypt.has_paperdoll_body(_index("cleric,male")),
-			"Lantern's paperdoll dresses the roles the packs do not draw")
+			and crypt.has_paperdoll_body(_index("cleric,male"))
+			and crypt.has_paperdoll_body(_index("archeologist,female")),
+			"every role has a paperdoll body, the Priest and Archeologist too")
+	var fedora := crypt.paperdoll_layer("helmet", "fedora")
+	var body := crypt.paperdoll_body(_index("cleric,male"))
+	var on_sheets := true
+	for set: Dictionary in [fedora, body]:
+		for cell: Array in set.get("idle", []):
+			on_sheets = on_sheets and str(info["sheets"][int(cell[0])]).begins_with("crypt_creatures")
+	_check(not fedora.is_empty() and (fedora["idle"] as Array).size() == 4
+			and (fedora["death"] as Array).size() == 3 and on_sheets,
+			"the paperdoll's bodies and gear are Crypt's own, in the paperdoll's poses")
 
 	var skel := _index("skeleton,male")
 	_check(crypt.frame_count(skel) == 6 and crypt.timed_frame(skel, 0.1) == 0,

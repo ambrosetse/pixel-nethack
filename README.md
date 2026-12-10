@@ -149,15 +149,23 @@ flamethrower), coins, chests, boxes, keys, candlesticks and four potions come fr
 chest opens when you loot it, and lit rooms get the pack's torches and banners. The rest of the
 map (other walls, features, every trap and effect) and the objects whose class shares a shape
 (potions, scrolls, spellbooks, rings, amulets, wands, gems) are drawn new in the packs' style by
-`tools/tilesets/crypt/drawn_*.py`. Other monsters and heroes, and for now weapons, armour, food
-and tools, are Lantern's, read from Lantern's own sheets: rebuild Crypt after Lantern changes
-(`check` fails until then). More in [docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
+`tools/tilesets/crypt/drawn_*.py`. Every other monster and hero, each role in both genders, and
+the paperdoll's bodies and gear layers are drawn new in the packs' style by
+`tools/tilesets/crypt/crypt_creatures/`, with an idle loop and walk, attack, hurt and death frames.
+For now weapons, armour, food and tools are Lantern's, read from Lantern's own sheets: rebuild
+Crypt after Lantern changes (`check` fails until then). More in [docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
 
 ![A Crypt room](docs/images/crypt_room_anim.png)
 
 ![Crypt creatures: idle, walk, attack, hurt and death](docs/images/crypt_creatures.png)
 
 ![Crypt tiles drawn in the packs' style](docs/images/crypt_drawn.png)
+
+![Crypt monsters drawn in the packs' style, every frame](docs/images/crypt_bestiary.png)
+
+![Crypt heroes, every role and gender](docs/images/crypt_heroes.png)
+
+![Crypt heroes dressed by the paperdoll](docs/images/crypt_paperdoll.png)
 
 ## Releasing
 

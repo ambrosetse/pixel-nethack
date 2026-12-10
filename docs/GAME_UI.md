@@ -62,7 +62,7 @@ out for each seen cell; walls and unseen cells get none.
 | DawnLike | 16 px | DawnLike |
 | Dungeon Crawl | 32 px | Dungeon Crawl Stone Soup's tiles (CC0) |
 | Lantern (default) | 32 px | Original pixel art for Pixel Nethack, made by its own scripts (CC BY-SA 4.0) |
-| Crypt | 32 px | Pixel_Poem's dungeon packs at 2x, the rest of the map and objects drawn in their style, Lantern for other creatures and some objects |
+| Crypt | 32 px | Pixel_Poem's dungeon packs at 2x, the rest of the map, the creatures and objects drawn in their style, Lantern for some objects |
 | NetHack HD | 48 px | NetHack's own tiles, scaled 3x with Scale3x |
 | NetHack | 16 px | NetHack's own tiles |
 
@@ -258,21 +258,35 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   boulders, statues, the iron ball and venom, each coloured and marked by
   its appearance so no two appearances look alike. `check` fails if any of
   these tiles falls back to Lantern.
-- **Lantern's for the rest.** Monsters and heroes the packs do not draw,
-  and, until their own pack-style art, weapons, armour, food, tools and the
-  generic object icons, keep Lantern's pictures. The build reads
+- **Creatures drawn in the packs' style.** Every monster and hero the
+  packs do not draw is drawn new by `tools/tilesets/crypt/crypt_creatures/`
+  onto `crypt_creatures*.png`, from constants measured on the packs
+  (`style.py`: palette ramps, the `#25131a` outline, a head as tall as the
+  body below it, two or three tones lit from the top left, a 4-frame idle
+  at 200 ms). Humanoids are a chibi rig (`rig.py`) dressed per monster;
+  the other classes are hand-drawn 16 px body plans (`plans.py`: quadruped,
+  snake, insect, blob, dragon, eye, bird and more), coloured by the
+  monster's NetHack colour and varied by size and per-class features. The
+  Mines and early monsters, soldier ants, dragons, liches, the Riders and
+  the major demons are designed one by one (`bestiary.py`). Each creature
+  idles on 4 frames and has 4 walk, 2 attack, 1 hurt and 3 death frames
+  on 32 px cells; no two look alike, and `check` fails if one falls back
+  to Lantern. The heroes (`heroes.py`) are every role in both genders with
+  their role gear.
+- **Lantern's for the rest.** Until their own pack-style art, weapons,
+  armour, food, tools and the generic object icons keep Lantern's
+  pictures. The build reads
   `godot/tilesets/lantern/map.json` and names Lantern's own sheets
   (`"../lantern/terrain.png"`, ...), so those tiles have Lantern's
-  picture, frames, actions and variants, and the heroes of the other roles
-  Lantern's paperdoll. A rebuild picks up any change to Lantern, and
+  picture, frames, actions and variants. A rebuild picks up any change to Lantern, and
   `check` fails while Crypt is stale.
 - **Coverage.** `crypt_tiles.py coverage` counts, per kind, the tiles from
   the packs, drawn in their style, and Lantern's:
 
   | Kind | Pack | Pack style | Lantern |
   |---|---|---|---|
-  | monster | 20 | 0 | 743 |
-  | hero | 4 | 0 | 22 |
+  | monster | 20 | 743 | 0 |
+  | hero | 4 | 22 | 0 |
   | object | 15 | 219 | 249 (weapons, armour, food, tools, generic icons) |
   | feature | 29 | 93 | 0 |
   | effect | 0 | 118 | 0 |
@@ -281,19 +295,30 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   `"open"` action. When NetHack asks what to do with the container under
   the hero ("Do what with the chest?"), the badge that shows it in front of
   the hero opens through them and stays open until the next update.
-- **Priest and Archeologist heroes** are the pack's own pictures, so they
-  have no paperdoll body and worn armour and weapons are not drawn on
-  them. The other roles keep Lantern's paperdoll and show their gear.
+- **Paperdoll.** Every role, the Priest and Archeologist included, has a
+  pack-style paperdoll body (`dolls.py`), and every slot's gear family a
+  layer drawn on the same rig, in the same 14 poses, so the map and
+  Equipment show what the hero wears. The order, families and two-handed
+  weapons are Lantern's.
 
 `crypt_room_anim.png` (an APNG) shows a room, `crypt_creatures.png`
-every action frame of the animated creatures, and `crypt_drawn.png` every
-tile drawn in the packs' style:
+every action frame of the animated creatures, `crypt_drawn.png` every
+tile drawn in the packs' style, `crypt_bestiary.png` one monster of each
+body plan and the signature monsters in every frame, `crypt_heroes.png`
+every role and gender, and `crypt_paperdoll.png` each role's body bare
+and in four outfits:
 
 ![A Crypt room](images/crypt_room_anim.png)
 
 ![Crypt creatures: idle, walk, attack, hurt and death](images/crypt_creatures.png)
 
 ![Crypt tiles drawn in the packs' style](images/crypt_drawn.png)
+
+![Crypt monsters drawn in the packs' style, every frame](images/crypt_bestiary.png)
+
+![Crypt heroes, every role and gender](images/crypt_heroes.png)
+
+![Crypt heroes dressed by the paperdoll](images/crypt_paperdoll.png)
 
 **The HD tilesets** are made by the build, not committed: SCons runs
 `tools/tilesets/pixelscale.py` (Scale2x / Scale3x, pure Python, one tile at

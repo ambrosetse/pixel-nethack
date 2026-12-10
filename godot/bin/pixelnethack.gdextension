@@ -23,8 +23,8 @@ web.release.threads.wasm32 = "res://bin/libpixelnethack.web.template_release.was
 [dependencies]
 
 ; NetHack itself: loaded by the extension at run time, exported beside it
-; (on iOS, as its own framework). The web export carries it in the .pck
-; instead (the Web presets' include filter).
+; (on iOS, as its own framework). On the web it is no dependency: Godot
+; loads those before the extension can record where their data lives.
 linux.debug.x86_64 = {
   "res://bin/libnethackcore.linux.template_debug.x86_64.so": ""
 }

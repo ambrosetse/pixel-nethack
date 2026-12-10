@@ -66,9 +66,14 @@ None of the builds are signed, so each system asks you to confirm once:
 ### Play in the browser / upload to itch.io
 
 `…-web.zip` is the game for a web page, with `index.html` at its root. It runs NetHack on its
-own thread, so the page must be cross-origin isolated (SharedArrayBuffer). It works in current
-Chrome, Edge and Firefox, on desktop and mobile. Saves and settings stay in the browser's
-storage (IndexedDB) for that site.
+own thread, so the page must be cross-origin isolated (SharedArrayBuffer). CI plays it in
+desktop Chrome (Chromium) and Firefox. Mobile browsers have not been tested. Saves, scores and
+settings stay in the browser's storage (IndexedDB) for that site, with two limits:
+
+- **A game in progress is lost if you close or reload the tab.** Save first: **Menu › Save and
+  quit**, or `S`.
+- **Bones are not kept.** The ghost levels a dead character leaves are dropped when the next
+  game starts or the page reloads.
 
 - **Locally:** unzip it and run `python3 tools/web/serve.py <folder>`, then open
   <http://127.0.0.1:8060/>. A plain file server will not do, because the page needs the

@@ -14,8 +14,8 @@
 using namespace godot;
 
 #ifdef __EMSCRIPTEN__
-// The web export carries the NetHack core in the .pck. It is loaded at the
-// core initialization level, before Godot starts its audio (nh_corelib.cpp).
+// Loaded at the core initialization level, before Godot starts its audio
+// thread, which a later dlopen() would wait on forever (nh_corelib.cpp).
 static void preload_core() {
     String path = String("res://bin/") + PN_CORE_LIB_NAME;
     PackedByteArray image = FileAccess::get_file_as_bytes(path);

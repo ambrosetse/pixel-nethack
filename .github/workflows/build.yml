@@ -25,8 +25,8 @@ env:
   GODOT_URL: https://github.com/godotengine/godot/releases/download/4.7.2-stable
   SCONS_VERSION: 4.11.1
   ANDROID_NDK_VERSION: 28.1.13356709
-  # The Emscripten that builds Godot 4.7's official web templates
-  # (godotengine/build-containers, branch 4.7, Dockerfile.web).
+  # Must match the Emscripten of GODOT_VERSION's web templates: the side
+  # modules link against them.
   EMSDK_VERSION: 4.0.20
   PLAYWRIGHT_VERSION: 1.65.2
   VERSION: ${{ inputs.version || 'dev' }}
@@ -366,15 +366,19 @@ jobs:
       - name: Playwright and Chromium
         run: |
           npm install --no-save --no-package-lock "playwright@$PLAYWRIGHT_VERSION"
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox
 
       - name: Play in the browser
         run: |
           python3 -I tools/web/serve.py export/web --port 8060 > serve.log 2>&1 &
           python3 -I tools/web/serve.py export/web-smoke --port 8061 > serve-smoke.log 2>&1 &
           sleep 2
-          timeout 600 node tools/web/browser_test.mjs smoke http://127.0.0.1:8061/
-          timeout 600 node tools/web/browser_test.mjs play http://127.0.0.1:8060/ web-screens
+          for b in chromium firefox; do
+            echo "::group::$b"
+            BROWSER=$b timeout 600 node tools/web/browser_test.mjs smoke http://127.0.0.1:8061/
+            BROWSER=$b timeout 900 node tools/web/browser_test.mjs play http://127.0.0.1:8060/ "web-screens/$b"
+            echo "::endgroup::"
+          done
 
       - name: Upload the browser screenshots
         if: always()

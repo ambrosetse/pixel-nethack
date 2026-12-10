@@ -223,9 +223,9 @@ std::string g_preload_error = "the NetHack core is missing from res://bin/";
 } // namespace
 
 bool CoreLibrary::preload(const unsigned char *image, size_t size) {
-    // The export ships the core in the .pck (res://bin/), not as an extension
-    // dependency: those are loaded before the extension starts, by a path
-    // that leaves dlopen() no record of where their static data is.
+    // Loaded from a file of our own, not as an extension dependency: Godot
+    // loads those before the extension starts, by a path that leaves
+    // dlopen() no record of where their static data is.
     std::string path = std::string("/tmp/") + PN_CORE_LIB_NAME;
     {
         std::ofstream out(path, std::ios::binary | std::ios::trunc);

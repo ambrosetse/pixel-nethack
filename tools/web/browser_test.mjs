@@ -1,19 +1,21 @@
-// Plays a web export in headless Chromium (Playwright). Serve the export with
-// tools/web/serve.py first: the threaded build needs its COOP/COEP headers.
+// Plays a web export in a headless browser (Playwright): Chromium, or
+// Firefox with BROWSER=firefox. Serve the export with tools/web/serve.py
+// first: the threaded build needs its COOP/COEP headers.
 //
 //   node tools/web/browser_test.mjs smoke http://127.0.0.1:8061/
 //       the "Web smoke test" export: waits for the smoke test's verdict
 //   node tools/web/browser_test.mjs play http://127.0.0.1:8060/ SCREENS_DIR
 //       the "Web" export: title, new game, a few moves, save, reload the
-//       page, continue, then a tap and a click on the map; a screenshot at
-//       each step
+//       page, continue, then a tap and a click on the map; then, with
+//       Traditional Chinese and the DawnLike tileset chosen, the title and a
+//       new game; a screenshot at each step
 //
-// Needs the playwright package and its Chromium (npx playwright install
-// --with-deps chromium). Exits 0 on pass.
+// Needs the playwright package and its browsers (npx playwright install
+// --with-deps chromium firefox). Exits 0 on pass.
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { chromium } from "playwright";
+import { chromium, firefox } from "playwright";
 
 const [mode, url, screens = "web-screens"] = process.argv.slice(2);
 if (!["smoke", "play"].includes(mode) || !url) {
@@ -29,7 +31,9 @@ const check = (cond, what) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"] });
+const browser = process.env.BROWSER === "firefox"
+  ? await firefox.launch({ firefoxUserPrefs: { "webgl.force-enabled": true } })
+  : await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"] });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true });
 const page = await context.newPage();
 page.on("console", (m) => {
@@ -149,6 +153,31 @@ async function play() {
   await page.mouse.click(cx - 64, cy);
   await sleep(1500);
   await screenshot("clicked");
+
+  // Another language and tileset, written into user:// from a page of the
+  // same site that runs no game (a running one would sync over it).
+  await page.goto(new URL("index.icon.png", url).href);
+  await page.evaluate((text) => new Promise((resolve, reject) => {
+    const req = indexedDB.open("/userfs");
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const tx = req.result.transaction("FILE_DATA", "readwrite");
+      tx.objectStore("FILE_DATA").put({ timestamp: new Date(), mode: 0o100644,
+        contents: new TextEncoder().encode(text) }, "/userfs/settings.cfg");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    };
+  }), '[language]\ncode="zh_TW"\n\n[tiles]\ntileset="dawnlike"\n');
+  await open();
+  await sleep(3000);
+  await screenshot("title-zh_TW");
+  // Continue or New Game, whichever has the focus: a game either way.
+  await key("Enter", 10000);
+  await key("Escape", 1500);
+  await key("b", 1500);
+  await screenshot("game-zh_TW-dawnlike");
+  check(!log.some((l) => /tiles?\.(json|png)|tileset/i.test(l) && /ERROR|error/.test(l)),
+        "the DawnLike tileset loads without errors");
 }
 
 try {

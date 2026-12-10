@@ -180,8 +180,8 @@ their unidentified appearance only. More in [docs/GAME_UI.md](docs/GAME_UI.md#ti
 
 Push a tag `vX.Y.Z` on `main`: the Release workflow builds every platform and publishes a
 GitHub Release with one package per platform and the source archive, and pushes the web
-build to itch.io (see above). Running the workflow by hand, optionally for another ref, makes
-the same files as an artifact instead of a GitHub Release, and still pushes to itch.io.
+build to itch.io (see above). Running the workflow by hand makes the same files as an artifact
+instead of a GitHub Release; it pushes to itch.io only when you give it a ref to build.
 
 ## Testing
 

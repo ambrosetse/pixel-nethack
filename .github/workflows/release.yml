@@ -1,7 +1,7 @@
 # Builds every platform, publishes a GitHub Release for a v* tag, and pushes
-# the web build to itch.io. Run by hand (workflow_dispatch) for a ref it
-# makes the same packages, uploaded as the "release-preview" artifact, and
-# no GitHub Release, and still pushes that ref's web build to itch.io.
+# the web build to itch.io. Run by hand (workflow_dispatch) it makes the same
+# packages, uploaded as the "release-preview" artifact, and no GitHub Release;
+# given a ref, it also pushes that ref's web build to itch.io.
 name: Release
 
 on:
@@ -69,11 +69,12 @@ jobs:
           path: ${{ runner.temp }}/dist/*
           if-no-files-found: error
 
-  # The web build on itch.io, only once every build and test above passed.
-  # With no key in the environment it only checks the zip and shows the
-  # command.
+  # The web build on itch.io, only once every build and test above passed,
+  # and never for a manual run with no ref. With no key in the environment it
+  # only checks the zip and shows the command.
   itch:
     needs: [version, build]
+    if: ${{ !startsWith(needs.version.outputs.version, 'dryrun-') }}
     runs-on: ubuntu-24.04
     environment: ITCHIO
     env:

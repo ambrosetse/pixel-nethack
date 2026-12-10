@@ -18,6 +18,10 @@
 #include <unistd.h>
 #define pn_chdir chdir
 #endif
+#ifdef __EMSCRIPTEN__
+#include <dirent.h>
+#include <sys/stat.h>
+#endif
 
 using namespace godot;
 
@@ -65,6 +69,48 @@ String godot_str(const std::string &s) {
 std::string safe(const char *s) {
     return s ? std::string(s) : std::string();
 }
+
+#ifdef __EMSCRIPTEN__
+// NetHack works in its playground as the current directory, and on the web
+// that directory is the whole page's: Godot opens its own .pck by a path
+// relative to it. So the game's directory there is an in-memory one holding
+// links to every file of the playground, and to the files Godot keeps at
+// the root. What NetHack adds at its top level (level files, new bones) is
+// not kept; saves, scores and the data files are links into user://.
+std::string web_game_dir(const std::string &playground) {
+    const std::string dir = "/tmp/pixelnethack-game";
+    mkdir(dir.c_str(), 0700);
+    if (DIR *d = opendir(dir.c_str())) {
+        while (dirent *e = readdir(d)) {
+            std::string name = e->d_name;
+            if (name != "." && name != "..") {
+                unlink((dir + "/" + name).c_str());
+            }
+        }
+        closedir(d);
+    }
+    for (const std::string &from : {playground, std::string("/")}) {
+        DIR *d = opendir(from.c_str());
+        if (!d) {
+            continue;
+        }
+        while (dirent *e = readdir(d)) {
+            std::string name = e->d_name;
+            std::string target = (from == "/" ? "/" : from + "/") + name;
+            struct stat st;
+            if (name == "." || name == ".." || stat(target.c_str(), &st) != 0) {
+                continue;
+            }
+            if (from == "/" && !S_ISREG(st.st_mode)) {
+                continue;
+            }
+            symlink(target.c_str(), (dir + "/" + name).c_str());
+        }
+        closedir(d);
+    }
+    return dir;
+}
+#endif
 
 } // namespace
 
@@ -187,6 +233,9 @@ bool NetHackSession::prepare_playground(const Dictionary &options, std::string &
     rcf->store_string(rc);
 
     playground_out = utf8(ProjectSettings::get_singleton()->globalize_path(playground));
+#ifdef __EMSCRIPTEN__
+    playground_out = web_game_dir(playground_out);
+#endif
     return true;
 }
 
@@ -245,6 +294,10 @@ void NetHackSession::game_thread_main() {
         argv.push_back(nullptr);
         status = core_.run()(host_table(), static_cast<int>(argv.size()) - 1, argv.data(),
                              &game_over, &saved);
+#ifdef __EMSCRIPTEN__
+        // Back to where Godot's relative paths start (web_game_dir()).
+        pn_chdir("/");
+#endif
     } else {
         Event msg{EventType::Message};
         msg.s1 = "Cannot open the playground directory " + playground_;

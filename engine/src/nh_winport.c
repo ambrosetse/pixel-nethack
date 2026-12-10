@@ -995,6 +995,13 @@ pnh_exit(int status)
 
 PNH_EXPORT int pnh_run(const pnb_host *host, int argc, char **argv,
                        int *game_over, int *saved);
+PNH_EXPORT const void *pnh_data_probe(void);
+
+PNH_EXPORT const void *
+pnh_data_probe(void)
+{
+    return pnw_windows;
+}
 
 PNH_EXPORT int
 pnh_run(const pnb_host *host, int argc, char **argv, int *game_over,

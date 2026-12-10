@@ -1,12 +1,18 @@
-# Builds every platform and publishes a GitHub Release for a v* tag.
-# Run by hand (workflow_dispatch) it is a dry run: the same packages,
-# uploaded as the "release-preview" artifact, and no Release.
+# Builds every platform, publishes a GitHub Release for a v* tag, and pushes
+# the web build to itch.io. Run by hand (workflow_dispatch) it makes the same
+# packages, uploaded as the "release-preview" artifact, and no GitHub Release;
+# given a ref, it also pushes that ref's web build to itch.io.
 name: Release
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag, branch or commit to build (default the one this runs on)
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -18,9 +24,13 @@ jobs:
       version: ${{ steps.v.outputs.version }}
     steps:
       - id: v
+        env:
+          REF: ${{ inputs.ref }}
         run: |
           if [ "${GITHUB_REF_TYPE}" = tag ]; then
             echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          elif [ -n "$REF" ]; then
+            echo "version=${REF//\//-}" >> "$GITHUB_OUTPUT"
           else
             echo "version=dryrun-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
@@ -30,6 +40,7 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ needs.version.outputs.version }}
+      ref: ${{ inputs.ref }}
 
   # NetHack's licence requires the source to be offered with the binaries:
   # the whole tree, NetHack and godot-cpp included.
@@ -40,6 +51,8 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
       - name: Submodules
         run: |
           git submodule update --init thirdparty/godot-cpp thirdparty/NetHack
@@ -55,6 +68,30 @@ jobs:
           name: pkg-source
           path: ${{ runner.temp }}/dist/*
           if-no-files-found: error
+
+  # The web build on itch.io, only once every build and test above passed,
+  # and never for a manual run with no ref. With no key in the environment it
+  # only checks the zip and shows the command.
+  itch:
+    needs: [version, build]
+    if: ${{ !startsWith(needs.version.outputs.version, 'dryrun-') }}
+    runs-on: ubuntu-24.04
+    environment: ITCHIO
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout: tools/web
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pkg-web
+          path: dist
+      - name: Push to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.API_KEY }}
+        run: tools/web/itch_push.sh "dist/PixelNethack-$VERSION-web.zip" ambrosetse/pixel-nethack:web "$VERSION"
 
   publish:
     needs: [version, build, source]
@@ -74,7 +111,7 @@ jobs:
         run: |
           ls -l dist
           for f in windows-x86_64.zip linux-x86_64.tar.gz macos-universal.zip android.apk \
-                   ios-unsigned.ipa ios-xcode-project.zip source.tar.gz; do
+                   ios-unsigned.ipa ios-xcode-project.zip web.zip source.tar.gz; do
             test -s "dist/PixelNethack-$VERSION-$f" || { echo "missing: $f"; exit 1; }
           done
 

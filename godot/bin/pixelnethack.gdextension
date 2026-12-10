@@ -17,11 +17,14 @@ android.debug.x86_64 = "res://bin/libpixelnethack.android.template_debug.x86_64.
 android.release.x86_64 = "res://bin/libpixelnethack.android.template_release.x86_64.so"
 ios.debug = "res://bin/libpixelnethack.ios.template_debug.arm64.dylib"
 ios.release = "res://bin/libpixelnethack.ios.template_release.arm64.dylib"
+web.debug.threads.wasm32 = "res://bin/libpixelnethack.web.template_debug.wasm32.wasm"
+web.release.threads.wasm32 = "res://bin/libpixelnethack.web.template_release.wasm32.wasm"
 
 [dependencies]
 
 ; NetHack itself: loaded by the extension at run time, exported beside it
-; (on iOS, as its own framework).
+; (on iOS, as its own framework). On the web it is no dependency: Godot
+; loads those before the extension can record where their data lives.
 linux.debug.x86_64 = {
   "res://bin/libnethackcore.linux.template_debug.x86_64.so": ""
 }

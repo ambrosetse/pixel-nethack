@@ -115,7 +115,9 @@ def stage(makedefs, nh_dat, out_dir, work_root, root=DAT_I18N):
                 if s in COMPILED:
                     shutil.copy2(os.path.join(root, loc, s), os.path.join(work, "dat", s))
             for flag in flags:
-                subprocess.check_call([os.path.abspath(makedefs), flag],
+                # HOST_RUN: see engine/nethack.SConscript.
+                subprocess.check_call(os.environ.get("HOST_RUN", "").split()
+                                      + [os.path.abspath(makedefs), flag],
                                       cwd=os.path.join(work, "util"))
         for name in staged_names(loc, root):
             src = os.path.join(work, "dat", name) if name in outputs else os.path.join(root, loc, name)

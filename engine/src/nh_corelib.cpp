@@ -1,7 +1,9 @@
 #include "nh_corelib.h"
 
 #include <atomic>
+#include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <vector>
 
@@ -193,6 +195,93 @@ std::string CoreLibrary::default_path() {
 #endif
 }
 
+#ifdef __EMSCRIPTEN__
+
+// On the web the core is loaded once, while the extension is initialized
+// and before Godot starts its audio, and reset before each game by writing
+// back its static data as it was then.
+// A dlopen() on the browser's main thread waits until every other thread
+// has loaded the module as well, and Godot's audio thread does not answer
+// until the page has audio, so the page would hang on a later dlopen().
+namespace {
+
+// The first fields of Emscripten's struct dso, which dlopen() returns as the
+// handle (system/lib/libc/musl/src/internal/dynlink.h in the emsdk pinned
+// by CI): where the module's static data lives.
+struct EmscriptenDsoHead {
+    void *event;
+    int flags;
+    uint8_t mem_allocated;
+    void *mem_addr;
+    size_t mem_size;
+};
+
+void *g_resident = nullptr;
+std::vector<unsigned char> g_pristine;
+std::string g_preload_error = "the NetHack core is missing from res://bin/";
+
+} // namespace
+
+bool CoreLibrary::preload(const unsigned char *image, size_t size) {
+    // Loaded from a file of our own, not as an extension dependency: Godot
+    // loads those before the extension starts, by a path that leaves
+    // dlopen() no record of where their static data is.
+    std::string path = std::string("/tmp/") + PN_CORE_LIB_NAME;
+    {
+        std::ofstream out(path, std::ios::binary | std::ios::trunc);
+        out.write(reinterpret_cast<const char *>(image), static_cast<std::streamsize>(size));
+        if (!image || !size || !out) {
+            g_preload_error = "cannot write the NetHack core to " + path;
+            return false;
+        }
+    }
+    void *h = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
+    if (!h) {
+        g_preload_error = "cannot load " + path + ": " + last_error();
+        return false;
+    }
+    const EmscriptenDsoHead *dso = static_cast<const EmscriptenDsoHead *>(h);
+    auto probe = reinterpret_cast<pnh_data_probe_fn>(dlsym(h, PNH_DATA_PROBE_SYMBOL));
+    const unsigned char *begin = static_cast<const unsigned char *>(dso->mem_addr);
+    const unsigned char *data = probe ? static_cast<const unsigned char *>(probe()) : nullptr;
+    if (!dso->mem_allocated || !begin || !data || data < begin || data >= begin + dso->mem_size) {
+        g_preload_error = "cannot find the static data of " + path;
+        return false;
+    }
+    g_pristine.assign(begin, begin + dso->mem_size);
+    g_resident = h;
+    return true;
+}
+
+bool CoreLibrary::load(std::string &error) {
+    unload();
+    if (!g_resident) {
+        error = g_preload_error;
+        return false;
+    }
+    const EmscriptenDsoHead *dso = static_cast<const EmscriptenDsoHead *>(g_resident);
+    std::memcpy(dso->mem_addr, g_pristine.data(), g_pristine.size());
+    handle_ = g_resident;
+    run_ = reinterpret_cast<pnh_run_fn>(dlsym(handle_, PNH_RUN_SYMBOL));
+    if (!run_) {
+        error = std::string(PNH_RUN_SYMBOL) + " not found in the NetHack core";
+        handle_ = nullptr;
+        return false;
+    }
+    return true;
+}
+
+void CoreLibrary::unload() {
+    handle_ = nullptr;
+    run_ = nullptr;
+}
+
+#else
+
+bool CoreLibrary::preload(const unsigned char *, size_t) {
+    return true;
+}
+
 bool CoreLibrary::load(std::string &error) {
     unload();
     std::string path = default_path();
@@ -248,5 +337,7 @@ void CoreLibrary::unload() {
         temp_dir_.clear();
     }
 }
+
+#endif
 
 } // namespace pixelnethack

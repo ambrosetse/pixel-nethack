@@ -6,6 +6,8 @@ export/
 *.so
 *.dll
 *.dylib
+godot/bin/*.wasm
+dist/
 .sconsign.dblite
 godot/nethack/
 __pycache__/

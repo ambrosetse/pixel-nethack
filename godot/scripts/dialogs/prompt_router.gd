@@ -32,6 +32,7 @@ const TITLE_SCENE := "res://scenes/title/title.tscn"
 const CHARACTER_KEYS := ["role", "race", "gender", "alignment"]
 ## How long a suspend or close waits for NetHack to finish writing the save.
 const SAVE_WAIT_MS := 5000
+const WEB_SYNC_FILE := "user://.web_sync"
 ## Shown when a game cannot start. On a phone the usual cause is a game
 ## already played in this run of the app, whose engine the system keeps
 ## loaded.
@@ -425,6 +426,17 @@ func save_and_quit() -> void:
 	get_tree().quit()
 
 
+## On the web, user:// lives in memory and is copied to IndexedDB after Godot
+## closes a file it wrote there. NetHack writes its save with C stdio, which
+## Godot does not see: closing a file of Godot's own makes the save survive a
+## page reload.
+static func sync_web_storage() -> void:
+	var f := FileAccess.open(WEB_SYNC_FILE, FileAccess.WRITE)
+	if f:
+		f.store_string(str(Time.get_unix_time_from_system()))
+		f.close()
+
+
 func _wait_for_thread() -> void:
 	var start := Time.get_ticks_msec()
 	while session.is_running() and Time.get_ticks_msec() - start < SAVE_WAIT_MS:
@@ -432,6 +444,8 @@ func _wait_for_thread() -> void:
 
 
 func _on_game_ended(_status: int, game_over: bool, saved: bool) -> void:
+	if OS.has_feature("web"):
+		sync_web_storage()
 	_close_stale()
 	_awaiting_command = false
 	if _quitting:

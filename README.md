@@ -150,10 +150,10 @@ Animations Set's frames, drawn 64 px and centred on their square; ghosts, priest
 archeologist heroes and a shopkeeper idle. Walls, floors, doors, stairs, traps (arrow, spikes,
 flamethrower), coins, chests, boxes, keys, candlesticks and four potions come from the packs, a
 chest opens when you loot it, and lit rooms get the pack's torches and banners. The rest of the
-map (other walls, features, every trap and effect) and the objects whose class shares a shape
-(potions, scrolls, spellbooks, rings, amulets, wands, gems) are drawn new in the packs' style by
-`tools/tilesets/crypt/drawn_*.py`. Other monsters and heroes, and for now weapons, armour, food
-and tools, are Lantern's, read from Lantern's own sheets: rebuild Crypt after Lantern changes
+map (other walls, features, every trap and effect) and every other object (weapons, armour,
+food, tools, potions, scrolls, spellbooks, rings, amulets, wands, gems) are drawn new in the packs'
+style by `tools/tilesets/crypt/drawn_*.py`. Other monsters and heroes are Lantern's, read from
+Lantern's own sheets: rebuild Crypt after Lantern changes
 (`check` fails until then). More in [docs/GAME_UI.md](docs/GAME_UI.md#tilesets).
 
 ![A Crypt room](docs/images/crypt_room_anim.png)

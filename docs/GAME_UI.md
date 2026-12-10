@@ -62,7 +62,7 @@ out for each seen cell; walls and unseen cells get none.
 | DawnLike | 16 px | DawnLike |
 | Dungeon Crawl | 32 px | Dungeon Crawl Stone Soup's tiles (CC0) |
 | Lantern (default) | 32 px | Original pixel art for Pixel Nethack, made by its own scripts (CC BY-SA 4.0) |
-| Crypt | 32 px | Pixel_Poem's dungeon packs at 2x, the rest of the map and objects drawn in their style, Lantern for other creatures and some objects |
+| Crypt | 32 px | Pixel_Poem's dungeon packs at 2x, the rest of the map and objects drawn in their style, Lantern for other creatures and the paperdoll |
 | NetHack HD | 48 px | NetHack's own tiles, scaled 3x with Scale3x |
 | NetHack | 16 px | NetHack's own tiles |
 
@@ -271,15 +271,27 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   seven times the smallest difference an eye can see. Wands of close
   materials carry bands of different colours or places. Only objects of one class and one appearance look
   alike, as in NetHack: the white gems, the gray stones (a rock is drawn
-  apart from them), and the real and imitation Amulets. `check` fails if any of
-  these tiles falls back to Lantern.
-- **Lantern's for the rest.** Monsters and heroes the packs do not draw,
-  and, until their own pack-style art, weapons, armour, food, tools and the
-  generic object icons, keep Lantern's pictures. The build reads
+  apart from them), and the real and imitation Amulets.
+- **Gear drawn in the packs' style.** `drawn_gear.py` draws every weapon,
+  armour, food and tool the packs lack, and each class's generic icon, in
+  families: blades by length (daggers, short, broad, long, two-handed and
+  curved swords), polearms by their heads, bows, missiles, clubs and
+  maces; helmets, cloaks, boots, gloves and shields by appearance, body
+  armour by material (plate, chain, ring, scale, splint, banded, mithril,
+  leather, the dragon mails and scales); food by shape; tools by kind. The
+  long sword (Excalibur's), the unicorn horn, the Bell of Opening, the Book
+  of the Dead, the crystal ball, the lamp and the tinning kit are one-off
+  drawings, and the corpse and the egg have two piles each as variants, as
+  Lantern's do. Objects NetHack shows alike share one picture (the magic
+  lamp is the oil lamp, the three wooden shields one shield), and `check`
+  fails if they do not. It also fails if any object or map tile falls
+  back to Lantern.
+- **Lantern's for the rest.** Monsters and heroes the packs do not draw
+  keep Lantern's pictures. The build reads
   `godot/tilesets/lantern/map.json` and names Lantern's own sheets
   (`"../lantern/terrain.png"`, ...), so those tiles have Lantern's
   picture, frames, actions and variants, and the heroes of the other roles
-  Lantern's paperdoll. A rebuild picks up any change to Lantern, and
+  Lantern's paperdoll, whose gear layers stay Lantern's too. A rebuild picks up any change to Lantern, and
   `check` fails while Crypt is stale.
 - **Coverage.** `crypt_tiles.py coverage` counts, per kind, the tiles from
   the packs, drawn in their style, and Lantern's:
@@ -288,7 +300,7 @@ SHA-256 in `SOURCE.txt` there (`check` refuses a changed or unpinned file).
   |---|---|---|---|
   | monster | 20 | 0 | 743 |
   | hero | 4 | 0 | 22 |
-  | object | 15 | 219 | 249 (weapons, armour, food, tools, generic icons) |
+  | object | 15 | 468 | 0 |
   | feature | 29 | 93 | 0 |
   | effect | 0 | 118 | 0 |
   | other | 0 | 3 | 0 |
@@ -1042,8 +1054,8 @@ Lantern's action frames keep its tile size; and that Crypt is offered,
 saved and read back with Lantern still the default.
 `test_crypt_tileset.py` tests its generator: the 2x nearest-neighbour
 scale, mirroring, the figure window, the strip sampling, the merge with
-Lantern's map, that only creatures and the object classes left to Lantern
-point at Lantern's sheets, and that every pack-style tile is 16 px art
+Lantern's map, that only creatures point at Lantern's sheets, and that
+every pack-style tile is 16 px art
 drawn 2x. The smoke test checks the engine's
 `"slots"` on the Valkyrie's starting kit. `test_lantern_tileset.py`,
 `test_lantern_creatures.py` and `test_lantern_objects.py` test the

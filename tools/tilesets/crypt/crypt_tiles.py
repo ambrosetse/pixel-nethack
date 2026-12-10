@@ -44,6 +44,7 @@ sys.path.insert(0, TOOLS)
 
 from pixelscale import read_png, write_png  # noqa: E402
 import dawnlike  # noqa: E402  (NetHack's tile list)
+from crypt_creatures import creatures  # noqa: E402  (pack-style monsters and heroes)
 
 SRC = os.path.join(HERE, "source")
 SOURCE_TXT = os.path.join(HERE, "SOURCE.txt")
@@ -405,6 +406,7 @@ def build_entries():
                                          "adventurer in a hat"))
     place(both("shopkeeper"), creature(both("shopkeeper"), [pk.char(1, 0), pk.char(0, 0)],
                                        "old man with a staff"))
+    b.store = creatures.add(b, Img)
     return b
 
 
@@ -440,8 +442,11 @@ def build_map(b, lantern):
     unknown = sorted(set(b.tiles) - set(keys))
     if unknown:
         raise SystemExit("not NetHack tiles: %s" % ", ".join(unknown))
+    sheets = [SHEET, ACTIONS_SHEET] + ["../lantern/" + s for s in lantern["sheets"]]
+    base = len(sheets)
+    sheets += [name for name, _imgs in b.store.sheets()]
     m = {"tile_size": TILE,
-         "sheets": [SHEET, ACTIONS_SHEET] + ["../lantern/" + s for s in lantern["sheets"]],
+         "sheets": sheets,
          "cell_sizes": {"1": ACTION},
          "shadows": True}
     tiles, frames, frame_ms, actions = {}, {}, {}, {}
@@ -475,7 +480,11 @@ def build_map(b, lantern):
               "variant_actions": variant_actions})
     m["decor"] = b.decor
     pd = lantern.get("paperdoll")
-    if isinstance(pd, dict):
+    if isinstance(pd, dict) and getattr(b, "paperdoll", None):
+        out = {k: v for k, v in pd.items() if k not in ("bodies", "layers")}
+        out.update(b.paperdoll)
+        m["paperdoll"] = out
+    elif isinstance(pd, dict):
         out = {k: v for k, v in pd.items() if k not in ("bodies", "layers")}
         out["bodies"] = {k: remap_paperdoll_set(v) for k, v in pd.get("bodies", {}).items()
                          if k not in b.tiles}
@@ -483,7 +492,7 @@ def build_map(b, lantern):
                          for layer, fams in pd.get("layers", {}).items()}
         m["paperdoll"] = out
     m["coverage"] = coverage(b)
-    return m
+    return creatures.resolve(m, base)
 
 
 def coverage(b):
@@ -553,7 +562,8 @@ def outputs():
         ACTIONS_SHEET + ".import": IMPORT.encode(),
         "map.json": map_text(m).encode(),
         "LICENSE.txt": LICENCE.format(credit=CREDIT).encode(),
-    }
+    } | {k: v for name, imgs in b.store.sheets()
+         for k, v in ((name, sheet_pixels(imgs, TILE)), (name + ".import", IMPORT.encode()))}
 
 
 def cmd_build():
@@ -608,6 +618,7 @@ def problems():
     for n, img in enumerate(b.acts):
         if img.blank():
             out.append("crypt_actions.png cell %d is blank" % n)
+    out += creatures.problems(b, m)
     # Two different monsters, or two potion appearances, never share a picture.
     sections = {k: (s, c) for k, _n, s, c in dawnlike.nethack_tiles()}
     seen = {}
@@ -643,9 +654,11 @@ def problems():
     return out
 
 
-def print_coverage(m):
+def print_coverage(m, b=None):
     for kind, (n, total) in m["coverage"].items():
         print("%-8s %4d of %4d from the packs, the rest Lantern's" % (kind, n, total))
+    if b is not None:
+        creatures.print_coverage(b)
 
 
 def cmd_check():
@@ -659,7 +672,7 @@ def cmd_check():
 
 def cmd_coverage():
     b, m, _files = outputs()
-    print_coverage(m)
+    print_coverage(m, b)
     for key in sorted(b.notes):
         print("  %-40s %s" % (key, b.notes[key]))
 
@@ -675,7 +688,7 @@ def cmd_preview():
     def sheet(i):
         if i not in sheets:
             name = m["sheets"][i]
-            if i < OWN_SHEETS:
+            if name in files:
                 w, h, px = files[name]
             else:
                 w, h, px = read_png(os.path.join(LANTERN, os.path.basename(name)))

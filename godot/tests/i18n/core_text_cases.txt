@@ -146,3 +146,21 @@ real	ko	You are caught in a bear trap.	곰덫에 걸려 있다.
 real	ja	The ruby potion evaporates.	ルビー色の薬は蒸発した。
 real	zh_TW	A board beneath you squeaks an E flat loudly.	你腳下的木板大聲發出降 E 音的吱嘎聲。
 real	ja	You already found a monster.  Use 'm' prefix to force another search.	もう怪物を見つけている。'm' プレフィックスで強制的にもう一度の捜索。
+real	zh_TW	It is the midnight hour.	現在是午夜時分。
+real	zh_CN	It is the midnight hour.	现在是午夜时分。
+real	ko	It is the midnight hour.	지금은 자정이다.
+real	ja	It is the midnight hour.	今は真夜中だ。
+real	zh_TW	It was the midnight hour.	當時是午夜時分。
+real	zh_CN	It is nighttime.	现在是夜晚。
+real	ko	It was nighttime.	그때는 밤이었다.
+real	ja	You are lucky!  Full moon tonight.	運がいい！ 今夜は満月だ。
+real	zh_TW	Be careful!  New moon tonight.	小心！今晚是新月。
+real	ko	Watch out!  Bad things can happen on Friday the 13th.	조심하라! 13일의 금요일에는 나쁜 일이 일어날 수 있다.
+real	zh_CN	There is a full moon in effect.	现在是满月。
+real	ja	 Bad things can happen on Friday the 13th.	 13日の金曜日には悪いことが起こりうる。
+real	zh_TW	Fly away! Fly away!	快飛走啊！快飛走啊！
+real	ja	Slither away! Slither away!	にょろにょろ逃げろ！ にょろにょろ逃げろ！
+real	ko	"Good day to you Master.  Why do we not rest?"	"좋은 하루입니다, 주인님. 어째서 쉬지 않으시는 겁니까?"
+real	zh_CN	"Child of the night, I can stand this craving no longer!"	“夜之子，我再也受不了这种渴望了！”
+real	ja	"Good feeding sister!"	「良き食事を、姉妹よ！」
+real	zh_TW	The werewolf throws back its head and lets out a blood curdling howl!	狼人仰起頭，發出一聲令人毛骨悚然的嚎叫！

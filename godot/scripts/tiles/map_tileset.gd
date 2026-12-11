@@ -369,6 +369,69 @@ func tile_texture(tile: int) -> Texture2D:
 	return _icons[tile]
 
 
+## Each of `tiles` as the tileset from `source` draws it (a map file, or
+## "nethack:N" as Tilesets.CHOICES gives it), one small texture per tile,
+## null for a tile it has none for. Reads only the sheets those tiles are on
+## and keeps nothing: building a whole tileset holds every sheet and
+## animation page, too much to do for a preview of each choice on a phone's
+## browser.
+static func preview_textures(source: String, tiles: Array[int]) -> Array[Texture2D]:
+	var base := _load_nethack()
+	var meta: Dictionary = base["meta"]
+	var own: int = base["tile_size"]
+	var count := int(meta.get("count", 0))
+	var size := own
+	var info := {}
+	if source.begins_with("nethack:"):
+		size = own * maxi(1, int(source.substr(8)))
+	else:
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(source))
+		if parsed is Dictionary and parsed.get("tiles") is Dictionary:
+			info = parsed
+			size = maxi(1, int(info.get("tile_size", own)))
+	var map_tiles: Dictionary = info.get("tiles", {})
+	var sheet_paths: Array = info.get("sheets", [])
+	var odd_sizes: Variant = info.get("cell_sizes")
+	var folder := source.get_base_dir()
+	## The map's key for each tile: its name, with "#2", "#3"... on a repeat.
+	var keys := {}
+	var names: Array = meta.get("names", [])
+	var seen := {}
+	for i in mini(names.size(), count):
+		var tile_name := str(names[i])
+		seen[tile_name] = int(seen.get(tile_name, 0)) + 1
+		if tiles.has(i):
+			keys[i] = tile_name if seen[tile_name] == 1 else "%s#%d" % [tile_name, seen[tile_name]]
+	var sheets := {}
+	var nethack_image: Image = null
+	var cols := maxi(1, int(meta.get("columns", 40)))
+	var out: Array[Texture2D] = []
+	for tile in tiles:
+		if tile < 0 or tile >= count:
+			out.append(null)
+			continue
+		var cell: Image = null
+		var where: Variant = map_tiles.get(keys.get(tile, ""))
+		if where is Array and (where as Array).size() == 3:
+			var s := int(where[0])
+			var px := int((odd_sizes as Dictionary).get(str(s), size)) if odd_sizes is Dictionary else size
+			var fits := px <= 0 or px == size
+			if fits and s >= 0 and s < sheet_paths.size():
+				if not sheets.has(s):
+					sheets[s] = _read_png(folder.path_join(str(sheet_paths[s])).simplify_path())
+				var sheet: Image = sheets[s]
+				var rect := Rect2i(Vector2i(int(where[1]), int(where[2])) * size, Vector2i(size, size))
+				if sheet != null and Rect2i(Vector2i.ZERO, sheet.get_size()).encloses(rect):
+					cell = sheet.get_region(rect)
+		if cell == null:
+			if nethack_image == null:
+				nethack_image = _nethack_at(base, size)
+			cell = nethack_image.get_region(Rect2i(Vector2i(tile % cols, tile / cols) * size,
+					Vector2i(size, size)))
+		out.append(ImageTexture.create_from_image(cell))
+	return out
+
+
 ## NetHack's own tiles, as the build makes them: at their own size, or
 ## upscaled `factor` times with a pixel-art scaler (2 or 3).
 static func nethack(factor := 1) -> MapTileset:
@@ -564,7 +627,22 @@ func _read_paperdoll(pd: Dictionary, key_tiles: Dictionary, sheets: Array[Image]
 	for family: Variant in pd.get("two_handed", []):
 		_pd_two_handed[str(family)] = true
 	if not _pd_bodies.is_empty():
-		_pd_sheets = sheets
+		_pd_sheets = _paperdoll_sheets(sheets)
+
+
+## `sheets` with only the ones the paperdoll's sets draw from: the others
+## stay null, so a tileset keeps no more sheets than its paperdoll needs.
+func _paperdoll_sheets(sheets: Array[Image]) -> Array[Image]:
+	var kept: Array[Image] = []
+	kept.resize(sheets.size())
+	var sets: Array = _pd_bodies.values()
+	for families: Dictionary in _pd_layers.values():
+		sets.append_array(families.values())
+	for set: Dictionary in sets:
+		for action in PAPERDOLL_ACTIONS:
+			for cell: Array in set.get(action, _NONE):
+				kept[int(cell[0])] = sheets[int(cell[0])]
+	return kept
 
 
 ## One paperdoll set: each action's cells up to the first unusable one, and

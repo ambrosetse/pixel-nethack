@@ -521,10 +521,14 @@ func _check_views() -> void:
 	var coords := map.foreground_layer().get_cell_atlas_coords(Vector2i(10, 5))
 	_check(coords == map.tile_coords(tile), "a cell shows the region the tileset gives")
 
+	var loaded: Array = Tilesets._loaded.keys()
 	var view: SettingsView = load("res://scenes/settings/settings.tscn").instantiate()
 	root.add_child(view)
+	_check(Tilesets._loaded.keys() == loaded,
+			"the Settings view's previews load no tileset (a phone's browser has no room for all)")
 	_check(view.tileset_buttons.keys() == Array(Tilesets.ids()),
 			"the Settings view offers every tileset, HD ones included")
+	_check_previews()
 	_check(view.tileset_buttons["dawnlike_hd"].button_pressed, "the Settings view shows the choice")
 	view.tileset_buttons["nethack"].pressed.emit()
 	_check(map.tileset.id == "nethack" and map.tile_size == Tilesets.get_tileset("nethack").tile_size,
@@ -592,6 +596,25 @@ func _check_views() -> void:
 		has_entry = has_entry or e[1] == GameMenuDialog.SETTINGS
 	_check(has_entry, "the game menu has a Settings entry")
 	_finish()
+
+
+## The Settings view's previews, read without loading a tileset, show what
+## each tileset itself draws for those tiles; and a tileset with a paperdoll
+## keeps only the sheets its paperdoll draws from.
+func _check_previews() -> void:
+	var tiles := SettingsView._preview_tiles()
+	_check(tiles.size() == SettingsView.PREVIEW_TILES.size(), "every preview tile is a NetHack tile")
+	for id in Tilesets.ids():
+		var icons := Tilesets.preview_textures(id, tiles)
+		var t := Tilesets.get_tileset(id)
+		var same := icons.size() == tiles.size()
+		for k in icons.size():
+			same = same and icons[k] != null and _same(icons[k].get_image(), _pixels(t, tiles[k]))
+		_check(same, "the Settings preview of %s shows that tileset's own tiles" % id)
+	var lantern := Tilesets.get_tileset("lantern")
+	var kept: Array = lantern._pd_sheets.filter(func(s: Image) -> bool: return s != null)
+	_check(lantern.has_paperdoll() and not kept.is_empty() and kept.size() < lantern._pd_sheets.size(),
+			"Lantern keeps only the sheets its paperdoll draws from")
 
 
 func _has_settings_child(node: Node) -> bool:

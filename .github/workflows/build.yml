@@ -294,8 +294,8 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "save names test failed: exit $($p.ExitCode)" }
 
   # The browser build: the extension and NetHack as Emscripten side modules
-  # (threads on), the "Web" export, played in headless Chromium, and the
-  # itch.io zip.
+  # (threads on), the "Web" export, played in headless Chromium, Firefox and
+  # an iPhone emulated in WebKit, and the itch.io zip.
   web:
     name: web
     runs-on: ubuntu-24.04
@@ -379,10 +379,10 @@ jobs:
         with:
           node-version: 26
 
-      - name: Playwright and Chromium
+      - name: Playwright and its browsers
         run: |
           npm install --no-save --no-package-lock "playwright@$PLAYWRIGHT_VERSION"
-          npx playwright install --with-deps chromium firefox
+          npx playwright install --with-deps chromium firefox webkit
           sudo apt-get install -yq xvfb libgl1-mesa-dri > /dev/null
 
       - name: Play in the browser
@@ -399,6 +399,10 @@ jobs:
             timeout 900 "${run[@]}" node tools/web/browser_test.mjs play http://127.0.0.1:8060/ "web-screens/$b"
             echo "::endgroup::"
           done
+          # An iPhone, emulated in WebKit: the title's buttons and a game, by touch.
+          echo "::group::webkit (iPhone)"
+          BROWSER=webkit timeout 900 node tools/web/browser_test.mjs touch http://127.0.0.1:8060/ web-screens/webkit-iphone
+          echo "::endgroup::"
 
       - name: Upload the browser screenshots
         if: always()

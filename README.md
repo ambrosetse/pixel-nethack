@@ -69,7 +69,8 @@ None of the builds are signed, so each system asks you to confirm once:
 
 `…-web.zip` is the game for a web page, with `index.html` at its root. It runs NetHack on its
 own thread, so the page must be cross-origin isolated (SharedArrayBuffer). CI plays it in
-desktop Chrome (Chromium) and Firefox. Mobile browsers have not been tested. Saves, scores and
+desktop Chrome (Chromium) and Firefox, and by touch on an iPhone emulated in WebKit; no real mobile
+browser has been tested yet. Saves, scores and
 settings stay in the browser's storage (IndexedDB) for that site, with two limits:
 
 - **A game in progress is lost if you close or reload the tab.** Save first: **Menu › Save and
